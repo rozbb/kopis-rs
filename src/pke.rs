@@ -13,7 +13,7 @@ use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
 
 /// The serialized length of one public-vector ring element: an element of `R10`, packed
 /// at `10` bits per coefficient, i.e. 320 bytes.
-const PK_VEC_ELEM_BYTES: usize = 10 * RING_DEG / 8;
+const PK_VEC_ELEM_BYTES: usize = 256 * 10 / 8;
 
 /// A secret key for the Kopis PKE scheme (expanded form, NTT domain).
 #[derive(Zeroize, ZeroizeOnDrop)]
@@ -36,7 +36,7 @@ pub struct PkePublicKey<const L: usize> {
 }
 
 impl<const L: usize> PkePublicKey<L> {
-    pub const SERIALIZED_LEN: usize = 32 + L * 10 * RING_DEG / 8;
+    pub const SERIALIZED_LEN: usize = 256 * L * 10 / 8 + 32;
 
     /// Serializes this public key to a byte string. `out_buf` MUST have length
     /// `Self::SERIALIZED_LEN`
@@ -110,15 +110,13 @@ impl<const L: usize> PkePublicKey<L> {
 /// The maximum length of a ciphertext (PKE or KEM, since they're the same), for all parameter
 /// choices, for a message that is 32-bytes.
 pub const fn max_ciphertext_len() -> usize {
-    // b' is in R10^ℓ and c is in R_T
-    MAX_L * 10 * RING_DEG / 8 + MAX_T * RING_DEG / 8
+    256 * MAX_L * 10 / 8 + 256 * MAX_T / 8
 }
 
 /// The length of a ciphertext (PKE or KEM, since they're the same) for a given parameter choice,
 /// for a message that is 32-bytes
 pub const fn ciphertext_len<const L: usize, const T: usize>() -> usize {
-    // b' is in R10^ℓ and c is in R_T
-    L * 10 * RING_DEG / 8 + T * RING_DEG / 8
+    256 * L * 10 / 8 + 256 * T / 8
 }
 
 /// Expands a 32-byte secret key into the full decapsulation key components.
@@ -203,7 +201,7 @@ pub(crate) fn expand_secret_key<const L: usize, const MU: usize>(
 //   return serialize_elem(1, mprime)
 pub(crate) fn decrypt<const L: usize, const T: usize>(sk: &PkeSecretKey<L>, ct: &[u8]) -> [u8; 32] {
     assert_eq!(ct.len(), ciphertext_len::<L, T>());
-    let (bprime_bytes, cm_bytes) = ct.split_at(L * 10 * RING_DEG / 8);
+    let (bprime_bytes, cm_bytes) = ct.split_at(256 * L * 10 / 8);
 
     let vec_s_ntt = &sk.0;
     let vec_bprime: Matrix<L, 1> = Matrix::deserialize_10(bprime_bytes);
@@ -261,7 +259,7 @@ pub(crate) fn encrypt_deterministic<const L: usize, const MU: usize, const T: us
     m.shift_left(9);
     let cm = compress_to_rt::<T>(&vprime - &*m);
 
-    let (bprime_buf, cm_buf) = out_buf.split_at_mut(L * 10 * RING_DEG / 8);
+    let (bprime_buf, cm_buf) = out_buf.split_at_mut(256 * L * 10 / 8);
     vec_bprime.serialize::<10>(bprime_buf);
     cm.serialize::<T>(cm_buf);
 }
@@ -332,7 +330,7 @@ mod test {
             let mut msg = [0u8; 32];
             rng.fill_bytes(&mut enc_seed);
             rng.fill_bytes(&mut msg);
-            let ct_buf = &mut backing_buf[..T * RING_DEG / 8 + L * 10 * RING_DEG / 8];
+            let ct_buf = &mut backing_buf[..ciphertext_len::<L, T>()];
             encrypt_deterministic::<L, MU, T>(&enc_seed, &pk, &msg, ct_buf);
 
             // Decrypt and check equality

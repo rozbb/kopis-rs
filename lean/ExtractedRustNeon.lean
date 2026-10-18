@@ -6057,13 +6057,13 @@ structure kem.KemSecretKey (L : Std.Usize) where
   kem_pk : kem.KemPublicKey L
 
 /-- [kopis::pke::ciphertext_len]:
-    Source: 'src/pke.rs', lines 119:0-122:1
+    Source: 'src/pke.rs', lines 118:0-120:1
     Visibility: public -/
 def pke.ciphertext_len (L : Std.Usize) (T : Std.Usize) : Result Std.Usize := do
-  let i ← L * 10#usize
-  let i1 ← i * consts.RING_DEG
+  let i ← 256#usize * L
+  let i1 ← i * 10#usize
   let i2 ← i1 / 8#usize
-  let i3 ← T * consts.RING_DEG
+  let i3 ← 256#usize * T
   let i4 ← i3 / 8#usize
   i2 + i4
 
@@ -6089,14 +6089,14 @@ def impls.kopis1024.KOPIS1024_CIPHERTEXT_LEN : Result Std.Usize :=
   pke.ciphertext_len 4#usize 6#usize
 
 /-- [kopis::pke::{kopis::pke::PkePublicKey<L>}::SERIALIZED_LEN]
-    Source: 'src/pke.rs', lines 39:4-39:65
+    Source: 'src/pke.rs', lines 39:4-39:60
     Visibility: public -/
 @[global_simps, irreducible]
 def pke.PkePublicKey.SERIALIZED_LEN (L : Std.Usize) : Result Std.Usize := do
-  let i ← L * 10#usize
-  let i1 ← i * consts.RING_DEG
+  let i ← 256#usize * L
+  let i1 ← i * 10#usize
   let i2 ← i1 / 8#usize
-  32#usize + i2
+  i2 + 32#usize
 
 /-- [kopis::kem::{kopis::kem::KemPublicKey<L>}::SERIALIZED_LEN]
     Source: 'src/kem.rs', lines 27:4-27:72
@@ -6265,7 +6265,7 @@ def sample.gen_secret_from_seed
       secret buf
 
 /-- [kopis::pke::compress_to_r10]:
-    Source: 'src/pke.rs', lines 275:0-279:1 -/
+    Source: 'src/pke.rs', lines 273:0-277:1 -/
 def pke.compress_to_r10
   {L : Std.Usize} (v : arithmetic.plain_arith.Matrix L 1#usize) :
   Result (arithmetic.plain_arith.Matrix L 1#usize)
@@ -6326,7 +6326,7 @@ def pke.PkeSecretKey.Insts.CoreOpsDropDrop.drop
   ok __zeroize_field_0
 
 /-- [kopis::pke::expand_secret_key]: loop 0:
-    Source: 'src/pke.rs', lines 178:4-180:5 -/
+    Source: 'src/pke.rs', lines 176:4-178:5 -/
 @[rust_loop]
 def pke.expand_secret_key_loop
   {L : Std.Usize} (iter : core.ops.range.Range Std.Usize)
@@ -6350,7 +6350,7 @@ def pke.expand_secret_key_loop
 partial_fixpoint
 
 /-- [kopis::pke::expand_secret_key]:
-    Source: 'src/pke.rs', lines 150:0-191:1 -/
+    Source: 'src/pke.rs', lines 148:0-189:1 -/
 def pke.expand_secret_key
   (L : Std.Usize) (MU : Std.Usize) (sk : Array Std.U8 32#usize) :
   Result ((pke.PkeSecretKey L) × (Array Std.U8 32#usize) × (pke.PkePublicKey
@@ -6586,10 +6586,10 @@ def kem.KemSecretKey4.Insts.CoreConvertFromShared0ArrayU832 : core.convert.From
 }
 
 /-- [kopis::pke::PK_VEC_ELEM_BYTES]
-    Source: 'src/pke.rs', lines 16:0-16:51 -/
+    Source: 'src/pke.rs', lines 16:0-16:46 -/
 @[global_simps, irreducible]
 def pke.PK_VEC_ELEM_BYTES : Result Std.Usize := do
-  let i ← 10#usize * consts.RING_DEG
+  let i ← 256#usize * 10#usize
   i / 8#usize
 
 /-- [kopis::pke::{kopis::pke::PkePublicKey<L>}::serialize]: loop 0:
@@ -6769,7 +6769,7 @@ def impls.kopis1024.KemPublicKey4.from_bytes
 def kem.SharedSecret := Array Std.U8 32#usize
 
 /-- [kopis::pke::compress_to_rt]:
-    Source: 'src/pke.rs', lines 286:0-290:1 -/
+    Source: 'src/pke.rs', lines 284:0-288:1 -/
 def pke.compress_to_rt
   (T : Std.Usize) (r : arithmetic.plain_arith.RingElem) :
   Result arithmetic.plain_arith.RingElem
@@ -6779,7 +6779,7 @@ def pke.compress_to_rt
   arithmetic.plain_arith.RingElem.shift_right r1 i
 
 /-- [kopis::pke::encrypt_deterministic]:
-    Source: 'src/pke.rs', lines 243:0-267:1 -/
+    Source: 'src/pke.rs', lines 241:0-265:1 -/
 def pke.encrypt_deterministic
   {L : Std.Usize} (MU : Std.Usize) (T : Std.Usize)
   (randomness : Array Std.U8 32#usize) (pk : pke.PkePublicKey L)
@@ -6826,8 +6826,8 @@ def pke.encrypt_deterministic
   let re3 ←
     SharedARingElem.Insts.CoreOpsArithSubSharedARingElemRingElem.sub vprime re2
   let cm ← pke.compress_to_rt T re3
-  let i ← L * 10#usize
-  let i1 ← i * consts.RING_DEG
+  let i ← 256#usize * L
+  let i1 ← i * 10#usize
   let i2 ← i1 / 8#usize
   let ((bprime_buf, cm_buf), split_at_mut_back) ←
     core.slice.Slice.split_at_mut out_buf i2
@@ -6997,7 +6997,7 @@ def impls.kopis1024.KemPublicKey4.encapsulate_with_rng
   ok (out, rng1)
 
 /-- [kopis::pke::decode_msg]:
-    Source: 'src/pke.rs', lines 297:0-302:1 -/
+    Source: 'src/pke.rs', lines 295:0-300:1 -/
 def pke.decode_msg
   (T : Std.Usize) (r : arithmetic.plain_arith.RingElem) :
   Result arithmetic.plain_arith.RingElem
@@ -7012,7 +7012,7 @@ def pke.decode_msg
   arithmetic.plain_arith.RingElem.shift_right r1 9#usize
 
 /-- [kopis::pke::decrypt]:
-    Source: 'src/pke.rs', lines 204:0-221:1 -/
+    Source: 'src/pke.rs', lines 202:0-219:1 -/
 def pke.decrypt
   {L : Std.Usize} (T : Std.Usize) (sk : pke.PkeSecretKey L) (ct : Slice Std.U8)
   :
@@ -7021,8 +7021,8 @@ def pke.decrypt
   let left_val := Slice.len ct
   let right_val ← pke.ciphertext_len L T
   massert (left_val = right_val)
-  let i ← L * 10#usize
-  let i1 ← i * consts.RING_DEG
+  let i ← 256#usize * L
+  let i1 ← i * 10#usize
   let i2 ← i1 / 8#usize
   let (bprime_bytes, cm_bytes) ← core.slice.Slice.split_at ct i2
   let vec_bprime ←
@@ -7325,13 +7325,13 @@ def pke.PkePublicKey.Insts.CoreCloneClone (L : Std.Usize) : core.clone.Clone
 }
 
 /-- [kopis::pke::max_ciphertext_len]:
-    Source: 'src/pke.rs', lines 112:0-115:1
+    Source: 'src/pke.rs', lines 112:0-114:1
     Visibility: public -/
 def pke.max_ciphertext_len : Result Std.Usize := do
-  let i ← consts.MAX_L * 10#usize
-  let i1 ← i * consts.RING_DEG
+  let i ← 256#usize * consts.MAX_L
+  let i1 ← i * 10#usize
   let i2 ← i1 / 8#usize
-  let i3 ← consts.MAX_T * consts.RING_DEG
+  let i3 ← 256#usize * consts.MAX_T
   let i4 ← i3 / 8#usize
   i2 + i4
 
