@@ -565,8 +565,8 @@ import Kopis.Avx2.SampleBridge"""),
     (hL0 : 0 < L.val) (hL4 : L.val ≤ 4)
     (hfit : L.val * 10 * 256 ≤ Usize.max) (hbuf : Spec.Kopis.Explicit.ctSize p ≤ 1472)"""),
     ("KemDecap.lean",
-     """    (to_slice_mut_back1 s5) reconstructed_ct p hℓ hμ ht hMU ⟨by omega, by omega⟩ hfit hrclen""",
-     """    (to_slice_mut_back1 s5) reconstructed_ct p hℓ hμ ht hMU ⟨by omega, by omega⟩ hL0 hL4 hfit
+     """    (to_slice_mut_back1 s5) cprime p hℓ hμ ht hMU ⟨by omega, by omega⟩ hfit hrclen""",
+     """    (to_slice_mut_back1 s5) cprime p hℓ hμ ht hMU ⟨by omega, by omega⟩ hL0 hL4 hfit
     hrclen"""),
     ("PkeFromBytes.lean",
      """theorem pke_from_bytes_spec {L : Usize} (bytes : Slice U8)

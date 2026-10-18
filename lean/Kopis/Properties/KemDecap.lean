@@ -115,12 +115,12 @@ theorem decap_spec {L : Usize} (MU T : Usize) (sk : kem.KemSecretKey L)
   have hr1bytes : arrayToBytes (to_slice_mut_back1 s5) = Spec.slice b 32 32 (by omega) := by
     apply Vector.toList_inj.mp; rw [arrayToBytes_toList, hr1val]; exact hrbytes
   -- reconstructed ciphertext buffer (handled by step*)
-  have hrclen : reconstructed_ct.length = Spec.Kopis.Explicit.ctSize p := by
-    rw [reconstructed_ct_post2, hrvv]
+  have hrclen : cprime.length = Spec.Kopis.Explicit.ctSize p := by
+    rw [cprime_post2, hrvv]
   rw [a5_post2] at a9_post; subst a9
   -- re-encrypt with (msg = randomness, coins = rprime)
-  let* ⟨reconstructed_ct1, hrc1len, hrc1eq⟩ ← encrypt_deterministic_spec MU T sk.kem_pk.pke_pk randomness
-    (to_slice_mut_back1 s5) reconstructed_ct p hℓ hμ ht hMU ⟨by omega, by omega⟩ hfit hrclen
+  let* ⟨cprime1, hrc1len, hrc1eq⟩ ← encrypt_deterministic_spec MU T sk.kem_pk.pke_pk randomness
+    (to_slice_mut_back1 s5) cprime p hℓ hμ ht hMU ⟨by omega, by omega⟩ hfit hrclen
     pk_bytes V Amat hpkvecfwd hpkmatfwd hpkvec hpkvecbnd hpkmat hpkmatbnd
   -- reject hash  turboSHAKE256 (z ‖ c) DOMSEP_NOREJECT 32
   rw [show (lift (Array.to_slice sk.z) : Result (Slice U8)) = ok (Array.to_slice sk.z) from rfl,
@@ -128,7 +128,7 @@ theorem decap_spec {L : Usize} (MU T : Usize) (sk : kem.KemSecretKey L)
   let* ⟨reject_val, hreject⟩ ← turboshake256_hash_spec 6#u8 (Array.to_slice sk.z) ciphertext
   let* ⟨ reject_z, hreject_z ⟩ ← zeroizing_new_spec
   -- constant-time compare + select
-  let* ⟨matched, hmatched⟩ ← ct_eq_slice_u8_spec reconstructed_ct1 ciphertext
+  let* ⟨matched, hmatched⟩ ← ct_eq_slice_u8_spec cprime1 ciphertext
   let* ⟨ a11, ha11 ⟩ ← zeroizing_deref_spec
   rw [hreject_z] at ha11; subst a11
   let* ⟨ a13, ha13 ⟩ ← zeroizing_deref_spec
@@ -150,10 +150,10 @@ theorem decap_spec {L : Usize} (MU T : Usize) (sk : kem.KemSecretKey L)
     refine turboSHAKE256_congr _ _ _ _ ?_
     rw [bappend_toList, bappend_toList, congrArg Vector.toList hrand]
     exact congrArg (Vector.toList _ ++ ·) (congrArg Vector.toList hpkh2.symm)
-  -- `cprime = sliceToBytes reconstructed_ct1`
+  -- `cprime = sliceToBytes cprime1`
   have hcprime : Spec.Kopis.Explicit.PkeEncrypt p (Spec.slice b 32 32 (by omega)) pk_bytes
         (arrayToBytes randomness)
-      = sliceToBytes reconstructed_ct1 (Spec.Kopis.Explicit.ctSize p) hrc1len := by
+      = sliceToBytes cprime1 (Spec.Kopis.Explicit.ctSize p) hrc1len := by
     rw [← hr1bytes]; exact hrc1eq.symm
   -- transform the Rust result into an `ite` over a `Prop`
   rw [hout, hmatched, apply_ite (f := fun a => arrayToBytes a), hk1bytes, hreject]
@@ -163,7 +163,7 @@ theorem decap_spec {L : Usize} (MU T : Usize) (sk : kem.KemSecretKey L)
   refine if_congr ?_ ?_ ?_
   · -- condition
     rw [← hbspec, ← hpk, ← hrand, hcprime,
-      sliceToBytes_inj ciphertext reconstructed_ct1 (Spec.Kopis.Explicit.ctSize p) hlenct hrc1len]
+      sliceToBytes_inj ciphertext cprime1 (Spec.Kopis.Explicit.ctSize p) hlenct hrc1len]
     exact eq_comm
   · -- accept branch:  slice b 0 32
     rw [← hbspec]

@@ -41,6 +41,7 @@ import Kopis.Avx2.Properties.PkeDecryptTop
 import Kopis.Avx2.Properties.PkeEncryptTop
 import Kopis.Avx2.Properties.PkeFromBytes
 import Kopis.Avx2.Properties.PkeHash
+import Kopis.Avx2.Properties.PkeHelpers
 import Kopis.Avx2.Properties.PkeSerialize
 import Kopis.Avx2.Properties.ProdBridge
 import Kopis.Avx2.Properties.ProdBridgeNT

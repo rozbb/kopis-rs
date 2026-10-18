@@ -112,76 +112,94 @@ impl<const L: usize> KemSecretKey<L> {
 
 /// Encapsulates a shared secret to the given public key using the given `randomness`.
 /// Returns the shared secret. `out_buf` MUST have length `ciphertext_len::<L, T>()`.
+// From the spec:
+// fn KemEncap(
+//   randomness: [u8; 32],
+//   pk: [u8; PK_SIZE]
+// ) -> ([u8; 32], [u8; CT_SIZE]):
+//   # Derive the output key and encryption randomness
+//   let pkh = TurboSHAKE256(pk, 32, DOMSEP_PKHASH)
+//   let b = TurboSHAKE256(randomness || pkh, 64, DOMSEP_FO)
+//   let (k, r) = (b[..32], b[32..])
+//
+//   # Encrypt to pk. `randomness` is itself the message
+//   let ct = PkeEncrypt(r, pk, randomness)
+//
+//   return (k, ct)
 pub(crate) fn encap_deterministic<const L: usize, const MU: usize, const T: usize>(
     randomness: &[u8; 32],
     kem_pk: &KemPublicKey<L>,
     out_buf: &mut [u8],
 ) -> SharedSecret {
-    let KemPublicKey {
-        pke_pk,
-        hash_pke_pk,
-    } = kem_pk;
+    let pk = &kem_pk.pke_pk;
+    let pkh = &kem_pk.hash_pke_pk;
 
-    // k || r = TurboSHAKE256(randomness || pkh, 64, DOMSEP_FO)
     let mut k = Zeroizing::new([0u8; 32]);
     let mut r = Zeroizing::new([0u8; 32]);
 
     let mut xof = {
         let mut hasher = CTurboShake256::<DOMSEP_FO>::default();
         hasher.update(randomness);
-        hasher.update(hash_pke_pk);
+        hasher.update(pkh);
         hasher.finalize_xof()
     };
     xof.read(&mut *k);
     xof.read(&mut *r);
 
-    // c = PkeEncrypt(r, pk, randomness)
-    pke::encrypt_deterministic::<L, MU, T>(pke_pk, randomness, &r, out_buf);
+    pke::encrypt_deterministic::<L, MU, T>(&r, pk, randomness, out_buf);
 
     SharedSecret(*k)
 }
 
 /// Decapsulates a shared secret from the given ciphertext and secret key.
 /// Returns the shared secret or a pseudorandom value if the ciphertext is invalid.
-/// `ciphertext` MUST have length `ciphertext_len::<L, T>()`.
+/// `ct` MUST have length `ciphertext_len::<L, T>()`.
+// From the spec:
+// fn KemDecap(sk: [u8; 32], ct: [u8; CT_SIZE]) -> [u8; 32]:
+//   let (_, z, pk, pkh) = ExpandSecretKey(sk)
+//
+//   let randomness = PkeDecrypt(sk, ct)
+//   let b = TurboSHAKE256(randomness || pkh, 64, DOMSEP_FO)
+//   let (k, rprime) = (b[..32], b[32..])
+//   let cprime = PkeEncrypt(rprime, pk, randomness)
+//
+//   if ct == cprime:
+//     return k
+//   else:
+//     return TurboSHAKE256(z || ct, 32, DOMSEP_NOREJECT)
 pub fn decap<const L: usize, const MU: usize, const T: usize>(
     sk: &KemSecretKey<L>,
-    ciphertext: &[u8],
+    ct: &[u8],
 ) -> SharedSecret {
-    assert_eq!(ciphertext.len(), ciphertext_len::<L, T>());
+    assert_eq!(ct.len(), ciphertext_len::<L, T>());
 
-    // randomness = PkeDecrypt(sk, c)
-    let randomness = Zeroizing::new(pke::decrypt::<L, T>(&sk.pke_sk, ciphertext));
+    let z = &sk.z;
+    let pk = &sk.kem_pk.pke_pk;
+    let pkh = &sk.kem_pk.hash_pke_pk;
 
-    // k || rprime = TurboSHAKE256(randomness || pkh, 64, DOMSEP_FO)
+    let randomness = Zeroizing::new(pke::decrypt::<L, T>(&sk.pke_sk, ct));
+
     let mut k = Zeroizing::new([0u8; 32]);
     let mut rprime = Zeroizing::new([0u8; 32]);
 
     let mut xof = {
         let mut hasher = CTurboShake256::<DOMSEP_FO>::default();
         hasher.update(&*randomness);
-        hasher.update(&sk.kem_pk.hash_pke_pk);
+        hasher.update(pkh);
         hasher.finalize_xof()
     };
     xof.read(&mut *k);
     xof.read(&mut *rprime);
 
-    // cprime = PkeEncrypt(rprime, pk, randomness)
     let mut buf = Zeroizing::new([0u8; max_ciphertext_len()]);
-    let reconstructed_ct = &mut buf[..ciphertext_len::<L, T>()];
-    pke::encrypt_deterministic::<L, MU, T>(
-        &sk.kem_pk.pke_pk,
-        &randomness,
-        &rprime,
-        reconstructed_ct,
-    );
+    let cprime = &mut buf[..ciphertext_len::<L, T>()];
+    pke::encrypt_deterministic::<L, MU, T>(&rprime, pk, &randomness, cprime);
 
-    // Compute rejection value: TurboSHAKE256(z || c, 32, DOMSEP_NOREJECT)
-    let reject_val = Zeroizing::new(turboshake256_hash::<DOMSEP_NOREJECT>(&sk.z, ciphertext));
+    let reject_val = Zeroizing::new(turboshake256_hash::<DOMSEP_NOREJECT>(z, ct));
 
-    // Constant-time select: return k if c == cprime, else return reject_val
-    let reconstruction_matched = reconstructed_ct.ct_eq(ciphertext);
-    let ss = <[u8; 32]>::conditional_select(&reject_val, &k, reconstruction_matched);
+    // Constant-time select: return k if ct == cprime, else return reject_val
+    let ct_matched = cprime.ct_eq(ct);
+    let ss = <[u8; 32]>::conditional_select(&reject_val, &k, ct_matched);
     SharedSecret(ss)
 }
 

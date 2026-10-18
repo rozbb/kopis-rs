@@ -41,6 +41,7 @@ import Kopis.Neon.Properties.PkeDecryptTop
 import Kopis.Neon.Properties.PkeEncryptTop
 import Kopis.Neon.Properties.PkeFromBytes
 import Kopis.Neon.Properties.PkeHash
+import Kopis.Neon.Properties.PkeHelpers
 import Kopis.Neon.Properties.PkeSerialize
 import Kopis.Neon.Properties.ProdBridge
 import Kopis.Neon.Properties.ProdBridgeNT

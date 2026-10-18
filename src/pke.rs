@@ -11,8 +11,6 @@ use turboshake::CTurboShake256;
 use turboshake::digest::{ExtendableOutput, Update, XofReader};
 use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
 
-const H1_VAL: u16 = 1 << (13 - 10 - 1);
-
 /// The serialized length of one public-vector ring element: an element of `R10`, packed
 /// at `10` bits per coefficient, i.e. 320 bytes.
 const PK_VEC_ELEM_BYTES: usize = 10 * RING_DEG / 8;
@@ -88,13 +86,14 @@ impl<const L: usize> PkePublicKey<L> {
     }
 
     /// Returns the public key hash
-    ///
+    // From the spec:
+    // let pkh = TurboSHAKE256(pk, 32, DOMSEP_PKHASH)
+    //
     // `needless_range_loop`: explicit index loop kept for aeneas-extraction friendliness, as in
     // `serialize` above. The parts cannot be passed to `turboshake256_hash` instead, because
     // there are `L + 1` of them and a `&[&[u8]]` is a nested borrow, which aeneas rejects.
     #[allow(clippy::needless_range_loop)]
     pub(crate) fn hash(&self) -> [u8; 32] {
-        // pkh = TurboSHAKE256(pk, 32, DOMSEP_PKHASH)
         let mut hasher = CTurboShake256::<DOMSEP_PKHASH>::default();
         for i in 0..L {
             hasher.update(&self.vec_bytes[i]);
@@ -129,12 +128,28 @@ pub const fn ciphertext_len<const L: usize, const T: usize>() -> usize {
 /// - `z` is 32 bytes used for rejection in decapsulation
 /// - `pk` is the public key
 /// - `pkh` is the hash of the public key
+// From the spec:
+// fn ExpandSecretKey(
+//   sk: [u8; 32]
+// ) -> (VecR13, [u8; 32], [u8; PK_SIZE], [u8; 32]):
+//   let randomness = TurboSHAKE256(sk || (ℓ as u8), 96, DOMSEP_KGEXPAND)
+//   let mat_seed = randomness[..32]
+//   let secret_seed = randomness[32..64]
+//   let z = randomness[64..]
+//
+//   let mat_A = GenMat(mat_seed)
+//   let vec_s = GenSecret(secret_seed)
+//   let vec_b = CompressToR10(transpose(mat_A) * vec_s)
+//   let pk = serialize_vec(10, vec_b) || mat_seed
+//   let pkh = TurboSHAKE256(pk, 32, DOMSEP_PKHASH)
+//
+//   return (vec_s, z, pk, pkh)
+//
 // `needless_range_loop`: explicit index loop kept for aeneas-extraction friendliness.
 #[allow(clippy::needless_range_loop)]
 pub(crate) fn expand_secret_key<const L: usize, const MU: usize>(
     sk: &[u8; 32],
 ) -> (PkeSecretKey<L>, [u8; 32], PkePublicKey<L>, [u8; 32]) {
-    // mat_seed || secret_seed || r = TurboSHAKE256(sk || ℓ, 96, DOMSEP_KGEXPAND)
     let mut mat_seed = [0u8; 32];
     let mut secret_seed = Zeroizing::new([0u8; 32]);
     let mut z = [0u8; 32];
@@ -153,60 +168,53 @@ pub(crate) fn expand_secret_key<const L: usize, const MU: usize>(
     let vec_s = Zeroizing::new(gen_secret_from_seed::<L, MU>(&secret_seed));
     let mat_a_ntt = NttMatrix::from_uniform_matrix(&mat_a);
     let vec_s_ntt = NttMatrix::from_secret_matrix(&vec_s);
+    let vec_b = compress_to_r10(mat_a_ntt.mul_transpose(&vec_s_ntt));
 
-    // vec_b = CompressToR10(transpose(mat_A) * vec_s)
-    let b = {
-        let mut prod = mat_a_ntt.mul_transpose(&vec_s_ntt);
-        prod.wrapping_add_to_all(H1_VAL);
-        prod.shift_right(13 - 10);
-        prod
-    };
+    // vec_b was shifted by 3, so each coeff is < 2^13, as required by from_uniform_matrix
+    let vec_b_ntt = NttMatrix::from_uniform_matrix(&vec_b);
 
-    // b was shifted by 3, so each coeff is < 2^13, as required by from_uniform_matrix
-    let vec_ntt = NttMatrix::from_uniform_matrix(&b);
-
-    // Pack b into its serialized bytes; we keep those, not the structured vector.
-    let mut vec_bytes = [[0u8; PK_VEC_ELEM_BYTES]; L];
+    // Pack vec_b into its serialized bytes; we keep those, not the structured vector.
+    let mut vec_b_bytes = [[0u8; PK_VEC_ELEM_BYTES]; L];
     for i in 0..L {
-        b.0[i][0].serialize::<10>(&mut vec_bytes[i]);
+        vec_b.0[i][0].serialize::<10>(&mut vec_b_bytes[i]);
     }
 
     let pk = PkePublicKey {
         matrix_seed: mat_seed,
         mat_a_ntt,
-        vec_bytes,
-        vec_ntt,
+        vec_bytes: vec_b_bytes,
+        vec_ntt: vec_b_ntt,
     };
     let pkh = pk.hash();
 
     (PkeSecretKey(vec_s_ntt), z, pk, pkh)
 }
 
-/// Decrypts a ciphertext using the given secret key. `ciphertext` MUST have length
+/// Decrypts a ciphertext using the given secret key. `ct` MUST have length
 /// `ciphertext_len::<L, T>()`.
-pub(crate) fn decrypt<const L: usize, const T: usize>(
-    sk: &PkeSecretKey<L>,
-    ciphertext: &[u8],
-) -> [u8; 32] {
-    assert_eq!(ciphertext.len(), ciphertext_len::<L, T>());
-    // b' is in R^l_P and c is in R_T
-    let (bprime_bytes, c_bytes) = ciphertext.split_at(L * 10 * RING_DEG / 8);
+// From the spec:
+// fn PkeDecrypt(sk: [u8; 32], ct: [u8; CT_SIZE]) -> [u8; 32]:
+//   let (vec_s, ...) = ExpandSecretKey(sk)
+//   let vec_bprime = deserialize_vec(10, ct[..256*ℓ*10/8])
+//   let cm = deserialize_elem(t, ct[256*ℓ*10/8..])
+//   let v = transpose(vec_bprime) * (vec_s as VecR10)
+//   let cm10 = (cm as R10) << (10 - t)
+//   let mprime = DecodeMsg(v - cm10)
+//   return serialize_elem(1, mprime)
+pub(crate) fn decrypt<const L: usize, const T: usize>(sk: &PkeSecretKey<L>, ct: &[u8]) -> [u8; 32] {
+    assert_eq!(ct.len(), ciphertext_len::<L, T>());
+    let (bprime_bytes, cm_bytes) = ct.split_at(L * 10 * RING_DEG / 8);
 
-    let bprime: Matrix<L, 1> = Matrix::deserialize_10(bprime_bytes);
-    let bprime_ntt = NttMatrix::from_uniform_matrix(&bprime);
+    let vec_s_ntt = &sk.0;
+    let vec_bprime: Matrix<L, 1> = Matrix::deserialize_10(bprime_bytes);
+    let mut cm = RingElem::deserialize::<T>(cm_bytes);
+    let vec_bprime_ntt = NttMatrix::from_uniform_matrix(&vec_bprime);
+    let v: Zeroizing<RingElem> = Zeroizing::new(vec_bprime_ntt.mul_transpose(vec_s_ntt).into());
 
-    let mut c = RingElem::deserialize::<T>(c_bytes);
-    c.shift_left(10 - T);
+    cm.shift_left(10 - T);
+    let cm10 = cm;
 
-    let v = Zeroizing::new(bprime_ntt.mul_transpose(&sk.0));
-    let v = Zeroizing::new(v.0[0][0]);
-
-    // Compute v - c + h₂
-    let mut mprime = Zeroizing::new(&*v - &c);
-    let h2_val = (1 << (10 - 2)) - (1 << (10 - T - 1)) + (1 << (13 - 10 - 1));
-    mprime.wrapping_add_to_all(h2_val);
-    mprime.shift_right(10 - 1);
-
+    let mprime = Zeroizing::new(decode_msg::<T>(&*v - &cm10));
     let mut m = [0u8; 32];
     mprime.serialize::<1>(&mut m);
     m
@@ -214,39 +222,83 @@ pub(crate) fn decrypt<const L: usize, const T: usize>(
 
 /// Encrypts a message with a given public key and randomness. `out_buf` MUST have length
 /// `ciphertext_len::<L, T>()`.
+// From the spec:
+// fn PkeEncrypt(
+//   randomness: [u8; 32],
+//   pk: [u8; PK_SIZE],
+//   msg: [u8; 32]
+// ) -> [u8; CT_SIZE]:
+//   let vec_b = deserialize_vec(10, pk[..256*ℓ*10/8])
+//   let mat_seed = pk[256*ℓ*10/8..]
+//   let m = deserialize_elem(1, msg)
+//
+//   let mat_A = GenMat(mat_seed)
+//   let vec_sprime = GenSecret(randomness)
+//   let vec_bprime = CompressToR10(mat_A * vec_sprime)
+//   let vprime = transpose(vec_b) * (vec_sprime as VecR10)
+//   let cm = CompressToRt(vprime - ((m as R10) << 9))
+//
+//   let ct = serialize_vec(10, vec_bprime) || serialize_elem(t, cm)
+//   return ct
 pub(crate) fn encrypt_deterministic<const L: usize, const MU: usize, const T: usize>(
+    randomness: &[u8; 32],
     pk: &PkePublicKey<L>,
     msg: &[u8; 32],
-    randomness: &[u8; 32],
     out_buf: &mut [u8],
 ) {
     assert_eq!(out_buf.len(), ciphertext_len::<L, T>());
 
+    // pk caches vec_b and mat_A, in NTT form
+    let vec_b_ntt = &pk.vec_ntt;
+    let mat_a_ntt = &pk.mat_a_ntt;
+    let mut m = Zeroizing::new(RingElem(deserialize_generic::<RING_DEG, 1>(msg)));
+
     let vec_sprime = Zeroizing::new(gen_secret_from_seed::<L, MU>(randomness));
-    let sprime_ntt = Zeroizing::new(NttMatrix::from_secret_matrix(&vec_sprime));
+    let vec_sprime_ntt = Zeroizing::new(NttMatrix::from_secret_matrix(&vec_sprime));
+    let vec_bprime = compress_to_r10(mat_a_ntt.mul(&vec_sprime_ntt));
+    let vprime: RingElem = vec_b_ntt.mul_transpose(&vec_sprime_ntt).into();
 
-    let bprime = {
-        let mut prod = pk.mat_a_ntt.mul(&sprime_ntt);
-        prod.wrapping_add_to_all(H1_VAL);
-        prod.shift_right(13 - 10);
-        prod
-    };
+    m.shift_left(9);
+    let cm = compress_to_rt::<T>(&vprime - &*m);
 
-    let vprime: Matrix<1, 1> = pk.vec_ntt.mul_transpose(&sprime_ntt);
-    let vprime = vprime.0[0][0];
+    let (bprime_buf, cm_buf) = out_buf.split_at_mut(L * 10 * RING_DEG / 8);
+    vec_bprime.serialize::<10>(bprime_buf);
+    cm.serialize::<T>(cm_buf);
+}
 
-    let mut msg_polyn = Zeroizing::new(RingElem(deserialize_generic::<RING_DEG, 1>(msg)));
-    msg_polyn.shift_left(10 - 1);
+// From the spec:
+// fn CompressToR10(v: VecR13) -> VecR10:
+//   let h1 = make_r13([4u13; 256])
+//   let h = make_vec13([h1; ℓ])
+//   let s = (v + h) >> 3
+//   return (s as VecR10)
+fn compress_to_r10<const L: usize>(mut v: Matrix<L, 1>) -> Matrix<L, 1> {
+    v.wrapping_add_to_all(4);
+    v.shift_right(3);
+    v
+}
 
-    // Compute v' - mp + h₁
-    let mut c = &vprime - &*msg_polyn;
-    c.wrapping_add_to_all(H1_VAL);
-    c.shift_right(10 - T);
+// From the spec:
+// fn CompressToRt(r: R10) -> Rt:
+//   let h1 = make_r10([4u10; 256])
+//   let s = (r + h1) >> (10 - t)
+//   return (s as Rt)
+fn compress_to_rt<const T: usize>(mut r: RingElem) -> RingElem {
+    r.wrapping_add_to_all(4);
+    r.shift_right(10 - T);
+    r
+}
 
-    // b' is in R^l_P and c is in R_T
-    let (bprime_buf, c_buf) = out_buf.split_at_mut(L * 10 * RING_DEG / 8);
-    bprime.serialize::<10>(bprime_buf);
-    c.serialize::<T>(c_buf);
+// From the spec:
+// fn DecodeMsg(r: R10) -> R1:
+//   let h2 = make_r10([2^8 - 2^(10-t-1) + 4; 256])
+//   let s = (r + h2) >> 9
+//   return (s as R1)
+fn decode_msg<const T: usize>(mut r: RingElem) -> RingElem {
+    let h2 = (1 << 8) - (1 << (10 - T - 1)) + 4;
+    r.wrapping_add_to_all(h2);
+    r.shift_right(9);
+    r
 }
 
 #[cfg(test)]
@@ -281,7 +333,7 @@ mod test {
             rng.fill_bytes(&mut enc_seed);
             rng.fill_bytes(&mut msg);
             let ct_buf = &mut backing_buf[..T * RING_DEG / 8 + L * 10 * RING_DEG / 8];
-            encrypt_deterministic::<L, MU, T>(&pk, &msg, &enc_seed, ct_buf);
+            encrypt_deterministic::<L, MU, T>(&enc_seed, &pk, &msg, ct_buf);
 
             // Decrypt and check equality
             let recovered_msg = decrypt::<L, T>(&sk, ct_buf);

@@ -9,6 +9,7 @@ import Kopis.Properties.SerializeTop
 import Kopis.Properties.RingArith
 import Kopis.Properties.GenSecretTop
 import Kopis.Properties.ExpandSecretKey
+import Kopis.Properties.PkeHelpers
 open Aeneas Aeneas.Std Result RustKopisSerial
 open Spec (𝔹)
 open scoped Spec.Notations
@@ -44,7 +45,7 @@ theorem encrypt_deterministic_spec {L : Usize} (MU T : Usize)
     (hpkmat : toMatrix13 Amat
       = hℓ ▸ Spec.Kopis.Explicit.GenMat (Spec.Kopis.Explicit.ℓ p) (Spec.slice pk_bytes (32 * 10 * Spec.Kopis.Explicit.ℓ p) 32 (by simp [Spec.Kopis.Explicit.pkSize])))
     (hpkmatbnd : UniformBounded Amat) :
-    pke.encrypt_deterministic MU T pk msg coins out_buf
+    pke.encrypt_deterministic MU T coins pk msg out_buf
       ⦃ (r : Slice U8) => ∃ h : r.length = Spec.Kopis.Explicit.ctSize p,
           sliceToBytes r (Spec.Kopis.Explicit.ctSize p) h
             = Spec.Kopis.Explicit.PkeEncrypt p (arrayToBytes coins) pk_bytes
@@ -71,6 +72,11 @@ theorem encrypt_deterministic_spec {L : Usize} (MU T : Usize)
       show out_buf.length = _
       omega
     simp only [massert, if_pos hlv], bind_tc_ok]
+  -- message decode
+  rw [show (lift msg.to_slice : Result (Slice U8)) = ok msg.to_slice from rfl, bind_tc_ok]
+  have hmsgslen : msg.to_slice.length = 32 := by simp [Array.to_slice, Slice.length]
+  let* ⟨a1, ha1⟩ ← deserialize_msg_spec msg.to_slice hmsgslen
+  let* ⟨ msg_z, hmsg_z ⟩ ← zeroizing_new_spec
   let* ⟨vec_sprime, hvecs, hspbnd⟩ ← spec_and (gen_secret_from_seed_spec L MU coins hMU)
     (gen_secret_secretBounded coins hMU)
   have hsb : ((MU.val / 2 : ℕ) : ℤ) ≤ 3840 := by
@@ -96,14 +102,7 @@ theorem encrypt_deterministic_spec {L : Usize} (MU T : Usize)
         toRingElem ((Amat.val[i]!).val[jj]!)
           * toRingElem ((vec_sprime.val[jj]!).val[k]!) := by
     intro i hi k hk; exact hprod0 i hi k hk
-  -- `H1_VAL = 1 << (13 - 10 - 1)` is a closed term (the shift amount is now `i32` arithmetic
-  -- on literals), so evaluate it rather than stepping it.
-  have hH1 : pke.H1_VAL = ok 4#u16 := by unfold pke.H1_VAL; rfl
-  simp only [hH1, bind_tc_ok]
-  let* ⟨prod1, hprod1⟩ ← matrix_wrapping_add_to_all_spec prod 4#u16
-  let* ⟨e2, he2, _⟩ ← Std.Usize.sub_spec (x := 13#usize) (y := 10#usize) (by scalar_tac)
-  have he2v : e2.val = 3 := by scalar_tac
-  let* ⟨prod2, hprod2⟩ ← matrix_shift_right_spec prod1 e2 (by scalar_tac)
+  let* ⟨prod1, prod2, hprod1, hprod2, _⟩ ← compress_to_r10_spec prod
   -- vprime = <pk.vec, vec_sprime>  (through the NTT bridge)
   have hmulT := ntt_mul_transpose_spec V vec_sprime ((MU.val / 2 : ℕ) : ℤ) hfitex hpkvecbnd hspbnd hL4 hsb
   rw [← hpkvecfwd, ← hspntt] at hmulT
@@ -113,29 +112,17 @@ theorem encrypt_deterministic_spec {L : Usize} (MU T : Usize)
         toRingElem ((V.val[ii]!).val[j]!)
           * toRingElem ((vec_sprime.val[ii]!).val[k]!) := by
     intro j hj k hk; exact hvprime0 j hj k hk
-  let* ⟨arow, harow⟩ ← Array.index_usize_spec vprime 0#usize (by have := vprime.property; scalar_tac)
-  let* ⟨vprime1, hvprime1⟩ ← Array.index_usize_spec arow 0#usize (by have := arow.property; scalar_tac)
-  -- message decode
-  rw [show (lift msg.to_slice : Result (Slice U8)) = ok msg.to_slice from rfl, bind_tc_ok]
-  have hmsgslen : msg.to_slice.length = 32 := by simp [Array.to_slice, Slice.length]
-  let* ⟨a1, ha1⟩ ← deserialize_msg_spec msg.to_slice hmsgslen
-  let* ⟨ msg_z, hmsg_z ⟩ ← zeroizing_new_spec
+  let* ⟨vprime1, hvp1_pos⟩ ← ringElem_from_matrix11_spec vprime
+  -- msg_polyn = a1 << 9
   let* ⟨ re, back, hre, hback ⟩ ← zeroizing_deref_mut_spec
   rw [hmsg_z] at hre; subst re
-  -- msg_polyn = a1 << 9
-  let* ⟨e3, he3, _⟩ ← Std.Usize.sub_spec (x := 10#usize) (y := 1#usize) (by scalar_tac)
-  have he3v : e3.val = 9 := by scalar_tac
-  let* ⟨msg_polyn, hmp⟩ ← shift_left_spec a1 e3 (by scalar_tac)
+  let* ⟨msg_polyn, hmp⟩ ← shift_left_spec a1 9#usize (by scalar_tac)
   -- c = vprime1 - msg_polyn
   let* ⟨ re2, hre2 ⟩ ← zeroizing_deref_spec
   rw [hback] at hre2; subst re2
   let* ⟨c, hc⟩ ← sub_spec vprime1 msg_polyn
-  -- c1 = c + 4
-  let* ⟨c1, hc1⟩ ← wrapping_add_to_all_spec c 4#u16
-  -- c2 = c1 >> (10 - T)
-  let* ⟨e4, he4, _⟩ ← Std.Usize.sub_spec (x := 10#usize) (y := T) (by scalar_tac)
-  have he4v : e4.val = 10 - T.val := by scalar_tac
-  let* ⟨c2, hc2⟩ ← shift_right_spec c1 e4 (by scalar_tac)
+  -- c2 = CompressToRt c
+  let* ⟨c2, hccorr⟩ ← compress_to_rt_spec T c hT.2
   -- split point = L*320
   let* ⟨m0, hm0⟩ ← Std.Usize.mul_spec (x := L) (y := 10#usize) (by scalar_tac)
   let* ⟨m1, hm1⟩ ← Std.Usize.mul_spec (x := m0) (y := 256#usize) (by rw [hm0]; scalar_tac)
@@ -149,10 +136,6 @@ theorem encrypt_deterministic_spec {L : Usize} (MU T : Usize)
   let* ⟨c_buf1, hcb1len, hcb1eq⟩ ← ring_serialize_spec c2 split_back T T.val rfl
     ⟨hT.1, by omega⟩ (by rw [← Slice.length, hsb_len, hlenout, hct, hm2v]; omega)
   -- vprime1 = Σᵢ pk.vec[i]·vec_sprime[i]  (physical 2¹⁶)
-  have hvp1_pos : vprime1 = (vprime.val[0]!).val[0]! := by
-    rw [hvprime1, harow,
-      getElem!_pos vprime.val 0 (by have := vprime.property; simp only [Slice.length] at *; scalar_tac),
-      getElem!_pos _ 0 (by have := (vprime.val[0]!).property; simp only [Slice.length] at *; scalar_tac)]
   have hip : toRingElem vprime1 = ∑ ii ∈ Finset.range L.val,
       toRingElem ((V.val[ii]!).val[0]!) * toRingElem ((vec_sprime.val[ii]!).val[0]!) := by
     rw [hvp1_pos]; exact hvprime 0 (by norm_num) 0 (by norm_num)
@@ -163,18 +146,13 @@ theorem encrypt_deterministic_spec {L : Usize} (MU T : Usize)
           (((toPolyN 1 a1).coerce (2 ^ 10)).shiftLeft 9) := by
     rw [hc, coerce_sub10, innerProduct_coerce_bridge V vec_sprime vprime1 hip]
     congr 1
-    rw [hmp, he3v, msg_shift_bridge]
-  -- toPolyN T c2 = CompressToRt T (that value)
-  have hccorr : toPolyN T.val c2 = Spec.Kopis.Explicit.CompressToRt T.val ((toRingElem c).coerce (2 ^ 10)) := by
-    apply compressRt_ring_bridge c c1 c2 T.val hT.2
-    · rw [hc1]; congr 1
-    · rw [hc2, he4v]
+    rw [hmp, msg_shift_bridge]
   -- b' correspondence: toVecN 10 prod2 = CompressToR10 (over L.val)
   have hbcorr : toVecN 10 prod2 = Spec.Kopis.Explicit.CompressToR10 L.val
       (((toMatrix13 Amat) * (toVector13 vec_sprime))) := by
     apply Vector.ext
     intro idx hidx
-    have hs := hprod2 idx hidx 0 (by norm_num); rw [he2v] at hs
+    have hs := hprod2 idx hidx 0 (by norm_num)
     simp only [toVecN, Vector.getElem_ofFn]
     exact prod2_compressR10_bridge_nt Amat vec_sprime prod prod1 prod2 idx hidx
       (fun i₀ hi₀ => hprod i₀ hi₀ 0 (by norm_num)) (hprod1 idx hidx 0 (by norm_num)) hs

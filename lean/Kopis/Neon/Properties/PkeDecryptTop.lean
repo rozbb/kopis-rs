@@ -12,6 +12,7 @@ import Kopis.Neon.Properties.SerializeTop
 import Kopis.Neon.Properties.ExpandSecretKey
 import Kopis.Neon.Properties.DeserializeVec
 import Kopis.Neon.Properties.DeserializeCm
+import Kopis.Neon.Properties.PkeHelpers
 open Aeneas Aeneas.Std Result RustKopisNeon
 open Spec (𝔹)
 open scoped Spec.Notations
@@ -103,15 +104,10 @@ theorem decrypt_spec {L : Usize} (T : Usize) (sk : pke.PkeSecretKey L)
   have hlen_bb : bprime_bytes.length = L.val * (32 * 10) := by rw [hbb_len, hm2v]
   let* ⟨bprime, hbprime, hbpbnd⟩ ← spec_and (matrix_deserialize_10_spec bprime_bytes hlen_bb hfit)
     (deserialize_10_uniformBounded bprime_bytes hlen_bb hfit)
-  let* ⟨bprime_ntt, hbpntt⟩ ← from_uniform_matrix_spec bprime
   have hlen_cb : c_bytes.length = 32 * T.val := by rw [hcb_len, hlenct, hct, hm2v]; omega
   let* ⟨cm, hcm⟩ ← ringElem_deserialize_gen_spec' c_bytes T T.val rfl
     ⟨by omega, by omega⟩ (by omega) (by omega) hlen_cb
-  -- i3 = 10 - T
-  let* ⟨i3, hi3, _⟩ ← Std.Usize.sub_spec (x := 10#usize) (y := T) (by scalar_tac)
-  have hi3v : i3.val = 10 - T.val := by scalar_tac
-  -- c1 = cm << (10 - T)
-  let* ⟨c1, hc1⟩ ← shift_left_spec cm i3 (by scalar_tac)
+  let* ⟨bprime_ntt, hbpntt⟩ ← from_uniform_matrix_spec bprime
   -- v = <bprime, sk>, v1 = v[0][0]  (through the NTT bridge)
   have hL4 : L.val ≤ 4 := by rw [← hℓ]; cases p <;> decide
   have hmulT := ntt_mul_transpose_spec bprime S sBound hfitex hbpbnd hskbnd hL4 hsb
@@ -121,61 +117,23 @@ theorem decrypt_spec {L : Usize} (T : Usize) (sk : pke.PkeSecretKey L)
       toRingElem ((v.val[j]!).val[k]!) = ∑ ii ∈ Finset.range L.val,
         toRingElem ((bprime.val[ii]!).val[j]!) * toRingElem ((S.val[ii]!).val[k]!) := by
     intro j hj k hk; exact hv0 j hj k hk
-  let* ⟨ v_z, hv_z ⟩ ← zeroizing_new_spec
-  let* ⟨ m1, hm1 ⟩ ← zeroizing_deref_spec
-  rw [hv_z] at hm1; subst m1
-  let* ⟨arow, harow⟩ ← Array.index_usize_spec v 0#usize (by have := v.property; scalar_tac)
-  let* ⟨v1, hv1⟩ ← Array.index_usize_spec arow 0#usize (by have := arow.property; scalar_tac)
-  -- mprime = v1 - c1
+  let* ⟨v1, hv1_pos⟩ ← ringElem_from_matrix11_spec v
   let* ⟨ v1_z, hv1_z ⟩ ← zeroizing_new_spec
+  -- i3 = 10 - T
+  let* ⟨i3, hi3, _⟩ ← Std.Usize.sub_spec (x := 10#usize) (y := T) (by scalar_tac)
+  have hi3v : i3.val = 10 - T.val := by scalar_tac
+  -- c1 = cm << (10 - T)
+  let* ⟨c1, hc1⟩ ← shift_left_spec cm i3 (by scalar_tac)
+  -- mprime = v1 - c1
   let* ⟨ re1, hre1 ⟩ ← zeroizing_deref_spec
   rw [hv1_z] at hre1; subst re1
   let* ⟨mprime, hmprime⟩ ← sub_spec v1 c1
+  -- mprime2 = DecodeMsg mprime
+  let* ⟨mprime2, hdecode⟩ ← decode_msg_spec T mprime hT
   let* ⟨ mprime_z, hmprime_z ⟩ ← zeroizing_new_spec
-  -- h2_val = 2⁸ - 2⁹⁻ᵀ + 4.  The two constant shifts are closed `i32` arithmetic now, so
-  -- evaluate them; only the `10 - T - 1` shift still depends on the parameter.
-  have e1 : (10#i32 - 2#i32 : Result I32) = ok 8#i32 := rfl
-  have e2 : ((1#u16 : U16) <<< (8#i32 : I32) : Result U16) = ok 256#u16 := rfl
-  simp only [e1, e2, bind_tc_ok]
-  have h256 : (256#u16 : U16).val = 2 ^ 8 := by scalar_tac
-  let* ⟨j6, hj6, _⟩ ← Std.Usize.sub_spec (x := i3) (y := 1#usize) (by scalar_tac)
-  have hj6v : j6.val = 9 - T.val := by rw [hj6, hi3v]; omega
-  let* ⟨j7, hj7, _⟩ ← Std.U16.ShiftLeft_spec 1#u16 j6 (by scalar_tac)
-  have hj7v : j7.val = 2 ^ (9 - T.val) := by
-    rw [hj7, hj6v]; simp only [Nat.shiftLeft_eq, one_mul]
-    rw [Nat.mod_eq_of_lt]
-    calc 2 ^ (9 - T.val) ≤ 2 ^ 6 := Nat.pow_le_pow_right (by norm_num) (by omega)
-      _ < U16.size := by simp only [U16.size, U16.numBits]; norm_num
-  let* ⟨j8, hj8, _⟩ ← Std.U16.sub_spec (x := 256#u16) (y := j7) (by
-    rw [hj7v, h256]
-    calc 2 ^ (9 - T.val) ≤ 2 ^ 6 := Nat.pow_le_pow_right (by norm_num) (by omega)
-      _ ≤ 2 ^ 8 := by norm_num)
-  have hj8v : j8.val = 2 ^ 8 - 2 ^ (9 - T.val) := by rw [hj8, hj7v]; norm_num
-  have e3 : (13#i32 - 10#i32 : Result I32) = ok 3#i32 := rfl
-  have e4 : (3#i32 - 1#i32 : Result I32) = ok 2#i32 := rfl
-  have e5 : ((1#u16 : U16) <<< (2#i32 : I32) : Result U16) = ok 4#u16 := rfl
-  simp only [e3, e4, e5, bind_tc_ok]
-  have h4v : (4#u16 : U16).val = 4 := by scalar_tac
-  let* ⟨h2, hh2⟩ ← Std.U16.add_spec (x := j8) (y := 4#u16) (by
-    rw [hj8v, h4v]
-    have hb : 2 ^ (9 - T.val) ≤ 2 ^ 8 := Nat.pow_le_pow_right (by norm_num) (by omega)
-    have e8 : (2 : ℕ) ^ 8 = 256 := by norm_num
-    have em : U16.max = 65535 := by simp only [U16.max, U16.numBits]; norm_num
-    omega)
-  have hh2v : h2.val = 2 ^ 8 - 2 ^ (9 - T.val) + 4 := by rw [hh2, hj8v]
-  -- mprime1 = mprime + h2_val
-  let* ⟨ re3, back, hre3, hback ⟩ ← zeroizing_deref_mut_spec
-  rw [hmprime_z] at hre3; subst re3
-  let* ⟨mprime1, hmprime1⟩ ← wrapping_add_to_all_spec mprime h2
-  let* ⟨ re5, back1, hre5, hback1 ⟩ ← zeroizing_deref_mut_spec
-  rw [hback] at hre5; subst re5
-  -- mprime2 = mprime1 >> 9
-  let* ⟨i12, hi12, _⟩ ← Std.Usize.sub_spec (x := 10#usize) (y := 1#usize) (by scalar_tac)
-  have hi12v : i12.val = 9 := by scalar_tac
-  let* ⟨mprime2, hmprime2⟩ ← shift_right_spec mprime1 i12 (by scalar_tac)
   -- serialize mprime2 (1 bit) into a fresh 32-byte array
   let* ⟨ re7, hre7 ⟩ ← zeroizing_deref_spec
-  rw [hback1] at hre7; subst re7
+  rw [hmprime_z] at hre7; subst re7
   let* ⟨s, to_slice_mut_back, hs_val, hto_back⟩ ← Array.to_slice_mut_spec
   have hslen : s.val.length = 32 * 1 := by
     rw [hs_val]; show (Array.repeat 32#usize 0#u8).val.length = 32 * 1
@@ -183,10 +141,6 @@ theorem decrypt_spec {L : Usize} (T : Usize) (sk : pke.PkeSecretKey L)
   let* ⟨s1, hs1len, hs1eq⟩ ← ring_serialize_spec mprime2 s 1#usize 1 rfl ⟨by norm_num, by norm_num⟩ hslen
   -- === algebraic correspondence ===
   -- v1 = v[0][0]
-  have hv1_pos : v1 = (v.val[0]!).val[0]! := by
-    rw [hv1, harow,
-      getElem!_pos v.val 0 (by have := v.property; simp only [Slice.length] at *; scalar_tac),
-      getElem!_pos _ 0 (by have := (v.val[0]!).property; simp only [Slice.length] at *; scalar_tac)]
   have hip : toRingElem v1 = ∑ ii ∈ Finset.range L.val,
       toRingElem ((bprime.val[ii]!).val[0]!) * toRingElem ((S.val[ii]!).val[0]!) := by
     rw [hv1_pos]; exact hv 0 (by norm_num) 0 (by norm_num)
@@ -199,11 +153,6 @@ theorem decrypt_spec {L : Usize} (T : Usize) (sk : pke.PkeSecretKey L)
           ((Spec.Kopis.PolyVector.transpose (toVecN 10 bprime) * ((toVector13 S).coerce (2 ^ 10))))
           (((toPolyN T.val cm).coerce (2 ^ 10)).shiftLeft (10 - T.val)) := by
     rw [hmprime, coerce_sub10, hvcoerce, hc1coerce]
-  have hdecode : toPolyN 1 mprime2
-      = Spec.Kopis.Explicit.DecodeMsg T.val ((toRingElem mprime).coerce (2 ^ 10)) := by
-    apply decodeMsg_ring_bridge mprime mprime1 mprime2 T.val ⟨by omega, by omega⟩
-    · rw [hmprime1]; congr 2; rw [hh2v]
-    · rw [hmprime2, hi12v]
   -- spec-side slice/cast bridging
   have hk_eq : m2.val = 32 * 10 * Spec.Kopis.Explicit.ℓ p := by rw [hm2v, hℓ]; ring
   have hbb_val' : bprime_bytes.val = ciphertext.val.take (32 * 10 * Spec.Kopis.Explicit.ℓ p) := by

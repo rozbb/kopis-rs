@@ -2,6 +2,7 @@ import Kopis.Properties.PkeHash
 import Kopis.Properties.CompressTop
 import Kopis.Properties.MatrixArith
 import Kopis.Properties.NttBridge
+import Kopis.Properties.PkeHelpers
 open Aeneas Aeneas.Std Result RustKopisSerial
 open Spec (𝔹)
 open scoped Spec.Notations
@@ -332,15 +333,7 @@ theorem expand_secret_key_spec (L MU : Usize) (sk : Array U8 32#usize)
       toRingElem ((prod.val[j]!).val[k]!) = ∑ ii ∈ Finset.range L.val,
         toRingElem ((mat_a.val[ii]!).val[j]!) * toRingElem ((vec_s.val[ii]!).val[k]!) := by
     intro j hj k hk; exact hprod0 j hj k hk
-  -- `H1_VAL = 1 << (13 - 10 - 1)` is a closed term (the shift amount is now `i32` arithmetic
-  -- on literals), so evaluate it rather than stepping it.
-  have hH1 : pke.H1_VAL = ok 4#u16 := by unfold pke.H1_VAL; rfl
-  simp only [hH1, bind_tc_ok]
-  let* ⟨prod1, hprod1⟩ ← matrix_wrapping_add_to_all_spec prod 4#u16
-  let* ⟨j2, hj2, _⟩ ← Std.Usize.sub_spec (x := 13#usize) (y := 10#usize) (by scalar_tac)
-  have hj2v : j2.val = 3 := by scalar_tac
-  let* ⟨prod2, hprod2, hprod2bnd⟩ ← spec_and (matrix_shift_right_spec prod1 j2 (by scalar_tac))
-    (shift_right_uniformBounded prod1 j2 hj2v)
+  let* ⟨prod1, prod2, hprod1, hprod2, hprod2bnd⟩ ← compress_to_r10_spec prod
   -- from_uniform of the rounded vector, then serialize each row into `vec_bytes`
   let* ⟨vec_ntt, hvecntt⟩ ← from_uniform_matrix_spec prod2
   let* ⟨vec_bytes1, hvb⟩ ← expand_secret_key_loop_spec { start := 0#usize, «end» := L } prod2
@@ -368,7 +361,6 @@ theorem expand_secret_key_spec (L MU : Usize) (sk : Array U8 32#usize)
     apply Vector.ext
     intro idx hidx
     have hs := hprod2 idx hidx 0 (by omega)
-    rw [hj2v] at hs
     simp only [toVecN, Vector.getElem_ofFn]
     exact prod2_compressR10_bridge mat_a vec_s prod prod1 prod2 idx hidx
       (fun i₀ hi₀ => hprod i₀ hi₀ 0 (by omega)) (hprod1 idx hidx 0 (by omega)) hs

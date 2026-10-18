@@ -2261,8 +2261,28 @@ def arithmetic.plain_arith.Matrix.Insts.CoreDefaultDefault (X : Std.Usize) (Y :
   default := arithmetic.plain_arith.Matrix.Insts.CoreDefaultDefault.default X Y
 }
 
+/-- [kopis::arithmetic::plain_arith::{impl core::convert::From<kopis::arithmetic::plain_arith::Matrix<1usize, 1usize>> for kopis::arithmetic::plain_arith::RingElem}::from]:
+    Source: 'src/arithmetic/plain_arith.rs', lines 168:4-170:5
+    Visibility: public -/
+def arithmetic.plain_arith.RingElem.Insts.CoreConvertFromMatrix11.from
+  (m : arithmetic.plain_arith.Matrix 1#usize 1#usize) :
+  Result arithmetic.plain_arith.RingElem
+  := do
+  let a ← Array.index_usize m 0#usize
+  Array.index_usize a 0#usize
+
+/-- Trait implementation: [kopis::arithmetic::plain_arith::{impl core::convert::From<kopis::arithmetic::plain_arith::Matrix<1usize, 1usize>> for kopis::arithmetic::plain_arith::RingElem}]
+    Source: 'src/arithmetic/plain_arith.rs', lines 167:0-171:1 -/
+@[reducible]
+def arithmetic.plain_arith.RingElem.Insts.CoreConvertFromMatrix11 :
+  core.convert.From arithmetic.plain_arith.RingElem
+  (arithmetic.plain_arith.Matrix 1#usize 1#usize) := {
+  «from» :=
+    arithmetic.plain_arith.RingElem.Insts.CoreConvertFromMatrix11.from
+}
+
 /-- [kopis::arithmetic::plain_arith::{kopis::arithmetic::plain_arith::Matrix<X, Y>}::shift_right]: loop 1:
-    Source: 'src/arithmetic/plain_arith.rs', lines 170:12-172:13 -/
+    Source: 'src/arithmetic/plain_arith.rs', lines 177:12-179:13 -/
 @[rust_loop]
 def arithmetic.plain_arith.Matrix.shift_right_loop0_loop0
   (iter : core.slice.iter.IterMut arithmetic.plain_arith.RingElem)
@@ -2285,7 +2305,7 @@ def arithmetic.plain_arith.Matrix.shift_right_loop0_loop0
 partial_fixpoint
 
 /-- [kopis::arithmetic::plain_arith::{kopis::arithmetic::plain_arith::Matrix<X, Y>}::shift_right]: loop 0:
-    Source: 'src/arithmetic/plain_arith.rs', lines 169:8-173:9 -/
+    Source: 'src/arithmetic/plain_arith.rs', lines 176:8-180:9 -/
 @[rust_loop]
 def arithmetic.plain_arith.Matrix.shift_right_loop0
   {Y : Std.Usize}
@@ -2315,7 +2335,7 @@ def arithmetic.plain_arith.Matrix.shift_right_loop0
 partial_fixpoint
 
 /-- [kopis::arithmetic::plain_arith::{kopis::arithmetic::plain_arith::Matrix<X, Y>}::shift_right]:
-    Source: 'src/arithmetic/plain_arith.rs', lines 168:4-174:5 -/
+    Source: 'src/arithmetic/plain_arith.rs', lines 175:4-181:5 -/
 def arithmetic.plain_arith.Matrix.shift_right
   {X : Std.Usize} {Y : Std.Usize} (self : arithmetic.plain_arith.Matrix X Y)
   (shift : Std.Usize) :
@@ -2330,7 +2350,7 @@ def arithmetic.plain_arith.Matrix.shift_right
   ok a
 
 /-- [kopis::arithmetic::plain_arith::{kopis::arithmetic::plain_arith::Matrix<X, Y>}::wrapping_add_to_all]: loop 1:
-    Source: 'src/arithmetic/plain_arith.rs', lines 179:12-181:13 -/
+    Source: 'src/arithmetic/plain_arith.rs', lines 186:12-188:13 -/
 @[rust_loop]
 def arithmetic.plain_arith.Matrix.wrapping_add_to_all_loop0_loop0
   (iter : core.slice.iter.IterMut arithmetic.plain_arith.RingElem)
@@ -2352,7 +2372,7 @@ def arithmetic.plain_arith.Matrix.wrapping_add_to_all_loop0_loop0
 partial_fixpoint
 
 /-- [kopis::arithmetic::plain_arith::{kopis::arithmetic::plain_arith::Matrix<X, Y>}::wrapping_add_to_all]: loop 0:
-    Source: 'src/arithmetic/plain_arith.rs', lines 178:8-182:9 -/
+    Source: 'src/arithmetic/plain_arith.rs', lines 185:8-189:9 -/
 @[rust_loop]
 def arithmetic.plain_arith.Matrix.wrapping_add_to_all_loop0
   {Y : Std.Usize}
@@ -2382,7 +2402,7 @@ def arithmetic.plain_arith.Matrix.wrapping_add_to_all_loop0
 partial_fixpoint
 
 /-- [kopis::arithmetic::plain_arith::{kopis::arithmetic::plain_arith::Matrix<X, Y>}::wrapping_add_to_all]:
-    Source: 'src/arithmetic/plain_arith.rs', lines 177:4-183:5 -/
+    Source: 'src/arithmetic/plain_arith.rs', lines 184:4-190:5 -/
 def arithmetic.plain_arith.Matrix.wrapping_add_to_all
   {X : Std.Usize} {Y : Std.Usize} (self : arithmetic.plain_arith.Matrix X Y)
   (val : Std.U16) :
@@ -2398,7 +2418,7 @@ def arithmetic.plain_arith.Matrix.wrapping_add_to_all
   ok a
 
 /-- [kopis::arithmetic::plain_arith::{kopis::arithmetic::plain_arith::Matrix<X, Y>}::serialize]: loop 1:
-    Source: 'src/arithmetic/plain_arith.rs', lines 202:12-206:13 -/
+    Source: 'src/arithmetic/plain_arith.rs', lines 209:12-213:13 -/
 @[rust_loop]
 def arithmetic.plain_arith.Matrix.serialize_loop0_loop0
   {X : Std.Usize} {Y : Std.Usize} (BITS_PER_ELEM : Std.Usize)
@@ -2431,7 +2451,7 @@ def arithmetic.plain_arith.Matrix.serialize_loop0_loop0
 partial_fixpoint
 
 /-- [kopis::arithmetic::plain_arith::{kopis::arithmetic::plain_arith::Matrix<X, Y>}::serialize]: loop 0:
-    Source: 'src/arithmetic/plain_arith.rs', lines 201:8-207:9 -/
+    Source: 'src/arithmetic/plain_arith.rs', lines 208:8-214:9 -/
 @[rust_loop]
 def arithmetic.plain_arith.Matrix.serialize_loop0
   {X : Std.Usize} {Y : Std.Usize} (BITS_PER_ELEM : Std.Usize)
@@ -2453,7 +2473,7 @@ def arithmetic.plain_arith.Matrix.serialize_loop0
 partial_fixpoint
 
 /-- [kopis::arithmetic::plain_arith::{kopis::arithmetic::plain_arith::Matrix<X, Y>}::serialize]:
-    Source: 'src/arithmetic/plain_arith.rs', lines 187:4-208:5 -/
+    Source: 'src/arithmetic/plain_arith.rs', lines 194:4-215:5 -/
 def arithmetic.plain_arith.Matrix.serialize
   {X : Std.Usize} {Y : Std.Usize} (BITS_PER_ELEM : Std.Usize)
   (self : arithmetic.plain_arith.Matrix X Y) (out_buf : Slice Std.U8) :
@@ -2474,7 +2494,7 @@ def arithmetic.plain_arith.Matrix.serialize
     { start := 0#usize, «end» := X } self out_buf chunk_len
 
 /-- [kopis::arithmetic::plain_arith::{kopis::arithmetic::plain_arith::Matrix<X, Y>}::deserialize_10]: loop 1:
-    Source: 'src/arithmetic/plain_arith.rs', lines 229:12-233:13 -/
+    Source: 'src/arithmetic/plain_arith.rs', lines 236:12-240:13 -/
 @[rust_loop]
 def arithmetic.plain_arith.Matrix.deserialize_10_loop0_loop0
   {X : Std.Usize} {Y : Std.Usize} (iter : core.ops.range.Range Std.Usize)
@@ -2504,7 +2524,7 @@ def arithmetic.plain_arith.Matrix.deserialize_10_loop0_loop0
 partial_fixpoint
 
 /-- [kopis::arithmetic::plain_arith::{kopis::arithmetic::plain_arith::Matrix<X, Y>}::deserialize_10]: loop 0:
-    Source: 'src/arithmetic/plain_arith.rs', lines 228:8-234:9 -/
+    Source: 'src/arithmetic/plain_arith.rs', lines 235:8-241:9 -/
 @[rust_loop]
 def arithmetic.plain_arith.Matrix.deserialize_10_loop0
   {X : Std.Usize} {Y : Std.Usize} (iter : core.ops.range.Range Std.Usize)
@@ -2525,7 +2545,7 @@ def arithmetic.plain_arith.Matrix.deserialize_10_loop0
 partial_fixpoint
 
 /-- [kopis::arithmetic::plain_arith::{kopis::arithmetic::plain_arith::Matrix<X, Y>}::deserialize_10]:
-    Source: 'src/arithmetic/plain_arith.rs', lines 211:4-237:5 -/
+    Source: 'src/arithmetic/plain_arith.rs', lines 218:4-244:5 -/
 def arithmetic.plain_arith.Matrix.deserialize_10
   (X : Std.Usize) (Y : Std.Usize) (bytes : Slice Std.U8) :
   Result (arithmetic.plain_arith.Matrix X Y)
@@ -2654,13 +2674,13 @@ def impls.kopis1024._ : Result Unit := do
   massert (i5 <= i6)
 
 /-- [kopis::pke::PkeSecretKey]
-    Source: 'src/pke.rs', lines 22:0-22:64 -/
+    Source: 'src/pke.rs', lines 20:0-20:64 -/
 @[reducible]
 def pke.PkeSecretKey (L : Std.Usize) :=
   arithmetic.ntt_arith.NttMatrix L 1#usize
 
 /-- [kopis::pke::PkePublicKey]
-    Source: 'src/pke.rs', lines 26:0-38:1
+    Source: 'src/pke.rs', lines 24:0-36:1
     Visibility: public -/
 structure pke.PkePublicKey (L : Std.Usize) where
   matrix_seed : Array Std.U8 32#usize
@@ -2685,7 +2705,7 @@ structure kem.KemSecretKey (L : Std.Usize) where
   kem_pk : kem.KemPublicKey L
 
 /-- [kopis::pke::ciphertext_len]:
-    Source: 'src/pke.rs', lines 120:0-123:1
+    Source: 'src/pke.rs', lines 119:0-122:1
     Visibility: public -/
 def pke.ciphertext_len (L : Std.Usize) (T : Std.Usize) : Result Std.Usize := do
   let i ← L * 10#usize
@@ -2717,7 +2737,7 @@ def impls.kopis1024.KOPIS1024_CIPHERTEXT_LEN : Result Std.Usize :=
   pke.ciphertext_len 4#usize 6#usize
 
 /-- [kopis::pke::{kopis::pke::PkePublicKey<L>}::SERIALIZED_LEN]
-    Source: 'src/pke.rs', lines 41:4-41:65
+    Source: 'src/pke.rs', lines 39:4-39:65
     Visibility: public -/
 @[global_simps, irreducible]
 def pke.PkePublicKey.SERIALIZED_LEN (L : Std.Usize) : Result Std.Usize := do
@@ -3093,8 +3113,17 @@ def sample.gen_secret_from_seed
   sample.gen_secret_from_seed_loop MU { start := 0#usize, «end» := L } seed
     secret buf
 
+/-- [kopis::pke::compress_to_r10]:
+    Source: 'src/pke.rs', lines 275:0-279:1 -/
+def pke.compress_to_r10
+  {L : Std.Usize} (v : arithmetic.plain_arith.Matrix L 1#usize) :
+  Result (arithmetic.plain_arith.Matrix L 1#usize)
+  := do
+  let v1 ← arithmetic.plain_arith.Matrix.wrapping_add_to_all v 4#u16
+  arithmetic.plain_arith.Matrix.shift_right v1 3#usize
+
 /-- [kopis::pke::{kopis::pke::PkePublicKey<L>}::hash]: loop 0:
-    Source: 'src/pke.rs', lines 99:8-101:9 -/
+    Source: 'src/pke.rs', lines 98:8-100:9 -/
 @[rust_loop]
 def pke.PkePublicKey.hash_loop
   {L : Std.Usize} (iter : core.ops.range.Range Std.Usize)
@@ -3113,7 +3142,7 @@ def pke.PkePublicKey.hash_loop
 partial_fixpoint
 
 /-- [kopis::pke::{kopis::pke::PkePublicKey<L>}::hash]:
-    Source: 'src/pke.rs', lines 96:4-108:5 -/
+    Source: 'src/pke.rs', lines 96:4-107:5 -/
 def pke.PkePublicKey.hash
   {L : Std.Usize} (self : pke.PkePublicKey L) :
   Result (Array Std.U8 32#usize)
@@ -3134,7 +3163,7 @@ def pke.PkePublicKey.hash
   ok (to_slice_mut_back s2)
 
 /-- [kopis::pke::{impl core::ops::drop::Drop for kopis::pke::PkeSecretKey<L>}::drop]:
-    Source: 'src/pke.rs', lines 21:18-21:31
+    Source: 'src/pke.rs', lines 19:18-19:31
     Visibility: public -/
 def pke.PkeSecretKey.Insts.CoreOpsDropDrop.drop
   {L : Std.Usize} (self : pke.PkeSecretKey L) :
@@ -3145,40 +3174,32 @@ def pke.PkeSecretKey.Insts.CoreOpsDropDrop.drop
       (arithmetic.ntt_arith.NttMatrix.Insts.ZeroizeZeroize L 1#usize) self
   ok __zeroize_field_0
 
-/-- [kopis::pke::H1_VAL]
-    Source: 'src/pke.rs', lines 14:0-14:39 -/
-@[global_simps, irreducible]
-def pke.H1_VAL : Result Std.U16 := do
-  let i ← 13#i32 - 10#i32
-  let i1 ← i - 1#i32
-  1#u16 <<< i1
-
 /-- [kopis::pke::expand_secret_key]: loop 0:
-    Source: 'src/pke.rs', lines 170:4-172:5 -/
+    Source: 'src/pke.rs', lines 178:4-180:5 -/
 @[rust_loop]
 def pke.expand_secret_key_loop
   {L : Std.Usize} (iter : core.ops.range.Range Std.Usize)
-  (b : arithmetic.plain_arith.Matrix L 1#usize)
-  (vec_bytes : Array (Array Std.U8 320#usize) L) :
+  (vec_b : arithmetic.plain_arith.Matrix L 1#usize)
+  (vec_b_bytes : Array (Array Std.U8 320#usize) L) :
   Result (Array (Array Std.U8 320#usize) L)
   := do
   let (o, iter1) ←
     core.iter.range.IteratorRange.next core.iter.range.StepUsize iter
   match o with
-  | none => ok vec_bytes
+  | none => ok vec_b_bytes
   | some i =>
-    let a ← Array.index_usize b i
+    let a ← Array.index_usize vec_b i
     let re ← Array.index_usize a 0#usize
-    let (a1, index_mut_back) ← Array.index_mut_usize vec_bytes i
+    let (a1, index_mut_back) ← Array.index_mut_usize vec_b_bytes i
     let (s, to_slice_mut_back) ← lift (Array.to_slice_mut a1)
     let s1 ← arithmetic.plain_arith.RingElem.serialize 10#usize re s
     let a2 := to_slice_mut_back s1
     let a3 := index_mut_back a2
-    pke.expand_secret_key_loop iter1 b a3
+    pke.expand_secret_key_loop iter1 vec_b a3
 partial_fixpoint
 
 /-- [kopis::pke::expand_secret_key]:
-    Source: 'src/pke.rs', lines 134:0-183:1 -/
+    Source: 'src/pke.rs', lines 150:0-191:1 -/
 def pke.expand_secret_key
   (L : Std.Usize) (MU : Std.Usize) (sk : Array Std.U8 32#usize) :
   Result ((pke.PkeSecretKey L) × (Array Std.U8 32#usize) × (pke.PkePublicKey
@@ -3230,24 +3251,30 @@ def pke.expand_secret_key
     zeroize.Zeroizing.Insts.CoreOpsDerefDeref.deref
       (arithmetic.plain_arith.Matrix.Insts.ZeroizeZeroize L 1#usize) vec_s
   let vec_s_ntt ← arithmetic.ntt_arith.NttMatrix.from_secret_matrix m1
-  let prod ← arithmetic.ntt_arith.NttMatrix.mul_transpose mat_a_ntt vec_s_ntt
-  let i1 ← pke.H1_VAL
-  let prod1 ← arithmetic.plain_arith.Matrix.wrapping_add_to_all prod i1
-  let i2 ← 13#usize - 10#usize
-  let prod2 ← arithmetic.plain_arith.Matrix.shift_right prod1 i2
-  let vec_ntt ← arithmetic.ntt_arith.NttMatrix.from_uniform_matrix prod2
+  let m2 ← arithmetic.ntt_arith.NttMatrix.mul_transpose mat_a_ntt vec_s_ntt
+  let vec_b ← pke.compress_to_r10 m2
+  let vec_b_ntt ← arithmetic.ntt_arith.NttMatrix.from_uniform_matrix vec_b
   let a4 := Array.repeat 320#usize 0#u8
-  let vec_bytes := Array.repeat L a4
+  let vec_b_bytes := Array.repeat L a4
   let z1 := to_slice_mut_back2 s7
-  let vec_bytes1 ←
-    pke.expand_secret_key_loop { start := 0#usize, «end» := L } prod2
-      vec_bytes
+  let vec_b_bytes1 ←
+    pke.expand_secret_key_loop { start := 0#usize, «end» := L } vec_b
+      vec_b_bytes
   let pkh ←
     pke.PkePublicKey.hash
-      { matrix_seed := mat_seed1, mat_a_ntt, vec_ntt, vec_bytes := vec_bytes1 }
+      {
+        matrix_seed := mat_seed1,
+        mat_a_ntt,
+        vec_ntt := vec_b_ntt,
+        vec_bytes := vec_b_bytes1
+      }
   ok (vec_s_ntt, z1,
-    { matrix_seed := mat_seed1, mat_a_ntt, vec_ntt, vec_bytes := vec_bytes1 },
-    pkh)
+    {
+      matrix_seed := mat_seed1,
+      mat_a_ntt,
+      vec_ntt := vec_b_ntt,
+      vec_bytes := vec_b_bytes1
+    }, pkh)
 
 /-- [kopis::kem::{kopis::kem::KemSecretKey<L>}::expand_from_seed]:
     Source: 'src/kem.rs', lines 82:4-95:5 -/
@@ -3259,7 +3286,7 @@ def kem.KemSecretKey.expand_from_seed
   ok { seed, z, pke_sk, kem_pk := { pke_pk, hash_pke_pk } }
 
 /-- [kopis::pke::{impl zeroize::Zeroize for kopis::pke::PkeSecretKey<L>}::zeroize]:
-    Source: 'src/pke.rs', lines 21:9-21:16
+    Source: 'src/pke.rs', lines 19:9-19:16
     Visibility: public -/
 def pke.PkeSecretKey.Insts.ZeroizeZeroize.zeroize
   {L : Std.Usize} (self : pke.PkeSecretKey L) :
@@ -3270,7 +3297,7 @@ def pke.PkeSecretKey.Insts.ZeroizeZeroize.zeroize
   ok __zeroize_field_0
 
 /-- Trait implementation: [kopis::pke::{impl zeroize::Zeroize for kopis::pke::PkeSecretKey<L>}]
-    Source: 'src/pke.rs', lines 21:9-21:16 -/
+    Source: 'src/pke.rs', lines 19:9-19:16 -/
 @[reducible]
 def pke.PkeSecretKey.Insts.ZeroizeZeroize (L : Std.Usize) : zeroize.Zeroize
   (pke.PkeSecretKey L) := {
@@ -3408,14 +3435,14 @@ def kem.KemSecretKey4.Insts.CoreConvertFromShared0ArrayU832 : core.convert.From
 }
 
 /-- [kopis::pke::PK_VEC_ELEM_BYTES]
-    Source: 'src/pke.rs', lines 18:0-18:51 -/
+    Source: 'src/pke.rs', lines 16:0-16:51 -/
 @[global_simps, irreducible]
 def pke.PK_VEC_ELEM_BYTES : Result Std.Usize := do
   let i ← 10#usize * consts.RING_DEG
   i / 8#usize
 
 /-- [kopis::pke::{kopis::pke::PkePublicKey<L>}::serialize]: loop 0:
-    Source: 'src/pke.rs', lines 52:8-55:9 -/
+    Source: 'src/pke.rs', lines 50:8-53:9 -/
 @[rust_loop]
 def pke.PkePublicKey.serialize_loop
   {L : Std.Usize} (iter : core.ops.range.Range Std.Usize)
@@ -3442,7 +3469,7 @@ def pke.PkePublicKey.serialize_loop
 partial_fixpoint
 
 /-- [kopis::pke::{kopis::pke::PkePublicKey<L>}::serialize]:
-    Source: 'src/pke.rs', lines 47:4-57:5 -/
+    Source: 'src/pke.rs', lines 45:4-55:5 -/
 def pke.PkePublicKey.serialize
   {L : Std.Usize} (self : pke.PkePublicKey L) (out_buf : Slice Std.U8) :
   Result (Slice Std.U8)
@@ -3502,7 +3529,7 @@ def impls.kopis1024.KemPublicKey4.to_bytes
   ok (to_slice_mut_back s1)
 
 /-- [kopis::pke::{kopis::pke::PkePublicKey<L>}::from_bytes]: loop 0:
-    Source: 'src/pke.rs', lines 75:8-78:9 -/
+    Source: 'src/pke.rs', lines 73:8-76:9 -/
 @[rust_loop]
 def pke.PkePublicKey.from_bytes_loop
   {L : Std.Usize} (iter : core.ops.range.Range Std.Usize)
@@ -3529,7 +3556,7 @@ def pke.PkePublicKey.from_bytes_loop
 partial_fixpoint
 
 /-- [kopis::pke::{kopis::pke::PkePublicKey<L>}::from_bytes]:
-    Source: 'src/pke.rs', lines 61:4-88:5 -/
+    Source: 'src/pke.rs', lines 59:4-86:5 -/
 def pke.PkePublicKey.from_bytes
   (L : Std.Usize) (bytes : Slice Std.U8) : Result (pke.PkePublicKey L) := do
   let left_val := Slice.len bytes
@@ -3590,72 +3617,76 @@ def impls.kopis1024.KemPublicKey4.from_bytes
 @[reducible]
 def kem.SharedSecret := Array Std.U8 32#usize
 
+/-- [kopis::pke::compress_to_rt]:
+    Source: 'src/pke.rs', lines 286:0-290:1 -/
+def pke.compress_to_rt
+  (T : Std.Usize) (r : arithmetic.plain_arith.RingElem) :
+  Result arithmetic.plain_arith.RingElem
+  := do
+  let r1 ← arithmetic.plain_arith.RingElem.wrapping_add_to_all r 4#u16
+  let i ← 10#usize - T
+  arithmetic.plain_arith.RingElem.shift_right r1 i
+
 /-- [kopis::pke::encrypt_deterministic]:
-    Source: 'src/pke.rs', lines 217:0-250:1 -/
+    Source: 'src/pke.rs', lines 243:0-267:1 -/
 def pke.encrypt_deterministic
-  {L : Std.Usize} (MU : Std.Usize) (T : Std.Usize) (pk : pke.PkePublicKey L)
-  (msg : Array Std.U8 32#usize) (randomness : Array Std.U8 32#usize)
-  (out_buf : Slice Std.U8) :
+  {L : Std.Usize} (MU : Std.Usize) (T : Std.Usize)
+  (randomness : Array Std.U8 32#usize) (pk : pke.PkePublicKey L)
+  (msg : Array Std.U8 32#usize) (out_buf : Slice Std.U8) :
   Result (Slice Std.U8)
   := do
   let left_val := Slice.len out_buf
   let right_val ← pke.ciphertext_len L T
   massert (left_val = right_val)
-  let m ← sample.gen_secret_from_seed L MU randomness
+  let s ← lift (Array.to_slice msg)
+  let a ← ser.deserialize_generic 256#usize 1#usize s
+  let m ←
+    zeroize.Zeroizing.new arithmetic.plain_arith.RingElem.Insts.ZeroizeZeroize
+      a
+  let m1 ← sample.gen_secret_from_seed L MU randomness
   let vec_sprime ←
     zeroize.Zeroizing.new (arithmetic.plain_arith.Matrix.Insts.ZeroizeZeroize L
-      1#usize) m
-  let m1 ←
+      1#usize) m1
+  let m2 ←
     zeroize.Zeroizing.Insts.CoreOpsDerefDeref.deref
       (arithmetic.plain_arith.Matrix.Insts.ZeroizeZeroize L 1#usize) vec_sprime
-  let nm ← arithmetic.ntt_arith.NttMatrix.from_secret_matrix m1
-  let sprime_ntt ←
+  let nm ← arithmetic.ntt_arith.NttMatrix.from_secret_matrix m2
+  let vec_sprime_ntt ←
     zeroize.Zeroizing.new (arithmetic.ntt_arith.NttMatrix.Insts.ZeroizeZeroize
       L 1#usize) nm
   let nm1 ←
     zeroize.Zeroizing.Insts.CoreOpsDerefDeref.deref
       (arithmetic.ntt_arith.NttMatrix.Insts.ZeroizeZeroize L 1#usize)
-      sprime_ntt
-  let prod ← arithmetic.ntt_arith.NttMatrix.mul pk.mat_a_ntt nm1
-  let i ← pke.H1_VAL
-  let prod1 ← arithmetic.plain_arith.Matrix.wrapping_add_to_all prod i
-  let i1 ← 13#usize - 10#usize
-  let prod2 ← arithmetic.plain_arith.Matrix.shift_right prod1 i1
-  let vprime ← arithmetic.ntt_arith.NttMatrix.mul_transpose pk.vec_ntt nm1
-  let a ← Array.index_usize vprime 0#usize
-  let vprime1 ← Array.index_usize a 0#usize
-  let s ← lift (Array.to_slice msg)
-  let a1 ← ser.deserialize_generic 256#usize 1#usize s
-  let msg_polyn ←
-    zeroize.Zeroizing.new arithmetic.plain_arith.RingElem.Insts.ZeroizeZeroize
-      a1
+      vec_sprime_ntt
+  let m3 ← arithmetic.ntt_arith.NttMatrix.mul pk.mat_a_ntt nm1
+  let vec_bprime ← pke.compress_to_r10 m3
+  let m4 ← arithmetic.ntt_arith.NttMatrix.mul_transpose pk.vec_ntt nm1
+  let vprime ←
+    core.convert.IntoFrom.into
+      arithmetic.plain_arith.RingElem.Insts.CoreConvertFromMatrix11 m4
   let (re, deref_mut_back) ←
     zeroize.Zeroizing.Insts.CoreOpsDerefDerefMut.deref_mut
-      arithmetic.plain_arith.RingElem.Insts.ZeroizeZeroize msg_polyn
-  let i2 ← 10#usize - 1#usize
-  let re1 ← arithmetic.plain_arith.RingElem.shift_left re i2
-  let msg_polyn1 := deref_mut_back re1
+      arithmetic.plain_arith.RingElem.Insts.ZeroizeZeroize m
+  let re1 ← arithmetic.plain_arith.RingElem.shift_left re 9#usize
+  let m5 := deref_mut_back re1
   let re2 ←
     zeroize.Zeroizing.Insts.CoreOpsDerefDeref.deref
-      arithmetic.plain_arith.RingElem.Insts.ZeroizeZeroize msg_polyn1
-  let c ←
-    SharedARingElem.Insts.CoreOpsArithSubSharedARingElemRingElem.sub vprime1
-      re2
-  let c1 ← arithmetic.plain_arith.RingElem.wrapping_add_to_all c i
-  let i3 ← 10#usize - T
-  let c2 ← arithmetic.plain_arith.RingElem.shift_right c1 i3
-  let i4 ← L * 10#usize
-  let i5 ← i4 * consts.RING_DEG
-  let i6 ← i5 / 8#usize
-  let ((bprime_buf, c_buf), split_at_mut_back) ←
-    core.slice.Slice.split_at_mut out_buf i6
+      arithmetic.plain_arith.RingElem.Insts.ZeroizeZeroize m5
+  let re3 ←
+    SharedARingElem.Insts.CoreOpsArithSubSharedARingElemRingElem.sub vprime re2
+  let cm ← pke.compress_to_rt T re3
+  let i ← L * 10#usize
+  let i1 ← i * consts.RING_DEG
+  let i2 ← i1 / 8#usize
+  let ((bprime_buf, cm_buf), split_at_mut_back) ←
+    core.slice.Slice.split_at_mut out_buf i2
   let bprime_buf1 ←
-    arithmetic.plain_arith.Matrix.serialize 10#usize prod2 bprime_buf
-  let c_buf1 ← arithmetic.plain_arith.RingElem.serialize T c2 c_buf
-  ok (split_at_mut_back (bprime_buf1, c_buf1))
+    arithmetic.plain_arith.Matrix.serialize 10#usize vec_bprime bprime_buf
+  let cm_buf1 ← arithmetic.plain_arith.RingElem.serialize T cm cm_buf
+  ok (split_at_mut_back (bprime_buf1, cm_buf1))
 
 /-- [kopis::kem::encap_deterministic]:
-    Source: 'src/kem.rs', lines 115:0-142:1 -/
+    Source: 'src/kem.rs', lines 129:0-152:1 -/
 def kem.encap_deterministic
   {L : Std.Usize} (MU : Std.Usize) (T : Std.Usize)
   (randomness : Array Std.U8 32#usize) (kem_pk : kem.KemPublicKey L)
@@ -3699,7 +3730,7 @@ def kem.encap_deterministic
     zeroize.Zeroizing.Insts.CoreOpsDerefDeref.deref (Array.Insts.ZeroizeZeroize
       32#usize (zeroize.Zeroize.Blanket U8.Insts.ZeroizeDefaultIsZeroes)) r1
   let out_buf1 ←
-    pke.encrypt_deterministic MU T kem_pk.pke_pk randomness a5 out_buf
+    pke.encrypt_deterministic MU T a5 kem_pk.pke_pk randomness out_buf
   let a6 := to_slice_mut_back s3
   let k1 := deref_mut_back a6
   let a7 ←
@@ -3814,72 +3845,64 @@ def impls.kopis1024.KemPublicKey4.encapsulate_with_rng
       U8.Insts.ZeroizeDefaultIsZeroes) randomness1
   ok (out, rng1)
 
+/-- [kopis::pke::decode_msg]:
+    Source: 'src/pke.rs', lines 297:0-302:1 -/
+def pke.decode_msg
+  (T : Std.Usize) (r : arithmetic.plain_arith.RingElem) :
+  Result arithmetic.plain_arith.RingElem
+  := do
+  let i ← 1#u16 <<< 8#i32
+  let i1 ← 10#usize - T
+  let i2 ← i1 - 1#usize
+  let i3 ← 1#u16 <<< i2
+  let i4 ← i - i3
+  let h2 ← i4 + 4#u16
+  let r1 ← arithmetic.plain_arith.RingElem.wrapping_add_to_all r h2
+  arithmetic.plain_arith.RingElem.shift_right r1 9#usize
+
 /-- [kopis::pke::decrypt]:
-    Source: 'src/pke.rs', lines 187:0-213:1 -/
+    Source: 'src/pke.rs', lines 204:0-221:1 -/
 def pke.decrypt
-  {L : Std.Usize} (T : Std.Usize) (sk : pke.PkeSecretKey L)
-  (ciphertext : Slice Std.U8) :
+  {L : Std.Usize} (T : Std.Usize) (sk : pke.PkeSecretKey L) (ct : Slice Std.U8)
+  :
   Result (Array Std.U8 32#usize)
   := do
-  let left_val := Slice.len ciphertext
+  let left_val := Slice.len ct
   let right_val ← pke.ciphertext_len L T
   massert (left_val = right_val)
   let i ← L * 10#usize
   let i1 ← i * consts.RING_DEG
   let i2 ← i1 / 8#usize
-  let (bprime_bytes, c_bytes) ← core.slice.Slice.split_at ciphertext i2
-  let bprime ←
+  let (bprime_bytes, cm_bytes) ← core.slice.Slice.split_at ct i2
+  let vec_bprime ←
     arithmetic.plain_arith.Matrix.deserialize_10 L 1#usize bprime_bytes
-  let bprime_ntt ← arithmetic.ntt_arith.NttMatrix.from_uniform_matrix bprime
-  let c ← arithmetic.plain_arith.RingElem.deserialize T c_bytes
-  let i3 ← 10#usize - T
-  let c1 ← arithmetic.plain_arith.RingElem.shift_left c i3
-  let m ← arithmetic.ntt_arith.NttMatrix.mul_transpose bprime_ntt sk
+  let cm ← arithmetic.plain_arith.RingElem.deserialize T cm_bytes
+  let vec_bprime_ntt ←
+    arithmetic.ntt_arith.NttMatrix.from_uniform_matrix vec_bprime
+  let m ← arithmetic.ntt_arith.NttMatrix.mul_transpose vec_bprime_ntt sk
+  let re ←
+    core.convert.IntoFrom.into
+      arithmetic.plain_arith.RingElem.Insts.CoreConvertFromMatrix11 m
   let v ←
-    zeroize.Zeroizing.new (arithmetic.plain_arith.Matrix.Insts.ZeroizeZeroize
-      1#usize 1#usize) m
-  let m1 ←
-    zeroize.Zeroizing.Insts.CoreOpsDerefDeref.deref
-      (arithmetic.plain_arith.Matrix.Insts.ZeroizeZeroize 1#usize 1#usize) v
-  let a ← Array.index_usize m1 0#usize
-  let re ← Array.index_usize a 0#usize
-  let v1 ←
     zeroize.Zeroizing.new arithmetic.plain_arith.RingElem.Insts.ZeroizeZeroize
       re
+  let i3 ← 10#usize - T
+  let cm1 ← arithmetic.plain_arith.RingElem.shift_left cm i3
   let re1 ←
     zeroize.Zeroizing.Insts.CoreOpsDerefDeref.deref
-      arithmetic.plain_arith.RingElem.Insts.ZeroizeZeroize v1
+      arithmetic.plain_arith.RingElem.Insts.ZeroizeZeroize v
   let re2 ←
-    SharedARingElem.Insts.CoreOpsArithSubSharedARingElemRingElem.sub re1 c1
+    SharedARingElem.Insts.CoreOpsArithSubSharedARingElemRingElem.sub re1 cm1
+  let re3 ← pke.decode_msg T re2
   let mprime ←
     zeroize.Zeroizing.new arithmetic.plain_arith.RingElem.Insts.ZeroizeZeroize
-      re2
-  let i4 ← 10#i32 - 2#i32
-  let i5 ← 1#u16 <<< i4
-  let i6 ← i3 - 1#usize
-  let i7 ← 1#u16 <<< i6
-  let i8 ← i5 - i7
-  let i9 ← 13#i32 - 10#i32
-  let i10 ← i9 - 1#i32
-  let i11 ← 1#u16 <<< i10
-  let h2_val ← i8 + i11
-  let (re3, deref_mut_back) ←
-    zeroize.Zeroizing.Insts.CoreOpsDerefDerefMut.deref_mut
-      arithmetic.plain_arith.RingElem.Insts.ZeroizeZeroize mprime
-  let re4 ← arithmetic.plain_arith.RingElem.wrapping_add_to_all re3 h2_val
-  let mprime1 := deref_mut_back re4
-  let (re5, deref_mut_back1) ←
-    zeroize.Zeroizing.Insts.CoreOpsDerefDerefMut.deref_mut
-      arithmetic.plain_arith.RingElem.Insts.ZeroizeZeroize mprime1
-  let i12 ← 10#usize - 1#usize
-  let re6 ← arithmetic.plain_arith.RingElem.shift_right re5 i12
-  let m2 := Array.repeat 32#usize 0#u8
-  let mprime2 := deref_mut_back1 re6
-  let re7 ←
+      re3
+  let m1 := Array.repeat 32#usize 0#u8
+  let re4 ←
     zeroize.Zeroizing.Insts.CoreOpsDerefDeref.deref
-      arithmetic.plain_arith.RingElem.Insts.ZeroizeZeroize mprime2
-  let (s, to_slice_mut_back) ← lift (Array.to_slice_mut m2)
-  let s1 ← arithmetic.plain_arith.RingElem.serialize 1#usize re7 s
+      arithmetic.plain_arith.RingElem.Insts.ZeroizeZeroize mprime
+  let (s, to_slice_mut_back) ← lift (Array.to_slice_mut m1)
+  let s1 ← arithmetic.plain_arith.RingElem.serialize 1#usize re4 s
   ok (to_slice_mut_back s1)
 
 /-- [kopis::turboshake256_hash]:
@@ -3903,17 +3926,17 @@ def turboshake256_hash
   ok (to_slice_mut_back s1)
 
 /-- [kopis::kem::decap]:
-    Source: 'src/kem.rs', lines 147:0-186:1
+    Source: 'src/kem.rs', lines 170:0-204:1
     Visibility: public -/
 def kem.decap
   {L : Std.Usize} (MU : Std.Usize) (T : Std.Usize) (sk : kem.KemSecretKey L)
-  (ciphertext : Slice Std.U8) :
+  (ct : Slice Std.U8) :
   Result kem.SharedSecret
   := do
-  let left_val := Slice.len ciphertext
+  let left_val := Slice.len ct
   let right_val ← pke.ciphertext_len L T
   massert (left_val = right_val)
-  let a ← pke.decrypt T sk.pke_sk ciphertext
+  let a ← pke.decrypt T sk.pke_sk ct
   let randomness ←
     zeroize.Zeroizing.new (Array.Insts.ZeroizeZeroize 32#usize
       (zeroize.Zeroize.Blanket U8.Insts.ZeroizeDefaultIsZeroes)) a
@@ -3960,7 +3983,7 @@ def kem.decap
     zeroize.Zeroizing.Insts.CoreOpsDerefDerefMut.deref_mut
       (Array.Insts.ZeroizeZeroize 1472#usize (zeroize.Zeroize.Blanket
       U8.Insts.ZeroizeDefaultIsZeroes)) buf
-  let (reconstructed_ct, _) ←
+  let (cprime, _) ←
     core.array.Array.index_mut (core.ops.index.IndexMutSlice
       (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8)) a7
       { «end» := right_val }
@@ -3970,16 +3993,15 @@ def kem.decap
     zeroize.Zeroizing.Insts.CoreOpsDerefDeref.deref (Array.Insts.ZeroizeZeroize
       32#usize (zeroize.Zeroize.Blanket U8.Insts.ZeroizeDefaultIsZeroes))
       rprime1
-  let reconstructed_ct1 ←
-    pke.encrypt_deterministic MU T sk.kem_pk.pke_pk a3 a9 reconstructed_ct
+  let cprime1 ← pke.encrypt_deterministic MU T a9 sk.kem_pk.pke_pk a3 cprime
   let s6 ← lift (Array.to_slice sk.z)
-  let a10 ← turboshake256_hash 6#u8 s6 ciphertext
+  let a10 ← turboshake256_hash 6#u8 s6 ct
   let reject_val ←
     zeroize.Zeroizing.new (Array.Insts.ZeroizeZeroize 32#usize
       (zeroize.Zeroize.Blanket U8.Insts.ZeroizeDefaultIsZeroes)) a10
-  let reconstruction_matched ←
+  let ct_matched ←
     Slice.Insts.SubtleConstantTimeEq.ct_eq U8.Insts.SubtleConstantTimeEq
-      reconstructed_ct1 ciphertext
+      cprime1 ct
   let a11 ←
     zeroize.Zeroizing.Insts.CoreOpsDerefDeref.deref (Array.Insts.ZeroizeZeroize
       32#usize (zeroize.Zeroize.Blanket U8.Insts.ZeroizeDefaultIsZeroes))
@@ -3991,7 +4013,7 @@ def kem.decap
       32#usize (zeroize.Zeroize.Blanket U8.Insts.ZeroizeDefaultIsZeroes)) k1
   let ss ←
     Array.Insts.SubtleConditionallySelectable.conditional_select
-      U8.Insts.SubtleConditionallySelectable a11 a13 reconstruction_matched
+      U8.Insts.SubtleConditionallySelectable a11 a13 ct_matched
   ok ss
 
 /-- [kopis::impls::kopis512::{kopis::kem::KemSecretKey<2usize>}::decapsulate]:
@@ -4028,7 +4050,7 @@ def impls.kopis1024.KemSecretKey4.decapsulate
   kem.decap 6#usize 6#usize self s
 
 /-- [kopis::pke::{impl core::clone::Clone for kopis::pke::PkePublicKey<L>}::clone]:
-    Source: 'src/pke.rs', lines 25:9-25:14
+    Source: 'src/pke.rs', lines 23:9-23:14
     Visibility: public -/
 def pke.PkePublicKey.Insts.CoreCloneClone.clone
   {L : Std.Usize} (self : pke.PkePublicKey L) :
@@ -4129,7 +4151,7 @@ def kem.KemSecretKey.as_bytes
   ok self.seed
 
 /-- Trait implementation: [kopis::pke::{impl core::ops::drop::Drop for kopis::pke::PkeSecretKey<L>}]
-    Source: 'src/pke.rs', lines 21:18-21:31 -/
+    Source: 'src/pke.rs', lines 19:18-19:31 -/
 @[reducible]
 def pke.PkeSecretKey.Insts.CoreOpsDropDrop (L : Std.Usize) : core.ops.drop.Drop
   (pke.PkeSecretKey L) := {
@@ -4137,14 +4159,14 @@ def pke.PkeSecretKey.Insts.CoreOpsDropDrop (L : Std.Usize) : core.ops.drop.Drop
 }
 
 /-- Trait implementation: [kopis::pke::{impl zeroize::ZeroizeOnDrop for kopis::pke::PkeSecretKey<L>}]
-    Source: 'src/pke.rs', lines 21:18-21:31 -/
+    Source: 'src/pke.rs', lines 19:18-19:31 -/
 @[reducible]
 def pke.PkeSecretKey.Insts.ZeroizeZeroizeOnDrop (L : Std.Usize) :
   zeroize.ZeroizeOnDrop (pke.PkeSecretKey L) := {
 }
 
 /-- Trait implementation: [kopis::pke::{impl core::clone::Clone for kopis::pke::PkePublicKey<L>}]
-    Source: 'src/pke.rs', lines 25:9-25:14 -/
+    Source: 'src/pke.rs', lines 23:9-23:14 -/
 @[reducible]
 def pke.PkePublicKey.Insts.CoreCloneClone (L : Std.Usize) : core.clone.Clone
   (pke.PkePublicKey L) := {
@@ -4152,7 +4174,7 @@ def pke.PkePublicKey.Insts.CoreCloneClone (L : Std.Usize) : core.clone.Clone
 }
 
 /-- [kopis::pke::max_ciphertext_len]:
-    Source: 'src/pke.rs', lines 113:0-116:1
+    Source: 'src/pke.rs', lines 112:0-115:1
     Visibility: public -/
 def pke.max_ciphertext_len : Result Std.Usize := do
   let i ← consts.MAX_L * 10#usize

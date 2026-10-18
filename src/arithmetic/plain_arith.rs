@@ -163,6 +163,13 @@ impl<const X: usize, const Y: usize> Default for Matrix<X, Y> {
     }
 }
 
+// Unwraps a singleton matrix into its only element
+impl From<Matrix<1, 1>> for RingElem {
+    fn from(m: Matrix<1, 1>) -> Self {
+        m.0[0][0]
+    }
+}
+
 impl<const X: usize, const Y: usize> Matrix<X, Y> {
     /// Applies [`RingElem::shift_right`] to each element in the matrix
     pub(crate) fn shift_right(&mut self, shift: usize) {
