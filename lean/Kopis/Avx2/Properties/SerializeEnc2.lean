@@ -139,7 +139,7 @@ theorem serialize_loop0_spec (iter : core.slice.iter.Iter U16) (out_buf : Slice 
   by_cases hlt : iter.i < iter.slice.len
   · have hi_lt256 : iter.i < 256 := by have : iter.i < iter.slice.len.val := hlt; omega
     let* ⟨ o, iter1, ho, hslice1, hi1 ⟩ ← sliceIter_next_spec'
-    rw [ho]; simp only []
+    rw [ho]; simp only [WP.spec_ok]
     generalize hedef : iter.slice[iter.i] = elem
     -- element value
     have helemv : elem.val = (orig.val[iter.i]!).val := by
@@ -147,14 +147,14 @@ theorem serialize_loop0_spec (iter : core.slice.iter.Iter U16) (out_buf : Slice 
       have : elem = iter.slice.val[iter.i]'hb :=
         hedef.symm.trans (Slice.getElem_Nat_eq iter.slice iter.i hb)
       rw [this, ← getElem!_pos iter.slice.val iter.i hb, hslice]
-    have helem_lt : elem.val < 2 ^ 16 := by have := elem.hBounds; omega
+    have helem_lt : elem.val < 2 ^ 16 := by have := elem.hBounds; simp only [UScalarTy.numBits] at this; omega
     -- i = cast .U32 elem
-    rw [show lift (UScalar.cast .U32 elem) = ok (UScalar.cast .U32 elem) from rfl, bind_tc_ok]
+    rw [show lift (UScalar.cast .U32 elem) = ok (UScalar.cast .U32 elem) from rfl, bind_ok]
     have hiv : (UScalar.cast UScalarTy.U32 elem).val = elem.val := by
       rw [UScalar.cast_val_eq]; simp only [UScalarTy.numBits]; omega
     -- i1 = i & bitmask
     rw [show lift (UScalar.cast .U32 elem &&& bitmask) = ok (UScalar.cast .U32 elem &&& bitmask) from rfl,
-      bind_tc_ok]
+      bind_ok]
     have hi1v : (UScalar.cast .U32 elem &&& bitmask).val = elem.val % 2 ^ n := by
       rw [UScalar.val_and, hiv, hmask, Nat.and_two_pow_sub_one_eq_mod]
     have hi1_lt : (UScalar.cast .U32 elem &&& bitmask).val < 2 ^ n := by
@@ -173,7 +173,7 @@ theorem serialize_loop0_spec (iter : core.slice.iter.Iter U16) (out_buf : Slice 
     have hi2v : i2.val = (elem.val % 2 ^ n) * 2 ^ bits_in_window.val := by
       rw [hi2, hi1v, Nat.shiftLeft_eq, Nat.mod_eq_of_lt hbound]
     -- window1 = window ||| i2
-    rw [show lift (window ||| i2) = ok (window ||| i2) from rfl, bind_tc_ok]
+    rw [show lift (window ||| i2) = ok (window ||| i2) from rfl, bind_ok]
     have hwin1v : (window ||| i2).val = window.val + (elem.val % 2 ^ n) * 2 ^ bits_in_window.val := by
       rw [UScalar.val_or, hi2v, lor_mul_of_lt hwin]
     -- window1 fits in `bits_in_window + n` bits
@@ -243,7 +243,7 @@ theorem serialize_loop0_spec (iter : core.slice.iter.Iter U16) (out_buf : Slice 
     have hi_eq : iter.i = 256 := by
       have : iter.slice.len.val ≤ iter.i := hge; omega
     let* ⟨ o, iter1, ho, hnone ⟩ ← sliceIter_next_none'
-    rw [ho]; simp only []
+    rw [ho]; simp only [WP.spec_ok]
     -- from the invariant: byte_pos = 32n, bits = 0, window = 0
     have hb0 : bits_in_window.val = 0 := by
       have h1 : 8 * byte_pos.val + bits_in_window.val = n * 256 := by rw [← hi_eq]; exact hbits
@@ -278,7 +278,7 @@ theorem ser_serialize_spec (data : Slice U16) (out_buf : Slice U8) (bits_per_ele
   have hrvv : right_val.val = 32 * n := by rw [hrv, hi1v]; omega
   rw [show massert (Slice.len out_buf = right_val) = ok () from by
     have : Slice.len out_buf = right_val := by scalar_tac
-    simp only [massert, if_pos this], bind_tc_ok]
+    simp only [massert, if_pos this], bind_ok]
   let* ⟨ i2, hi2, hi2bv ⟩ ← Std.U32.ShiftLeft_spec 1#u32 bits_per_elem (by omega)
   have hi2v : i2.val = 2 ^ n := by
     rw [hi2, hn, Nat.shiftLeft_eq, one_mul, Nat.mod_eq_of_lt]
@@ -293,7 +293,7 @@ theorem ser_serialize_spec (data : Slice U16) (out_buf : Slice U8) (bits_per_ele
     (by simp) (by rw [hit_i]; simp) (by rw [hit_i]; simp [byteVal, packedVal]) (by rw [hit_i]; omega)
   rw [show massert (biw = 0#usize) = ok () from by
     have : biw = 0#usize := by scalar_tac
-    simp only [massert, if_pos this], bind_tc_ok]
+    simp only [massert, if_pos this], bind_ok, WP.spec_ok]
   exact ⟨hlen, hbv⟩
 
 end Kopis.Avx2.Properties

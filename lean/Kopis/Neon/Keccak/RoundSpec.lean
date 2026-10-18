@@ -8,6 +8,7 @@
 import Kopis.Neon.Keccak.State
 import Kopis.Keccak.Const
 import Mathlib.Tactic.IntervalCases
+import Kopis.AeneasCompat
 
 open Aeneas Aeneas.Std Result
 open RustKopisNeon
@@ -17,7 +18,6 @@ open Kopis.Bits
 namespace Kopis.Neon.Keccak
 
 open Kopis.Keccak
-open Spec.SHA3
 
 set_option maxHeartbeats 1000000
 set_option maxRecDepth 100000
@@ -40,14 +40,14 @@ theorem round_const_spec (r : Std.Usize) (hr : r.val < 12) :
   unfold backend.neon.keccak.round_const
   rw [show massert (r < backend.neon.keccak.ROUNDS) = ok () from by
       simp only [massert, show backend.neon.keccak.ROUNDS = 12#usize from by decide,
-        if_pos (show r < 12#usize by scalar_tac)], bind_tc_ok,
+        if_pos (show r < 12#usize by scalar_tac)], bind_ok,
     show backend.neon.keccak.ROUNDS = 12#usize from by decide]
   let* ⟨ i, hi ⟩ ← Std.Usize.sub_spec (x := 24#usize) (y := 12#usize) (by scalar_tac)
   let* ⟨ i1, hi1 ⟩ ← Std.Usize.add_spec (x := i) (y := r) (by scalar_tac)
   have hi1v : i1.val = 12 + r.val := by scalar_tac
   obtain ⟨w, hw, hwv⟩ := WP.spec_imp_exists
     (Array.index_usize_spec backend.neon.keccak.RC i1 (by simp [Array.length]; omega))
-  rw [hw, bind_tc_ok]
+  rw [hw, bind_ok]
   obtain ⟨v, hv, hvl⟩ := dup_n_u64_spec w
   rw [hv]
   refine (WP.spec_ok _).mpr (fun l hl => ?_)

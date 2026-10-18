@@ -21,6 +21,7 @@
 -/
 import Kopis.CrtZeta
 import ExtractedRustSerial
+import Kopis.AeneasCompat
 
 open Aeneas Aeneas.Std Result
 open RustKopisSerial
@@ -98,11 +99,11 @@ theorem zetas_qinv_loop_spec (zetas : Array I16 256#usize) (qinv : I16)
   · rw [if_pos (by scalar_tac)]
     obtain ⟨zk, hzk, hzkv⟩ := WP.spec_imp_exists
       (Array.index_usize_spec zetas k (by simp [Array.length]; omega))
-    rw [hzk, bind_tc_ok]
-    simp only [core.num.I16.wrapping_mul, lift, bind_tc_ok]
+    rw [hzk, bind_ok]
+    simp only [core.num.I16.wrapping_mul, lift, bind_ok]
     obtain ⟨a, ha, hav⟩ := WP.spec_imp_exists
       (Array.update_spec table k (IScalar.wrapping_mul zk qinv) (by simp [Array.length]; omega))
-    rw [ha, bind_tc_ok]
+    rw [ha, bind_ok]
     step*
     all_goals first
       | omega
@@ -145,7 +146,7 @@ theorem zeta_table_ok_q1 : ∀ kk : Usize, kk.val < 256 → ∃ zi zqi : I16,
     simp only [Bool.false_eq_true, reduceIte]
     exact hzi
   · unfold arithmetic.ntt_crt.zeta_q
-    simp only [Bool.false_eq_true, reduceIte, arithmetic.ntt_crt.ZETAS_Q1_QINV, ht, bind_tc_ok]
+    simp only [Bool.false_eq_true, reduceIte, arithmetic.ntt_crt.ZETAS_Q1_QINV, ht, bind_ok]
     exact hzqi
   · rw [hziv]
     exact zetas_q1_centred _ (List.getElem_mem _)
@@ -185,7 +186,7 @@ theorem zeta_table_ok_q2 : ∀ kk : Usize, kk.val < 256 → ∃ zi zqi : I16,
     simp only [if_true]
     exact hzi
   · unfold arithmetic.ntt_crt.zeta_q
-    simp only [if_true, arithmetic.ntt_crt.ZETAS_Q2_QINV, ht, bind_tc_ok]
+    simp only [if_true, arithmetic.ntt_crt.ZETAS_Q2_QINV, ht, bind_ok]
     exact hzqi
   · rw [hziv]
     exact zetas_q2_centred _ (List.getElem_mem _)

@@ -22,7 +22,6 @@ open Kopis.Bits
 namespace Kopis.Neon.Keccak
 
 open Kopis.Keccak
-open Spec.SHA3
 
 set_option maxHeartbeats 4000000
 set_option maxRecDepth 100000
@@ -94,10 +93,10 @@ theorem xof2_loop2_loop0_spec {N : Std.Usize} (state : Std.Array Vec128 25#usize
       let* ⟨ i4, hi4 ⟩ ← Std.Usize.add_spec (x := word) (y := 1#usize) (by scalar_tac)
       let* ⟨ v1, hv1 ⟩ ← Array.index_usize_spec state i4 (by scalar_tac)
       obtain ⟨v0, hv0, hv0a, hv0b⟩ := trn1_64_spec v v1
-      rw [hv0, bind_tc_ok]
+      rw [hv0, bind_ok]
       let* ⟨ v2, hv2 ⟩ ← Array.index_usize_spec state i4 (by scalar_tac)
       obtain ⟨v11, hv11, hv11a, hv11b⟩ := trn2_64_spec v v2
-      rw [hv11, bind_tc_ok]
+      rw [hv11, bind_ok]
       let* ⟨ start, hstart ⟩ ← Std.Usize.add_spec (x := done) (y := i1) (by scalar_tac)
       -- the two lane reads, as state registers
       have hvs : v = state.val[word.val]! := by rw [hv, getElem!_pos _ _ (by rw [hslen]; scalar_tac)]
@@ -116,11 +115,11 @@ theorem xof2_loop2_loop0_spec {N : Std.Usize} (state : Std.Array Vec128 25#usize
       let* ⟨ d0, b0, hd0, hb0 ⟩ ← Std.Array.to_slice_mut_spec out0
       obtain ⟨s1, hs1, hs1len, hs1v⟩ := store_u8x16_spec d0 start v0
         (by rw [hd0, h0len]; scalar_tac)
-      rw [hs1, bind_tc_ok]
+      rw [hs1, bind_ok]
       let* ⟨ d1, b1, hd1, hb1 ⟩ ← Std.Array.to_slice_mut_spec out1
       obtain ⟨s3, hs3, hs3len, hs3v⟩ := store_u8x16_spec d1 start v11
         (by rw [hd1, h1len]; scalar_tac)
-      rw [hs3, bind_tc_ok]
+      rw [hs3, bind_ok]
       -- the two updated arrays
       have hout0 : ∀ j < N.val, (((b0 s1).val)[j]!).bv =
           if done.val + 8 * word.val ≤ j ∧ j < done.val + 8 * word.val + 16
@@ -180,9 +179,14 @@ decreasing_by scalar_decr_tac
 /-- `core.cmp.min` at `Usize` is the plain conditional. -/
 theorem min_usize_eq (a b : Std.Usize) :
     core.cmp.min core.cmp.OrdUsize a b = ok (if a.val < b.val then a else b) := by
-  unfold core.cmp.min core.cmp.OrdUsize
-  simp only [liftFun2, core.cmp.impls.OrdUsize.min]
-  rfl
+  simp only [core.cmp.min, core.cmp.OrdUsize, liftFun2, core.cmp.impls.OrdUsize.min]
+  congr 1
+  by_cases h : a.val < b.val
+  · rw [if_pos h, if_neg (by scalar_tac)]
+  · rw [if_neg h]
+    by_cases h' : b < a
+    · rw [if_pos h']
+    · rw [if_neg h']; apply UScalar.eq_of_val_eq; scalar_tac
 
 /-- **The tail word loop.**  One state register per iteration: stored to a sixteen-byte buffer,
 whose two halves are the two sponges' words, then clipped to what is left of each output. -/
@@ -204,17 +208,17 @@ theorem xof2_loop2_loop1_spec {N : Std.Usize} (state : Std.Array Vec128 25#usize
     have hstN : done.val + 8 * word.val < N.val := hfit word.val hwv
     step*
     -- the sixteen-byte buffer holds register `word`: sponge 0's word low, sponge 1's high
-    obtain ⟨pk, hpk, hpklen, hpkv⟩ := store_u8x16_spec s 0#usize v (by simp [s_post1])
-    rw [hpk, bind_tc_ok]
-    have hpkl16 : pk.val.length = 16 := by rw [hpklen, s_post1]; simp
+    obtain ⟨pk, hpk, hpklen, hpkv⟩ := store_u8x16_spec s 0#usize v (by simp [s_post])
+    rw [hpk, bind_ok]
+    have hpkl16 : pk.val.length = 16 := by rw [hpklen, s_post]; simp
     have hpackv : (to_slice_mut_back pk).val = pk.val := by
-      rw [s_post2]; exact Std.Array.from_slice_val _ _ hpkl16
+      rw [to_slice_mut_back_post]; exact Std.Array.from_slice_val _ _ hpkl16
     have hvv : v = state.val[word.val]! := by
       rw [v_post, ← getElem!_pos _ _ (by have := state.property; scalar_tac)]
     have hpkstate : ∀ l < 2, ∀ m < 8,
         ((to_slice_mut_back pk).val[8 * l + m]!).bv = stateByte state l (8 * word.val + m) := by
       intro l hl m hm
-      rw [hpackv, hpkv (8 * l + m) (by rw [s_post1]; simp; omega)]
+      rw [hpackv, hpkv (8 * l + m) (by rw [s_post]; simp; omega)]
       simp only [show ((0#usize : Std.Usize) : ℕ) = 0 from rfl, Nat.zero_add, Nat.sub_zero,
         if_pos (show (0:ℕ) ≤ 8 * l + m ∧ 8 * l + m < 0 + 16 by omega)]
       rw [lane8_eq_lane64_byte, stateByte,
@@ -223,37 +227,34 @@ theorem xof2_loop2_loop1_spec {N : Std.Usize} (state : Std.Array Vec128 25#usize
         show (8 * word.val + m) % 8 = m from by omega, hvv]
     have hpktl : (Std.Array.to_slice (to_slice_mut_back pk)).length = 16 := by
       simp only [Std.Slice.length,
-        show (Std.Array.to_slice (to_slice_mut_back pk)).val = (to_slice_mut_back pk).val from rfl,
+        Array.val_to_slice (to_slice_mut_back pk),
         hpackv, hpkl16]
     step*
-    rw [min_usize_eq, bind_tc_ok]
+    rw [min_usize_eq, bind_ok]
     step*
     · split <;> scalar_tac
     · split_ifs at i2_post <;> scalar_tac
     · rw [hpktl]; split <;> scalar_tac
     · scalar_tac
-    · scalar_tac
     · rw [hpktl]; split_ifs at i3_post <;> scalar_tac
     · scalar_tac
     · -- what this iteration wrote
-      rename_i l' j'
       have hout0len : out0.val.length = N.val := out0.property
       have hout1len : out1.val.length = N.val := out1.property
       have hpkval : (Std.Array.to_slice (to_slice_mut_back pk)).val = pk.val := by
-        rw [show (Std.Array.to_slice (to_slice_mut_back pk)).val
-          = (to_slice_mut_back pk).val from rfl, hpackv]
+        rw [Array.val_to_slice, hpackv]
       have hpkb : ∀ l < 2, ∀ m < 8,
           ((pk.val)[8 * l + m]!).bv = stateByte state l (8 * word.val + m) := by
         intro l hl m hm; have h := hpkstate l hl m hm; rwa [hpackv] at h
       have h3len : s3.val.length = i3.val - 8 := by
-        have h := s3_post2; simp only [Std.Slice.length] at h
+        have h := s3_post1; simp only [Std.Slice.length] at h
         have h' := i3_post; have h'' := i2_post; omega
       have h6len : s6.val.length = i3.val - 8 := by
-        have h := s6_post2; simp only [Std.Slice.length] at h; omega
+        have h := s6_post1; simp only [Std.Slice.length] at h; omega
       have h3v : s3.val = List.slice 0 (i3.val - 8) pk.val := by
-        rw [s3_post1, hpkval]; congr 1; have h' := i3_post; omega
+        rw [s3_post, hpkval]; congr 1; have h' := i3_post; omega
       have h6v : s6.val = List.slice 8 (8 + (i3.val - 8)) pk.val := by
-        rw [s6_post1, hpkval]; congr 1; omega
+        rw [s6_post, hpkval]; congr 1; omega
       have hi2 : i2.val = start.val + (i3.val - 8) := by
         have h' := i3_post; have h'' := i2_post; omega
       have e8 : ((8#usize : Std.Usize) : ℕ) = 8 := rfl
@@ -265,7 +266,7 @@ theorem xof2_loop2_loop1_spec {N : Std.Usize} (state : Std.Array Vec128 25#usize
           if start.val ≤ k ∧ k < i2.val then stateByte state 0 (k - done.val)
           else ((out0.val)[k]!).bv := by
         intro k hk
-        rw [s2_post3 s4, s4_post]
+        rw [s2_post2 s4, s4_post]
         by_cases hin : start.val ≤ k ∧ k < i2.val
         · rw [if_pos hin, List.getElem!_setSlice!_middle out0.val s3.val start.val k
             ⟨hin.1, by rw [h3len]; omega, by omega⟩, h3v,
@@ -283,7 +284,7 @@ theorem xof2_loop2_loop1_spec {N : Std.Usize} (state : Std.Array Vec128 25#usize
           if start.val ≤ k ∧ k < i2.val then stateByte state 1 (k - done.val)
           else ((out1.val)[k]!).bv := by
         intro k hk
-        rw [s5_post3 s7, s7_post]
+        rw [s5_post2 s7, s7_post]
         by_cases hin : start.val ≤ k ∧ k < i2.val
         · rw [if_pos hin, List.getElem!_setSlice!_middle out1.val s6.val start.val k
             ⟨hin.1, by rw [h6len]; omega, by omega⟩, h6v,
@@ -297,23 +298,23 @@ theorem xof2_loop2_loop1_spec {N : Std.Usize} (state : Std.Array Vec128 25#usize
           omega
         · rw [if_neg hin, List.getElem!_setSlice!_same out1.val s6.val start.val k
             (by rw [h6len]; omega)]
-      rw [p_post1 l' p_post2 j' p_post3]
-      have hstep : ((outOf (index_mut_back s4) (index_mut_back1 s7) l').val[j']!).bv
-          = if start.val ≤ j' ∧ j' < i2.val then stateByte state l' (j' - done.val)
-            else ((outOf out0 out1 l').val[j']!).bv := by
-        rcases (show l' = 0 ∨ l' = 1 from by omega) with rfl | rfl
-        · simpa [outOf] using hw0 j' p_post3
-        · simpa [outOf] using hw1 j' p_post3
+      rw [p_post l l_post j j_post]
+      have hstep : ((outOf (index_mut_back s4) (index_mut_back1 s7) l).val[j]!).bv
+          = if start.val ≤ j ∧ j < i2.val then stateByte state l (j - done.val)
+            else ((outOf out0 out1 l).val[j]!).bv := by
+        rcases (show l = 0 ∨ l = 1 from by omega) with rfl | rfl
+        · simpa [outOf] using hw0 j j_post
+        · simpa [outOf] using hw1 j j_post
       have hstartv : start.val = done.val + 8 * word.val := by
         have h' := start_post; have h'' := i_post; omega
       have hword1v : word1.val = word.val + 1 := word1_post
-      by_cases hnew : done.val + 8 * word1.val ≤ j' ∧ j' < done.val + 8 * words.val
+      by_cases hnew : done.val + 8 * word1.val ≤ j ∧ j < done.val + 8 * words.val
       · rw [if_pos hnew, if_pos ⟨by omega, hnew.2⟩]
       · rw [if_neg hnew, hstep]
-        by_cases hin : start.val ≤ j' ∧ j' < i2.val
+        by_cases hin : start.val ≤ j ∧ j < i2.val
         · rw [if_pos hin, if_pos ⟨by omega, by omega⟩]
         · rw [if_neg hin, if_neg (fun hc =>
-            hin ⟨by omega, hcov j' p_post3 (by omega) (by omega)⟩)]
+            hin ⟨by omega, hcov j j_post (by omega) (by omega)⟩)]
   · rw [if_neg hlt]
     refine (WP.spec_ok _).mpr (fun l hl j hj => ?_)
     show ((outOf out0 out1 l).val[j]!).bv
@@ -362,7 +363,7 @@ theorem xof2_loop2_spec (RATE : Std.Usize) {N : Std.Usize} (state : Std.Array Ve
     let* ⟨ state1, hst1 ⟩ ← permute_spec state l hl
     let* ⟨ i, hi ⟩ ← Std.Usize.sub_spec (x := N) (y := done) (by scalar_tac)
     have hiv : i.val = N.val - done.val := hi
-    rw [min_usize_eq, bind_tc_ok]
+    rw [min_usize_eq, bind_ok]
     set take := (if RATE.val < i.val then RATE else i) with htake
     have htv : take.val = min RATE.val (N.val - done.val) := by rw [htake]; split <;> omega
     have htpos : 0 < take.val := by omega

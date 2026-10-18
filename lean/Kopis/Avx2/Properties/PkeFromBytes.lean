@@ -29,7 +29,6 @@ import Kopis.Avx2.Properties.GenMatrix
 import Kopis.Avx2.Properties.KeyGenHyps
 import Kopis.Avx2.Properties.PkeDecryptTop
 open Aeneas Aeneas.Std Result RustKopisAvx2
-open Spec (𝔹)
 namespace Kopis.Avx2.Properties
 
 open Kopis.Properties (streamBit streamNat streamNat_zero streamNat_succ streamBit_le_one streamNat_lt streamNat_split lor_add_of_lt lor_mul_of_lt sum_testBit_eq_mod streamNat_byte streamByte streamByte_lt sum_base256 testBit_sum_bytes streamNat_of_byteWindow cbdX cbdX_le testBit_streamNat cbdX_eq_bitSum streamNat_mod streamNat_shiftRight cbdX_eq_bitSum_of_le cbdU16 popcount8 popcount8_eq)
@@ -43,7 +42,7 @@ and `deserialize_vec_toList_cast` already exist in `Kopis/Properties/PkeDecryptT
 where the ciphertext parser needs exactly the same reasoning.  Only the
 array-to-slice step for the 32-byte matrix seed is new. -/
 
-/-- The `𝔹 32` view of a public key's matrix seed is the byte abstraction of any
+/-- The `Bytes 32` view of a public key's matrix seed is the byte abstraction of any
 slice holding the same bytes. -/
 theorem matSeed_eq_sliceToBytes {L : Usize} (pk : pke.PkePublicKey L) (t : Slice U8)
     (ht : t.length = 32) (hval : pk.matrix_seed.val = t.val) :
@@ -89,7 +88,7 @@ theorem from_bytes_loop_val_spec {L : Usize} (iter : core.ops.range.Range Usize)
   have hvsl : vec_slice.val.length = L.val * 320 := by rw [Slice.length] at hvslen; exact hvslen
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨o, iter1, ho, hstart', hend'⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hi_lt : iter.start.val < L.val := by scalar_tac
     let* ⟨eb, hebv⟩ ← pk_vec_elem_bytes_spec
     let* ⟨st, hst⟩ ← Std.Usize.mul_spec (x := iter.start) (y := eb)
@@ -162,38 +161,37 @@ theorem pke_from_bytes_spec {L : Usize} (bytes : Slice U8)
       ⦃ (pk : pke.PkePublicKey L) =>
           (∃ V : Mat L 1#usize, pk.vec_ntt = nttFwdU V ∧
               toVecN 10 V
-                = Spec.Kopis.Explicit.deserialize_vec (ℓ := L.val) 10
-                    (Spec.slice (sliceToBytes bytes (320 * L.val + 32) hlen) 0
+                = Kopis.Explicit.deserialize_vec (ℓ := L.val) 10
+                    (Wychelean.slice (sliceToBytes bytes (320 * L.val + 32) hlen) 0
                       (32 * 10 * L.val) (by omega)) ∧
               UniformBounded V) ∧
           matSeedBytes pk
-            = Spec.slice (sliceToBytes bytes (320 * L.val + 32) hlen)
+            = Wychelean.slice (sliceToBytes bytes (320 * L.val + 32) hlen)
                 (32 * 10 * L.val) 32 (by omega) ∧
           (∃ Amat : Mat L L, pk.mat_a_ntt = nttFwdU Amat ∧
-              toMatrix13 Amat = Spec.Kopis.Explicit.GenMat L.val (arrayToBytes pk.matrix_seed) ∧
+              toMatrix13 Amat = Kopis.Explicit.GenMat L.val (arrayToBytes pk.matrix_seed) ∧
               UniformBounded Amat) ∧
           vecBytesFlat pk
-            = (Spec.slice (sliceToBytes bytes (320 * L.val + 32) hlen) 0
+            = (Wychelean.slice (sliceToBytes bytes (320 * L.val + 32) hlen) 0
                 (32 * 10 * L.val) (by omega)).cast (by ring) ⦄ := by
   have hmax : 320 * L.val + 32 ≤ Usize.max := by
     rw [← hlen]; exact bytes.property
   have hb0 : L.val * 10 ≤ Usize.max := le_trans (Nat.le_mul_of_pos_right _ (by norm_num)) hfit
   have e32 : (32#usize).val = 32 := rfl
   unfold pke.PkePublicKey.from_bytes pke.PkePublicKey.SERIALIZED_LEN
-  simp only [consts.RING_DEG]
-  -- SERIALIZED_LEN = 32 + L·10·256/8 = 32 + L·320
-  let* ⟨ i0, hi0 ⟩ ← Std.Usize.mul_spec (x := L) (y := 10#usize) hb0
-  let* ⟨ i1, hi1 ⟩ ← Std.Usize.mul_spec (x := i0) (y := 256#usize) (by rw [hi0]; exact hfit)
+  -- SERIALIZED_LEN = 256·L·10/8 + 32 = L·320 + 32
+  let* ⟨ i0, hi0 ⟩ ← Std.Usize.mul_spec (x := 256#usize) (y := L) (by scalar_tac)
+  let* ⟨ i1, hi1 ⟩ ← Std.Usize.mul_spec (x := i0) (y := 10#usize) (by rw [hi0]; scalar_tac)
   let* ⟨ i2, hi2 ⟩ ← Std.Usize.div_spec
   have hi2v : i2.val = L.val * 320 := by rw [hi2, hi1, hi0]; omega
-  let* ⟨ out_size, hos ⟩ ← Std.Usize.add_spec (x := 32#usize) (y := i2) (by rw [hi2v]; omega)
-  have hosv : out_size.val = L.val * 320 + 32 := by rw [hos, hi2v]; omega
+  let* ⟨ out_size, hos ⟩ ← Std.Usize.add_spec (x := i2) (y := 32#usize) (by rw [hi2v]; omega)
+  have hosv : out_size.val = L.val * 320 + 32 := by rw [hos, hi2v]
   have hblen : bytes.length = L.val * 320 + 32 := by rw [hlen]; omega
   -- the length assertion succeeds
   rw [show massert (Slice.len bytes = out_size) = ok () from by
     have : Slice.len bytes = out_size := by
       apply Std.UScalar.eq_of_val_eq; rw [Slice.len_val, hosv]; exact hblen
-    simp only [massert, if_pos this], bind_tc_ok]
+    simp only [massert, if_pos this], bind_ok]
   -- split at L·320
   let* ⟨ ii, hii ⟩ ← Std.Usize.sub_spec (x := out_size) (y := 32#usize) (by rw [hosv]; omega)
   have hiiv : ii.val = L.val * 320 := by rw [hii, hosv]; omega
@@ -234,20 +232,20 @@ theorem pke_from_bytes_spec {L : Usize} (bytes : Slice U8)
   -- the matrix seed is the [32·10·ℓ, +32) window of the input
   have hseedbytes : matSeedBytes (L := L)
         ⟨matrix_seed, mat_a_ntt, vec_ntt, vec_bytes1⟩
-      = Spec.slice (sliceToBytes bytes (320 * L.val + 32) hlen)
+      = Wychelean.slice (sliceToBytes bytes (320 * L.val + 32) hlen)
           (32 * 10 * L.val) 32 (by omega) := by
     rw [matSeed_eq_sliceToBytes _ seed hseedlen (by show matrix_seed.val = _; exact hms_val)]
     exact sliceToBytes_drop_eq_slice bytes seed (320 * L.val + 32) (32 * 10 * L.val) 32
       hlen (by ring) hseeddrop hseedlen
   -- the vector encoding is the [0, 32·10·ℓ) window of the input
   have hvbtake : sliceToBytes vec_slice (32 * 10 * L.val) hvslen'
-      = Spec.slice (sliceToBytes bytes (320 * L.val + 32) hlen) 0
+      = Wychelean.slice (sliceToBytes bytes (320 * L.val + 32) hlen) 0
           (32 * 10 * L.val) (by omega) :=
     sliceToBytes_take_eq_slice bytes vec_slice (320 * L.val + 32) (32 * 10 * L.val)
       hlen (by omega) hvsdrop hvslen'
   have hab : ((sliceToBytes vec_slice (L.val * (32 * 10)) hvslen).cast (by ring)
-        : 𝔹 (32 * 10 * L.val)).toList
-      = (Spec.slice (sliceToBytes bytes (320 * L.val + 32) hlen) 0
+        : Bytes (32 * 10 * L.val)).toList
+      = (Wychelean.slice (sliceToBytes bytes (320 * L.val + 32) hlen) 0
           (32 * 10 * L.val) (by omega)).toList := by
     rw [Vector.toList_cast, sliceToBytes_toList, ← hvbtake, sliceToBytes_toList]
   have hbyteslen : bytes.val.length = 320 * L.val + 32 := by rw [Slice.length] at hlen; exact hlen
@@ -290,12 +288,13 @@ theorem from_bytes_inner_bytes_spec {L : Usize} (b : Slice U8)
   apply WP.spec_bind (pke_hash_spec pke_pk)
   rintro h _
   have hmat : (arrayToBytes pke_pk.matrix_seed).toList = (matSeedBytes pke_pk).toList := by
-    simp only [matSeedBytes, Vector.toList_cast]; rfl
+    simp only [matSeedBytes, Vector.toList_cast]
   have hlenB : (sliceToBytes b (320 * L.val + 32) hb).toList.length = 320 * L.val + 32 := by
     rw [Vector.toList_length]
   have hdrop : ((sliceToBytes b (320 * L.val + 32) hb).toList.drop (32 * 10 * L.val)).take 32
       = (sliceToBytes b (320 * L.val + 32) hb).toList.drop (32 * 10 * L.val) :=
     List.take_of_length_le (by rw [List.length_drop, hlenB]; omega)
+  refine (WP.spec_ok _).mpr ?_
   show (vecBytesFlat pke_pk).toList ++ (arrayToBytes pke_pk.matrix_seed).toList = _
   rw [hmat, hvecbytes, hseed, Vector.toList_cast, slice_toList, slice_toList,
     List.drop_zero, hdrop, List.take_append_drop, sliceToBytes_toList]

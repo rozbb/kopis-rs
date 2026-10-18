@@ -1,99 +1,14 @@
 /-
-  # Kopis/Avx2/Keccak/Bits.lean — the word view of a Keccak state.
+  # Kopis/Avx2/Keccak/Bits.lean — index helpers for the 25-word Keccak state.
 
-  `Spec/SHA3/Spec.lean` is FIPS 202 read literally: a state is `Vector (Vector Lane 5) 5` with
-  `Lane = Vector Bool 64`, and the step mappings are written bit by bit.  `src/backend/avx2/
-  keccak.rs` holds the same state as 25 `Vec256` registers, each carrying one lane of all four
-  sponges as a 64-bit field, and computes with whole-word `vpxor` / `vpandn` / `vpsllq`.
-
-  This file is the bridge between those two pictures, and nothing in it mentions an intrinsic or
-  an extracted constant — it is entirely about the spec.  `ofLane` reads a spec lane as a
-  `BitVec 64`; the homomorphism lemmas below say that the spec's pointwise `⊕`, `&&&`, `~~~` and
-  `Vector.rotateLeft` become `BitVec`'s, so a bit-by-bit spec step becomes a word equation.
-  `Kopis/Avx2/Keccak/Round.lean` then states θ, ρ, π, χ and ι in that form.
-
-  Bit order is the one place this could silently go wrong, and it does not: FIPS 202 §3.1.1
-  numbers the bits of a lane LSB-first in `z`, which is exactly `BitVec.getLsbD`, so `ofLane` is
-  a relabelling rather than a reversal.  `getElem_ofLane` is that statement, and every lemma here
-  is a consequence of it.
+  `keccak.rs` stores lane `(x, y)` at `state[5 * y + x]`, the flat index FIPS 202 §3.1.2 uses for
+  the 1600-bit string.  This file fixes that index, and the `getElem!` reader for `List.set` the
+  register proofs use.
 -/
-import Spec.SHA3.Spec
 import Kopis.Avx2.Lanes
 
 namespace Kopis.Avx2.Keccak
 set_option maxHeartbeats 1000000
-
-open Spec.SHA3
-open scoped Spec.Notations
-
-/-! ## A spec lane as a 64-bit word -/
-
-/-- The 64-bit word of a spec lane: bit `z` of the word is `L[z]`. -/
-def ofLane (L : Lane) : BitVec 64 := BitVec.ofFn fun z => L[z]
-
-@[simp] theorem getElem_ofLane (L : Lane) (z : Nat) (h : z < 64) : (ofLane L)[z] = L[z] :=
-  BitVec.getElem_ofFn _ _ _
-
-theorem getLsbD_ofLane (L : Lane) (z : Nat) (h : z < 64) : (ofLane L).getLsbD z = L[z] := by
-  rw [BitVec.getLsbD_eq_getElem h, getElem_ofLane L z h]
-
-/-! ## The pointwise operations are the word operations
-
-The spec's `⊕`, `&&&`, `|||` and `~~~` on `Vector Bool n` are `Vector.zipWith`/`Vector.map`
-(see `Spec/Defs.lean`); `BitVec`'s are bitwise.  On a lane they agree. -/
-
-theorem getElem_vxor (L M : Lane) (z : Nat) (h : z < 64) : (L ^^^ M)[z] = (L[z] ^^ M[z]) :=
-  Vector.getElem_zipWith h
-
-theorem getElem_vand (L M : Lane) (z : Nat) (h : z < 64) : (L &&& M)[z] = (L[z] && M[z]) :=
-  Vector.getElem_zipWith h
-
-theorem getElem_vnot (L : Lane) (z : Nat) (h : z < 64) : (~~~L)[z] = !L[z] :=
-  Vector.getElem_map _ h
-
-@[simp] theorem ofLane_xor (L M : Lane) : ofLane (L ^^^ M) = ofLane L ^^^ ofLane M := by
-  apply BitVec.eq_of_getLsbD_eq
-  intro z hz
-  simp only [getLsbD_ofLane _ z hz, BitVec.getLsbD_xor, getElem_vxor L M z hz]
-
-@[simp] theorem ofLane_and (L M : Lane) : ofLane (L &&& M) = ofLane L &&& ofLane M := by
-  apply BitVec.eq_of_getLsbD_eq
-  intro z hz
-  simp only [getLsbD_ofLane _ z hz, BitVec.getLsbD_and, getElem_vand L M z hz]
-
-@[simp] theorem ofLane_not (L : Lane) : ofLane (~~~L) = ~~~(ofLane L) := by
-  apply BitVec.eq_of_getLsbD_eq
-  intro z hz
-  simp only [getLsbD_ofLane _ z hz, BitVec.getLsbD_not, getElem_vnot L z hz,
-    hz, decide_true, Bool.true_and]
-
-/-! ## Rotation
-
-`Vector.rotateLeft v k` is `v[(i + n - k % n) % n]` and `BitVec.rotateLeft` splits at `k % w`.
-The two agree on both sides of that split; the arithmetic is `omega`'s. -/
-
-/-- `BitVec.rotateLeft` reads the source at `(z + w - k % w) % w`, which is the index
-`Vector.rotateLeft` reads at.  Stated separately so the two representations meet on a single
-arithmetic form rather than inside a case split. -/
-private theorem getLsbD_rotateLeft_mod (x : BitVec 64) (k z : Nat) (hz : z < 64) :
-    (x.rotateLeft k).getLsbD z = x.getLsbD ((z + 64 - k % 64) % 64) := by
-  have hmod : k % 64 < 64 := Nat.mod_lt _ (by norm_num)
-  rw [BitVec.getLsbD_rotateLeft]
-  by_cases hlt : z < k % 64
-  · rw [Bool.cond_eq_ite, if_pos (by simpa using hlt)]
-    congr 1
-    omega
-  · rw [Bool.cond_eq_ite, if_neg (by simpa using hlt), decide_eq_true hz, Bool.true_and]
-    congr 1
-    omega
-
-@[simp] theorem ofLane_rotateLeft (L : Lane) (k : Nat) :
-    ofLane (L.rotateLeft k) = (ofLane L).rotateLeft k := by
-  apply BitVec.eq_of_getLsbD_eq
-  intro z hz
-  have hmod : (z + 64 - k % 64) % 64 < 64 := Nat.mod_lt _ (by norm_num)
-  rw [getLsbD_rotateLeft_mod _ k z hz, getLsbD_ofLane L _ hmod, getLsbD_ofLane _ z hz]
-  simp only [Vector.rotateLeft, dif_neg (show ¬(64 = 0) by norm_num), Vector.getElem_ofFn]
 
 /-! ## A `getElem!` reader for `List.set`
 
@@ -122,4 +37,5 @@ theorem getElem!_list_set {α : Type _} [Inhabited α] (l : List α) (j : ℕ)
 
 theorem idx_lt (x y : Fin 5) : idx x y < 25 := by
   have := x.isLt; have := y.isLt; simp only [idx]; omega
+
 end Kopis.Avx2.Keccak

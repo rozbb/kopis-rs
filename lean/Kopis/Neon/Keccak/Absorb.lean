@@ -11,6 +11,7 @@
 -/
 import Kopis.Neon.Keccak.Permute
 import Kopis.Keccak.Bytes
+import Kopis.AeneasCompat
 
 open Aeneas Aeneas.Std Result
 open RustKopisNeon
@@ -20,7 +21,6 @@ open Kopis.Bits
 namespace Kopis.Neon.Keccak
 
 open Kopis.Keccak
-open Spec.SHA3
 
 set_option maxHeartbeats 1000000
 
@@ -51,12 +51,12 @@ theorem lane64_of_load_words {RATE : Std.Usize} (block : Std.Array Std.U8 RATE)
       ∀ j < 2, lane64 c j = leWord64 block.val (8 * (word.val + j)) := by
   unfold backend.neon.keccak.load_words
   have hlen : block.val.length = RATE.val := block.property
-  simp only [lift, bind_tc_ok]
+  simp only [lift, bind_ok]
   obtain ⟨i, hi, hiv⟩ := WP.spec_imp_exists
     (Std.Usize.mul_spec (x := 8#usize) (y := word) (by scalar_tac))
-  rw [hi, bind_tc_ok]
+  rw [hi, bind_ok]
   have hiv' : i.val = 8 * word.val := by scalar_tac
-  have hsv : (Array.to_slice block).val = block.val := rfl
+  have hsv : (Array.to_slice block).val = block.val := Array.val_to_slice _
   obtain ⟨c, hc, hcl⟩ := load_u8x16_spec (Array.to_slice block) i (by rw [hsv, hlen]; omega)
   refine ⟨c, by rw [hc], fun j hj => ?_⟩
   refine lane64_of_bytes c block.val (8 * (word.val + j)) j hj (fun m hm => ?_)
@@ -90,21 +90,21 @@ theorem xof2_loop0_spec {RATE : Std.Usize} (b0 b1 : Std.Array Std.U8 RATE)
   · rw [if_pos hle]
     have hiw : word.val + 2 ≤ words.val := by scalar_tac
     obtain ⟨v0, hv0, hv0l⟩ := lane64_of_load_words b0 word (by omega)
-    rw [hv0, bind_tc_ok]
+    rw [hv0, bind_ok]
     obtain ⟨v1, hv1, hv1l⟩ := lane64_of_load_words b1 word (by omega)
-    rw [hv1, bind_tc_ok]
+    rw [hv1, bind_ok]
     obtain ⟨v, hv, hvl0, hvl1⟩ := trn1_64_spec v0 v1
-    rw [hv, bind_tc_ok]
+    rw [hv, bind_ok]
     obtain ⟨st1, hst1, hst1v⟩ := WP.spec_imp_exists
       (Std.Array.update_spec state word v (by have := state.property; scalar_tac))
-    rw [hst1, bind_tc_ok]
+    rw [hst1, bind_ok]
     obtain ⟨v2, hv2, hv2l0, hv2l1⟩ := trn2_64_spec v0 v1
-    rw [hv2, bind_tc_ok]
+    rw [hv2, bind_ok]
     let* ⟨ i1, hi1 ⟩ ← Std.Usize.add_spec (x := word) (y := 1#usize) (by scalar_tac)
     have hi1v : i1.val = word.val + 1 := by scalar_tac
     obtain ⟨st2, hst2, hst2v⟩ := WP.spec_imp_exists
       (Std.Array.update_spec st1 i1 v2 (by have := st1.property; scalar_tac))
-    rw [hst2, bind_tc_ok]
+    rw [hst2, bind_ok]
     -- the two registers this iteration wrote
     have hval : ∀ k < 25, st2.val[k]! =
         if k = word.val + 1 then v2 else if k = word.val then v else state.val[k]! := by
@@ -160,13 +160,12 @@ theorem read8_spec {RATE : Std.Usize} (block : Std.Array Std.U8 RATE) (offset : 
   unfold backend.neon.keccak.read8
   have hlen : block.val.length = RATE.val := block.property
   step*
-  · simp only [Slice.length, s_post1, s1_post2, i_post, Std.Array.repeat_val,
-      List.length_replicate]
-    scalar_tac
-  · intro m hm
-    rw [s2_post, s_post2, Std.Array.from_slice_val _ _ (by simp only [s1_post2] at *; scalar_tac),
-      s1_post1, show (block.to_slice).val = block.val from rfl,
-      List.getElem!_slice offset.val i.val m block.val (by rw [hlen]; scalar_tac)]
+  intro m hm
+  have hs2 : s2.val.length = (8#usize).val := by
+    simp only [s2_post, Slice.length] at *; scalar_tac
+  rw [to_slice_mut_back_post, Std.Array.from_slice_val _ _ hs2, s2_post,
+    s1_post, Array.val_to_slice block,
+    List.getElem!_slice offset.val i.val m block.val (by rw [hlen]; scalar_tac)]
 
 /-- **Eight bytes read and reassembled are the little-endian word they spell.** -/
 theorem read8_le_val {RATE : Std.Usize} (block : Std.Array Std.U8 RATE) (offset : Std.Usize)
@@ -203,21 +202,21 @@ theorem xof2_loop1_spec {RATE : Std.Usize} (b0 b1 : Std.Array Std.U8 RATE)
     let* ⟨ i, hi ⟩ ← Std.Usize.mul_spec (x := 8#usize) (y := word) (by scalar_tac)
     have hiv : i.val = 8 * word.val := by scalar_tac
     obtain ⟨a, ha, hav⟩ := read8_le_val b0 i (by omega)
-    rw [ha, bind_tc_ok, show lift (core.num.U64.from_le_bytes a)
-      = ok (core.num.U64.from_le_bytes a) from rfl, bind_tc_ok]
+    rw [ha, bind_ok, show lift (core.num.U64.from_le_bytes a)
+      = ok (core.num.U64.from_le_bytes a) from rfl, bind_ok]
     obtain ⟨a1, ha1, ha1v⟩ := read8_le_val b1 i (by omega)
-    rw [ha1, bind_tc_ok, show lift (core.num.U64.from_le_bytes a1)
-      = ok (core.num.U64.from_le_bytes a1) from rfl, bind_tc_ok]
+    rw [ha1, bind_ok, show lift (core.num.U64.from_le_bytes a1)
+      = ok (core.num.U64.from_le_bytes a1) from rfl, bind_ok]
     obtain ⟨v, hv, hv0, hv1⟩ := set_u64x2_spec (core.num.U64.from_le_bytes a)
       (core.num.U64.from_le_bytes a1)
-    rw [hv, bind_tc_ok]
+    rw [hv, bind_ok]
     have hvlane : lane64 v l = leWord64 (inBlk b0 b1 l).val (8 * word.val) := by
       rcases (show l = 0 ∨ l = 1 from by omega) with rfl | rfl
       · rw [hv0, hav, hiv]; simp [inBlk]
       · rw [hv1, ha1v, hiv]; simp [inBlk]
     obtain ⟨st1, hst1, hst1v⟩ := WP.spec_imp_exists
       (Std.Array.update_spec state word v (by have := state.property; scalar_tac))
-    rw [hst1, bind_tc_ok]
+    rw [hst1, bind_ok]
     let* ⟨ word1, hword1 ⟩ ← Std.Usize.add_spec (x := word) (y := 1#usize) (by scalar_tac)
     have hval : ∀ k < 25, st1.val[k]! = if k = word.val then v else state.val[k]! := by
       intro k hk

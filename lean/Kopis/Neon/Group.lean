@@ -48,28 +48,28 @@ theorem load_group_spec (b : Array I16 256#usize) (g : Usize) (hg : g.val < 4) :
   let* ⟨ i, hi ⟩ ← Std.Usize.mul_spec (x := 8#usize) (y := g) (by scalar_tac)
   have hiv : i.val = 8 * g.val := by scalar_tac
   obtain ⟨v0, hv0, hv0l⟩ := load_i16_val b i (by omega)
-  rw [hv0, bind_tc_ok]
+  rw [hv0, bind_ok]
   let* ⟨ i1, hi1 ⟩ ← Std.Usize.add_spec (x := i) (y := 1#usize) (by scalar_tac)
   obtain ⟨v1, hv1, hv1l⟩ := load_i16_val b i1 (by scalar_tac)
-  rw [hv1, bind_tc_ok]
+  rw [hv1, bind_ok]
   let* ⟨ i2, hi2 ⟩ ← Std.Usize.add_spec (x := i) (y := 2#usize) (by scalar_tac)
   obtain ⟨v2, hv2, hv2l⟩ := load_i16_val b i2 (by scalar_tac)
-  rw [hv2, bind_tc_ok]
+  rw [hv2, bind_ok]
   let* ⟨ i3, hi3 ⟩ ← Std.Usize.add_spec (x := i) (y := 3#usize) (by scalar_tac)
   obtain ⟨v3, hv3, hv3l⟩ := load_i16_val b i3 (by scalar_tac)
-  rw [hv3, bind_tc_ok]
+  rw [hv3, bind_ok]
   let* ⟨ i4, hi4 ⟩ ← Std.Usize.add_spec (x := i) (y := 4#usize) (by scalar_tac)
   obtain ⟨v4, hv4, hv4l⟩ := load_i16_val b i4 (by scalar_tac)
-  rw [hv4, bind_tc_ok]
+  rw [hv4, bind_ok]
   let* ⟨ i5, hi5 ⟩ ← Std.Usize.add_spec (x := i) (y := 5#usize) (by scalar_tac)
   obtain ⟨v5, hv5, hv5l⟩ := load_i16_val b i5 (by scalar_tac)
-  rw [hv5, bind_tc_ok]
+  rw [hv5, bind_ok]
   let* ⟨ i6, hi6 ⟩ ← Std.Usize.add_spec (x := i) (y := 6#usize) (by scalar_tac)
   obtain ⟨v6, hv6, hv6l⟩ := load_i16_val b i6 (by scalar_tac)
-  rw [hv6, bind_tc_ok]
+  rw [hv6, bind_ok]
   let* ⟨ i7, hi7 ⟩ ← Std.Usize.add_spec (x := i) (y := 7#usize) (by scalar_tac)
   obtain ⟨v7, hv7, hv7l⟩ := load_i16_val b i7 (by scalar_tac)
-  rw [hv7, bind_tc_ok]
+  rw [hv7, bind_ok]
   -- the untransposed group: vector `m` holds coefficients `8(8g+m) … +8`
   apply WP.spec_mono (transpose8_spec (Array.make 8#usize [v0, v1, v2, v3, v4, v5, v6, v7]))
   intro r hr k hk m hm
@@ -124,7 +124,7 @@ theorem store_vecs_loop_spec {N : Usize} (b : Array I16 N) (base g : Usize) (hg 
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only
+    simp only [WP.spec_ok]
     have hj8 : iter.start.val < 8 := by omega
     let* ⟨ i, hi ⟩ ← Std.Usize.mul_spec (x := 8#usize) (y := g) (by scalar_tac)
     let* ⟨ i1, hi1 ⟩ ← Std.Usize.add_spec (x := base) (y := i) (by scalar_tac)
@@ -133,7 +133,7 @@ theorem store_vecs_loop_spec {N : Usize} (b : Array I16 N) (base g : Usize) (hg 
     let* ⟨ v1, hv1 ⟩ ← Array.index_usize_spec v iter.start (by scalar_tac)
     have hv1e : v1 = vAt v iter.start.val hj8 := by rw [hv1]; rfl
     obtain ⟨b1, hb1, hb1v⟩ := store_i16_gen b i2 v1 (by omega)
-    rw [hb1, bind_tc_ok]
+    rw [hb1, bind_ok]
     apply WP.spec_mono (store_vecs_loop_spec b1 base g hg hN v iter1 (by rw [hend']; exact hend))
     intro r hr p hp
     rw [hr p hp, hb1v p hp, hi2v]

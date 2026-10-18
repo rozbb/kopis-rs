@@ -1,6 +1,5 @@
 import Kopis.Properties.Serialize
 open Aeneas Aeneas.Std Result RustKopisSerial
-open Spec (𝔹)
 namespace Kopis.Properties
 
 /-! ## Constant-time primitive model (`subtle` crate trust boundary)

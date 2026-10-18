@@ -22,6 +22,7 @@
   can be read as ordinary Cooley-Tukey layers on contiguous blocks.
 -/
 import Kopis.Avx2.NttValue
+import Kopis.AeneasCompat
 
 open Aeneas Aeneas.Std Result
 open RustKopisAvx2
@@ -86,9 +87,8 @@ theorem store_posZ (q : ℕ) (b : Array I16 256#usize) (i : Usize) (v : Vec256) 
 
 /-- Two specs for the same computation combine. -/
 theorem spec_and {α} {m : Result α} {P Q : α → Prop}
-    (hP : m ⦃ r => P r ⦄) (hQ : m ⦃ r => Q r ⦄) : m ⦃ r => P r ∧ Q r ⦄ := by
-  unfold WP.spec WP.theta WP.wp_return at *
-  cases m <;> simp_all
+    (hP : m ⦃ r => P r ⦄) (hQ : m ⦃ r => Q r ⦄) : m ⦃ r => P r ∧ Q r ⦄ :=
+  WP.spec_and hP hQ
 
 /-! ## One Cooley-Tukey layer, as a function of the view
 
@@ -157,8 +157,8 @@ theorem ntt_block_loop1_walk (SECOND : Bool) (iter : core.ops.range.Range Usize)
   obtain ⟨z, zq, htz, ⟨hzb, hzqm⟩, hψ⟩ := htbl
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
-    rw [htz, bind_tc_ok]
+    rw [ho]; simp only [WP.spec_ok]
+    rw [htz, bind_ok]
     show (do let lo ← load_i16 b iter.start
              let i ← iter.start + 8#usize
              let hi ← load_i16 b i
@@ -172,14 +172,14 @@ theorem ntt_block_loop1_walk (SECOND : Bool) (iter : core.ops.range.Range Usize)
     obtain ⟨lo, hlo, hlob⟩ := load_i16_bndAt b iter.start (by omega)
       (hplain iter.start.val (by omega) (by omega))
     obtain ⟨lo', hlo', hlov⟩ := load_posZ q b iter.start (by omega)
-    rw [show lo = lo' from by rw [hlo] at hlo'; injection hlo'] at hlob
-    rw [hlo', bind_tc_ok]
+    rw [show lo = lo' from by rw [hlo] at hlo'; exact Result.ok_injective hlo'] at hlob
+    rw [hlo', bind_ok]
     step*
     obtain ⟨hiv, hhiv, hhivb⟩ := load_i16_bndAt b i (by omega)
       (hplain i.val (by omega) (by omega))
     obtain ⟨hiv', hhiv', hhivv⟩ := load_posZ q b i (by omega)
-    rw [show hiv = hiv' from by rw [hhiv] at hhiv'; injection hhiv'] at hhivb
-    rw [hhiv', bind_tc_ok]
+    rw [show hiv = hiv' from by rw [hhiv] at hhiv'; exact Result.ok_injective hhiv'] at hhivb
+    rw [hhiv', bind_ok]
     apply WP.spec_bind (spec_and
       (ct_butterfly_bnd lo' hiv' z zq qv (q : ℤ) Zb A T hQ hq0 hqlt hzqm hlob hhivb hzb hA0 hAZ
         hT hfit)
@@ -196,12 +196,12 @@ theorem ntt_block_loop1_walk (SECOND : Bool) (iter : core.ops.range.Range Usize)
             BlockBnd r (A + T) ∧ ∀ c < 256, tposZ q r c = ctLvl q ψ 16 8 a0 c ⦄
     obtain ⟨b1, hb1, hb1at, hb1oth⟩ := store_i16_at b iter.start lo1 (by omega)
     obtain ⟨b1', hb1', hb1v⟩ := store_posZ q b iter.start lo1 (by omega)
-    rw [show b1 = b1' from by rw [hb1] at hb1'; injection hb1'] at hb1at hb1oth
-    rw [hb1', bind_tc_ok]
+    rw [show b1 = b1' from by rw [hb1] at hb1'; exact Result.ok_injective hb1'] at hb1at hb1oth
+    rw [hb1', bind_ok]
     obtain ⟨b2, hb2, hb2at, hb2oth⟩ := store_i16_at b1' i hi1' (by omega)
     obtain ⟨b2', hb2', hb2v⟩ := store_posZ q b1' i hi1' (by omega)
-    rw [show b2 = b2' from by rw [hb2] at hb2'; injection hb2'] at hb2at hb2oth
-    rw [hb2', bind_tc_ok]
+    rw [show b2 = b2' from by rw [hb2] at hb2'; exact Result.ok_injective hb2'] at hb2at hb2oth
+    rw [hb2', bind_ok]
     apply ntt_block_loop1_walk SECOND iter1 b2' qv q Zb A T Rinv ψ a0 hq0 hqlt hR hQ hA0 hAZ hT
       hfit ⟨z, zq, htz, ⟨hzb, hzqm⟩, hψ⟩ (by rw [hend']; exact hend)
     · constructor
@@ -293,9 +293,9 @@ theorem ntt_block_loop4_walk (SECOND : Bool) (iter : core.ops.range.Range Usize)
   unfold backend.avx2.ntt.ntt_block_loop4
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     obtain ⟨z, zq, htz, ⟨hzb, hzqm⟩, hψ⟩ := htbl iter.start (by omega)
-    rw [htz, bind_tc_ok]
+    rw [htz, bind_ok]
     show (do let i ← 2#usize * iter.start
              let lo ← load_i16 b i
              let i1 ← i + 1#usize
@@ -311,14 +311,14 @@ theorem ntt_block_loop4_walk (SECOND : Bool) (iter : core.ops.range.Range Usize)
     step*
     obtain ⟨lo, hlo, hlob⟩ := load_i16_bndAt b i (by omega) (hplain i.val (by omega) (by omega))
     obtain ⟨lo', hlo', hlov⟩ := load_posZ q b i (by omega)
-    rw [show lo = lo' from by rw [hlo] at hlo'; injection hlo'] at hlob
-    rw [hlo', bind_tc_ok]
+    rw [show lo = lo' from by rw [hlo] at hlo'; exact Result.ok_injective hlo'] at hlob
+    rw [hlo', bind_ok]
     step*
     obtain ⟨hiv, hhiv, hhivb⟩ := load_i16_bndAt b i1 (by omega)
       (hplain i1.val (by omega) (by omega))
     obtain ⟨hiv', hhiv', hhivv⟩ := load_posZ q b i1 (by omega)
-    rw [show hiv = hiv' from by rw [hhiv] at hhiv'; injection hhiv'] at hhivb
-    rw [hhiv', bind_tc_ok]
+    rw [show hiv = hiv' from by rw [hhiv] at hhiv'; exact Result.ok_injective hhiv'] at hhivb
+    rw [hhiv', bind_ok]
     apply WP.spec_bind (spec_and
       (ct_butterfly_bnd lo' hiv' z zq qv (q : ℤ) Zb A T hQ hq0 hqlt hzqm hlob hhivb hzb hA0 hAZ
         hT hfit)
@@ -336,13 +336,13 @@ theorem ntt_block_loop4_walk (SECOND : Bool) (iter : core.ops.range.Range Usize)
             BlockBnd r (A + T) ∧ ∀ c < 256, tposZ q r c = ctLvl q ψ 128 1 a0 c ⦄
     obtain ⟨b1, hb1, hb1at, hb1oth⟩ := store_i16_at b i lo1 (by omega)
     obtain ⟨b1', hb1', hb1v⟩ := store_posZ q b i lo1 (by omega)
-    rw [show b1 = b1' from by rw [hb1] at hb1'; injection hb1'] at hb1at hb1oth
-    rw [hb1', bind_tc_ok]
+    rw [show b1 = b1' from by rw [hb1] at hb1'; exact Result.ok_injective hb1'] at hb1at hb1oth
+    rw [hb1', bind_ok]
     step*
     obtain ⟨b2, hb2, hb2at, hb2oth⟩ := store_i16_at b1' i2 hi1' (by omega)
     obtain ⟨b2', hb2', hb2v⟩ := store_posZ q b1' i2 hi1' (by omega)
-    rw [show b2 = b2' from by rw [hb2] at hb2'; injection hb2'] at hb2at hb2oth
-    rw [hb2', bind_tc_ok]
+    rw [show b2 = b2' from by rw [hb2] at hb2'; exact Result.ok_injective hb2'] at hb2at hb2oth
+    rw [hb2', bind_ok]
     apply ntt_block_loop4_walk SECOND iter1 b2' qv q Zb A T Rinv ψ a0 hq0 hqlt hR hQ hA0 hAZ hT
       hfit htbl (by rw [hend']; exact hend)
     · constructor
@@ -439,8 +439,8 @@ theorem ntt_block_loop2_loop0_walk (SECOND : Bool) (iter : core.ops.range.Range 
   obtain ⟨z, zq, htz, ⟨hzb, hzqm⟩, hψ⟩ := htbl
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
-    rw [htz, bind_tc_ok]
+    rw [ho]; simp only [WP.spec_ok]
+    rw [htz, bind_ok]
     show (do let i ← 8#usize * h
              let i1 ← i + iter.start
              let lo ← load_i16 b i1
@@ -463,14 +463,14 @@ theorem ntt_block_loop2_loop0_walk (SECOND : Bool) (iter : core.ops.range.Range 
     obtain ⟨lo, hlo, hlob⟩ := load_i16_bndAt b i1 (by omega)
       (hplain i1.val (by omega) (by omega))
     obtain ⟨lo', hlo', hlov⟩ := load_posZ q b i1 (by omega)
-    rw [show lo = lo' from by rw [hlo] at hlo'; injection hlo'] at hlob
-    rw [hlo', bind_tc_ok]
+    rw [show lo = lo' from by rw [hlo] at hlo'; exact Result.ok_injective hlo'] at hlob
+    rw [hlo', bind_ok]
     step*
     obtain ⟨hiv, hhiv, hhivb⟩ := load_i16_bndAt b i3 (by omega)
       (hplain i3.val (by omega) (by omega))
     obtain ⟨hiv', hhiv', hhivv⟩ := load_posZ q b i3 (by omega)
-    rw [show hiv = hiv' from by rw [hhiv] at hhiv'; injection hhiv'] at hhivb
-    rw [hhiv', bind_tc_ok]
+    rw [show hiv = hiv' from by rw [hhiv] at hhiv'; exact Result.ok_injective hhiv'] at hhivb
+    rw [hhiv', bind_ok]
     apply WP.spec_bind (spec_and
       (ct_butterfly_bnd lo' hiv' z zq qv (q : ℤ) Zb A T hQ hq0 hqlt hzqm hlob hhivb hzb hA0 hAZ
         hT hfit)
@@ -493,13 +493,13 @@ theorem ntt_block_loop2_loop0_walk (SECOND : Bool) (iter : core.ops.range.Range 
     step*
     obtain ⟨b1, hb1, hb1at, hb1oth⟩ := store_i16_at b i4 lo1 (by omega)
     obtain ⟨b1', hb1', hb1v⟩ := store_posZ q b i4 lo1 (by omega)
-    rw [show b1 = b1' from by rw [hb1] at hb1'; injection hb1'] at hb1at hb1oth
-    rw [hb1', bind_tc_ok]
+    rw [show b1 = b1' from by rw [hb1] at hb1'; exact Result.ok_injective hb1'] at hb1at hb1oth
+    rw [hb1', bind_ok]
     step*
     obtain ⟨b2, hb2, hb2at, hb2oth⟩ := store_i16_at b1' i6 hi1' (by omega)
     obtain ⟨b2', hb2', hb2v⟩ := store_posZ q b1' i6 hi1' (by omega)
-    rw [show b2 = b2' from by rw [hb2] at hb2'; injection hb2'] at hb2at hb2oth
-    rw [hb2', bind_tc_ok]
+    rw [show b2 = b2' from by rw [hb2] at hb2'; exact Result.ok_injective hb2'] at hb2at hb2oth
+    rw [hb2', bind_ok]
     apply ntt_block_loop2_loop0_walk SECOND iter1 b2' qv h q Zb A T Rinv ψ a0 hq0 hqlt hR hQ
       hA0 hAZ hT hfit hh ⟨z, zq, htz, ⟨hzb, hzqm⟩, hψ⟩ (by rw [hend']; exact hend) (by omega)
     · constructor
@@ -610,8 +610,8 @@ theorem ntt_block_loop3_loop0_walk (SECOND : Bool) (iter : core.ops.range.Range 
   obtain ⟨z, zq, htz, ⟨hzb, hzqm⟩, hψ⟩ := htbl
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
-    rw [htz, bind_tc_ok]
+    rw [ho]; simp only [WP.spec_ok]
+    rw [htz, bind_ok]
     show (do let i ← 4#usize * h
              let i1 ← i + iter.start
              let lo ← load_i16 b i1
@@ -634,14 +634,14 @@ theorem ntt_block_loop3_loop0_walk (SECOND : Bool) (iter : core.ops.range.Range 
     obtain ⟨lo, hlo, hlob⟩ := load_i16_bndAt b i1 (by omega)
       (hplain i1.val (by omega) (by omega))
     obtain ⟨lo', hlo', hlov⟩ := load_posZ q b i1 (by omega)
-    rw [show lo = lo' from by rw [hlo] at hlo'; injection hlo'] at hlob
-    rw [hlo', bind_tc_ok]
+    rw [show lo = lo' from by rw [hlo] at hlo'; exact Result.ok_injective hlo'] at hlob
+    rw [hlo', bind_ok]
     step*
     obtain ⟨hiv, hhiv, hhivb⟩ := load_i16_bndAt b i3 (by omega)
       (hplain i3.val (by omega) (by omega))
     obtain ⟨hiv', hhiv', hhivv⟩ := load_posZ q b i3 (by omega)
-    rw [show hiv = hiv' from by rw [hhiv] at hhiv'; injection hhiv'] at hhivb
-    rw [hhiv', bind_tc_ok]
+    rw [show hiv = hiv' from by rw [hhiv] at hhiv'; exact Result.ok_injective hhiv'] at hhivb
+    rw [hhiv', bind_ok]
     apply WP.spec_bind (spec_and
       (ct_butterfly_bnd lo' hiv' z zq qv (q : ℤ) Zb A T hQ hq0 hqlt hzqm hlob hhivb hzb hA0 hAZ
         hT hfit)
@@ -664,13 +664,13 @@ theorem ntt_block_loop3_loop0_walk (SECOND : Bool) (iter : core.ops.range.Range 
     step*
     obtain ⟨b1, hb1, hb1at, hb1oth⟩ := store_i16_at b i4 lo1 (by omega)
     obtain ⟨b1', hb1', hb1v⟩ := store_posZ q b i4 lo1 (by omega)
-    rw [show b1 = b1' from by rw [hb1] at hb1'; injection hb1'] at hb1at hb1oth
-    rw [hb1', bind_tc_ok]
+    rw [show b1 = b1' from by rw [hb1] at hb1'; exact Result.ok_injective hb1'] at hb1at hb1oth
+    rw [hb1', bind_ok]
     step*
     obtain ⟨b2, hb2, hb2at, hb2oth⟩ := store_i16_at b1' i6 hi1' (by omega)
     obtain ⟨b2', hb2', hb2v⟩ := store_posZ q b1' i6 hi1' (by omega)
-    rw [show b2 = b2' from by rw [hb2] at hb2'; injection hb2'] at hb2at hb2oth
-    rw [hb2', bind_tc_ok]
+    rw [show b2 = b2' from by rw [hb2] at hb2'; exact Result.ok_injective hb2'] at hb2at hb2oth
+    rw [hb2', bind_ok]
     apply ntt_block_loop3_loop0_walk SECOND iter1 b2' qv h q Zb A T Rinv ψ a0 hq0 hqlt hR hQ
       hA0 hAZ hT hfit hh ⟨z, zq, htz, ⟨hzb, hzqm⟩, hψ⟩ (by rw [hend']; exact hend) (by omega)
     · constructor
@@ -772,7 +772,7 @@ theorem ntt_block_loop2_walk (SECOND : Bool) (iter : core.ops.range.Range Usize)
   unfold backend.avx2.ntt.ntt_block_loop2
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     apply WP.spec_bind (ntt_block_loop2_loop0_walk SECOND
       { start := 0#usize, «end» := 4#usize } b qv iter.start q Zb A T Rinv ψ a0 hq0 hqlt hR hQ
       hA0 hAZ hT hfit (by omega) (htbl iter.start (by omega)) rfl (by decide) ?_ ?_)
@@ -850,7 +850,7 @@ theorem ntt_block_loop3_walk (SECOND : Bool) (iter : core.ops.range.Range Usize)
   unfold backend.avx2.ntt.ntt_block_loop3
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     apply WP.spec_bind (ntt_block_loop3_loop0_walk SECOND
       { start := 0#usize, «end» := 2#usize } b qv iter.start q Zb A T Rinv ψ a0 hq0 hqlt hR hQ
       hA0 hAZ hT hfit (by omega) (htbl iter.start (by omega)) rfl (by decide) ?_ ?_)
@@ -980,14 +980,14 @@ theorem ntt_block_loop0_loop0_loop0_walk (b : Array I16 256#usize) (qv : Vec256)
   · step*
     obtain ⟨lo, hlo, hlob⟩ := load_i16_bndAt b i (by omega) (hplain i.val (by omega) (by omega))
     obtain ⟨lo', hlo', hlov⟩ := load_posZ q b i (by omega)
-    rw [show lo = lo' from by rw [hlo] at hlo'; injection hlo'] at hlob
-    rw [hlo', bind_tc_ok]
+    rw [show lo = lo' from by rw [hlo] at hlo'; exact Result.ok_injective hlo'] at hlob
+    rw [hlo', bind_ok]
     step*
     obtain ⟨hiv, hhiv, hhivb⟩ := load_i16_bndAt b i2 (by omega)
       (hplain i2.val (by omega) (by omega))
     obtain ⟨hiv', hhiv', hhivv⟩ := load_posZ q b i2 (by omega)
-    rw [show hiv = hiv' from by rw [hhiv] at hhiv'; injection hhiv'] at hhivb
-    rw [hhiv', bind_tc_ok]
+    rw [show hiv = hiv' from by rw [hhiv] at hhiv'; exact Result.ok_injective hhiv'] at hhivb
+    rw [hhiv', bind_ok]
     apply WP.spec_bind (spec_and
       (ct_butterfly_bnd lo' hiv' z zq qv (q : ℤ) Zb A T hQ hq0 hqlt hzqm hlob hhivb hzb hA0 hAZ
         hT hfit)
@@ -1008,15 +1008,15 @@ theorem ntt_block_loop0_loop0_loop0_walk (b : Array I16 256#usize) (qv : Vec256)
               then ctLvl q ψ nb (16 * half.val) a0 c else a0 c ⦄
     obtain ⟨b1, hb1, hb1at, hb1oth⟩ := store_i16_at b i lo1 (by omega)
     obtain ⟨b1', hb1', hb1v⟩ := store_posZ q b i lo1 (by omega)
-    rw [show b1 = b1' from by rw [hb1] at hb1'; injection hb1'] at hb1at hb1oth
-    rw [hb1', bind_tc_ok]
+    rw [show b1 = b1' from by rw [hb1] at hb1'; exact Result.ok_injective hb1'] at hb1at hb1oth
+    rw [hb1', bind_ok]
     obtain ⟨b2, hb2, hb2at, hb2oth⟩ := store_i16_at b1' i2 hi1' (by omega)
     obtain ⟨b2', hb2', hb2v⟩ := store_posZ q b1' i2 hi1' (by omega)
-    rw [show b2 = b2' from by rw [hb2] at hb2'; injection hb2'] at hb2at hb2oth
-    rw [hb2', bind_tc_ok]
+    rw [show b2 = b2' from by rw [hb2] at hb2'; exact Result.ok_injective hb2'] at hb2at hb2oth
+    rw [hb2', bind_ok]
     obtain ⟨i3, hi3, hi3v⟩ := WP.spec_imp_exists
       (Std.Usize.add_spec (x := i) (y := 1#usize) (by scalar_tac))
-    rw [hi3, bind_tc_ok]
+    rw [hi3, bind_ok]
     have hi3n : i3.val = i.val + 1 := by scalar_tac
     apply ntt_block_loop0_loop0_loop0_walk b2' qv half start i3 z zq q Zb A T Rinv ψ a0 nb kk
       bIdx hq0 hqlt hR hQ hA0 hAZ hT hfit ⟨hzb, hzqm⟩ hzk hhalf hgrp hstartb hkk (by omega)
@@ -1081,8 +1081,6 @@ theorem ntt_block_loop0_loop0_loop0_walk (b : Array I16 256#usize) (qv : Vec256)
           · rw [if_pos hP, if_pos (by omega)]
           · rw [if_neg hP, if_neg (by omega)]
   · step*
-    rw [if_neg (by scalar_tac)]
-    simp only [WP.spec_ok]
     refine ⟨⟨fun v hv hP => hgrown v hv ?_, fun v hv hP => hplain v hv ?_⟩, fun c hc => ?_⟩
     · have hP' : v < start.val + 2 * half.val := hP
       show v < start.val ∨ (start.val ≤ v ∧ v < i.val)
@@ -1132,11 +1130,11 @@ theorem ntt_block_loop0_loop0_walk (SECOND : Bool) (b : Array I16 256#usize) (qv
   · rw [if_pos (by scalar_tac)]
     step*
     obtain ⟨zi, zqi, hzi, hzqi, hzib, hzqid, hzpsi⟩ := hzeta k1 (by omega)
-    rw [hzi, bind_tc_ok]
+    rw [hzi, bind_ok]
     obtain ⟨z, hz, hzl⟩ := set1_epi16_spec zi
-    rw [hz, bind_tc_ok, hzqi, bind_tc_ok]
+    rw [hz, bind_ok, hzqi, bind_ok]
     obtain ⟨zq, hzq, hzql⟩ := set1_epi16_spec zqi
-    rw [hzq, bind_tc_ok]
+    rw [hzq, bind_ok]
     have hpsi : PsiOk z zq (q : ℤ) Zb := by
       constructor
       · intro j hj
@@ -1160,10 +1158,10 @@ theorem ntt_block_loop0_loop0_walk (SECOND : Bool) (b : Array I16 256#usize) (qv
     · intro b1 hb1
       obtain ⟨i2, hi2, hi2v⟩ := WP.spec_imp_exists
         (Std.Usize.mul_spec (x := 2#usize) (y := half) (by scalar_tac))
-      rw [hi2, bind_tc_ok]
+      rw [hi2, bind_ok]
       obtain ⟨start1, hs1, hs1v⟩ := WP.spec_imp_exists
         (Std.Usize.add_spec (x := start) (y := i2) (by scalar_tac))
-      rw [hs1, bind_tc_ok]
+      rw [hs1, bind_ok]
       have hi2n : i2.val = 2 * half.val := by scalar_tac
       have hs1n : start1.val = start.val + 2 * half.val := by omega
       apply ntt_block_loop0_loop0_walk SECOND b1 qv k1 half start1 q Zb A T Rinv ψ a0 nb
@@ -1229,14 +1227,14 @@ theorem barrett_block_loop_val (iter : core.ops.range.Range Usize) (b : Array I1
   unfold backend.avx2.ntt.barrett_block_loop
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     obtain ⟨v, hv, hvval⟩ := load_posZ q b iter.start (by omega)
-    rw [hv, bind_tc_ok]
+    rw [hv, bind_ok]
     apply WP.spec_bind (barrett_lane_spec v m round qv (q : ℤ) M hQ hM hRnd hQpos hQlt hQodd
       hMpos hMlt hD)
     intro v1 hv1
     obtain ⟨b1, hb1, hb1v⟩ := store_posZ q b iter.start v1 (by omega)
-    rw [hb1, bind_tc_ok]
+    rw [hb1, bind_ok]
     apply WP.spec_mono (barrett_block_loop_val iter1 b1 m round qv q M hQ hM hRnd hQpos hQlt
       hQodd hMpos hMlt hD (by rw [hend']; exact hend))
     intro r hr c hc
@@ -1333,10 +1331,10 @@ theorem ntt_block_loop0_walk_q2 (b : Array I16 256#usize) (qv bm round : Vec256)
            backend.avx2.ntt.ntt_block_loop0 true b2 qv bm round k1 half1 level1)
       ⦃ (r : Array I16 256#usize) =>
           BlockBnd r 11194 ∧ ∀ c < 256, posZ 10753 r c = fwdH 10753 ψ f c ⦄
-  rw [if_neg (by decide), bind_tc_ok,
-    show (8#usize / 2#usize : Result Usize) = ok 4#usize from rfl, bind_tc_ok,
+  rw [if_neg (by decide), bind_ok,
+    show (8#usize / 2#usize : Result Usize) = ok 4#usize from rfl, bind_ok,
     show (0#usize + 1#usize : Result Usize) = ok 1#usize from usize_add_lit (by scalar_tac) (by rfl),
-    bind_tc_ok]
+    bind_ok]
   have e8 : (16 : ℕ) * (8#usize).val = 128 := by scalar_tac
   have e4 : (16 : ℕ) * (4#usize).val = 64 := by scalar_tac
   have e2 : (16 : ℕ) * (2#usize).val = 32 := by scalar_tac
@@ -1359,10 +1357,10 @@ theorem ntt_block_loop0_walk_q2 (b : Array I16 256#usize) (qv bm round : Vec256)
            backend.avx2.ntt.ntt_block_loop0 true b3 qv bm round k2 half1 level1)
       ⦃ (r : Array I16 256#usize) =>
           BlockBnd r 11194 ∧ ∀ c < 256, posZ 10753 r c = fwdH 10753 ψ f c ⦄
-  rw [if_neg (by decide), bind_tc_ok,
-    show (4#usize / 2#usize : Result Usize) = ok 2#usize from rfl, bind_tc_ok,
+  rw [if_neg (by decide), bind_ok,
+    show (4#usize / 2#usize : Result Usize) = ok 2#usize from rfl, bind_ok,
     show (1#usize + 1#usize : Result Usize) = ok 2#usize from usize_add_lit (by scalar_tac) (by rfl),
-    bind_tc_ok]
+    bind_ok]
   -- level 2, `half = 2`, then the re-centring pass
   unfold backend.avx2.ntt.ntt_block_loop0
   rw [if_pos (by scalar_tac)]
@@ -1384,9 +1382,9 @@ theorem ntt_block_loop0_walk_q2 (b : Array I16 256#usize) (qv bm round : Vec256)
   rw [if_pos rfl]
   apply WP.spec_bind (hbar b3)
   rintro b4 ⟨hb4, hv4⟩
-  rw [show (2#usize / 2#usize : Result Usize) = ok 1#usize from rfl, bind_tc_ok,
+  rw [show (2#usize / 2#usize : Result Usize) = ok 1#usize from rfl, bind_ok,
     show (2#usize + 1#usize : Result Usize) = ok 3#usize from usize_add_lit (by scalar_tac) (by rfl),
-    bind_tc_ok]
+    bind_ok]
   -- level 3, `half = 1`, from a centred block again
   unfold backend.avx2.ntt.ntt_block_loop0
   rw [if_pos (by scalar_tac)]
@@ -1406,10 +1404,10 @@ theorem ntt_block_loop0_walk_q2 (b : Array I16 256#usize) (qv bm round : Vec256)
            backend.avx2.ntt.ntt_block_loop0 true b6 qv bm round k5 half1 level1)
       ⦃ (r : Array I16 256#usize) =>
           BlockBnd r 11194 ∧ ∀ c < 256, posZ 10753 r c = fwdH 10753 ψ f c ⦄
-  rw [if_neg (by decide), bind_tc_ok,
-    show (1#usize / 2#usize : Result Usize) = ok 0#usize from rfl, bind_tc_ok,
+  rw [if_neg (by decide), bind_ok,
+    show (1#usize / 2#usize : Result Usize) = ok 0#usize from rfl, bind_ok,
     show (3#usize + 1#usize : Result Usize) = ok 4#usize from usize_add_lit (by scalar_tac) (by rfl),
-    bind_tc_ok]
+    bind_ok]
   -- `half = 0`: the loop is done
   unfold backend.avx2.ntt.ntt_block_loop0
   rw [if_neg (by scalar_tac)]
@@ -1452,18 +1450,21 @@ theorem ntt_block_walk_q2 (b : Array I16 256#usize) (Rinv : ZMod 10753)
   have hq0 : (0 : ℤ) < ((10753 : ℕ) : ℤ) := by norm_num
   have hqlt : ((10753 : ℕ) : ℤ) ≤ 2 ^ 15 := by norm_num
   unfold backend.avx2.ntt.ntt_block arithmetic.ntt_crt.q arithmetic.ntt_crt.barrett_m
-  simp only [if_true, bind_tc_ok]
+  simp only [if_true, bind_ok]
   obtain ⟨qv, hqv, hqvl⟩ := set1_epi16_spec arithmetic.ntt_crt.Q2
-  rw [hqv, bind_tc_ok]
+  rw [hqv, bind_ok]
   obtain ⟨bm, hbm, hbml⟩ := set1_epi16_spec arithmetic.ntt_crt.Q2_BARRETT_M
-  rw [hbm, bind_tc_ok]
+  rw [hbm, bind_ok]
   have hSH : (arithmetic.ntt_crt.BARRETT_SH : I32).val = 11 := by
     simp only [arithmetic.ntt_crt.BARRETT_SH]; rfl
   step*
   have hi2e : i2 = 10#i32 := IScalar.eq_of_val_eq (by rw [i2_post, hSH]; rfl)
-  rw [hi2e, show (1#i16 <<< (10#i32) : Result I16) = ok 1024#i16 from rfl, bind_tc_ok]
+  have hi3e : i3 = 1024#i16 := IScalar.eq_of_val_eq (by
+    rw [i3_post, hi2e]
+    simp only [IScalar.ofInt_val_eq, I16.size, I16.numBits, IScalarTy.I16_numBits_eq]; decide)
+  rw [hi3e]
   obtain ⟨rnd, hrnd, hrndl⟩ := set1_epi16_spec 1024#i16
-  rw [hrnd, bind_tc_ok]
+  rw [hrnd, bind_ok]
   have hQ : ∀ j < 16, (lane16 qv j).toInt = 10753 := fun j hj => by
     rw [hqvl j hj]; simp only [arithmetic.ntt_crt.Q2]; decide
   have hQ' : ∀ j < 16, (lane16 qv j).toInt = ((10753 : ℕ) : ℤ) := by
@@ -1656,10 +1657,10 @@ theorem ntt_block_loop0_walk_q1 (b : Array I16 256#usize) (qv bm round : Vec256)
            backend.avx2.ntt.ntt_block_loop0 false b2 qv bm round k1 half1 level1)
       ⦃ (r : Array I16 256#usize) =>
           BlockBnd r 7906 ∧ ∀ c < 256, posZ 7681 r c = fwdH 7681 ψ f c ⦄
-  rw [if_neg (by decide), bind_tc_ok,
-    show (8#usize / 2#usize : Result Usize) = ok 4#usize from rfl, bind_tc_ok,
+  rw [if_neg (by decide), bind_ok,
+    show (8#usize / 2#usize : Result Usize) = ok 4#usize from rfl, bind_ok,
     show (0#usize + 1#usize : Result Usize) = ok 1#usize from usize_add_lit (by scalar_tac) (by rfl),
-    bind_tc_ok]
+    bind_ok]
   have e8 : (16 : ℕ) * (8#usize).val = 128 := by scalar_tac
   have e4 : (16 : ℕ) * (4#usize).val = 64 := by scalar_tac
   have e2 : (16 : ℕ) * (2#usize).val = 32 := by scalar_tac
@@ -1682,10 +1683,10 @@ theorem ntt_block_loop0_walk_q1 (b : Array I16 256#usize) (qv bm round : Vec256)
            backend.avx2.ntt.ntt_block_loop0 false b3 qv bm round k2 half1 level1)
       ⦃ (r : Array I16 256#usize) =>
           BlockBnd r 7906 ∧ ∀ c < 256, posZ 7681 r c = fwdH 7681 ψ f c ⦄
-  rw [if_neg (by decide), bind_tc_ok,
-    show (4#usize / 2#usize : Result Usize) = ok 2#usize from rfl, bind_tc_ok,
+  rw [if_neg (by decide), bind_ok,
+    show (4#usize / 2#usize : Result Usize) = ok 2#usize from rfl, bind_ok,
     show (1#usize + 1#usize : Result Usize) = ok 2#usize from usize_add_lit (by scalar_tac) (by rfl),
-    bind_tc_ok]
+    bind_ok]
   -- level 2, `half = 2`, then the re-centring pass
   unfold backend.avx2.ntt.ntt_block_loop0
   rw [if_pos (by scalar_tac)]
@@ -1707,9 +1708,9 @@ theorem ntt_block_loop0_walk_q1 (b : Array I16 256#usize) (qv bm round : Vec256)
   rw [if_pos rfl]
   apply WP.spec_bind (hbar b3)
   rintro b4 ⟨hb4, hv4⟩
-  rw [show (2#usize / 2#usize : Result Usize) = ok 1#usize from rfl, bind_tc_ok,
+  rw [show (2#usize / 2#usize : Result Usize) = ok 1#usize from rfl, bind_ok,
     show (2#usize + 1#usize : Result Usize) = ok 3#usize from usize_add_lit (by scalar_tac) (by rfl),
-    bind_tc_ok]
+    bind_ok]
   -- level 3, `half = 1`, from a centred block again
   unfold backend.avx2.ntt.ntt_block_loop0
   rw [if_pos (by scalar_tac)]
@@ -1729,10 +1730,10 @@ theorem ntt_block_loop0_walk_q1 (b : Array I16 256#usize) (qv bm round : Vec256)
            backend.avx2.ntt.ntt_block_loop0 false b6 qv bm round k5 half1 level1)
       ⦃ (r : Array I16 256#usize) =>
           BlockBnd r 7906 ∧ ∀ c < 256, posZ 7681 r c = fwdH 7681 ψ f c ⦄
-  rw [if_neg (by decide), bind_tc_ok,
-    show (1#usize / 2#usize : Result Usize) = ok 0#usize from rfl, bind_tc_ok,
+  rw [if_neg (by decide), bind_ok,
+    show (1#usize / 2#usize : Result Usize) = ok 0#usize from rfl, bind_ok,
     show (3#usize + 1#usize : Result Usize) = ok 4#usize from usize_add_lit (by scalar_tac) (by rfl),
-    bind_tc_ok]
+    bind_ok]
   -- `half = 0`: the loop is done
   unfold backend.avx2.ntt.ntt_block_loop0
   rw [if_neg (by scalar_tac)]
@@ -1767,18 +1768,21 @@ theorem ntt_block_walk_q1 (b : Array I16 256#usize) (Rinv : ZMod 7681)
   have hq0 : (0 : ℤ) < ((7681 : ℕ) : ℤ) := by norm_num
   have hqlt : ((7681 : ℕ) : ℤ) ≤ 2 ^ 15 := by norm_num
   unfold backend.avx2.ntt.ntt_block arithmetic.ntt_crt.q arithmetic.ntt_crt.barrett_m
-  simp only [Bool.false_eq_true, reduceIte, bind_tc_ok]
+  simp only [Bool.false_eq_true, reduceIte, bind_ok]
   obtain ⟨qv, hqv, hqvl⟩ := set1_epi16_spec arithmetic.ntt_crt.Q1
-  rw [hqv, bind_tc_ok]
+  rw [hqv, bind_ok]
   obtain ⟨bm, hbm, hbml⟩ := set1_epi16_spec arithmetic.ntt_crt.Q1_BARRETT_M
-  rw [hbm, bind_tc_ok]
+  rw [hbm, bind_ok]
   have hSH : (arithmetic.ntt_crt.BARRETT_SH : I32).val = 11 := by
     simp only [arithmetic.ntt_crt.BARRETT_SH]; rfl
   step*
   have hi2e : i2 = 10#i32 := IScalar.eq_of_val_eq (by rw [i2_post, hSH]; rfl)
-  rw [hi2e, show (1#i16 <<< (10#i32) : Result I16) = ok 1024#i16 from rfl, bind_tc_ok]
+  have hi3e : i3 = 1024#i16 := IScalar.eq_of_val_eq (by
+    rw [i3_post, hi2e]
+    simp only [IScalar.ofInt_val_eq, I16.size, I16.numBits, IScalarTy.I16_numBits_eq]; decide)
+  rw [hi3e]
   obtain ⟨rnd, hrnd, hrndl⟩ := set1_epi16_spec 1024#i16
-  rw [hrnd, bind_tc_ok]
+  rw [hrnd, bind_ok]
   have hQ : ∀ j < 16, (lane16 qv j).toInt = 7681 := fun j hj => by
     rw [hqvl j hj]; simp only [arithmetic.ntt_crt.Q1]; decide
   have hQ' : ∀ j < 16, (lane16 qv j).toInt = ((7681 : ℕ) : ℤ) := by

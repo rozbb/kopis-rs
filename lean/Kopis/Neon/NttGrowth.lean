@@ -152,9 +152,9 @@ theorem ct_butterfly_bnd (lo hi z zq qv : Vec128) (Q Zb B Bt : ℤ)
   apply WP.spec_bind (mont_mul_bnd hi z zq qv Q Zb B Bt hQ hQpos hQlt hz hZb hzq hhi hB0 hBZ hBt)
   rintro t ⟨htb, -⟩
   obtain ⟨hi1, hhi1, hhi1b⟩ := sub_16_model lo t
-  rw [hhi1, bind_tc_ok]
+  rw [hhi1, bind_ok]
   obtain ⟨lo1, hlo1, hlo1b⟩ := add_16_model lo t
-  rw [hlo1, bind_tc_ok]
+  rw [hlo1, bind_ok]
   refine (WP.spec_ok _).mpr ⟨?_, ?_⟩
   · intro i hi'
     have hl := hlo i hi'
@@ -182,9 +182,9 @@ theorem gs_butterfly_bnd (lo hi z zq qv : Vec128) (Q Zb B Bt : ℤ)
       ⦃ (r : Vec128 × Vec128) => VecBnd r.1 (2 * B) ∧ VecBnd r.2 Bt ⦄ := by
   unfold backend.neon.ntt.gs_butterfly
   obtain ⟨diff, hdiff, hdiffb⟩ := sub_16_model lo hi
-  rw [hdiff, bind_tc_ok]
+  rw [hdiff, bind_ok]
   obtain ⟨lo1, hlo1, hlo1b⟩ := add_16_model lo hi
-  rw [hlo1, bind_tc_ok]
+  rw [hlo1, bind_ok]
   have hdb : VecBnd diff (2 * B) := by
     intro i hi'
     have hl := hlo i hi'

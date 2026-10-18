@@ -1,11 +1,14 @@
-import Mathlib.Data.ZMod.Defs
-import Mathlib.LinearAlgebra.Matrix.Defs
-import Mathlib.Algebra.BigOperators.Fin
-import Aeneas
-import Spec.Defs
-import Spec.TurboSHAKE.Spec
+module
 
-/-! # The Kopis KEM, as specified in `kopis-spec.md`
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.LinearAlgebra.Matrix.Defs
+public import Mathlib.Algebra.BigOperators.Fin
+public import Wychelean.Hashes.TurboSHAKE
+import Mathlib.Tactic.Ring
+
+@[expose] public section
+
+/-! # The Kopis KEM
 
 Every function here corresponds to one in the specification, under the same name, and carries the
 relevant spec text above it.
@@ -17,13 +20,31 @@ The pseudocode is transcribed as follows:
 * `r as R10` is `r.as_rn 10`, and `v as VecR10` is `v.as_vecn 10`.
 * `r >> N` and `r << N` are `r >>> N` and `r <<< N`.
 * A byte length written `n*256/8` is the same number as `32*n`; we use whichever form makes the
-  types line up. -/
+  types line up.
+* The security parameters `ℓ`, `t`, `μ` are the fields of a `ParameterSet`, which every function
+  that depends on them takes as an explicit first argument `P` (so `SkToPk P sk`, etc.).
+* Machine integers `un` are modeled as unbounded `ℕ` (or `ℤ`); wrapping happens when a value is
+  cast into `ZMod (2 ^ n)`.
+* The functions of the main spec are given in the same order as the Markdown, which puts callers
+  before callees; they sit in a `mutual` block only so that Lean accepts those forward references
+  (none of them actually recurse). -/
 
-namespace Spec.Kopis
+namespace Kopis
 
-open Aeneas.Notations.SRRange
-open scoped Spec.Notations
-open Spec.TurboSHAKE (turboSHAKE128 turboSHAKE256)
+open Wychelean (Byte)
+open scoped Wychelean.Notations
+
+abbrev 𝔹 := Wychelean.ByteVec
+
+/-- Lets `grind` (our `get_elem_tactic`) bound loop indices `i ∈ [a:b]`. -/
+@[local grind =] private theorem mem_range (x a b : ℕ) : x ∈ [a:b] ↔ a ≤ x ∧ x < b := by
+  simp [Membership.mem, Nat.mod_one]
+
+/-- Slot `i` of a loop over `[0:N]`, each slot `k` cells wide, lies within `k * N` cells. The
+`slice`s and `setSlice`s whose bounds are nonlinear in the loop index need this spelled out for
+`grind`. -/
+theorem slot_fits {i N : ℕ} (k : ℕ) (h : i ∈ [0:N]) : k * i + k ≤ k * N :=
+  Nat.mul_le_mul_left k ((mem_range i 0 N).mp h).2
 
 /-- * `SK_SIZE = 32` -/
 def SK_SIZE : ℕ := 32
@@ -35,27 +56,30 @@ def SK_SIZE : ℕ := 32
   * `DOMSEP_PKHASH = 0x04`
   * `DOMSEP_FO = 0x05`
   * `DOMSEP_NOREJECT = 0x06` -/
-def DOMSEP_KGEXPAND : Byte := 0x01
-def DOMSEP_GENMAT : Byte := 0x02
-def DOMSEP_GENSEC : Byte := 0x03
-def DOMSEP_PKHASH : Byte := 0x04
-def DOMSEP_FO : Byte := 0x05
-def DOMSEP_NOREJECT : Byte := 0x06
+abbrev DOMSEP_KGEXPAND : Byte := 0x01
+abbrev DOMSEP_GENMAT : Byte := 0x02
+abbrev DOMSEP_GENSEC : Byte := 0x03
+abbrev DOMSEP_PKHASH : Byte := 0x04
+abbrev DOMSEP_FO : Byte := 0x05
+abbrev DOMSEP_NOREJECT : Byte := 0x06
 
 /-- We use the TurboSHAKE XOF family defined in [RFC 9861]. We invoke it as
 `TurboSHAKE128/TurboSHAKE256(M, L, D)`, where `M` is the message to be hashed, `L` is the desired
 output length, and `D` is the domain separator in the range `[0x01, 0x7f]`. -/
-def TurboSHAKE128 {m : ℕ} (M : 𝔹 m) (L : ℕ) (D : Byte) : 𝔹 L := turboSHAKE128 M D L
+def TurboSHAKE128 {m : ℕ} (M : 𝔹 m) (L : ℕ) (D : Byte) (h : 0 < D ∧ D < 0x80 := by decide) :
+    𝔹 L := Wychelean.Hashes.TurboSHAKE.turboShake128 M D L h
 
-def TurboSHAKE256 {m : ℕ} (M : 𝔹 m) (L : ℕ) (D : Byte) : 𝔹 L := turboSHAKE256 M D L
+def TurboSHAKE256 {m : ℕ} (M : 𝔹 m) (L : ℕ) (D : Byte) (h : 0 < D ∧ D < 0x80 := by decide) :
+    𝔹 L := Wychelean.Hashes.TurboSHAKE.turboShake256 M D L h
 
-/-- `s[a..a+len]`. Indices past the end of `s` read as `default`; the spec never uses one. -/
-def slice {α : Type} [Inhabited α] {n : ℕ} (s : Vector α n) (a len : ℕ) : Vector α len :=
-  Vector.ofFn fun j => s[a + j.val]!
+/-- `s[a..a+len]`. The slice must lie within `s` -/
+def slice {α : Type} {n : ℕ} (s : Vector α n) (a len : ℕ) (h : a + len ≤ n := by get_elem_tactic) :
+    Vector α len :=
+  Vector.ofFn fun j => s[a + j.val]
 
-/-- `s[a..a+k] = t`, for `t` of length `k`. -/
-def _root_.Vector.setSlice {α : Type} {n k : ℕ} (s : Vector α n) (a : ℕ) (t : Vector α k) :
-    Vector α n :=
+/-- `s[a..a+k] = t`, for `t` of length `k`. The slice must lie within `s` -/
+def _root_.Vector.setSlice {α : Type} {n k : ℕ} (s : Vector α n) (a : ℕ) (t : Vector α k)
+    (_ : a + k ≤ n := by get_elem_tactic) : Vector α n :=
   Vector.ofFn fun j => if h : a ≤ j.val ∧ j.val - a < k then t[j.val - a] else s[j]
 
 /-- We define `to_bits_le(n: ℤ, k: un) -> [bool; n]` to be the function that converts an `n`-bit
@@ -73,8 +97,8 @@ ring modulo `2^13`, i.e., `R/2¹³R` (this is isomorphic to `(ℤ/2¹³ℤ)[X]/(
 For any modulus `N`, we say the canonical form of an element of `ℤ/Nℤ` is its representative
 integer in `[0, N)`.
 
-`Poly m` is `(ℤ/mℤ)[X]/(X²⁵⁶ + 1)`, as its 256 coefficients, lowest degree first. `RingIso.lean`
-proves this is the quotient ring. `R n` is `Rn`. -/
+`Poly m` is `(ℤ/mℤ)[X]/(X²⁵⁶ + 1)`, as its 256 coefficients, lowest degree first. `R n` is
+`Rn`. -/
 abbrev Poly (m : ℕ) := Vector (ZMod m) 256
 
 abbrev R (n : ℕ) := Poly (2 ^ n)
@@ -84,6 +108,33 @@ def Poly.zero (m : ℕ) : Poly m := Vector.replicate 256 0
 def Poly.add {m : ℕ} (f g : Poly m) : Poly m := Vector.zipWith (· + ·) f g
 
 def Poly.sub {m : ℕ} (f g : Poly m) : Poly m := Vector.zipWith (· - ·) f g
+
+instance {m : ℕ} : Zero (Poly m) where zero := Poly.zero m
+instance {m : ℕ} : Add (Poly m) where add := Poly.add
+instance {m : ℕ} : Sub (Poly m) where sub := Poly.sub
+
+/-- `Poly m` adds like `(ℤ/mℤ)²⁵⁶`. This packages the `0` and `+` above together with their laws,
+which is what lets us write `∑` over polynomials below. -/
+instance polyAddCommMonoid {m : ℕ} : AddCommMonoid (Poly m) where
+  add := Poly.add
+  zero := Poly.zero m
+  nsmul := nsmulRec
+  add_assoc a b c := by
+    show Poly.add (Poly.add a b) c = Poly.add a (Poly.add b c)
+    apply Vector.ext; intro p hp
+    simp only [Poly.add, Vector.getElem_zipWith]; ring
+  zero_add a := by
+    show Poly.add (Poly.zero m) a = a
+    apply Vector.ext; intro p hp
+    simp only [Poly.add, Poly.zero, Vector.getElem_zipWith, Vector.getElem_replicate]; ring
+  add_zero a := by
+    show Poly.add a (Poly.zero m) = a
+    apply Vector.ext; intro p hp
+    simp only [Poly.add, Poly.zero, Vector.getElem_zipWith, Vector.getElem_replicate]; ring
+  add_comm a b := by
+    show Poly.add a b = Poly.add b a
+    apply Vector.ext; intro p hp
+    simp only [Poly.add, Vector.getElem_zipWith]; ring
 
 /-- The naive negacyclic convolution. -/
 def Poly.mul {m : ℕ} (a b : Poly m) : Poly m := Id.run do
@@ -98,9 +149,6 @@ def Poly.mul {m : ℕ} (a b : Poly m) : Poly m := Id.run do
         c := c.set k (c[k] - a[i] * b[j])
   pure c
 
-instance {m : ℕ} : Zero (Poly m) where zero := Poly.zero m
-instance {m : ℕ} : Add (Poly m) where add := Poly.add
-instance {m : ℕ} : Sub (Poly m) where sub := Poly.sub
 instance {m : ℕ} : Mul (Poly m) where mul := Poly.mul
 
 /-- For an element `r` in `Rn` and integer `N`, we define the right-shift `r >> N` as
@@ -147,28 +195,6 @@ def PolyVector.coerce {m ℓ : ℕ} (v : PolyVector m ℓ) (m' : ℕ) : PolyVect
 
 def PolyVector.as_vecn {m ℓ : ℕ} (v : PolyVector m ℓ) (n : ℕ) : VecR n ℓ := v.coerce (2 ^ n)
 
-/-- `Poly m` adds like `(ℤ/mℤ)²⁵⁶`, so `∑` makes sense below. -/
-instance polyAddCommMonoid {m : ℕ} : AddCommMonoid (Poly m) where
-  add := Poly.add
-  zero := Poly.zero m
-  nsmul := nsmulRec
-  add_assoc a b c := by
-    show Poly.add (Poly.add a b) c = Poly.add a (Poly.add b c)
-    apply Vector.ext; intro p hp
-    simp only [Poly.add, Vector.getElem_zipWith]; ring
-  zero_add a := by
-    show Poly.add (Poly.zero m) a = a
-    apply Vector.ext; intro p hp
-    simp only [Poly.add, Poly.zero, Vector.getElem_zipWith, Vector.getElem_replicate]; ring
-  add_zero a := by
-    show Poly.add a (Poly.zero m) = a
-    apply Vector.ext; intro p hp
-    simp only [Poly.add, Poly.zero, Vector.getElem_zipWith, Vector.getElem_replicate]; ring
-  add_comm a b := by
-    show Poly.add a b = Poly.add b a
-    apply Vector.ext; intro p hp
-    simp only [Poly.add, Vector.getElem_zipWith]; ring
-
 /-- `transpose` transposes the given matrix or vector. -/
 structure PolyRowVector (m ℓ : ℕ) where
   col : PolyVector m ℓ
@@ -186,7 +212,9 @@ instance {m ℓ : ℕ} : HMul (PolyMatrix m ℓ) (PolyVector m ℓ) (PolyVector 
   hMul A v := Vector.ofFn fun i => ∑ j : Fin ℓ, A i j * v[j]
 
 /-- For any `n`, we write `make_rn` to refer to the natural morphism from the space of
-coefficients `[un; 256]` to `Rn` (input is interpreted lowest-degree-coefficient-first). -/
+coefficients `[un; 256]` to `Rn` (input is interpreted lowest-degree-coefficient-first).
+
+We accept any `ℤ` coefficients, which the cast reduces mod `2 ^ n`; every `un` is such a `ℤ`. -/
 def make_rn (n : ℕ) (coeffs : Vector ℤ 256) : R n := coeffs.map (↑)
 
 /-- `make_vecn` takes an array `[Rn; ℓ]` and interprets it as a column vector in `VecRn`, in the
@@ -230,6 +258,7 @@ def serialize_elem (n : ℕ) (r : R n) : 𝔹 (n * 256 / 8) := Id.run do
 
   let mut all_bits := Vector.replicate (n * 256) false
   for h : i in [0:256] do
+    have := slot_fits n h
     all_bits := all_bits.setSlice (n * i) (to_bits_le n a[i])
 
   let mut out := Vector.replicate (n * 256 / 8) (0 : Byte)
@@ -257,25 +286,9 @@ def deserialize_elem (n : ℕ) (bytes : 𝔹 (n * 256 / 8)) : R n := Id.run do
 
   let mut coeffs := Vector.replicate 256 (0 : ℤ)
   for h : i in [0:256] do
+    have := slot_fits n h
     coeffs := coeffs.set i (from_bits_le n (slice all_bits (n * i) n))
   return make_rn n coeffs
-
-/-- Returns the number of set bits in b
-```
-fn hamming(b: [bool; μ/2]) -> u13:
-  let mut weight = 0u13
-  for i in 0..μ/2:
-    if b[i]:
-      weight += 1
-  return weight
-```
--/
-def hamming {k : ℕ} (b : Vector Bool k) : ℕ := Id.run do
-  let mut weight := 0
-  for h : i in [0:k] do
-    if b[i] then
-      weight := weight + 1
-  return weight
 
 /-- The following variables represent security parameters, and depend on the security level being
 instantiated:
@@ -293,6 +306,9 @@ def ParameterSet.PK_SIZE (P : ParameterSet) : ℕ := 256 * P.ℓ * 10 / 8 + 32
 
 /-- * `CT_SIZE = 256*t/8 + 256*ℓ*10/8` -/
 def ParameterSet.CT_SIZE (P : ParameterSet) : ℕ := 256 * P.t / 8 + 256 * P.ℓ * 10 / 8
+
+-- Lets `grind` see through these when checking `slice` bounds on public keys and ciphertexts.
+attribute [local grind] ParameterSet.PK_SIZE ParameterSet.CT_SIZE
 
 section
 variable (P : ParameterSet)
@@ -529,6 +545,7 @@ def GenSecret (seed : 𝔹 32) : VecR 13 P.ℓ := Id.run do
     let vals := bit_slices buf
     let mut r := Vector.replicate 256 (0 : ℤ)
     for hk : k in [0:256] do
+      -- Recall subtraction is wrapping
       r := r.set k ((hamming vals[2 * k] - hamming vals[2 * k + 1] : ℤ) % 2 ^ 13)
     s := s.set i (make_rn 13 r)
   return make_vecn 13 s
@@ -545,6 +562,7 @@ fn serialize_vec(n: ℤ, v: VecRn) -> [u8; ℓ*n*256/8]:
 def serialize_vec (n : ℕ) (v : VecR n P.ℓ) : 𝔹 (256 * P.ℓ * n / 8) := Id.run do
   let mut out := Vector.replicate (256 * P.ℓ * n / 8) (0 : Byte)
   for h : i in [0:P.ℓ] do
+    have := slot_fits (n * 32) h
     out := out.setSlice (n * 32 * i) (serialize_elem n v[i])
   return out
 
@@ -560,6 +578,7 @@ fn deserialize_vec(n: ℤ, bytes: [u8; ℓ*n*256/8]) -> VecRn:
 def deserialize_vec (n : ℕ) (bytes : 𝔹 (256 * P.ℓ * n / 8)) : VecR n P.ℓ := Id.run do
   let mut elems := Vector.replicate P.ℓ (0 : R n)
   for h : i in [0:P.ℓ] do
+    have := slot_fits (n * 32) h
     elems := elems.set i (deserialize_elem n (slice bytes (n * 32 * i) (n * 256 / 8)))
   return make_vecn n elems
 
@@ -583,8 +602,26 @@ def bit_slices (bytes : 𝔹 (P.μ * 256 / 8)) : Vector (Vector Bool (P.μ / 2))
 
   let mut out := Vector.replicate 512 (Vector.replicate (P.μ / 2) false)
   for h : i in [0:512] do
+    have := slot_fits P.μ h
     out := out.set i (slice all_bits (i * P.μ / 2) (P.μ / 2))
   return out
+
+/-- Returns the number of set bits in b
+```
+fn hamming(b: [bool; μ/2]) -> u13:
+  let mut weight = 0u13
+  for i in 0..μ/2:
+    if b[i]:
+      weight += 1
+  return weight
+```
+-/
+def hamming (b : Vector Bool (P.μ / 2)) : ℕ := Id.run do
+  let mut weight := 0
+  for h : i in [0:P.μ / 2] do
+    if b[i] then
+      weight := weight + 1
+  return weight
 
 end
 
@@ -603,4 +640,6 @@ example : (ParameterSet.Kopis_512.PK_SIZE, ParameterSet.Kopis_512.CT_SIZE) = (67
 example : (ParameterSet.Kopis_768.PK_SIZE, ParameterSet.Kopis_768.CT_SIZE) = (992, 1088) := rfl
 example : (ParameterSet.Kopis_1024.PK_SIZE, ParameterSet.Kopis_1024.CT_SIZE) = (1312, 1472) := rfl
 
-end Spec.Kopis
+end Kopis
+
+end

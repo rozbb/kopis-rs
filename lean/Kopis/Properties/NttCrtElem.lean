@@ -124,13 +124,13 @@ theorem split_loop_spec {q : ℕ} (REDUCE : Bool) (iter : core.ops.range.Range U
   unfold arithmetic.ntt_crt.split_and_transform_loop
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hib : iter.start.val < 256 := by omega
     let* ⟨ i1, hi1 ⟩ ← Array.index_usize_spec elem iter.start (by simp; omega)
     have hi1e : i1 = elem.val[iter.start.val]! := by
       rw [hi1, getElem!_pos elem.val iter.start.val (by simp; omega)]
     subst hi1e
-    simp only [lift, bind_tc_ok]
+    simp only [lift, bind_ok]
     -- the widened coefficient, and the optional Barrett pass
     have hstep : ∀ (P : I16 → Prop),
         (∀ x1 : I16, |(x1.val : ℤ)| ≤ B0 →
@@ -200,7 +200,7 @@ theorem split_and_transform_spec {q : ℕ} (SECOND REDUCE : Bool)
           (∀ c, c < 256 → 2 * |bZ r c| < Q) ∧
           State ζ 256 1 1 (fun c => ((signedOfU16 (elem.val[c]!) : ℤ) : ZMod q)) (bR q r) ⦄ := by
   unfold arithmetic.ntt_crt.split_and_transform
-  rw [hqSel, bind_tc_ok, hmSel, bind_tc_ok]
+  rw [hqSel, bind_ok, hmSel, bind_ok]
   apply WP.spec_bind (split_loop_spec (q := q) REDUCE
     { start := 0#usize, «end» := consts.RING_DEG } elem b qv m Q M B0 hQq hqv hm hQpos hQlt14
     hQodd hMpos hMlt hD hQB0 hsmall (by simp only [consts.RING_DEG]; rfl) (by simp)
@@ -267,7 +267,7 @@ theorem from_ring_elem_spec (REDUCE : Bool) (elem : Array U16 256#usize)
   have hRDv : (consts.RING_DEG : Usize).val = 256 := by simp only [consts.RING_DEG]; rfl
   have hval : (index_mut_back1 s5).val
       = ((Array.repeat 512#usize (0#i16)).val.setSlice! 0 b1.val).setSlice! 256 b2.val := by
-    rw [s3_post3 s5, s5_post, s4_post, s_post3 s2, s2_post, s1_post, hRDv, Array.val_to_slice,
+    rw [s3_post2 s5, s5_post, s4_post, s_post2 s2, s2_post, s1_post, hRDv, Array.val_to_slice,
       Array.val_to_slice]
   have hlow : ∀ c, c < 256 → eZ (index_mut_back1 s5) c = bZ b1 c := by
     intro c hc

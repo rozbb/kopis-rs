@@ -18,6 +18,7 @@ import Kopis.Neon.SampleBridge
 import Kopis.Neon.CbdDispatch
 import Kopis.Neon.Properties.GenSecretSpec
 import Kopis.Neon.Properties.ZeroizeModel
+import Kopis.AeneasCompat
 
 open Aeneas Aeneas.Std Result
 open RustKopisNeon
@@ -27,9 +28,8 @@ open Kopis.Keccak (getElem!_list_set bytesOf msgOf getElem!_bytesOf getElem!_msg
 open Kopis.Properties (streamNat)
 open Kopis.Neon.Properties (zeroizingVal zeroizing_new_spec zeroizing_deref_spec
   zeroizing_deref_mut_spec)
-open Spec (𝔹)
-open scoped Spec.Notations
-open Spec.TurboSHAKE (turboSHAKE256)
+open scoped Wychelean.Notations
+open Kopis.TurboSHAKE (turboSHAKE256)
 open arithmetic.plain_arith (RingElem)
 
 namespace Kopis.Neon.Properties
@@ -61,18 +61,18 @@ theorem secret_loop0_loop0_spec (L : Std.Usize) (iter : core.ops.range.Range Std
   unfold backend.neon.sample.secret_loop0_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hl2 : iter.start.val < 2 := by scalar_tac
     let* ⟨ i, hi ⟩ ← Std.Usize.add_spec (x := first) (y := iter.start) (by scalar_tac)
     let* ⟨ i1, hi1 ⟩ ← Std.Usize.sub_spec (x := L) (y := 1#usize) (by scalar_tac)
-    rw [min_usize_eq, bind_tc_ok]
+    rw [min_usize_eq, bind_ok]
     have hbv : ((if i.val < i1.val then i else i1) : Std.Usize).val
         = batchRow L.val first.val iter.start.val := by
       simp only [batchRow]; split <;> omega
     have hilen : (indices.val : List (Std.Array Std.U8 1#usize)).length = 2 := indices.property
     let* ⟨ row, back, hrow, hback ⟩ ← Array.index_mut_usize_spec indices iter.start (by scalar_tac)
     rw [show (lift (Std.UScalar.cast .U8 (if i.val < i1.val then i else i1)) : Result Std.U8)
-      = ok (Std.UScalar.cast .U8 (if i.val < i1.val then i else i1)) from rfl, bind_tc_ok]
+      = ok (Std.UScalar.cast .U8 (if i.val < i1.val then i else i1)) from rfl, bind_ok]
     have hlen1 : ∀ (r : Std.Array Std.U8 1#usize), (r.val : List Std.U8).length = 1 :=
       fun r => r.property
     let* ⟨ row1, hrow1 ⟩ ← Array.update_spec
@@ -128,17 +128,17 @@ theorem secret_loop0_loop1_spec {L : Std.Usize} (MU : Std.Usize) {N : Std.Usize}
       ∀ (hs : (Std.Array.to_slice (bufs.val[lane]!)).length = 32 * MU.val),
       sliceToBytes (Std.Array.to_slice (bufs.val[lane]!)) (32 * MU.val) hs
         = turboSHAKE256 (arrayToBytes seed ‖ #v[((first.val + lane : ℕ) : Byte)])
-            Spec.Kopis.DOMSEP_GENSEC (32 * MU.val)) :
+            Kopis.DOMSEP_GENSEC.toBitVec (32 * MU.val)) :
     backend.neon.sample.secret_loop0_loop1 MU iter secret first w
       ⦃ (r : arithmetic.plain_arith.Matrix L 1#usize) => ∀ a < L.val,
           toRingElem13 ((r.val[a]!).val[0]!)
             = if first.val + iter.start.val ≤ a ∧ a < first.val + 2
-              then (Spec.Kopis.Explicit.GenSecret L.val MU.val (arrayToBytes seed))[a]!
+              then (Kopis.Explicit.GenSecret L.val MU.val (arrayToBytes seed))[a]!
               else toRingElem13 ((secret.val[a]!).val[0]!) ⦄ := by
   unfold backend.neon.sample.secret_loop0_loop1
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hl2 : iter.start.val < 2 := by scalar_tac
     let* ⟨ i, hi ⟩ ← Std.Usize.add_spec (x := first) (y := iter.start) (by scalar_tac)
     have hiv : i.val = first.val + iter.start.val := hi
@@ -159,8 +159,8 @@ theorem secret_loop0_loop1_spec {L : Std.Usize} (MU : Std.Usize) {N : Std.Usize}
           ({ «end» := i2 } : core.ops.range.RangeTo Std.Usize) (Std.Array.to_slice buf)
         ⦃ (sl : Slice Std.U8) => sl.val = buf.val ⦄ := by
         unfold core.slice.index.SliceIndexRangeToUsizeSlice.index
-        rw [if_pos (by simp only [Std.Array.to_slice, Slice.length]; scalar_tac)]
-        simp only [WP.spec_ok, Std.Array.to_slice]
+        rw [if_pos (by simp only [Std.Array.to_slice, Slice.length, Slice.from_val]; scalar_tac)]
+        simp only [WP.spec_ok, Std.Array.to_slice, Slice.from_val]
         apply List.ext_getElem (by rw [List.slice_length]; omega)
         intro k hk1 hk2
         rw [← getElem!_pos _ k hk1, ← getElem!_pos _ k hk2,
@@ -176,15 +176,13 @@ theorem secret_loop0_loop1_spec {L : Std.Usize} (MU : Std.Usize) {N : Std.Usize}
         show i.val < (secret.val : List (Std.Array RingElem 1#usize)).length
         rw [hslen]; exact hi_lt
       have hbufslen : (Std.Array.to_slice (bufs.val[iter.start.val]!)).length = 32 * MU.val := by
-        rw [← hbufv]
-        show (buf.val : List Std.U8).length = 32 * MU.val
-        rw [hblen, hN]
+        rw [← hbufv, Slice.length, Array.val_to_slice, hblen, hN]
       have hbufvals : (sl : Slice Std.U8).val
           = (Std.Array.to_slice (bufs.val[iter.start.val]!)).val := by
-        rw [← hbufv]; exact hsl
+        rw [← hbufv, Array.val_to_slice]; exact hsl
       have hspec : sliceToBytes sl (32 * MU.val) hsllen'
           = turboSHAKE256 (arrayToBytes seed ‖ #v[((i.val : ℕ) : Byte)])
-              Spec.Kopis.DOMSEP_GENSEC (32 * MU.val) := by
+              Kopis.DOMSEP_GENSEC.toBitVec (32 * MU.val) := by
         refine Eq.trans (sliceToBytes_congr _ _ _ _ hbufslen hbufvals) ?_
         refine Eq.trans (hbridge iter.start.val hl2 (by omega) hbufslen) ?_
         rw [hiv]
@@ -192,13 +190,13 @@ theorem secret_loop0_loop1_spec {L : Std.Usize} (MU : Std.Usize) {N : Std.Usize}
       have hcomb : ∀ (m : arithmetic.plain_arith.Matrix L 1#usize),
           (∀ a < L.val, toRingElem13 ((m.val[a]!).val[0]!)
             = if a = i.val
-              then (Spec.Kopis.Explicit.GenSecret L.val MU.val (arrayToBytes seed))[i.val]'hi_lt
+              then (Kopis.Explicit.GenSecret L.val MU.val (arrayToBytes seed))[i.val]'hi_lt
               else toRingElem13 ((secret.val[a]!).val[0]!)) →
           backend.neon.sample.secret_loop0_loop1 MU iter1 m first w
             ⦃ (r : arithmetic.plain_arith.Matrix L 1#usize) => ∀ a < L.val,
                 toRingElem13 ((r.val[a]!).val[0]!)
                   = if first.val + iter.start.val ≤ a ∧ a < first.val + 2
-                    then (Spec.Kopis.Explicit.GenSecret L.val MU.val (arrayToBytes seed))[a]!
+                    then (Kopis.Explicit.GenSecret L.val MU.val (arrayToBytes seed))[a]!
                     else toRingElem13 ((secret.val[a]!).val[0]!) ⦄ := by
         intro m hm
         apply WP.spec_mono
@@ -216,7 +214,7 @@ theorem secret_loop0_loop1_spec {L : Std.Usize} (MU : Std.Usize) {N : Std.Usize}
       -- the `MU % 8` guard: byte-aligned takes the portable sampler, otherwise `cbd_lanes`,
       -- which `neon_cbd_eq` says *is* the portable sampler.  Only the write-back differs.
       rw [show core.num.Usize.is_multiple_of MU 8#usize
-        = ok (MU.val % ((8#usize : Std.Usize) : ℕ) == 0) from rfl, bind_tc_ok]
+        = ok (MU.val % ((8#usize : Std.Usize) : ℕ) == 0) from rfl, bind_ok]
       by_cases hb8 : (MU.val % ((8#usize : Std.Usize) : ℕ) == 0) = true
       · rw [if_pos hb8]
         let* ⟨ row, back, hrow2, hback ⟩ ← Array.index_mut_usize_spec secret i hia
@@ -292,17 +290,17 @@ theorem bufBytes_eq1 {N : Std.Usize} (seed : Std.Array Std.U8 32#usize)
       ((buf.val[j]!).bv) = (turboSHAKE256 (msgOf seed suf) (3#u8).bv N.val)[j]!)
     (hlen : (Std.Array.to_slice buf).length = 32 * μ) :
     sliceToBytes (Std.Array.to_slice buf) (32 * μ) hlen
-      = turboSHAKE256 (seedBytes seed ‖ #v[(a : Byte)]) Spec.Kopis.DOMSEP_GENSEC (32 * μ) := by
-  have hdom : (3#u8 : Std.U8).bv = Spec.Kopis.DOMSEP_GENSEC := by decide
-  have hcast : ∀ {m n : ℕ} (v : 𝔹 m) (h : m = n) (D : Byte) (o : ℕ),
+      = turboSHAKE256 (seedBytes seed ‖ #v[(a : Byte)]) Kopis.DOMSEP_GENSEC.toBitVec (32 * μ) := by
+  have hdom : (3#u8 : Std.U8).bv = Kopis.DOMSEP_GENSEC.toBitVec := by decide
+  have hcast : ∀ {m n : ℕ} (v : Bytes m) (h : m = n) (D : Byte) (o : ℕ),
       turboSHAKE256 (v.cast h) D o = turboSHAKE256 v D o := by
     intro m n v h D o; subst h; rfl
   apply Vector.ext
   intro j hj
   have hjN : j < N.val := by omega
-  simp only [sliceToBytes, Vector.getElem_ofFn, Std.Array.to_slice]
+  simp only [sliceToBytes, Vector.getElem_ofFn, Std.Array.to_slice, Slice.from_val]
   rw [← getElem!_pos (turboSHAKE256 (seedBytes seed ‖ #v[(a : Byte)])
-        Spec.Kopis.DOMSEP_GENSEC (32 * μ)) j (by omega),
+        Kopis.DOMSEP_GENSEC.toBitVec (32 * μ)) j (by omega),
     ← getElem!_pos buf.val j (by rw [buf.property]; exact hjN), hbuf j hjN,
     msgOf_eq1 seed suf a ha, hdom, hcast, hN]
 
@@ -320,7 +318,7 @@ theorem secret_loop0_spec {L : Std.Usize} (MU N : Std.Usize) (seed : Std.Array S
       ⦃ (r : arithmetic.plain_arith.Matrix L 1#usize) => ∀ a < L.val,
           toRingElem13 ((r.val[a]!).val[0]!)
             = if first.val ≤ a
-              then (Spec.Kopis.Explicit.GenSecret L.val MU.val (arrayToBytes seed))[a]!
+              then (Kopis.Explicit.GenSecret L.val MU.val (arrayToBytes seed))[a]!
               else toRingElem13 ((secret.val[a]!).val[0]!) ⦄ := by
   unfold backend.neon.sample.secret_loop0
   simp only [show backend.neon.keccak.WAYS = 2#usize from by decide]
@@ -338,7 +336,7 @@ theorem secret_loop0_spec {L : Std.Usize} (MU N : Std.Usize) (seed : Std.Array S
     let* ⟨ bufs_z, hbufs_z ⟩ ← zeroizing_new_spec
     let* ⟨ a3, zback, ha3, hzback ⟩ ← zeroizing_deref_mut_spec
     rw [hbufs_z] at ha3; subst a3
-    rw [hb1, bind_tc_ok]
+    rw [hb1, bind_ok]
     have hbufl : ∀ l, l < 2 → ∀ j < N.val,
         ((bufs1.val[l]!).val[j]!).bv
           = (turboSHAKE256 (msgOf seed (indices1.val[l]!)) (3#u8).bv N.val)[j]! := by
@@ -383,10 +381,10 @@ theorem neon_secret_spec (L MU N : Std.Usize) (seed : Std.Array Std.U8 32#usize)
     backend.neon.sample.secret L MU N seed
       ⦃ (r : arithmetic.plain_arith.Matrix L 1#usize) => ∀ a < L.val,
           toRingElem13 ((r.val[a]!).val[0]!)
-            = (Spec.Kopis.Explicit.GenSecret L.val MU.val (arrayToBytes seed))[a]! ⦄ := by
+            = (Kopis.Explicit.GenSecret L.val MU.val (arrayToBytes seed))[a]! ⦄ := by
   unfold backend.neon.sample.secret
   simp only [arithmetic.plain_arith.Matrix.Insts.CoreDefaultDefault.default,
-    arithmetic.plain_arith.RingElem.Insts.CoreDefaultDefault.default, bind_tc_ok]
+    arithmetic.plain_arith.RingElem.Insts.CoreDefaultDefault.default, bind_ok]
   apply WP.spec_mono (secret_loop0_spec MU N seed _ 0#usize hMU hN hmax)
   intro r hr a ha
   rw [hr a ha, if_pos (by simp)]
@@ -398,7 +396,7 @@ theorem neon_gen_secret_from_seed_spec (L MU : Std.Usize) (seed : Std.Array Std.
     backend.neon.sample.gen_secret_from_seed L MU seed
       ⦃ (r : arithmetic.plain_arith.Matrix L 1#usize) => ∀ a < L.val,
           toRingElem13 ((r.val[a]!).val[0]!)
-            = (Spec.Kopis.Explicit.GenSecret L.val MU.val (arrayToBytes seed))[a]! ⦄ := by
+            = (Kopis.Explicit.GenSecret L.val MU.val (arrayToBytes seed))[a]! ⦄ := by
   have harm : ∀ (n : Std.Usize), MU.val = 6 ∧ n = 192#usize ∨ MU.val = 8 ∧ n = 256#usize
       ∨ MU.val = 10 ∧ n = 320#usize →
       backend.neon.sample.gen_secret_from_seed L MU seed
@@ -435,7 +433,7 @@ theorem secret_loop0_loop1_bd {L : Std.Usize} (MU : Std.Usize) {N : Std.Usize}
   unfold backend.neon.sample.secret_loop0_loop1
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hl2 : iter.start.val < 2 := by scalar_tac
     let* ⟨ i, hi ⟩ ← Std.Usize.add_spec (x := first) (y := iter.start) (by scalar_tac)
     have hiv : i.val = first.val + iter.start.val := hi
@@ -454,8 +452,8 @@ theorem secret_loop0_loop1_bd {L : Std.Usize} (MU : Std.Usize) {N : Std.Usize}
           ({ «end» := i2 } : core.ops.range.RangeTo Std.Usize) (Std.Array.to_slice buf)
         ⦃ (sl : Slice Std.U8) => sl.val = buf.val ⦄ := by
         unfold core.slice.index.SliceIndexRangeToUsizeSlice.index
-        rw [if_pos (by simp only [Std.Array.to_slice, Slice.length]; scalar_tac)]
-        simp only [WP.spec_ok, Std.Array.to_slice]
+        rw [if_pos (by simp only [Std.Array.to_slice, Slice.length, Slice.from_val]; scalar_tac)]
+        simp only [WP.spec_ok, Std.Array.to_slice, Slice.from_val]
         apply List.ext_getElem (by rw [List.slice_length]; omega)
         intro k hk1 hk2
         rw [← getElem!_pos _ k hk1, ← getElem!_pos _ k hk2,
@@ -501,7 +499,7 @@ theorem secret_loop0_loop1_bd {L : Std.Usize} (MU : Std.Usize) {N : Std.Usize}
         · rw [if_neg h2]
           exact hpre a ha (by omega) c hc
       rw [show core.num.Usize.is_multiple_of MU 8#usize
-        = ok (MU.val % ((8#usize : Std.Usize) : ℕ) == 0) from rfl, bind_tc_ok]
+        = ok (MU.val % ((8#usize : Std.Usize) : ℕ) == 0) from rfl, bind_ok]
       by_cases hb8 : (MU.val % ((8#usize : Std.Usize) : ℕ) == 0) = true
       · rw [if_pos hb8]
         let* ⟨ row, back, hrow2, hback ⟩ ← Array.index_mut_usize_spec secret i hia
@@ -561,7 +559,7 @@ theorem secret_loop0_bd {L : Std.Usize} (MU N : Std.Usize) (seed : Std.Array Std
     let* ⟨ bufs_z, hbufs_z ⟩ ← zeroizing_new_spec
     let* ⟨ a3, zback, ha3, hzback ⟩ ← zeroizing_deref_mut_spec
     rw [hbufs_z] at ha3; subst a3
-    rw [hb1, bind_tc_ok]
+    rw [hb1, bind_ok]
     let* ⟨ secret1, hs1 ⟩ ← secret_loop0_loop1_bd MU { start := 0#usize, «end» := 2#usize }
       secret first bufs1 (zback bufs1) (hzback bufs1) hMU (by decide) (by simp) hN (by omega)
       (fun a ha ha2 c hc => hpre a ha (by simpa using ha2) c hc)
@@ -587,7 +585,7 @@ theorem neon_secret_bd (L MU N : Std.Usize) (seed : Std.Array Std.U8 32#usize)
           smallSignedU16 (((r.val[a]!).val[0]!).val[c]!) (MU.val / 2) ⦄ := by
   unfold backend.neon.sample.secret
   simp only [arithmetic.plain_arith.Matrix.Insts.CoreDefaultDefault.default,
-    arithmetic.plain_arith.RingElem.Insts.CoreDefaultDefault.default, bind_tc_ok]
+    arithmetic.plain_arith.RingElem.Insts.CoreDefaultDefault.default, bind_ok]
   apply WP.spec_mono
     (secret_loop0_bd MU N seed _ 0#usize hMU hN hmax (by intro a ha ha2 c hc; simp at ha2))
   intro r hr

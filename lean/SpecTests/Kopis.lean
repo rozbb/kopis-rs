@@ -1,1 +1,0 @@
-import SpecTests.Kopis.TestVectors

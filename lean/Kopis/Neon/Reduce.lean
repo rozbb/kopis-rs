@@ -23,6 +23,7 @@
 -/
 import Kopis.Neon.InvWalk
 import Kopis.Crt.Scheme
+import Kopis.AeneasCompat
 
 open Aeneas Aeneas.Std Result
 open RustKopisNeon
@@ -199,18 +200,18 @@ theorem reduce_block_loop_walk (iter : core.ops.range.Range Usize) (acc : Array 
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only
+    simp only [WP.spec_ok]
     have hi32 : iter.start.val < 32 := by omega
     let* ⟨ i1, hi1 ⟩ ← Std.Usize.mul_spec (x := 2#usize) (y := iter.start) (by scalar_tac)
     let* ⟨ i2, hi2 ⟩ ← Std.Usize.add_spec (x := base) (y := i1) (by scalar_tac)
     have hi2v : i2.val = base.val + 2 * iter.start.val := by scalar_tac
     obtain ⟨a0, ha0, ha0l⟩ := load_i32_spec acc i2 (by scalar_tac)
-    rw [ha0, bind_tc_ok]
+    rw [ha0, bind_ok]
     let* ⟨ i3, hi3 ⟩ ← Std.Usize.add_spec (x := base) (y := i1) (by scalar_tac)
     let* ⟨ i4, hi4 ⟩ ← Std.Usize.add_spec (x := i3) (y := 1#usize) (by scalar_tac)
     have hi4v : i4.val = base.val + 2 * iter.start.val + 1 := by scalar_tac
     obtain ⟨a1, ha1, ha1l⟩ := load_i32_spec acc i4 (by scalar_tac)
-    rw [ha1, bind_tc_ok]
+    rw [ha1, bind_ok]
     -- the eight 32-bit values this iteration reduces
     have hXv : ∀ j < 8, Xof a0 a1 j
         = (acc.val[4 * base.val + 8 * iter.start.val + j]!).val := by
@@ -224,15 +225,15 @@ theorem reduce_block_loop_walk (iter : core.ops.range.Range Usize) (acc : Array 
           show 4 * i4.val + (j - 4) = 4 * base.val + 8 * iter.start.val + j from by omega]
         rfl
     obtain ⟨lo, hloe, hlob⟩ := xtn_pair_32_model a0 a1
-    rw [hloe, bind_tc_ok]
+    rw [hloe, bind_ok]
     obtain ⟨hi, hhie, hhib⟩ := shrn16_pair_s32_model a0 a1
-    rw [hhie, bind_tc_ok]
+    rw [hhie, bind_ok]
     obtain ⟨t, hte, htb⟩ := mul_16_model lo qinvv
-    rw [hte, bind_tc_ok]
+    rw [hte, bind_ok]
     apply WP.spec_bind (mulhi_spec t qv (fun i hi' => by rw [hQ i hi']; omega))
     intro v hvl
     obtain ⟨v1, hv1e, hv1b⟩ := sub_16_model hi v
-    rw [hv1e, bind_tc_ok]
+    rw [hv1e, bind_ok]
     have hstep := reduce_vec a0 a1 lo hi t v v1 qv qinvv q B32 Bt hlob hhib htb hvl hv1b
       hQ hQpos hQlt hqinv
       (by
@@ -241,7 +242,7 @@ theorem reduce_block_loop_walk (iter : core.ops.range.Range Usize) (acc : Array 
             = 4 * base.val + (8 * iter.start.val + j) from by omega]
         exact hacc _ (by omega)) hB32 hBt hBtlt
     obtain ⟨b1, hb1, hb1v⟩ := store_i16_val b iter.start v1 (by omega)
-    rw [hb1, bind_tc_ok]
+    rw [hb1, bind_ok]
     apply WP.spec_mono (reduce_block_loop_walk iter1 acc base b1 qv qinvv q Rinv B32 Bt hR hQ
       hQpos hQlt hqinv hbase hacc hB32 hBt hBtlt (by rw [hend']; exact hend))
     intro r hr p hp
@@ -300,16 +301,16 @@ theorem reduce_block_val_q1 (acc : Array I32 512#usize) (base : Usize)
                 * invAllRaw 7681 zeta1 a0 c ⦄ := by
   unfold backend.neon.ntt.reduce_block
   rw [show arithmetic.ntt_crt.q false = ok arithmetic.ntt_crt.Q1 from by
-      simp only [arithmetic.ntt_crt.q, Bool.false_eq_true, if_false], bind_tc_ok]
+      simp only [arithmetic.ntt_crt.q, Bool.false_eq_true, if_false], bind_ok]
   obtain ⟨qv, hqv, hqvl⟩ := dup_n_s16_spec arithmetic.ntt_crt.Q1
-  rw [hqv, bind_tc_ok,
+  rw [hqv, bind_ok,
     show arithmetic.ntt_crt.qinv false = ok arithmetic.ntt_crt.Q1_INV from by
-      simp only [arithmetic.ntt_crt.qinv, Bool.false_eq_true, if_false], bind_tc_ok]
+      simp only [arithmetic.ntt_crt.qinv, Bool.false_eq_true, if_false], bind_ok]
   obtain ⟨qiv, hqiv, hqivl⟩ := dup_n_s16_spec arithmetic.ntt_crt.Q1_INV
-  rw [hqiv, bind_tc_ok]
+  rw [hqiv, bind_ok]
   have hvecs : backend.neon.ntt.VECS = ok 32#usize := by
     simp only [backend.neon.ntt.VECS, consts.RING_DEG]; rfl
-  rw [hvecs, bind_tc_ok]
+  rw [hvecs, bind_ok]
   have hQ : ∀ j < 8, (lane16 qv j).toInt = ((7681 : ℕ) : ℤ) := by
     intro j hj
     rw [hqvl j hj, show (arithmetic.ntt_crt.Q1 : I16).bv.toInt = arithmetic.ntt_crt.Q1.val from rfl, q1_val]
@@ -343,16 +344,16 @@ theorem reduce_block_val_q2 (acc : Array I32 512#usize) (base : Usize)
                 * invAllRaw 10753 zeta2 a0 c ⦄ := by
   unfold backend.neon.ntt.reduce_block
   rw [show arithmetic.ntt_crt.q true = ok arithmetic.ntt_crt.Q2 from by
-      simp only [arithmetic.ntt_crt.q, if_true], bind_tc_ok]
+      simp only [arithmetic.ntt_crt.q, if_true], bind_ok]
   obtain ⟨qv, hqv, hqvl⟩ := dup_n_s16_spec arithmetic.ntt_crt.Q2
-  rw [hqv, bind_tc_ok,
+  rw [hqv, bind_ok,
     show arithmetic.ntt_crt.qinv true = ok arithmetic.ntt_crt.Q2_INV from by
-      simp only [arithmetic.ntt_crt.qinv, if_true], bind_tc_ok]
+      simp only [arithmetic.ntt_crt.qinv, if_true], bind_ok]
   obtain ⟨qiv, hqiv, hqivl⟩ := dup_n_s16_spec arithmetic.ntt_crt.Q2_INV
-  rw [hqiv, bind_tc_ok]
+  rw [hqiv, bind_ok]
   have hvecs : backend.neon.ntt.VECS = ok 32#usize := by
     simp only [backend.neon.ntt.VECS, consts.RING_DEG]; rfl
-  rw [hvecs, bind_tc_ok]
+  rw [hvecs, bind_ok]
   have hQ : ∀ j < 8, (lane16 qv j).toInt = ((10753 : ℕ) : ℤ) := by
     intro j hj
     rw [hqvl j hj, show (arithmetic.ntt_crt.Q2 : I16).bv.toInt = arithmetic.ntt_crt.Q2.val from rfl, q2_val]
@@ -398,17 +399,17 @@ theorem split_and_transform_loop_red (iter : core.ops.range.Range Usize)
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only
+    simp only [WP.spec_ok]
     have hi32 : iter.start.val < 32 := by omega
     obtain ⟨x, hx, hxl⟩ := load_u16_spec elem iter.start (by scalar_tac)
-    rw [hx, bind_tc_ok, if_pos trivial]
+    rw [hx, bind_ok, if_pos trivial]
     apply WP.spec_bind (barrett_lane_spec x bm round qv (q : ℤ) M hQ hM hRnd hQpos hQlt hQodd
       hMpos hMlt hD)
     intro x1 hx1
     let* ⟨ i1, hi1 ⟩ ← Std.Usize.add_spec (x := base) (y := iter.start) (by scalar_tac)
     have hi1v : i1.val = base.val + iter.start.val := by scalar_tac
     obtain ⟨b1, hb1, hb1v⟩ := store_i16_gen out i1 x1 (by scalar_tac)
-    rw [hb1, bind_tc_ok]
+    rw [hb1, bind_ok]
     apply WP.spec_mono (split_and_transform_loop_red iter1 elem b1 base hbase qv bm round q M g
       hQ hM hRnd hQpos hQlt hQodd hMpos hMlt hD hg (by rw [hend']; exact hend))
     intro r hr p hp
@@ -469,14 +470,14 @@ theorem split_and_transform_loop_nored (iter : core.ops.range.Range Usize)
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only
+    simp only [WP.spec_ok]
     have hi32 : iter.start.val < 32 := by omega
     obtain ⟨x, hx, hxl⟩ := load_u16_spec elem iter.start (by scalar_tac)
-    rw [hx, bind_tc_ok, if_neg (by simp), bind_tc_ok]
+    rw [hx, bind_ok, if_neg (by simp), bind_ok]
     let* ⟨ i1, hi1 ⟩ ← Std.Usize.add_spec (x := base) (y := iter.start) (by scalar_tac)
     have hi1v : i1.val = base.val + iter.start.val := by scalar_tac
     obtain ⟨b1, hb1, hb1v⟩ := store_i16_gen out i1 x (by scalar_tac)
-    rw [hb1, bind_tc_ok]
+    rw [hb1, bind_ok]
     apply WP.spec_mono (split_and_transform_loop_nored iter1 elem b1 base hbase qv bm round g hg
       (by rw [hend']; exact hend))
     intro r hr p hp
@@ -528,20 +529,20 @@ theorem split_and_transform_walk (SECOND : Bool) (elem : Array U16 256#usize)
     backend.neon.ntt.split_and_transform SECOND true elem out base
       ⦃ (r : Array I16 512#usize) => P r ⦄ := by
   unfold backend.neon.ntt.split_and_transform
-  rw [hqc, bind_tc_ok]
+  rw [hqc, bind_ok]
   obtain ⟨qv, hqv, hqvl⟩ := dup_n_s16_spec qc
-  rw [hqv, bind_tc_ok, hmc, bind_tc_ok]
+  rw [hqv, bind_ok, hmc, bind_ok]
   obtain ⟨bm, hbm, hbml⟩ := dup_n_s16_spec mc
-  rw [hbm, bind_tc_ok]
+  rw [hbm, bind_ok]
   have hsh : arithmetic.ntt_crt.BARRETT_SH - (1#i32 : Std.I32) = ok (10#i32 : Std.I32) := by
     simp only [arithmetic.ntt_crt.BARRETT_SH]
     rfl
-  rw [hsh, bind_tc_ok, round_const, bind_tc_ok]
+  rw [hsh, bind_ok, round_const, bind_ok]
   obtain ⟨rnd, hrnd, hrndl⟩ := dup_n_s16_spec 1024#i16
-  rw [hrnd, bind_tc_ok]
+  rw [hrnd, bind_ok]
   have hvecs : backend.neon.ntt.VECS = ok 32#usize := by
     simp only [backend.neon.ntt.VECS, consts.RING_DEG]; rfl
-  rw [hvecs, bind_tc_ok]
+  rw [hvecs, bind_ok]
   have hQ : ∀ j < 8, (lane16 qv j).toInt = (q : ℤ) := fun j hj => by
     rw [hqvl j hj]; exact hqcv
   have hM : ∀ j < 8, (lane16 bm j).toInt = M := fun j hj => by rw [hbml j hj]; exact hmcv
@@ -682,7 +683,7 @@ theorem from_ring_elem_NttOK (elem : Array U16 256#usize) (g : ℕ → ℤ)
     simp only [backend.neon.ntt.VECS, consts.RING_DEG]; rfl
   apply WP.spec_bind (split_and_transform_q1 elem _ 0#usize (by scalar_tac) g hg)
   intro b1 hb1
-  rw [hvecs, bind_tc_ok]
+  rw [hvecs, bind_ok]
   apply WP.spec_mono (split_and_transform_q2 elem b1 32#usize (by scalar_tac) g hg)
   intro r hr
   exact NttOK_of_halves g _ b1 r hb1 hr
@@ -706,20 +707,20 @@ theorem split_and_transform_nored_walk (SECOND : Bool) (elem : Array U16 256#usi
     backend.neon.ntt.split_and_transform SECOND false elem out base
       ⦃ (r : Array I16 512#usize) => P r ⦄ := by
   unfold backend.neon.ntt.split_and_transform
-  rw [hqc, bind_tc_ok]
+  rw [hqc, bind_ok]
   obtain ⟨qv, hqv, hqvl⟩ := dup_n_s16_spec qc
-  rw [hqv, bind_tc_ok, hmc, bind_tc_ok]
+  rw [hqv, bind_ok, hmc, bind_ok]
   obtain ⟨bm, hbm, hbml⟩ := dup_n_s16_spec mc
-  rw [hbm, bind_tc_ok]
+  rw [hbm, bind_ok]
   have hsh : arithmetic.ntt_crt.BARRETT_SH - (1#i32 : Std.I32) = ok (10#i32 : Std.I32) := by
     simp only [arithmetic.ntt_crt.BARRETT_SH]
     rfl
-  rw [hsh, bind_tc_ok, round_const, bind_tc_ok]
+  rw [hsh, bind_ok, round_const, bind_ok]
   obtain ⟨rnd, hrnd, hrndl⟩ := dup_n_s16_spec 1024#i16
-  rw [hrnd, bind_tc_ok]
+  rw [hrnd, bind_ok]
   have hvecs : backend.neon.ntt.VECS = ok 32#usize := by
     simp only [backend.neon.ntt.VECS, consts.RING_DEG]; rfl
-  rw [hvecs, bind_tc_ok]
+  rw [hvecs, bind_ok]
   apply WP.spec_bind (split_and_transform_loop_nored ⟨0#usize, 32#usize⟩ elem out base hbase
     qv bm rnd g hg rfl)
   intro b1 hb1
@@ -799,7 +800,7 @@ theorem from_ring_elem_NttOK_nored (elem : Array U16 256#usize) (g : ℕ → ℤ
     simp only [backend.neon.ntt.VECS, consts.RING_DEG]; rfl
   apply WP.spec_bind (split_and_transform_nored_q1 elem _ 0#usize (by scalar_tac) g hg hgb)
   intro b1 hb1
-  rw [hvecs, bind_tc_ok]
+  rw [hvecs, bind_ok]
   apply WP.spec_mono (split_and_transform_nored_q2 elem b1 32#usize (by scalar_tac) g hg
     (fun c hc => le_trans (hgb c hc) (by norm_num)))
   intro r hr
@@ -891,22 +892,22 @@ theorem pointwise_inner_walk (iv : Usize) (iter : core.ops.range.Range Usize)
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only
+    simp only [WP.spec_ok]
     have hi32 : iter.start.val < 32 := by omega
     let* ⟨ i2, hi2 ⟩ ← Std.Usize.mul_spec (x := iv) (y := block) (by scalar_tac)
     let* ⟨ i3, hi3 ⟩ ← Std.Usize.add_spec (x := i2) (y := iter.start) (by scalar_tac)
     have hi3v : i3.val = 32 * block.val + iter.start.val := by scalar_tac
     obtain ⟨l, hl, hll⟩ := load_i16_spec lhs i3 (by scalar_tac)
-    rw [hl, bind_tc_ok]
+    rw [hl, bind_ok]
     let* ⟨ i4, hi4 ⟩ ← Std.Usize.mul_spec (x := iv) (y := block) (by scalar_tac)
     let* ⟨ i5, hi5 ⟩ ← Std.Usize.add_spec (x := i4) (y := iter.start) (by scalar_tac)
     have hi5v : i5.val = 32 * block.val + iter.start.val := by scalar_tac
     obtain ⟨rr, hr, hrl⟩ := load_i16_spec rhs i5 (by scalar_tac)
-    rw [hr, bind_tc_ok]
+    rw [hr, bind_ok]
     obtain ⟨fst, hfst, hfstb⟩ := smull_low_s16_model l rr
-    rw [hfst, bind_tc_ok]
+    rw [hfst, bind_ok]
     obtain ⟨snd, hsnd, hsndb⟩ := smull_high_s16_model l rr
-    rw [hsnd, bind_tc_ok]
+    rw [hsnd, bind_ok]
     let* ⟨ i6, hi6 ⟩ ← Std.Usize.mul_spec (x := 2#usize) (y := iv) (by scalar_tac)
     let* ⟨ i7, hi7 ⟩ ← Std.Usize.mul_spec (x := i6) (y := block) (by scalar_tac)
     let* ⟨ i8, hi8 ⟩ ← Std.Usize.mul_spec (x := 2#usize) (y := iter.start) (by scalar_tac)
@@ -915,17 +916,17 @@ theorem pointwise_inner_walk (iv : Usize) (iter : core.ops.range.Range Usize)
     let* ⟨ a1, ha1 ⟩ ← Std.Usize.add_spec (x := a0) (y := 1#usize) (by scalar_tac)
     have ha1v : a1.val = a0.val + 1 := by scalar_tac
     obtain ⟨v, hv, hvl⟩ := load_i32_spec acc a0 (by scalar_tac)
-    rw [hv, bind_tc_ok]
+    rw [hv, bind_ok]
     obtain ⟨v1, hv1, hv1b⟩ := add_32_model v fst
-    rw [hv1, bind_tc_ok]
+    rw [hv1, bind_ok]
     obtain ⟨acc1, hacc1, hacc1v⟩ := store_i32_spec acc a0 v1 (by scalar_tac)
-    rw [hacc1, bind_tc_ok]
+    rw [hacc1, bind_ok]
     obtain ⟨v2, hv2, hv2l⟩ := load_i32_spec acc1 a1 (by scalar_tac)
-    rw [hv2, bind_tc_ok]
+    rw [hv2, bind_ok]
     obtain ⟨v3, hv3, hv3b⟩ := add_32_model v2 snd
-    rw [hv3, bind_tc_ok]
+    rw [hv3, bind_ok]
     obtain ⟨acc2, hacc2, hacc2v⟩ := store_i32_spec acc1 a1 v3 (by scalar_tac)
-    rw [hacc2, bind_tc_ok]
+    rw [hacc2, bind_ok]
     -- what `acc2` is, slot by slot
     have hpos : ∀ k < 8, 4 * a0.val + k = 256 * block.val + 8 * iter.start.val + k := by
       intro k hk; omega
@@ -1024,11 +1025,11 @@ theorem pointwise_outer_walk (iter : core.ops.range.Range Usize) (acc : Array I3
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only
+    simp only [WP.spec_ok]
     have hb2 : iter.start.val < 2 := by omega
     have hvecs : backend.neon.ntt.VECS = ok 32#usize := by
       simp only [backend.neon.ntt.VECS, consts.RING_DEG]; rfl
-    rw [hvecs, bind_tc_ok]
+    rw [hvecs, bind_ok]
     apply WP.spec_bind (pointwise_inner_walk 32#usize ⟨0#usize, 32#usize⟩ acc lhs rhs iter.start
       B rfl hb2 rfl
       (by
@@ -1293,7 +1294,7 @@ theorem crt_sub_iter (iter : core.slice.iter.IterMut Vec128)
   · let* ⟨ o, iter1, next_back, h_all ⟩ ← CbdGeneric.iter_mut_next_spec
     obtain ⟨ho, hit2_slice, hit2_i, hnb_none, hnb_some⟩ := h_all
     rw [ho]
-    simp only []
+    simp only [WP.spec_ok]
     have hii : iter.i < 2 := by
       have h := hlt
       rw [← h_len]
@@ -1412,23 +1413,23 @@ theorem reduce_invntt_loop_walk (iter : core.ops.range.Range Usize)
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only
+    simp only [WP.spec_ok]
     have hi32 : iter.start.val < 32 := by omega
     obtain ⟨r1, hr1, hr1v⟩ := load_i16_val v1 iter.start (by omega)
-    rw [hr1, bind_tc_ok]
+    rw [hr1, bind_ok]
     obtain ⟨r2, hr2, hr2v⟩ := load_i16_val v2 iter.start (by omega)
-    rw [hr2, bind_tc_ok]
+    rw [hr2, bind_ok]
     have hr1bnd : ∀ k < 8, |(lane16 r1 k).toInt| < 7681 := by
       intro k hk; rw [hr1v k hk]; exact hr1b _ (by omega)
     have hr2bnd : ∀ k < 8, |(lane16 r2 k).toInt| < 10753 := by
       intro k hk; rw [hr2v k hk]; exact hr2b _ (by omega)
     -- canonicalise the first residue
     obtain ⟨m1, hm1, hm1b⟩ := sshr_n_s16_model 15#i32 r1 (by decide) (by decide)
-    rw [hm1, bind_tc_ok]
+    rw [hm1, bind_ok]
     obtain ⟨n1, hn1, hn1b⟩ := and_model m1 q1v
-    rw [hn1, bind_tc_ok]
+    rw [hn1, bind_ok]
     obtain ⟨a1, ha1, ha1b⟩ := add_16_model r1 n1
-    rw [ha1, bind_tc_ok]
+    rw [ha1, bind_ok]
     have himm : (15#i32 : Std.I32).val.toNat = 15 := by scalar_tac
     have ha1v : ∀ k < 8, (lane16 a1 k).toInt
         = (lane16 r1 k).toInt + (if (lane16 r1 k).toInt < 0 then 7681 else 0) :=
@@ -1436,18 +1437,18 @@ theorem reduce_invntt_loop_walk (iter : core.ops.range.Range Usize)
         (by norm_num) (fun k hk => le_of_lt (hr1bnd k hk))
     -- and the second
     obtain ⟨m2, hm2, hm2b⟩ := sshr_n_s16_model 15#i32 r2 (by decide) (by decide)
-    rw [hm2, bind_tc_ok]
+    rw [hm2, bind_ok]
     obtain ⟨n2, hn2, hn2b⟩ := and_model m2 q2v
-    rw [hn2, bind_tc_ok]
+    rw [hn2, bind_ok]
     obtain ⟨a2, ha2, ha2b⟩ := add_16_model r2 n2
-    rw [ha2, bind_tc_ok]
+    rw [ha2, bind_ok]
     have ha2v : ∀ k < 8, (lane16 a2 k).toInt
         = (lane16 r2 k).toInt + (if (lane16 r2 k).toInt < 0 then 10753 else 0) :=
       cond_add_lane r2 m2 n2 a2 q2v 10753 (by rw [hm2b, himm]) hn2b ha2b hq2 (by norm_num)
         (by norm_num) (fun k hk => le_of_lt (hr2bnd k hk))
     -- the difference, then Garner's `t`
     obtain ⟨d, hd, hdb⟩ := sub_16_model a2 a1
-    rw [hd, bind_tc_ok]
+    rw [hd, bind_ok]
     have ha1r : ∀ k < 8, 0 ≤ (lane16 a1 k).toInt ∧ (lane16 a1 k).toInt < 7681 := by
       intro k hk
       have h := abs_lt.mp (hr1bnd k hk)
@@ -1476,11 +1477,11 @@ theorem reduce_invntt_loop_walk (iter : core.ops.range.Range Usize)
     intro t ht
     -- canonicalise `t`
     obtain ⟨m3, hm3, hm3b⟩ := sshr_n_s16_model 15#i32 t (by decide) (by decide)
-    rw [hm3, bind_tc_ok]
+    rw [hm3, bind_ok]
     obtain ⟨n3, hn3, hn3b⟩ := and_model m3 q2v
-    rw [hn3, bind_tc_ok]
+    rw [hn3, bind_ok]
     obtain ⟨t1, ht1, ht1b⟩ := add_16_model t n3
-    rw [ht1, bind_tc_ok]
+    rw [ht1, bind_ok]
     have ht1v : ∀ k < 8, (lane16 t1 k).toInt
         = (lane16 t k).toInt + (if (lane16 t k).toInt < 0 then 10753 else 0) :=
       cond_add_lane t m3 n3 t1 q2v 10753 (by rw [hm3b, himm]) hn3b ht1b hq2 (by norm_num)
@@ -1520,17 +1521,17 @@ theorem reduce_invntt_loop_walk (iter : core.ops.range.Range Usize)
         (by simp only [Kopis.CrtScheme.q2]; exact ht1r k hk) (hXb _ hc)
     -- widen into two 32-bit halves and form `a₁ + t₁·q₁`
     obtain ⟨w9, hw9, hw9b⟩ := sxtl_low_s16_model a1
-    rw [hw9, bind_tc_ok]
+    rw [hw9, bind_ok]
     obtain ⟨w10, hw10, hw10b⟩ := sxtl_low_s16_model t1
-    rw [hw10, bind_tc_ok]
+    rw [hw10, bind_ok]
     obtain ⟨w11, hw11, hw11b⟩ := mla_32_model w9 w10 q1w
-    rw [hw11, bind_tc_ok]
+    rw [hw11, bind_ok]
     obtain ⟨w12, hw12, hw12b⟩ := sxtl_high_s16_model a1
-    rw [hw12, bind_tc_ok]
+    rw [hw12, bind_ok]
     obtain ⟨w13, hw13, hw13b⟩ := sxtl_high_s16_model t1
-    rw [hw13, bind_tc_ok]
+    rw [hw13, bind_ok]
     obtain ⟨w14, hw14, hw14b⟩ := mla_32_model w12 w13 q1w
-    rw [hw14, bind_tc_ok]
+    rw [hw14, bind_ok]
     set W : ℕ → ℕ → ℤ := fun j m =>
       (lane16 a1 (4 * j + m)).toInt + 7681 * (lane16 t1 (4 * j + m)).toInt with hW
     have hWr : ∀ j < 2, ∀ m < 4, 0 ≤ W j m ∧ W j m < 82593793 := by
@@ -1605,10 +1606,10 @@ theorem reduce_invntt_loop_walk (iter : core.ops.range.Range Usize)
     have hwl : wide.val.length = 2 := by rw [hwide_val]; exact hbk_len
     obtain ⟨v15, hv15, hv15v⟩ := WP.spec_imp_exists
       (Array.index_usize_spec wide 0#usize (by simp [Array.length]))
-    rw [hv15, bind_tc_ok]
+    rw [hv15, bind_ok]
     obtain ⟨v16, hv16, hv16v⟩ := WP.spec_imp_exists
       (Array.index_usize_spec wide 1#usize (by simp [Array.length]))
-    rw [hv16, bind_tc_ok]
+    rw [hv16, bind_ok]
     have hlane : ∀ j < 2, ∀ m < 4,
         (lane32 (if j = 0 then v15 else v16) m).toInt
           = W j m - (if 41296896 < W j m then 82593793 else 0) := by
@@ -1624,9 +1625,9 @@ theorem reduce_invntt_loop_walk (iter : core.ops.range.Range Usize)
       rw [heq]
       exact hbkv j hjb m hm
     obtain ⟨v17, hv17, hv17b⟩ := xtn_pair_32_model v15 v16
-    rw [hv17, bind_tc_ok]
+    rw [hv17, bind_ok]
     obtain ⟨out1, hout1, hout1v⟩ := store_u16_spec out iter.start v17 (by scalar_tac)
-    rw [hout1, bind_tc_ok]
+    rw [hout1, bind_ok]
     -- what one iteration writes
     have hwrite : ∀ k < 8, ((out1.val[8 * iter.start.val + k]!).val : ℤ)
         = X (8 * iter.start.val + k) % 2 ^ 16 := by
@@ -1716,26 +1717,26 @@ theorem reduce_invntt_walk (acc : Array I32 512#usize) (X : ℕ → ℤ)
   rintro v11 ⟨hb1, hv1⟩
   have hvecs : backend.neon.ntt.VECS = ok 32#usize := by
     simp only [backend.neon.ntt.VECS, consts.RING_DEG]; rfl
-  rw [hvecs, bind_tc_ok,
-    usize_two_mul_32, bind_tc_ok]
+  rw [hvecs, bind_ok,
+    usize_two_mul_32, bind_ok]
   apply WP.spec_bind (reduce_block_val_q2 acc 64#usize _ a02 (by scalar_tac) hacc2 ha02)
   rintro v21 ⟨hb2, hv2⟩
   obtain ⟨q1v, hq1v, hq1vl⟩ := dup_n_s16_spec arithmetic.ntt_crt.Q1
-  rw [hq1v, bind_tc_ok]
+  rw [hq1v, bind_ok]
   obtain ⟨q2v, hq2v, hq2vl⟩ := dup_n_s16_spec arithmetic.ntt_crt.Q2
-  rw [hq2v, bind_tc_ok]
+  rw [hq2v, bind_ok]
   obtain ⟨qim, hqimE, hqiml⟩ := dup_n_s16_spec arithmetic.ntt_crt.CRT_Q1_INV_MONT
-  rw [hqimE, bind_tc_ok]
-  simp only [lift, bind_tc_ok]
+  rw [hqimE, bind_ok]
+  simp only [lift, bind_ok]
   obtain ⟨qimq, hqimqE, hqimql⟩ := dup_n_s16_spec
     (core.num.I16.wrapping_mul arithmetic.ntt_crt.CRT_Q1_INV_MONT arithmetic.ntt_crt.Q2_INV)
-  rw [hqimqE, bind_tc_ok]
+  rw [hqimqE, bind_ok]
   obtain ⟨q1w, hq1wE, hq1wl⟩ := dup_n_s32_spec (IScalar.cast .I32 arithmetic.ntt_crt.Q1)
-  rw [hq1wE, bind_tc_ok]
+  rw [hq1wE, bind_ok]
   obtain ⟨crtq, hcrtqE, hcrtql⟩ := dup_n_s32_spec arithmetic.ntt_crt.CRT_Q
-  rw [hcrtqE, bind_tc_ok]
+  rw [hcrtqE, bind_ok]
   obtain ⟨crtqh, hcrtqhE, hcrtqhl⟩ := dup_n_s32_spec arithmetic.ntt_crt.CRT_Q_HALF
-  rw [hcrtqhE, bind_tc_ok]
+  rw [hcrtqhE, bind_ok]
   apply reduce_invntt_loop_walk ⟨0#usize, 32#usize⟩ v11 v21 q1v q2v qim qimq q1w crtq crtqh
     _ X
     (fun j hj => by rw [hq1vl j hj]; exact q1_val)
@@ -1939,7 +1940,7 @@ theorem reduce_invntt_to_ring_elem_neon (N : ℕ) (hN : N ≤ 4)
       ⦃ (r : arithmetic.plain_arith.RingElem) =>
           ∀ n, n < 256 → ((r.val[n]!).val : ℤ) % 65536 = H n % 65536 ⦄ := by
   unfold arithmetic.ntt_arith.reduce_invntt_to_ring_elem
-  rw [show backend.neon.cpu.available = ok true from rfl, bind_tc_ok, if_pos rfl]
+  rw [show backend.neon.cpu.available = ok true from rfl, bind_ok, if_pos rfl]
   apply WP.spec_bind (ntt_entry_neon N hN acc nu nv gu gv hnu hnv hacc H hHb hH1 hH2)
   intro r hr
   simp only [WP.spec_ok]
@@ -1952,7 +1953,7 @@ theorem elem_from_uniform_NttOK (elem : arithmetic.plain_arith.RingElem) (g : �
     arithmetic.ntt_arith.NttElem.from_uniform elem
       ⦃ (r : arithmetic.ntt_arith.NttElem) => NttOK g r ⦄ := by
   unfold arithmetic.ntt_arith.NttElem.from_uniform
-  rw [show backend.neon.cpu.available = ok true from rfl, bind_tc_ok, if_pos rfl]
+  rw [show backend.neon.cpu.available = ok true from rfl, bind_ok, if_pos rfl]
   apply WP.spec_bind (from_uniform_NttOK elem g hg)
   intro r hr
   simp only [WP.spec_ok]
@@ -1966,7 +1967,7 @@ theorem elem_from_secret_NttOK (elem : arithmetic.plain_arith.RingElem) (g : ℕ
     arithmetic.ntt_arith.NttElem.from_secret elem
       ⦃ (r : arithmetic.ntt_arith.NttElem) => NttOK g r ⦄ := by
   unfold arithmetic.ntt_arith.NttElem.from_secret
-  rw [show backend.neon.cpu.available = ok true from rfl, bind_tc_ok, if_pos rfl]
+  rw [show backend.neon.cpu.available = ok true from rfl, bind_ok, if_pos rfl]
   apply WP.spec_bind
     (from_secret_NttOK elem g hg (fun c hc => by have := hs1 c hc; omega))
   intro r hr

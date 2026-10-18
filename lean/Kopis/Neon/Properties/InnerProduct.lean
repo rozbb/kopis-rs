@@ -17,15 +17,15 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 4000
 
 /-- `transpose(v) * w` as a sum. -/
-theorem innerProduct_get {m ℓ : ℕ} (v w : Spec.Kopis.PolyVector m ℓ) :
-    (Spec.Kopis.PolyVector.transpose v * w) = ∑ i : Fin ℓ, v[i.val]'i.isLt * w[i.val]'i.isLt := by
+theorem innerProduct_get {m ℓ : ℕ} (v w : Kopis.PolyVector m ℓ) :
+    (Kopis.PolyVector.transpose v * w) = ∑ i : Fin ℓ, v[i.val]'i.isLt * w[i.val]'i.isLt := by
   rfl
 
 /-- `toPolyN 10 re` is exactly the physical polynomial reduced mod `2¹⁰`. -/
 theorem toPolyN10_eq_coerce (re : RingElem) :
     toPolyN 10 re = (toRingElem re).coerce (2 ^ 10) := by
   apply Vector.ext; intro k hk
-  simp only [toPolyN, Spec.Kopis.Poly.coerce, toRingElem, Vector.getElem_map,
+  simp only [toPolyN, Kopis.Poly.coerce, toRingElem, Vector.getElem_map,
     Vector.getElem_ofFn, ZMod.val_natCast]
   have hlt : (re.val[k]'(by have := re.property; grind)).val < 2 ^ 16 := by
     have h := (re.val[k]'(by have := re.property; grind)).hBounds; simpa [UScalarTy.numBits] using h
@@ -41,7 +41,7 @@ theorem natCast_mod13_10 (a : ℕ) : ((a % 2 ^ 13 : ℕ) : ZMod (2 ^ 10)) = (a :
 theorem toRingElem13_coerce10 (re : RingElem) :
     (toRingElem13 re).coerce (2 ^ 10) = (toRingElem re).coerce (2 ^ 10) := by
   apply Vector.ext; intro k hk
-  simp only [Spec.Kopis.Poly.coerce, toRingElem13, toRingElem, Vector.getElem_map,
+  simp only [Kopis.Poly.coerce, toRingElem13, toRingElem, Vector.getElem_map,
     Vector.getElem_ofFn, ZMod.val_natCast]
   have hlt : (re.val[k]'(by have := re.property; grind)).val < 2 ^ 16 := by
     have h := (re.val[k]'(by have := re.property; grind)).hBounds; simpa [UScalarTy.numBits] using h
@@ -54,7 +54,7 @@ theorem innerProduct_coerce_bridge {L : Usize}
     (hip : toRingElem vprime1 = ∑ ii ∈ Finset.range L.val,
         toRingElem ((pkvec.val[ii]!).val[0]!) * toRingElem ((vecs.val[ii]!).val[0]!)) :
     (toRingElem vprime1).coerce (2 ^ 10)
-      = (Spec.Kopis.PolyVector.transpose (toVecN 10 pkvec) * ((toVector13 vecs).coerce (2 ^ 10))) := by
+      = (Kopis.PolyVector.transpose (toVecN 10 pkvec) * ((toVector13 vecs).coerce (2 ^ 10))) := by
   rw [hip, coerce_sum10, innerProduct_get, ← Fin.sum_univ_eq_sum_range]
   apply Finset.sum_congr rfl
   intro i _
@@ -64,15 +64,15 @@ theorem innerProduct_coerce_bridge {L : Usize}
     simp only [toVecN, Vector.getElem_ofFn]
     rw [toPolyN10_eq_coerce]
   · -- ((toVector13 vecs).coerce 2^10)[i] = coerce (toRingElem vecs[i][0]) 2^10
-    simp only [Spec.Kopis.PolyVector.coerce, Vector.getElem_map, toVector13, Vector.getElem_ofFn]
+    simp only [Kopis.PolyVector.coerce, Vector.getElem_map, toVector13, Vector.getElem_ofFn]
     rw [toRingElem13_coerce10]
 
 /-- `innerProduct` is stable under a length cast on both arguments. -/
-theorem innerProduct_cast {m ℓ ℓ' : ℕ} (h : ℓ = ℓ') (v w : Spec.Kopis.PolyVector m ℓ) :
-    (Spec.Kopis.PolyVector.transpose (h ▸ v) * (h ▸ w)) = (Spec.Kopis.PolyVector.transpose v * w) := by cases h; rfl
+theorem innerProduct_cast {m ℓ ℓ' : ℕ} (h : ℓ = ℓ') (v w : Kopis.PolyVector m ℓ) :
+    (Kopis.PolyVector.transpose (h ▸ v) * (h ▸ w)) = (Kopis.PolyVector.transpose v * w) := by cases h; rfl
 
 /-- `PolyVector.coerce` commutes with a length cast. -/
-theorem coerceVec_cast {m ℓ ℓ' : ℕ} (h : ℓ = ℓ') (v : Spec.Kopis.PolyVector m ℓ) (m' : ℕ) :
+theorem coerceVec_cast {m ℓ ℓ' : ℕ} (h : ℓ = ℓ') (v : Kopis.PolyVector m ℓ) (m' : ℕ) :
     (h ▸ v).coerce m' = h ▸ (v.coerce m') := by cases h; rfl
 
 end Kopis.Neon.Properties

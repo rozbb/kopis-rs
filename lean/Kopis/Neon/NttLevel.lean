@@ -94,11 +94,11 @@ theorem ntt_inner_bnd {N : Usize} (b : Array I16 N) (base : Usize) (qv z zq : Ve
     have hi2v : i2.val = base.val + i.val := by scalar_tac
     -- the two halves of this butterfly, both still bounded by `B`
     obtain ⟨lo, hlo, hlol⟩ := load_i16_gen b i2 (by omega)
-    rw [hlo, bind_tc_ok]
+    rw [hlo, bind_ok]
     let* ⟨ i3, hi3 ⟩ ← Std.Usize.add_spec (x := i2) (y := half) (by omega)
     have hi3v : i3.val = base.val + i.val + half.val := by scalar_tac
     obtain ⟨hi', hhi, hhil⟩ := load_i16_gen b i3 (by omega)
-    rw [hhi, bind_tc_ok]
+    rw [hhi, bind_ok]
     have hlob : VecBnd lo B := by
       intro k hk
       rw [hlol k hk, hi2v]
@@ -119,11 +119,11 @@ theorem ntt_inner_bnd {N : Usize} (b : Array I16 N) (base : Usize) (qv z zq : Ve
             if pendingAt base.val start.val half.val i.val p then |(r.val[p]!).val| ≤ B + Bt
             else (r.val[p]!).val = (b.val[p]!).val ⦄
     obtain ⟨b1, hb1, hb1v⟩ := store_i16_gen b i2 lo1 (by omega)
-    rw [hb1, bind_tc_ok]
+    rw [hb1, bind_ok]
     let* ⟨ i4, hi4 ⟩ ← Std.Usize.add_spec (x := i2) (y := half) (by omega)
     have hi4v : i4.val = base.val + i.val + half.val := by scalar_tac
     obtain ⟨b2, hb2, hb2v⟩ := store_i16_gen b1 i4 hi1' (by omega)
-    rw [hb2, bind_tc_ok]
+    rw [hb2, bind_ok]
     let* ⟨ i5, hi5 ⟩ ← Std.Usize.add_spec (x := i) (y := 1#usize) (by scalar_tac)
     -- what `b2` looks like, in one statement
     have hb2all : ∀ p < N.val, (b2.val[p]!).val =

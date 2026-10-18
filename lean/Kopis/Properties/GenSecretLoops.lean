@@ -101,7 +101,7 @@ theorem cbd_nibble_low (byte : U8) :
   have hstep : ∀ i, ((byte &&& 15#u8).bv.getLsbD i).toNat
       = if i < 4 then (byte.val.testBit i).toNat else 0 := by
     intro i
-    rw [show (byte &&& 15#u8).bv = byte.bv &&& (15#u8).bv from rfl, BitVec.getLsbD_and, hmask i,
+    rw [UScalar.bv_and, BitVec.getLsbD_and, hmask i,
       show byte.bv.getLsbD i = byte.val.testBit i from by rw [UScalar.val, BitVec.getLsbD]]
     by_cases hi : i < 4 <;> simp [hi]
   rw [Finset.sum_congr rfl (fun i _ => hstep i), ← Finset.sum_filter,
@@ -111,7 +111,7 @@ theorem cbd_nibble_low (byte : U8) :
 theorem cbd_nibble_high (byte shifted : U8) (hsh : shifted.val = byte.val >>> 4) :
     (∑ i ∈ Finset.range 8, (shifted.bv.getLsbD i).toNat)
       = ∑ i ∈ Finset.range 4, (byte.val.testBit (4 + i)).toNat := by
-  have hbyte : byte.val < 2 ^ 8 := by have := byte.hBounds; omega
+  have hbyte : byte.val < 2 ^ 8 := by have := byte.hBounds; simp only [UScalarTy.numBits] at this; omega
   have hstep : ∀ i, (shifted.bv.getLsbD i).toNat
       = if i < 4 then (byte.val.testBit (4 + i)).toNat else 0 := by
     intro i
@@ -172,7 +172,7 @@ theorem cbd_diff_bd (raw : U16) (half_mu : U32) (half : ℕ)
     (by rw [hiv]; exact Nat.one_le_two_pow)
   have hmaskv : mask.val = 2 ^ half - 1 := by rw [hmask, hiv]
   have hmaskbits := mask_getLsbD mask half hmaskv
-  rw [show lift (raw &&& mask) = ok (raw &&& mask) from rfl, bind_tc_ok]
+  rw [show lift (raw &&& mask) = ok (raw &&& mask) from rfl, bind_ok]
   let* ⟨ i2, hi2 ⟩ ← U16.popcount_spec
   have ha_le : i2.val ≤ half := by
     rw [hi2, popcount_low_mask raw mask half (by omega) hmaskbits]
@@ -184,7 +184,7 @@ theorem cbd_diff_bd (raw : U16) (half_mu : U32) (half : ℕ)
     simp only [UScalar.max, UScalarTy.numBits]; omega
   let* ⟨ a, ha ⟩ ← UScalar.cast_inBounds_spec .U16 i2 hx_le
   let* ⟨ i3, hi3, hi3bv ⟩ ← Std.U16.ShiftRight_spec raw half_mu (by omega)
-  rw [show lift (i3 &&& mask) = ok (i3 &&& mask) from rfl, bind_tc_ok]
+  rw [show lift (i3 &&& mask) = ok (i3 &&& mask) from rfl, bind_ok]
   let* ⟨ i5, hi5 ⟩ ← U16.popcount_spec
   have hb_le : i5.val ≤ half := by
     rw [hi5, popcount_low_mask i3 mask half (by omega) hmaskbits]
@@ -220,7 +220,7 @@ theorem cbd_loop0_spec
     let* ⟨ o, iter1, ho, hslice1, hi1, hcount1 ⟩ ←
       enumSliceIter_next_some iter hlt (by rw [hcount]; have := hi_lt256; scalar_tac)
     rw [ho]
-    simp only []
+    simp only [WP.spec_ok]
     generalize hbdef : iter.iter.slice[iter.iter.i] = byte
     show (do
         let i1 ← lift (byte &&& 15#u8)
@@ -233,7 +233,7 @@ theorem cbd_loop0_spec
         let a1 ← Array.update out iter.count i5
         sample.cbd_loop0 iter1 a1)
       ⦃ (r : RingElem) => ∀ k, k < 256 → (((r.val[k]!).val : ZMod (2 ^ 13))) = cbdVal buf 8 4 k ⦄
-    have hout_len : out.val.length = 256 := List.Vector.length_val out
+    have hout_len : out.val.length = 256 := out.property
     have hb_bound : iter.iter.i < iter.iter.slice.val.length := by rw [hbuf, hlen]; exact hi_lt256
     have hbyte : byte.val = (buf.val[iter.iter.i]!).val := by
       have hbe : byte = iter.iter.slice.val[iter.iter.i]'hb_bound :=
@@ -253,7 +253,7 @@ theorem cbd_loop0_spec
       rw [show (8 * iter.iter.i + 4 + j) / 8 = iter.iter.i from by omega,
         show (8 * iter.iter.i + 4 + j) % 8 = 4 + j from by omega]
     -- x = popcount(byte & 15)
-    rw [show lift (byte &&& 15#u8) = ok (byte &&& 15#u8) from rfl, bind_tc_ok]
+    rw [show lift (byte &&& 15#u8) = ok (byte &&& 15#u8) from rfl, bind_ok]
     let* ⟨ i2, hi2 ⟩ ← U8.popcount_spec
     have hx : i2.val = cbdX buf 4 (8 * iter.iter.i) := by rw [hi2, cbd_nibble_low, hstream_low]
     have hx_le : i2.val ≤ UScalar.max UScalarTy.U16 := by
@@ -270,7 +270,7 @@ theorem cbd_loop0_spec
       simp only [UScalar.max, UScalarTy.numBits]; omega
     let* ⟨ b, hb ⟩ ← UScalar.cast_inBounds_spec .U16 i4 hy_le
     rw [show lift (core.num.U16.wrapping_sub a b) = ok (core.num.U16.wrapping_sub a b) from rfl,
-      bind_tc_ok]
+      bind_ok]
     -- coefficient value
     have hcoeff : ((core.num.U16.wrapping_sub a b).val : ZMod (2 ^ 13)) = cbdVal buf 8 4 iter.iter.i := by
       rw [wrapping_sub_toZMod13, ha, hb, hx, hy]; unfold cbdVal; norm_num
@@ -302,7 +302,7 @@ theorem cbd_loop0_spec
       have : iter.iter.slice.len.val ≤ iter.iter.i := hge; omega
     let* ⟨ o, iter1, ho, hnone ⟩ ← enumSliceIter_next_none
     rw [ho]
-    simp only []
+    simp only [WP.spec_ok]
     intro k hk
     exact hinv k (by omega)
   termination_by iter.iter.slice.len.val - iter.iter.i
@@ -329,7 +329,7 @@ theorem cbd_loop0_bd
     let* ⟨ o, iter1, ho, hslice1, hi1, hcount1 ⟩ ←
       enumSliceIter_next_some iter hlt (by rw [hcount]; have := hi_lt256; scalar_tac)
     rw [ho]
-    simp only []
+    simp only [WP.spec_ok]
     generalize hbdef : iter.iter.slice[iter.iter.i] = byte
     show (do
         let i1 ← lift (byte &&& 15#u8)
@@ -342,7 +342,7 @@ theorem cbd_loop0_bd
         let a1 ← Array.update out iter.count i5
         sample.cbd_loop0 iter1 a1)
       ⦃ (r : RingElem) => ∀ k, k < 256 → smallSignedU16 (r.val[k]!) 4 ⦄
-    have hout_len : out.val.length = 256 := List.Vector.length_val out
+    have hout_len : out.val.length = 256 := out.property
     have hb_bound : iter.iter.i < iter.iter.slice.val.length := by rw [hbuf, hlen]; exact hi_lt256
     have hbyte : byte.val = (buf.val[iter.iter.i]!).val := by
       have hbe : byte = iter.iter.slice.val[iter.iter.i]'hb_bound :=
@@ -360,7 +360,7 @@ theorem cbd_loop0_bd
       rw [hbyte]; unfold streamBit
       rw [show (8 * iter.iter.i + 4 + j) / 8 = iter.iter.i from by omega,
         show (8 * iter.iter.i + 4 + j) % 8 = 4 + j from by omega]
-    rw [show lift (byte &&& 15#u8) = ok (byte &&& 15#u8) from rfl, bind_tc_ok]
+    rw [show lift (byte &&& 15#u8) = ok (byte &&& 15#u8) from rfl, bind_ok]
     let* ⟨ i2, hi2 ⟩ ← U8.popcount_spec
     have hx : i2.val = cbdX buf 4 (8 * iter.iter.i) := by rw [hi2, cbd_nibble_low, hstream_low]
     have hx_le : i2.val ≤ UScalar.max UScalarTy.U16 := by
@@ -376,7 +376,7 @@ theorem cbd_loop0_bd
       simp only [UScalar.max, UScalarTy.numBits]; omega
     let* ⟨ b, hb ⟩ ← UScalar.cast_inBounds_spec .U16 i4 hy_le
     rw [show lift (core.num.U16.wrapping_sub a b) = ok (core.num.U16.wrapping_sub a b) from rfl,
-      bind_tc_ok]
+      bind_ok]
     have hcoeff : smallSignedU16 (core.num.U16.wrapping_sub a b) 4 :=
       smallSignedU16_wrapping_sub a b
         (by rw [ha, hx]; exact cbdX_le buf 4 (8 * iter.iter.i))
@@ -406,7 +406,7 @@ theorem cbd_loop0_bd
       have : iter.iter.slice.len.val ≤ iter.iter.i := hge; omega
     let* ⟨ o, iter1, ho, hnone ⟩ ← enumSliceIter_next_none
     rw [ho]
-    simp only []
+    simp only [WP.spec_ok]
     intro k hk
     exact hinv k (by omega)
   termination_by iter.iter.slice.len.val - iter.iter.i
@@ -436,7 +436,7 @@ generic sampler that was its only caller.) -/
 theorem window2_testBit (buf : Slice U8) (bi b : ℕ) (hb : b < 16) :
     (((buf.val[bi]!).val) + 2 ^ 8 * (buf.val[bi+1]!).val).testBit b
       = (buf.val[(8*bi+b)/8]!).val.testBit ((8*bi+b)%8) := by
-  have h0 : (buf.val[bi]!).val < 2 ^ 8 := by have := (buf.val[bi]!).hBounds; omega
+  have h0 : (buf.val[bi]!).val < 2 ^ 8 := by have := (buf.val[bi]!).hBounds; simp only [UScalarTy.numBits] at this; omega
   rw [show ((buf.val[bi]!).val) + 2 ^ 8 * (buf.val[bi+1]!).val
         = 2 ^ 8 * (buf.val[bi+1]!).val + (buf.val[bi]!).val from by ring,
     Nat.testBit_two_pow_mul_add _ h0 b]
@@ -476,7 +476,7 @@ theorem cbd_diff_spec (buf : Slice U8) (base : ℕ) (raw : U16) (half_mu : U32) 
   have hmaskv : mask.val = 2 ^ half - 1 := by rw [hmask, hiv]
   have hmaskbits := mask_getLsbD mask half hmaskv
   -- a = popcount (raw &&& mask)
-  rw [show lift (raw &&& mask) = ok (raw &&& mask) from rfl, bind_tc_ok]
+  rw [show lift (raw &&& mask) = ok (raw &&& mask) from rfl, bind_ok]
   let* ⟨ i2, hi2 ⟩ ← U16.popcount_spec
   have hx : i2.val = cbdX buf half base := by
     rw [hi2, popcount_low_mask raw mask half (by omega) hmaskbits]
@@ -488,7 +488,7 @@ theorem cbd_diff_spec (buf : Slice U8) (base : ℕ) (raw : U16) (half_mu : U32) 
   let* ⟨ a, ha ⟩ ← UScalar.cast_inBounds_spec .U16 i2 hx_le
   -- b = popcount ((raw >>> half_mu) &&& mask)
   let* ⟨ i3, hi3, hi3bv ⟩ ← Std.U16.ShiftRight_spec raw half_mu (by omega)
-  rw [show lift (i3 &&& mask) = ok (i3 &&& mask) from rfl, bind_tc_ok]
+  rw [show lift (i3 &&& mask) = ok (i3 &&& mask) from rfl, bind_ok]
   let* ⟨ i5, hi5 ⟩ ← U16.popcount_spec
   have hy : i5.val = cbdX buf half (base + half) := by
     rw [hi5, popcount_low_mask i3 mask half (by omega) hmaskbits]
@@ -565,10 +565,10 @@ theorem cbd_loop2_spec (MU : Usize) (iter : core.ops.range.Range Usize) (buf : S
       ⦃ (r : RingElem) => ∀ k, k < 256 →
           (((r.val[k]!).val : ZMod (2 ^ 13))) = cbdVal buf 6 3 k ⦄ := by
   unfold sample.cbd_loop2
-  have hout_len : out.val.length = 256 := List.Vector.length_val out
+  have hout_len : out.val.length = 256 := out.property
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ g, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hg : iter.start.val < 64 := by omega
     -- the three bytes of the group
     let* ⟨ i, hi ⟩ ← Std.Usize.mul_spec (x := 3#usize) (y := iter.start)
@@ -602,11 +602,11 @@ theorem cbd_loop2_spec (MU : Usize) (iter : core.ops.range.Range Usize) (buf : S
     have hhm0v : hm0.val = 3 := by rw [hhm0, hMU]
     let* ⟨ half_mu, hhmv ⟩ ← UScalar.cast_inBounds_spec .U32 hm0 (by scalar_tac)
     have hhmvv : half_mu.val = 3 := by rw [hhmv, hhm0v]
-    have hb0lt8 : b0.val < 2 ^ 8 := by rw [hb0v]; have := (buf.val[3 * iter.start.val]!).hBounds; omega
+    have hb0lt8 : b0.val < 2 ^ 8 := by rw [hb0v]; have := (buf.val[3 * iter.start.val]!).hBounds; simp only [UScalarTy.numBits] at this; omega
     have hb1lt8 : b1.val < 2 ^ 8 := by
-      rw [hb1v]; have := (buf.val[3 * iter.start.val + 1]!).hBounds; omega
+      rw [hb1v]; have := (buf.val[3 * iter.start.val + 1]!).hBounds; simp only [UScalarTy.numBits] at this; omega
     have hb2lt8 : b2.val < 2 ^ 8 := by
-      rw [hb2v]; have := (buf.val[3 * iter.start.val + 2]!).hBounds; omega
+      rw [hb2v]; have := (buf.val[3 * iter.start.val + 2]!).hBounds; simp only [UScalarTy.numBits] at this; omega
     have hsz : U16.size = 2 ^ 16 := by simp [Std.U16.size, Std.U16.numBits]
     -- coefficient 4g+0 : byte 3g, unshifted
     have hbits0 : ∀ i, i < 6 → b0.val.testBit i
@@ -624,7 +624,7 @@ theorem cbd_loop2_spec (MU : Usize) (iter : core.ops.range.Range Usize) (buf : S
     have hi7v : i7.val = b1.val * 2 ^ 8 := by
       rw [hi7, Nat.shiftLeft_eq, Nat.mod_eq_of_lt (show b1.val * 2 ^ 8 < U16.size from by
         rw [hsz]; omega)]
-    rw [show lift (b0 ||| i7) = ok (b0 ||| i7) from rfl, bind_tc_ok]
+    rw [show lift (b0 ||| i7) = ok (b0 ||| i7) from rfl, bind_ok]
     have hi8v : (b0 ||| i7).val = (buf.val[3 * iter.start.val]!).val
         + 2 ^ 8 * (buf.val[3 * iter.start.val + 1]!).val := by
       rw [UScalar.val_or, hi7v, lor_mul_of_lt hb0lt8, hb0v, hb1v]; ring
@@ -647,7 +647,7 @@ theorem cbd_loop2_spec (MU : Usize) (iter : core.ops.range.Range Usize) (buf : S
     have hi12v : i12.val = b2.val * 2 ^ 8 := by
       rw [hi12, Nat.shiftLeft_eq, Nat.mod_eq_of_lt (show b2.val * 2 ^ 8 < U16.size from by
         rw [hsz]; omega)]
-    rw [show lift (b1 ||| i12) = ok (b1 ||| i12) from rfl, bind_tc_ok]
+    rw [show lift (b1 ||| i12) = ok (b1 ||| i12) from rfl, bind_ok]
     have hi13v : (b1 ||| i12).val = (buf.val[3 * iter.start.val + 1]!).val
         + 2 ^ 8 * (buf.val[3 * iter.start.val + 1 + 1]!).val := by
       rw [UScalar.val_or, hi12v, lor_mul_of_lt hb1lt8, hb1v, hb2v,
@@ -723,7 +723,7 @@ theorem cbd_loop2_spec (MU : Usize) (iter : core.ops.range.Range Usize) (buf : S
             · rw [if_neg h0]; exact hinv k (by omega)
     intro r hr; exact hr
   · let* ⟨ o, iter1, ho, hiter1 ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     intro k hk
     exact hinv k (by omega)
   termination_by iter.«end».val - iter.start.val
@@ -741,10 +741,10 @@ theorem cbd_loop2_bd (MU : Usize) (iter : core.ops.range.Range Usize) (buf : Sli
     sample.cbd_loop2 MU iter buf out
       ⦃ (r : RingElem) => ∀ k, k < 256 → smallSignedU16 (r.val[k]!) 3 ⦄ := by
   unfold sample.cbd_loop2
-  have hout_len : out.val.length = 256 := List.Vector.length_val out
+  have hout_len : out.val.length = 256 := out.property
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ g, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hg : iter.start.val < 64 := by omega
     let* ⟨ i, hi ⟩ ← Std.Usize.mul_spec (x := 3#usize) (y := iter.start)
       (by have := usize_max_ge_1024; simp only [UScalar.ofNatCore_val_eq]; omega)
@@ -773,14 +773,14 @@ theorem cbd_loop2_bd (MU : Usize) (iter : core.ops.range.Range Usize) (buf : Sli
     let* ⟨ i6, hi6 ⟩ ← cbd_diff_bd b0 half_mu 3 hhmvv (by omega)
     let* ⟨ a, ha ⟩ ← Array.update_spec
     let* ⟨ i7, hi7, hi7bv ⟩ ← Std.U16.ShiftLeft_IScalar_spec b1 8#i32 (by decide) (by decide)
-    rw [show lift (b0 ||| i7) = ok (b0 ||| i7) from rfl, bind_tc_ok]
+    rw [show lift (b0 ||| i7) = ok (b0 ||| i7) from rfl, bind_ok]
     let* ⟨ i9, hi9, hi9bv ⟩ ← Std.U16.ShiftRight_IScalar_spec (b0 ||| i7) 6#i32 (by decide) (by decide)
     let* ⟨ i10, hi10 ⟩ ← cbd_diff_bd i9 half_mu 3 hhmvv (by omega)
     let* ⟨ i11, hi11 ⟩ ← Std.Usize.add_spec (x := o1) (y := 1#usize)
       (by have := usize_max_ge_1024; simp only [UScalar.ofNatCore_val_eq]; omega)
     let* ⟨ a1, ha1 ⟩ ← Array.update_spec
     let* ⟨ i12, hi12, hi12bv ⟩ ← Std.U16.ShiftLeft_IScalar_spec b2 8#i32 (by decide) (by decide)
-    rw [show lift (b1 ||| i12) = ok (b1 ||| i12) from rfl, bind_tc_ok]
+    rw [show lift (b1 ||| i12) = ok (b1 ||| i12) from rfl, bind_ok]
     let* ⟨ i14, hi14, hi14bv ⟩ ←
       Std.U16.ShiftRight_IScalar_spec (b1 ||| i12) 4#i32 (by decide) (by decide)
     let* ⟨ i15, hi15 ⟩ ← cbd_diff_bd i14 half_mu 3 hhmvv (by omega)
@@ -831,7 +831,7 @@ theorem cbd_loop2_bd (MU : Usize) (iter : core.ops.range.Range Usize) (buf : Sli
             · rw [if_neg h0]; exact hinv k (by omega)
     intro r hr; exact hr
   · let* ⟨ o, iter1, ho, hiter1 ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     intro k hk
     exact hinv k (by omega)
   termination_by iter.«end».val - iter.start.val
@@ -853,10 +853,10 @@ theorem cbd_loop1_spec (MU : Usize) (iter : core.ops.range.Range Usize) (buf : S
       ⦃ (r : RingElem) => ∀ k, k < 256 →
           (((r.val[k]!).val : ZMod (2 ^ 13))) = cbdVal buf 10 5 k ⦄ := by
   unfold sample.cbd_loop1
-  have hout_len : out.val.length = 256 := List.Vector.length_val out
+  have hout_len : out.val.length = 256 := out.property
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ g, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hg : iter.start.val < 64 := by omega
     have hsz : U16.size = 2 ^ 16 := by simp [Std.U16.size, Std.U16.numBits]
     -- the five bytes of the group
@@ -898,15 +898,15 @@ theorem cbd_loop1_spec (MU : Usize) (iter : core.ops.range.Range Usize) (buf : S
     have hb4v : b4.val = (buf.val[5 * iter.start.val + 4]!).val := by
       rw [hb4, hi9, ← getElem!_pos buf.val i8.val hlt4, hi8, hiv]
     have hb0lt : b0.val < 2 ^ 8 := by
-      rw [hb0v]; have := (buf.val[5 * iter.start.val]!).hBounds; omega
+      rw [hb0v]; have := (buf.val[5 * iter.start.val]!).hBounds; simp only [UScalarTy.numBits] at this; omega
     have hb1lt : b1.val < 2 ^ 8 := by
-      rw [hb1v]; have := (buf.val[5 * iter.start.val + 1]!).hBounds; omega
+      rw [hb1v]; have := (buf.val[5 * iter.start.val + 1]!).hBounds; simp only [UScalarTy.numBits] at this; omega
     have hb2lt : b2.val < 2 ^ 8 := by
-      rw [hb2v]; have := (buf.val[5 * iter.start.val + 2]!).hBounds; omega
+      rw [hb2v]; have := (buf.val[5 * iter.start.val + 2]!).hBounds; simp only [UScalarTy.numBits] at this; omega
     have hb3lt : b3.val < 2 ^ 8 := by
-      rw [hb3v]; have := (buf.val[5 * iter.start.val + 3]!).hBounds; omega
+      rw [hb3v]; have := (buf.val[5 * iter.start.val + 3]!).hBounds; simp only [UScalarTy.numBits] at this; omega
     have hb4lt : b4.val < 2 ^ 8 := by
-      rw [hb4v]; have := (buf.val[5 * iter.start.val + 4]!).hBounds; omega
+      rw [hb4v]; have := (buf.val[5 * iter.start.val + 4]!).hBounds; simp only [UScalarTy.numBits] at this; omega
     let* ⟨ o1, ho1 ⟩ ← Std.Usize.mul_spec (x := 4#usize) (y := iter.start)
       (by have := usize_max_ge_1024; simp only [UScalar.ofNatCore_val_eq]; omega)
     have ho1v : o1.val = 4 * iter.start.val := by rw [ho1]
@@ -920,7 +920,7 @@ theorem cbd_loop1_spec (MU : Usize) (iter : core.ops.range.Range Usize) (buf : S
     have hi10v : i10.val = b1.val * 2 ^ 8 := by
       rw [hi10, Nat.shiftLeft_eq, Nat.mod_eq_of_lt (show b1.val * 2 ^ 8 < U16.size from by
         rw [hsz]; omega)]
-    rw [show lift (b0 ||| i10) = ok (b0 ||| i10) from rfl, bind_tc_ok]
+    rw [show lift (b0 ||| i10) = ok (b0 ||| i10) from rfl, bind_ok]
     have hi11v : (b0 ||| i10).val = (buf.val[5 * iter.start.val]!).val
         + 2 ^ 8 * (buf.val[5 * iter.start.val + 1]!).val := by
       rw [UScalar.val_or, hi10v, lor_mul_of_lt hb0lt, hb0v, hb1v]; ring
@@ -940,7 +940,7 @@ theorem cbd_loop1_spec (MU : Usize) (iter : core.ops.range.Range Usize) (buf : S
     have hi13v : i13.val = b2.val * 2 ^ 8 := by
       rw [hi13, Nat.shiftLeft_eq, Nat.mod_eq_of_lt (show b2.val * 2 ^ 8 < U16.size from by
         rw [hsz]; omega)]
-    rw [show lift (b1 ||| i13) = ok (b1 ||| i13) from rfl, bind_tc_ok]
+    rw [show lift (b1 ||| i13) = ok (b1 ||| i13) from rfl, bind_ok]
     have hi14v : (b1 ||| i13).val = (buf.val[5 * iter.start.val + 1]!).val
         + 2 ^ 8 * (buf.val[5 * iter.start.val + 1 + 1]!).val := by
       rw [UScalar.val_or, hi13v, lor_mul_of_lt hb1lt, hb1v, hb2v,
@@ -966,7 +966,7 @@ theorem cbd_loop1_spec (MU : Usize) (iter : core.ops.range.Range Usize) (buf : S
     have hi18v : i18.val = b3.val * 2 ^ 8 := by
       rw [hi18, Nat.shiftLeft_eq, Nat.mod_eq_of_lt (show b3.val * 2 ^ 8 < U16.size from by
         rw [hsz]; omega)]
-    rw [show lift (b2 ||| i18) = ok (b2 ||| i18) from rfl, bind_tc_ok]
+    rw [show lift (b2 ||| i18) = ok (b2 ||| i18) from rfl, bind_ok]
     have hi19v : (b2 ||| i18).val = (buf.val[5 * iter.start.val + 2]!).val
         + 2 ^ 8 * (buf.val[5 * iter.start.val + 2 + 1]!).val := by
       rw [UScalar.val_or, hi18v, lor_mul_of_lt hb2lt, hb2v, hb3v,
@@ -992,7 +992,7 @@ theorem cbd_loop1_spec (MU : Usize) (iter : core.ops.range.Range Usize) (buf : S
     have hi23v : i23.val = b4.val * 2 ^ 8 := by
       rw [hi23, Nat.shiftLeft_eq, Nat.mod_eq_of_lt (show b4.val * 2 ^ 8 < U16.size from by
         rw [hsz]; omega)]
-    rw [show lift (b3 ||| i23) = ok (b3 ||| i23) from rfl, bind_tc_ok]
+    rw [show lift (b3 ||| i23) = ok (b3 ||| i23) from rfl, bind_ok]
     have hi24v : (b3 ||| i23).val = (buf.val[5 * iter.start.val + 3]!).val
         + 2 ^ 8 * (buf.val[5 * iter.start.val + 3 + 1]!).val := by
       rw [UScalar.val_or, hi23v, lor_mul_of_lt hb3lt, hb3v, hb4v,
@@ -1052,7 +1052,7 @@ theorem cbd_loop1_spec (MU : Usize) (iter : core.ops.range.Range Usize) (buf : S
             · rw [if_neg h0]; exact hinv k (by omega)
     intro r hr; exact hr
   · let* ⟨ o, iter1, ho, hiter1 ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     intro k hk
     exact hinv k (by omega)
   termination_by iter.«end».val - iter.start.val
@@ -1067,10 +1067,10 @@ theorem cbd_loop1_bd (MU : Usize) (iter : core.ops.range.Range Usize) (buf : Sli
     sample.cbd_loop1 MU iter buf out
       ⦃ (r : RingElem) => ∀ k, k < 256 → smallSignedU16 (r.val[k]!) 5 ⦄ := by
   unfold sample.cbd_loop1
-  have hout_len : out.val.length = 256 := List.Vector.length_val out
+  have hout_len : out.val.length = 256 := out.property
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ g, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hg : iter.start.val < 64 := by omega
     let* ⟨ i, hi ⟩ ← Std.Usize.mul_spec (x := 5#usize) (y := iter.start)
       (by have := usize_max_ge_1024; simp only [UScalar.ofNatCore_val_eq]; omega)
@@ -1107,11 +1107,11 @@ theorem cbd_loop1_bd (MU : Usize) (iter : core.ops.range.Range Usize) (buf : Sli
     let* ⟨ half_mu, hhmv ⟩ ← UScalar.cast_inBounds_spec .U32 hm0 (by scalar_tac)
     have hhmvv : half_mu.val = 5 := by rw [hhmv, hhm0v]
     let* ⟨ i10, hi10, hi10bv ⟩ ← Std.U16.ShiftLeft_IScalar_spec b1 8#i32 (by decide) (by decide)
-    rw [show lift (b0 ||| i10) = ok (b0 ||| i10) from rfl, bind_tc_ok]
+    rw [show lift (b0 ||| i10) = ok (b0 ||| i10) from rfl, bind_ok]
     let* ⟨ i12, hi12 ⟩ ← cbd_diff_bd (b0 ||| i10) half_mu 5 hhmvv (by omega)
     let* ⟨ a, ha ⟩ ← Array.update_spec
     let* ⟨ i13, hi13, hi13bv ⟩ ← Std.U16.ShiftLeft_IScalar_spec b2 8#i32 (by decide) (by decide)
-    rw [show lift (b1 ||| i13) = ok (b1 ||| i13) from rfl, bind_tc_ok]
+    rw [show lift (b1 ||| i13) = ok (b1 ||| i13) from rfl, bind_ok]
     let* ⟨ i15, hi15, hi15bv ⟩ ←
       Std.U16.ShiftRight_IScalar_spec (b1 ||| i13) 2#i32 (by decide) (by decide)
     let* ⟨ i16, hi16 ⟩ ← cbd_diff_bd i15 half_mu 5 hhmvv (by omega)
@@ -1119,7 +1119,7 @@ theorem cbd_loop1_bd (MU : Usize) (iter : core.ops.range.Range Usize) (buf : Sli
       (by have := usize_max_ge_1024; simp only [UScalar.ofNatCore_val_eq]; omega)
     let* ⟨ a1, ha1 ⟩ ← Array.update_spec
     let* ⟨ i18, hi18, hi18bv ⟩ ← Std.U16.ShiftLeft_IScalar_spec b3 8#i32 (by decide) (by decide)
-    rw [show lift (b2 ||| i18) = ok (b2 ||| i18) from rfl, bind_tc_ok]
+    rw [show lift (b2 ||| i18) = ok (b2 ||| i18) from rfl, bind_ok]
     let* ⟨ i20, hi20, hi20bv ⟩ ←
       Std.U16.ShiftRight_IScalar_spec (b2 ||| i18) 4#i32 (by decide) (by decide)
     let* ⟨ i21, hi21 ⟩ ← cbd_diff_bd i20 half_mu 5 hhmvv (by omega)
@@ -1127,7 +1127,7 @@ theorem cbd_loop1_bd (MU : Usize) (iter : core.ops.range.Range Usize) (buf : Sli
       (by have := usize_max_ge_1024; simp only [UScalar.ofNatCore_val_eq]; omega)
     let* ⟨ a2, ha2 ⟩ ← Array.update_spec
     let* ⟨ i23, hi23, hi23bv ⟩ ← Std.U16.ShiftLeft_IScalar_spec b4 8#i32 (by decide) (by decide)
-    rw [show lift (b3 ||| i23) = ok (b3 ||| i23) from rfl, bind_tc_ok]
+    rw [show lift (b3 ||| i23) = ok (b3 ||| i23) from rfl, bind_ok]
     let* ⟨ i25, hi25, hi25bv ⟩ ←
       Std.U16.ShiftRight_IScalar_spec (b3 ||| i23) 6#i32 (by decide) (by decide)
     let* ⟨ i26, hi26 ⟩ ← cbd_diff_bd i25 half_mu 5 hhmvv (by omega)
@@ -1173,7 +1173,7 @@ theorem cbd_loop1_bd (MU : Usize) (iter : core.ops.range.Range Usize) (buf : Sli
             · rw [if_neg h0]; exact hinv k (by omega)
     intro r hr; exact hr
   · let* ⟨ o, iter1, ho, hiter1 ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     intro k hk
     exact hinv k (by omega)
   termination_by iter.«end».val - iter.start.val
@@ -1191,28 +1191,19 @@ theorem cbd_spec (MU : Usize) (buf : Slice U8) (out : RingElem)
   -- the `assert_eq!(buf.len(), RING_DEG * MU / 8)` prologue
   have hMUle10' : MU.val ≤ 10 := by omega
   have hRD : (consts.RING_DEG).val = 256 := by simp [consts.RING_DEG]
-  have hsz : ∀ x : ℕ, x ≤ Usize.max → x < UScalar.size .Usize := by
-    intro x hx
-    have h1 : UScalar.size .Usize = 2 ^ System.Platform.numBits := by
-      simp only [UScalar.size, UScalarTy.Usize_numBits_eq]
-    have h2 : (Usize.max : ℕ) = 2 ^ System.Platform.numBits - 1 := by
-      simp only [Usize.max, Usize.numBits, UScalarTy.Usize_numBits_eq]
-    have h3 : 0 < 2 ^ System.Platform.numBits := by positivity
-    omega
   have hprod : 256 * MU.val ≤ Usize.max := by
     have : (256 : ℕ) * MU.val ≤ 256 * 10 := Nat.mul_le_mul_left _ hMUle10'
     have hmax : (2560 : ℕ) ≤ Usize.max := by scalar_tac
     omega
-  let* ⟨ _mm, _hmm ⟩ ← Std.Usize.mul_spec (x := consts.RING_DEG) (y := MU) (by rw [hRD]; exact hprod)
-  simp only [lift, bind_tc_ok]
+  let* ⟨ prod, hprodv ⟩ ← Std.Usize.mul_spec (x := consts.RING_DEG) (y := MU) (by rw [hRD]; exact hprod)
   let* ⟨ right_val, hrv ⟩ ← Std.Usize.div_spec
   have hrvv : right_val.val = 32 * MU.val := by
-    rw [hrv, Std.Usize.wrapping_mul_val_eq, hRD, Nat.mod_eq_of_lt (hsz _ hprod),
-      show 256 * MU.val = 32 * MU.val * 8 from by ring, Nat.mul_div_cancel _ (by norm_num)]
+    rw [hrv, hprodv, hRD, show 256 * MU.val = 32 * MU.val * 8 from by ring,
+      Nat.mul_div_cancel _ (by norm_num)]
   have hmeq : Slice.len buf = right_val :=
     UScalar.eq_of_val_eq (by rw [Slice.len_val, hrvv]; exact hlen)
   rw [show massert (Slice.len buf = right_val) = ok () from by
-    simp only [massert, if_pos hmeq], bind_tc_ok]
+    simp only [massert, if_pos hmeq], bind_ok]
   by_cases h8 : MU = 8#usize
   · -- MU = 8: nibble path via cbd_loop0
     simp only [h8, reduceIte]
@@ -1223,7 +1214,7 @@ theorem cbd_spec (MU : Usize) (buf : Slice U8) (out : RingElem)
           (core.iter.traits.iterator.IteratorSliceIter U8) i1
         = ok { iter := i1, count := 0#usize } from by
       unfold core.iter.traits.iterator.Iterator.enumerate.trait_default
-        core.iter.traits.iterator.Iterator.enumerate.default; rfl, bind_tc_ok]
+        core.iter.traits.iterator.Iterator.enumerate.default; rfl, bind_ok]
     apply WP.spec_mono (cbd_loop0_spec { iter := i1, count := 0#usize } out buf
       (by show i1.slice = buf; rw [hi1s]) hlen256 (by show (0#usize).val = i1.i; scalar_tac)
       (by show i1.i ≤ 256; scalar_tac)
@@ -1274,28 +1265,19 @@ theorem cbd_bd (MU : Usize) (buf : Slice U8) (out : RingElem)
   unfold sample.cbd
   have hMUle10' : MU.val ≤ 10 := by omega
   have hRD : (consts.RING_DEG).val = 256 := by simp [consts.RING_DEG]
-  have hsz : ∀ x : ℕ, x ≤ Usize.max → x < UScalar.size .Usize := by
-    intro x hx
-    have h1 : UScalar.size .Usize = 2 ^ System.Platform.numBits := by
-      simp only [UScalar.size, UScalarTy.Usize_numBits_eq]
-    have h2 : (Usize.max : ℕ) = 2 ^ System.Platform.numBits - 1 := by
-      simp only [Usize.max, Usize.numBits, UScalarTy.Usize_numBits_eq]
-    have h3 : 0 < 2 ^ System.Platform.numBits := by positivity
-    omega
   have hprod : 256 * MU.val ≤ Usize.max := by
     have : (256 : ℕ) * MU.val ≤ 256 * 10 := Nat.mul_le_mul_left _ hMUle10'
     have hmax : (2560 : ℕ) ≤ Usize.max := by scalar_tac
     omega
-  let* ⟨ _mm, _hmm ⟩ ← Std.Usize.mul_spec (x := consts.RING_DEG) (y := MU) (by rw [hRD]; exact hprod)
-  simp only [lift, bind_tc_ok]
+  let* ⟨ prod, hprodv ⟩ ← Std.Usize.mul_spec (x := consts.RING_DEG) (y := MU) (by rw [hRD]; exact hprod)
   let* ⟨ right_val, hrv ⟩ ← Std.Usize.div_spec
   have hrvv : right_val.val = 32 * MU.val := by
-    rw [hrv, Std.Usize.wrapping_mul_val_eq, hRD, Nat.mod_eq_of_lt (hsz _ hprod),
-      show 256 * MU.val = 32 * MU.val * 8 from by ring, Nat.mul_div_cancel _ (by norm_num)]
+    rw [hrv, hprodv, hRD, show 256 * MU.val = 32 * MU.val * 8 from by ring,
+      Nat.mul_div_cancel _ (by norm_num)]
   have hmeq : Slice.len buf = right_val :=
     UScalar.eq_of_val_eq (by rw [Slice.len_val, hrvv]; exact hlen)
   rw [show massert (Slice.len buf = right_val) = ok () from by
-    simp only [massert, if_pos hmeq], bind_tc_ok]
+    simp only [massert, if_pos hmeq], bind_ok]
   by_cases h8 : MU = 8#usize
   · simp only [h8, reduceIte]
     have hMU8 : MU.val = 8 := by scalar_tac
@@ -1305,7 +1287,7 @@ theorem cbd_bd (MU : Usize) (buf : Slice U8) (out : RingElem)
           (core.iter.traits.iterator.IteratorSliceIter U8) i1
         = ok { iter := i1, count := 0#usize } from by
       unfold core.iter.traits.iterator.Iterator.enumerate.trait_default
-        core.iter.traits.iterator.Iterator.enumerate.default; rfl, bind_tc_ok]
+        core.iter.traits.iterator.Iterator.enumerate.default; rfl, bind_ok]
     apply WP.spec_mono (cbd_loop0_bd { iter := i1, count := 0#usize } out buf
       (by show i1.slice = buf; rw [hi1s]) hlen256 (by show (0#usize).val = i1.i; scalar_tac)
       (by show i1.i ≤ 256; scalar_tac)
@@ -1343,7 +1325,6 @@ theorem cbd_bd (MU : Usize) (buf : Slice U8) (out : RingElem)
 
 /-! ## Bridge to the spec's `bytesToBits` centered-binomial coefficients. -/
 
-open Spec (bytesToBits)
 
 /-- `cbdX` (a popcount over `cnt` stream bits) equals the spec's `Fin`-sum over the
 bridged bit stream `bytesToBits (sliceToBytes …)`. -/

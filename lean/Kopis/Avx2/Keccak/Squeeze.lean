@@ -16,7 +16,6 @@ open Aeneas Aeneas.Std Result
 open RustKopisAvx2
 open RustKopisAvx2.backend.avx2.intrinsics
 open Kopis.Avx2
-open Spec.SHA3
 
 namespace Kopis.Avx2.Keccak
 
@@ -66,7 +65,7 @@ theorem xof4_loop2_loop1_loop0_loop0_spec {N : Std.Usize}
   unfold backend.avx2.keccak.xof4_loop2_loop1_loop0_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     let* ⟨ k1, hk1 ⟩ ← Std.Usize.mul_spec (x := 8#usize) (y := lane) (by scalar_tac)
     let* ⟨ k2, hk2 ⟩ ← Std.Usize.add_spec (x := k1) (y := iter.start) (by scalar_tac)
     let* ⟨ byt, hbyt ⟩ ← Array.index_usize_spec packed k2 (by scalar_tac)
@@ -124,9 +123,14 @@ theorem xof4_loop2_loop1_loop0_loop0_spec {N : Std.Usize}
 /-- `core.cmp.min` at `Usize` is the plain conditional. -/
 theorem min_usize_eq (a b : Std.Usize) :
     core.cmp.min core.cmp.OrdUsize a b = ok (if a.val < b.val then a else b) := by
-  unfold core.cmp.min core.cmp.OrdUsize
-  simp only [liftFun2, core.cmp.impls.OrdUsize.min]
-  rfl
+  simp only [core.cmp.min, core.cmp.OrdUsize, liftFun2, core.cmp.impls.OrdUsize.min]
+  congr 1
+  by_cases h : a.val < b.val
+  · rw [if_pos h, if_neg (by scalar_tac)]
+  · rw [if_neg h]
+    by_cases h' : b < a
+    · rw [if_pos h']
+    · rw [if_neg h']; apply UScalar.eq_of_val_eq; scalar_tac
 
 /-- **The per-lane tail store.**  For each lane still to do, copies the `min 8 (N - start)` bytes
 of that lane's word out of `packed` into that lane's output array at `start`. -/
@@ -145,12 +149,12 @@ theorem xof4_loop2_loop1_loop0_spec {N : Std.Usize}
   unfold backend.avx2.keccak.xof4_loop2_loop1_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     let* ⟨ i, hi ⟩ ← Std.Usize.mul_spec (x := 8#usize) (y := word) (by scalar_tac)
     let* ⟨ st, hstv ⟩ ← Std.Usize.add_spec (x := done1) (y := i) (by scalar_tac)
     let* ⟨ rem, hrem ⟩ ← Std.Usize.sub_spec (x := N) (y := st) (by scalar_tac)
     have h8 : ((8#usize : Std.Usize) : ℕ) = 8 := rfl
-    rw [min_usize_eq, bind_tc_ok]
+    rw [min_usize_eq, bind_ok]
     simp only [h8]
     have hstw : st.val = done1.val + 8 * word.val := by rw [hstv, hi]
     have hr8 : rem.val = N.val - (done1.val + 8 * word.val) := by rw [hrem, hstw]
@@ -202,7 +206,7 @@ theorem xof4_loop2_loop1_spec {N : Std.Usize} (out : Std.Array (Std.Array Std.U8
     let* ⟨ v, hv ⟩ ← Array.index_usize_spec state word (by scalar_tac)
     obtain ⟨packed1, hpk, hpkl⟩ :=
       store_u8x32_spec (Std.Array.repeat 32#usize (0#u8)) 0#usize v (by simp)
-    rw [hpk, bind_tc_ok]
+    rw [hpk, bind_ok]
     have hvv : v = state.val[word.val]! := by
       have h := hv.trans (getElem!_pos state.val word.val (by scalar_tac)).symm
       exact h
@@ -241,6 +245,7 @@ theorem xof4_loop2_loop1_spec {N : Std.Usize} (out : Std.Array (Std.Array Std.U8
   termination_by words.val - word.val
   decreasing_by scalar_decr_tac
 
+set_option maxHeartbeats 16000000 in
 /-- **The four-at-a-time squeeze store.**  Reads four registers, transposes so each output
 register carries four consecutive words of one sponge, and stores 32 bytes into each sponge's
 output array.  Stops when a whole group of four no longer fits, either in `words` or in `N`. -/
@@ -279,7 +284,7 @@ theorem xof4_loop2_loop0_spec {N : Std.Usize} (out : Std.Array (Std.Array Std.U8
       let* ⟨ m3, hm3 ⟩ ← Std.Usize.add_spec (x := word) (y := 3#usize) (by scalar_tac)
       let* ⟨ v3, hv3 ⟩ ← Array.index_usize_spec state m3 (by scalar_tac)
       obtain ⟨r0, r1, r2, r3, htr, htrl⟩ := transpose4x64_spec v v1 v2 v3
-      rw [htr, bind_tc_ok]
+      rw [htr, bind_ok]
       let* ⟨ start, hstart ⟩ ← Std.Usize.add_spec (x := done1) (y := i1) (by scalar_tac)
       have hstv : start.val = done1.val + 8 * word.val := by rw [hstart, hi1v]
       -- the four source registers, by lane index
@@ -311,16 +316,16 @@ theorem xof4_loop2_loop0_spec {N : Std.Usize} (out : Std.Array (Std.Array Std.U8
         · exact (htrl m hm).2.2.2
       let* ⟨ q0, back0, hq0, hb0 ⟩ ← Array.index_mut_usize_spec out 0#usize (by scalar_tac)
       obtain ⟨s0, hs0, hs0l⟩ := store_u8x32_spec q0 start r0 (by scalar_tac)
-      rw [hs0, bind_tc_ok]
+      rw [hs0, bind_ok]
       let* ⟨ q1, back1, hq1, hb1 ⟩ ← Array.index_mut_usize_spec (back0 s0) 1#usize (by scalar_tac)
       obtain ⟨s1, hs1, hs1l⟩ := store_u8x32_spec q1 start r1 (by scalar_tac)
-      rw [hs1, bind_tc_ok]
+      rw [hs1, bind_ok]
       let* ⟨ q2, back2, hq2, hb2 ⟩ ← Array.index_mut_usize_spec (back1 s1) 2#usize (by scalar_tac)
       obtain ⟨s2, hs2, hs2l⟩ := store_u8x32_spec q2 start r2 (by scalar_tac)
-      rw [hs2, bind_tc_ok]
+      rw [hs2, bind_ok]
       let* ⟨ q3, back3, hq3, hb3 ⟩ ← Array.index_mut_usize_spec (back2 s2) 3#usize (by scalar_tac)
       obtain ⟨s3, hs3, hs3l⟩ := store_u8x32_spec q3 start r3 (by scalar_tac)
-      rw [hs3, bind_tc_ok]
+      rw [hs3, bind_ok]
       have u0 : ((0#usize : Std.Usize) : ℕ) = 0 := rfl
       have u1 : ((1#usize : Std.Usize) : ℕ) = 1 := rfl
       have u2 : ((2#usize : Std.Usize) : ℕ) = 2 := rfl
@@ -478,7 +483,7 @@ theorem xof4_loop2_spec (RATE : Std.Usize) {N : Std.Usize}
     let* ⟨ state1, hst1 ⟩ ← permute_spec state l hl
     let* ⟨ i, hi ⟩ ← Std.Usize.sub_spec (x := N) (y := done1) (by scalar_tac)
     have hiv : i.val = N.val - done1.val := hi
-    rw [min_usize_eq, bind_tc_ok]
+    rw [min_usize_eq, bind_ok]
     set take := (if RATE.val < i.val then RATE else i) with htake
     have htv : take.val = min RATE.val (N.val - done1.val) := by rw [htake]; split <;> omega
     have htpos : 0 < take.val := by omega

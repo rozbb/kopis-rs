@@ -15,6 +15,7 @@ import Kopis.Avx2.InvWalk
 import Kopis.Avx2.NttMulLane
 import Kopis.Avx2.SerLane
 import Kopis.Avx2.Crt
+import Kopis.AeneasCompat
 
 open Aeneas Aeneas.Std Result
 open RustKopisAvx2
@@ -178,40 +179,40 @@ theorem reduce_block_loop_walk (iter : core.ops.range.Range Usize) (acc : Array 
   unfold backend.avx2.ntt.reduce_block_loop
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hb64 : base.val ≤ 32 := by omega
     step*
     obtain ⟨a0, ha0, ha0b⟩ := load_i32_view acc i2 (by omega)
-    rw [ha0, bind_tc_ok]
+    rw [ha0, bind_ok]
     step*
     obtain ⟨a1, ha1, ha1b⟩ := load_i32_view acc i4 (by omega)
-    rw [ha1, bind_tc_ok]
+    rw [ha1, bind_ok]
     obtain ⟨v, hv, hvb⟩ := slli_epi32_model 16#i32 a0 (by scalar_tac)
-    rw [hv, bind_tc_ok]
+    rw [hv, bind_ok]
     obtain ⟨v1, hv1, hv1b⟩ := srai_epi32_model 16#i32 v (by scalar_tac)
-    rw [hv1, bind_tc_ok]
+    rw [hv1, bind_ok]
     obtain ⟨v2, hv2, hv2b⟩ := slli_epi32_model 16#i32 a1 (by scalar_tac)
-    rw [hv2, bind_tc_ok]
+    rw [hv2, bind_ok]
     obtain ⟨v3, hv3, hv3b⟩ := srai_epi32_model 16#i32 v2 (by scalar_tac)
-    rw [hv3, bind_tc_ok]
+    rw [hv3, bind_ok]
     obtain ⟨v4, hv4, hv4b⟩ := packs_epi32_model v1 v3
-    rw [hv4, bind_tc_ok]
+    rw [hv4, bind_ok]
     obtain ⟨lo, hlo, hlob⟩ := permute4x64_epi64_model 216#i32 v4
-    rw [hlo, bind_tc_ok]
+    rw [hlo, bind_ok]
     obtain ⟨v5, hv5, hv5b⟩ := srai_epi32_model 16#i32 a0 (by scalar_tac)
-    rw [hv5, bind_tc_ok]
+    rw [hv5, bind_ok]
     obtain ⟨v6, hv6, hv6b⟩ := srai_epi32_model 16#i32 a1 (by scalar_tac)
-    rw [hv6, bind_tc_ok]
+    rw [hv6, bind_ok]
     obtain ⟨v7, hv7, hv7b⟩ := packs_epi32_model v5 v6
-    rw [hv7, bind_tc_ok]
+    rw [hv7, bind_ok]
     obtain ⟨hi, hhi, hhib⟩ := permute4x64_epi64_model 216#i32 v7
-    rw [hhi, bind_tc_ok]
+    rw [hhi, bind_ok]
     obtain ⟨t, ht, htb⟩ := mullo_epi16_model lo qinvv
-    rw [ht, bind_tc_ok]
+    rw [ht, bind_ok]
     obtain ⟨v8, hv8, hv8b⟩ := mulhi_epi16_model t qv
-    rw [hv8, bind_tc_ok]
+    rw [hv8, bind_ok]
     obtain ⟨v9, hv9, hv9b⟩ := sub_epi16_model hi v8
-    rw [hv9, bind_tc_ok]
+    rw [hv9, bind_ok]
     have himm : (16#i32).val.toNat = 16 := by scalar_tac
     have hi2v : i2.val = base.val + 2 * iter.start.val := by scalar_tac
     have hi4v : i4.val = base.val + 2 * iter.start.val + 1 := by scalar_tac
@@ -229,7 +230,7 @@ theorem reduce_block_loop_walk (iter : core.ops.range.Range Usize) (acc : Array 
       (by rw [hv1b, hvb, himm]) (by rw [hv3b, hv2b, himm]) hv4b hlob
       (by rw [hv5b, himm]) (by rw [hv6b, himm]) hv7b hhib htb hv8b hv9b
     obtain ⟨b1, hb1, hb1at, hb1oth⟩ := store_i16_at b iter.start v9 (by omega)
-    rw [hb1, bind_tc_ok]
+    rw [hb1, bind_ok]
     apply reduce_block_loop_walk iter1 acc base b1 qv qinvv q QINV hq0 hqlt hu hQ hQI hbase
       Xb Rb hXb hXlt hRb (by rw [hend']; exact hend)
     intro c hc hcs
@@ -286,13 +287,13 @@ theorem reduce_block_q2 (acc : Array I32 512#usize) (b : Array I16 256#usize)
           BlockBnd r 7141 ∧ ∀ cc < 256, posZ 10753 r cc
             = (((2536 : ℤ) : ZMod 10753) * (1764 : ZMod 10753)) * (256 * cst) * f cc ⦄ := by
   unfold backend.avx2.ntt.reduce_block
-  rw [show arithmetic.ntt_crt.q true = ok arithmetic.ntt_crt.Q2 from by simp [arithmetic.ntt_crt.q], bind_tc_ok]
+  rw [show arithmetic.ntt_crt.q true = ok arithmetic.ntt_crt.Q2 from by simp [arithmetic.ntt_crt.q], bind_ok]
   obtain ⟨qv, hqv, hqvl⟩ := set1_epi16_spec arithmetic.ntt_crt.Q2
-  rw [hqv, bind_tc_ok,
+  rw [hqv, bind_ok,
     show arithmetic.ntt_crt.qinv true = ok arithmetic.ntt_crt.Q2_INV from by simp [arithmetic.ntt_crt.qinv],
-    bind_tc_ok]
+    bind_ok]
   obtain ⟨qiv, hqiv, hqivl⟩ := set1_epi16_spec arithmetic.ntt_crt.Q2_INV
-  rw [hqiv, bind_tc_ok]
+  rw [hqiv, bind_ok]
   have hQ : ∀ j < 16, (lane16 qv j).toInt = ((10753 : ℕ) : ℤ) := fun j hj => by
     rw [hqvl j hj, show (arithmetic.ntt_crt.Q2 : I16).bv.toInt = arithmetic.ntt_crt.Q2.val from rfl, q2_val]
     norm_num
@@ -327,13 +328,13 @@ theorem reduce_block_q1 (acc : Array I32 512#usize) (b : Array I16 256#usize)
           BlockBnd r 4741 ∧ ∀ cc < 256, posZ 7681 r cc
             = (((1912 : ℤ) : ZMod 7681) * (900 : ZMod 7681)) * (256 * cst) * f cc ⦄ := by
   unfold backend.avx2.ntt.reduce_block
-  rw [show arithmetic.ntt_crt.q false = ok arithmetic.ntt_crt.Q1 from by simp [arithmetic.ntt_crt.q], bind_tc_ok]
+  rw [show arithmetic.ntt_crt.q false = ok arithmetic.ntt_crt.Q1 from by simp [arithmetic.ntt_crt.q], bind_ok]
   obtain ⟨qv, hqv, hqvl⟩ := set1_epi16_spec arithmetic.ntt_crt.Q1
-  rw [hqv, bind_tc_ok,
+  rw [hqv, bind_ok,
     show arithmetic.ntt_crt.qinv false = ok arithmetic.ntt_crt.Q1_INV from by simp [arithmetic.ntt_crt.qinv],
-    bind_tc_ok]
+    bind_ok]
   obtain ⟨qiv, hqiv, hqivl⟩ := set1_epi16_spec arithmetic.ntt_crt.Q1_INV
-  rw [hqiv, bind_tc_ok]
+  rw [hqiv, bind_ok]
   have hQ : ∀ j < 16, (lane16 qv j).toInt = ((7681 : ℕ) : ℤ) := fun j hj => by
     rw [hqvl j hj, show (arithmetic.ntt_crt.Q1 : I16).bv.toInt = arithmetic.ntt_crt.Q1.val from rfl, q1_val]
     norm_num
@@ -761,37 +762,37 @@ theorem reduce_invntt_loop_walk (iter : core.ops.range.Range Usize)
   unfold backend.avx2.ntt.reduce_invntt_loop
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     obtain ⟨r1, hr1, hr1v⟩ := load_i16_val v1 iter.start (by omega)
-    rw [hr1, bind_tc_ok]
+    rw [hr1, bind_ok]
     obtain ⟨r2, hr2, hr2v⟩ := load_i16_val v2 iter.start (by omega)
-    rw [hr2, bind_tc_ok]
+    rw [hr2, bind_ok]
     have hr1bnd : ∀ k < 16, |(lane16 r1 k).toInt| < 7681 := fun k hk => by
       rw [hr1v k hk]; exact hr1b _ (by omega)
     have hr2bnd : ∀ k < 16, |(lane16 r2 k).toInt| < 10753 := fun k hk => by
       rw [hr2v k hk]; exact hr2b _ (by omega)
     -- canonicalise the first residue
     obtain ⟨mk1, hmk1, hmk1b⟩ := srai_epi16_model 15#i32 r1 (by scalar_tac)
-    rw [hmk1, bind_tc_ok]
+    rw [hmk1, bind_ok]
     obtain ⟨an1, han1, han1b⟩ := and_si256_model mk1 q1v
-    rw [han1, bind_tc_ok]
+    rw [han1, bind_ok]
     obtain ⟨ca1, hca1, hca1b⟩ := add_epi16_model r1 an1
-    rw [hca1, bind_tc_ok]
+    rw [hca1, bind_ok]
     have himm : (15#i32).val.toNat = 15 := by scalar_tac
     have hA1 := fun k hk => canon_lane r1 q1v mk1 an1 ca1 7681 k hk hq1 (by norm_num)
       (by norm_num) (hr1bnd k hk) (by rw [hmk1b, himm]) han1b hca1b
     -- and the second
     obtain ⟨mk2, hmk2, hmk2b⟩ := srai_epi16_model 15#i32 r2 (by scalar_tac)
-    rw [hmk2, bind_tc_ok]
+    rw [hmk2, bind_ok]
     obtain ⟨an2, han2, han2b⟩ := and_si256_model mk2 q2v
-    rw [han2, bind_tc_ok]
+    rw [han2, bind_ok]
     obtain ⟨ca2, hca2, hca2b⟩ := add_epi16_model r2 an2
-    rw [hca2, bind_tc_ok]
+    rw [hca2, bind_ok]
     have hA2 := fun k hk => canon_lane r2 q2v mk2 an2 ca2 10753 k hk hq2 (by norm_num)
       (by norm_num) (hr2bnd k hk) (by rw [hmk2b, himm]) han2b hca2b
     -- the difference, and the Montgomery solve
     obtain ⟨dv, hdv, hdvb⟩ := sub_epi16_model ca2 ca1
-    rw [hdv, bind_tc_ok]
+    rw [hdv, bind_ok]
     have hdvv : ∀ k < 16, (lane16 dv k).toInt
         = (lane16 ca2 k).toInt - (lane16 ca1 k).toInt := by
       intro k hk
@@ -813,56 +814,56 @@ theorem reduce_invntt_loop_walk (iter : core.ops.range.Range Usize)
     intro tv htvspec
     -- canonicalise the multiplier
     obtain ⟨mk3, hmk3, hmk3b⟩ := srai_epi16_model 15#i32 tv (by scalar_tac)
-    rw [hmk3, bind_tc_ok]
+    rw [hmk3, bind_ok]
     obtain ⟨an3, han3, han3b⟩ := and_si256_model mk3 q2v
-    rw [han3, bind_tc_ok]
+    rw [han3, bind_ok]
     obtain ⟨ct1, hct1, hct1b⟩ := add_epi16_model tv an3
-    rw [hct1, bind_tc_ok]
+    rw [hct1, bind_ok]
     -- widen, combine, widen, combine
     obtain ⟨h9, hh9, hh9b⟩ := castsi256_si128_model ca1
-    rw [hh9, bind_tc_ok]
+    rw [hh9, bind_ok]
     obtain ⟨w10, hw10, hw10b⟩ := cvtepu16_epi32_model h9
-    rw [hw10, bind_tc_ok]
+    rw [hw10, bind_ok]
     obtain ⟨h11, hh11, hh11b⟩ := castsi256_si128_model ct1
-    rw [hh11, bind_tc_ok]
+    rw [hh11, bind_ok]
     obtain ⟨w12, hw12, hw12b⟩ := cvtepu16_epi32_model h11
-    rw [hw12, bind_tc_ok]
+    rw [hw12, bind_ok]
     obtain ⟨v13, hv13, hv13b⟩ := mullo_epi32_model w12 q1w
-    rw [hv13, bind_tc_ok]
+    rw [hv13, bind_ok]
     obtain ⟨xv, hxv, hxvb⟩ := add_epi32_model w10 v13
-    rw [hxv, bind_tc_ok]
+    rw [hxv, bind_ok]
     obtain ⟨ovv, hovv, hovvb⟩ := cmpgt_epi32_model xv crtqh
-    rw [hovv, bind_tc_ok]
+    rw [hovv, bind_ok]
     obtain ⟨v14, hv14, hv14b⟩ := and_si256_model crtq ovv
-    rw [hv14, bind_tc_ok]
+    rw [hv14, bind_ok]
     obtain ⟨v15, hv15, hv15b⟩ := sub_epi32_model xv v14
-    rw [hv15, bind_tc_ok]
+    rw [hv15, bind_ok]
     obtain ⟨fstv, hfstv, hfstvb⟩ := and_si256_model v15 low16
-    rw [hfstv, bind_tc_ok]
+    rw [hfstv, bind_ok]
     obtain ⟨h16, hh16, hh16b⟩ := extracti128_si256_model 1#i32 ca1 (by scalar_tac)
-    rw [hh16, bind_tc_ok]
+    rw [hh16, bind_ok]
     obtain ⟨w17, hw17, hw17b⟩ := cvtepu16_epi32_model h16
-    rw [hw17, bind_tc_ok]
+    rw [hw17, bind_ok]
     obtain ⟨h18, hh18, hh18b⟩ := extracti128_si256_model 1#i32 ct1 (by scalar_tac)
-    rw [hh18, bind_tc_ok]
+    rw [hh18, bind_ok]
     obtain ⟨w19, hw19, hw19b⟩ := cvtepu16_epi32_model h18
-    rw [hw19, bind_tc_ok]
+    rw [hw19, bind_ok]
     obtain ⟨v20, hv20, hv20b⟩ := mullo_epi32_model w19 q1w
-    rw [hv20, bind_tc_ok]
+    rw [hv20, bind_ok]
     obtain ⟨xv1, hxv1, hxv1b⟩ := add_epi32_model w17 v20
-    rw [hxv1, bind_tc_ok]
+    rw [hxv1, bind_ok]
     obtain ⟨ovv1, hovv1, hovv1b⟩ := cmpgt_epi32_model xv1 crtqh
-    rw [hovv1, bind_tc_ok]
+    rw [hovv1, bind_ok]
     obtain ⟨v21, hv21, hv21b⟩ := and_si256_model crtq ovv1
-    rw [hv21, bind_tc_ok]
+    rw [hv21, bind_ok]
     obtain ⟨v22, hv22, hv22b⟩ := sub_epi32_model xv1 v21
-    rw [hv22, bind_tc_ok]
+    rw [hv22, bind_ok]
     obtain ⟨sndv, hsndv, hsndvb⟩ := and_si256_model v22 low16
-    rw [hsndv, bind_tc_ok]
+    rw [hsndv, bind_ok]
     obtain ⟨v23, hv23, hv23b⟩ := packus_epi32_model fstv sndv
-    rw [hv23, bind_tc_ok]
+    rw [hv23, bind_ok]
     obtain ⟨packed, hpacked, hpackedb⟩ := permute4x64_epi64_model 216#i32 v23
-    rw [hpacked, bind_tc_ok]
+    rw [hpacked, bind_ok]
     have himm1 : (1#i32).val.toNat = 1 := by scalar_tac
     have hcomb := combine_vec r1 r2 q1v q2v qim qimq q1w crtq crtqh low16 mk1 an1 ca1 mk2 an2 ca2
       dv tv mk3 an3 ct1 w10 w12 v13 xv ovv v14 v15 fstv w17 w19 v20 xv1 ovv1 v21 v22 sndv v23
@@ -878,7 +879,7 @@ theorem reduce_invntt_loop_walk (iter : core.ops.range.Range Usize)
       (by rw [hw17b, hh16b, himm1]) (by rw [hw19b, hh18b, himm1]) hv20b hxv1b hovv1b hv21b hv22b
       hsndvb hv23b hpackedb
     obtain ⟨out1, hout1, hout1v⟩ := store_u16_spec out iter.start packed (by scalar_tac)
-    rw [hout1, bind_tc_ok]
+    rw [hout1, bind_ok]
     apply reduce_invntt_loop_walk iter1 v1 v2 q1v q2v qim qimq q1w crtq crtqh low16 out1 X
       hq1 hq2 hqim hqimq hq1w hcq hcqh hlow hr1b hr2b hX1 hX2 hXb (by rw [hend']; exact hend)
     intro c hc hcs
@@ -937,31 +938,31 @@ theorem reduce_invntt_walk (acc : Array I32 512#usize) (X : ℕ → ℤ)
   rintro v21 ⟨hb2, hv2⟩
   -- the eight broadcast constants
   obtain ⟨q1v, hq1v, hq1vl⟩ := set1_epi16_spec arithmetic.ntt_crt.Q1
-  rw [hq1v, bind_tc_ok]
+  rw [hq1v, bind_ok]
   obtain ⟨q2v, hq2v, hq2vl⟩ := set1_epi16_spec arithmetic.ntt_crt.Q2
-  rw [hq2v, bind_tc_ok]
+  rw [hq2v, bind_ok]
   obtain ⟨qim, hqim, hqiml⟩ := set1_epi16_spec arithmetic.ntt_crt.CRT_Q1_INV_MONT
-  rw [hqim, bind_tc_ok]
-  simp only [core.num.I16.wrapping_mul, lift, bind_tc_ok]
+  rw [hqim, bind_ok]
+  simp only [core.num.I16.wrapping_mul, lift, bind_ok]
   obtain ⟨qimq, hqimq, hqimql⟩ :=
     set1_epi16_spec (IScalar.wrapping_mul arithmetic.ntt_crt.CRT_Q1_INV_MONT arithmetic.ntt_crt.Q2_INV)
-  rw [hqimq, bind_tc_ok]
+  rw [hqimq, bind_ok]
   have hcastv : (IScalar.cast IScalarTy.I32 arithmetic.ntt_crt.Q1).val = 7681 := by
     obtain ⟨y, hy, hyv⟩ := WP.spec_imp_exists
       (Std.IScalar.cast_inBounds_spec IScalarTy.I32 arithmetic.ntt_crt.Q1
         (by rw [q1_val]; constructor <;> scalar_tac))
     have he : (ok (IScalar.cast IScalarTy.I32 arithmetic.ntt_crt.Q1) : Result I32) = ok y := by
       simpa [lift] using hy
-    injection he with he'
+    have he' := Result.ok_injective he
     rw [he', hyv, q1_val]
   obtain ⟨q1w, hq1w, hq1wl⟩ := set1_epi32_spec (IScalar.cast IScalarTy.I32 arithmetic.ntt_crt.Q1)
-  rw [hq1w, bind_tc_ok]
+  rw [hq1w, bind_ok]
   obtain ⟨crtq, hcrtq, hcrtql⟩ := set1_epi32_spec arithmetic.ntt_crt.CRT_Q
-  rw [hcrtq, bind_tc_ok]
+  rw [hcrtq, bind_ok]
   obtain ⟨crtqh, hcrtqh, hcrtqhl⟩ := set1_epi32_spec arithmetic.ntt_crt.CRT_Q_HALF
-  rw [hcrtqh, bind_tc_ok]
+  rw [hcrtqh, bind_ok]
   obtain ⟨low16, hlow16, hlow16l⟩ := set1_epi32_spec 65535#i32
-  rw [hlow16, bind_tc_ok]
+  rw [hlow16, bind_ok]
   -- their lane values
   have hq1 : ∀ j < 16, (lane16 q1v j).toInt = 7681 := fun j hj => by
     rw [hq1vl j hj]; exact q1_val
@@ -1037,16 +1038,16 @@ theorem split_and_transform_loop_walk (iter : core.ops.range.Range Usize)
   unfold backend.avx2.ntt.split_and_transform_loop
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hN256 : ((256#usize) : Usize).val = 256 := by scalar_tac
     obtain ⟨x, hx, hxl⟩ := load_u16_spec elem iter.start (by omega)
-    rw [hx, bind_tc_ok]
+    rw [hx, bind_ok]
     simp only [if_true]
     apply WP.spec_bind (barrett_lane_spec x bm round qv (q : ℤ) M hQ hM hRnd hQpos hQlt hQodd
       hMpos hMlt hD)
     intro x1 hx1
     obtain ⟨b1, hb1, hb1at, hb1oth⟩ := store_i16_at b iter.start x1 (by omega)
-    rw [hb1, bind_tc_ok]
+    rw [hb1, bind_ok]
     apply split_and_transform_loop_walk iter1 elem b1 qv bm round q M hQ hM hRnd hQpos hQlt
       hQodd hMpos hMlt hD g hg (by rw [hend']; exact hend)
     intro c hc hcs
@@ -1098,18 +1099,21 @@ theorem split_and_transform_walk (SECOND : Bool) (elem : Array U16 256#usize)
       backend.avx2.ntt.ntt_block SECOND bb ⦃ (r : Array I16 256#usize) => P r ⦄) :
     backend.avx2.ntt.split_and_transform SECOND true elem b ⦃ (r : Array I16 256#usize) => P r ⦄ := by
   unfold backend.avx2.ntt.split_and_transform
-  rw [hqc, bind_tc_ok]
+  rw [hqc, bind_ok]
   obtain ⟨qv, hqv, hqvl⟩ := set1_epi16_spec qc
-  rw [hqv, bind_tc_ok, hmc, bind_tc_ok]
+  rw [hqv, bind_ok, hmc, bind_ok]
   obtain ⟨bm, hbm, hbml⟩ := set1_epi16_spec mc
-  rw [hbm, bind_tc_ok]
+  rw [hbm, bind_ok]
   have hSH : (arithmetic.ntt_crt.BARRETT_SH : I32).val = 11 := by
     simp only [arithmetic.ntt_crt.BARRETT_SH]; rfl
   step*
   have hi2e : i2 = 10#i32 := IScalar.eq_of_val_eq (by rw [i2_post, hSH]; rfl)
-  rw [hi2e, show (1#i16 <<< (10#i32) : Result I16) = ok 1024#i16 from rfl, bind_tc_ok]
+  have hi3e : i3 = 1024#i16 := IScalar.eq_of_val_eq (by
+    rw [i3_post, hi2e]
+    simp only [IScalar.ofInt_val_eq, I16.size, I16.numBits, IScalarTy.I16_numBits_eq]; decide)
+  rw [hi3e]
   obtain ⟨rnd, hrnd, hrndl⟩ := set1_epi16_spec 1024#i16
-  rw [hrnd, bind_tc_ok]
+  rw [hrnd, bind_ok]
   have hQ : ∀ j < 16, (lane16 qv j).toInt = (q : ℤ) := fun j hj => by
     rw [hqvl j hj]; exact hqcv
   have hM : ∀ j < 16, (lane16 bm j).toInt = M := fun j hj => by rw [hbml j hj]; exact hmcv
@@ -1177,11 +1181,11 @@ theorem from_ring_elem_loop0_walk (iter : core.ops.range.Range Usize)
   unfold backend.avx2.ntt.from_ring_elem_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     obtain ⟨v, hv, hvl⟩ := load_i16_spec b iter.start (by scalar_tac)
-    rw [hv, bind_tc_ok]
+    rw [hv, bind_ok]
     obtain ⟨out1, hout1, hout1v⟩ := store_i16_view out iter.start v (by omega)
-    rw [hout1, bind_tc_ok]
+    rw [hout1, bind_ok]
     apply from_ring_elem_loop0_walk iter1 out1 b (by rw [hend']; exact hend)
     intro t ht hts
     rw [hout1v t ht]
@@ -1212,12 +1216,12 @@ theorem from_ring_elem_loop1_walk (iter : core.ops.range.Range Usize)
   unfold backend.avx2.ntt.from_ring_elem_loop1
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     step*
     obtain ⟨v, hv, hvl⟩ := load_i16_spec b iter.start (by scalar_tac)
-    rw [hv, bind_tc_ok]
+    rw [hv, bind_ok]
     obtain ⟨out1, hout1, hout1v⟩ := store_i16_view out i1 v (by omega)
-    rw [hout1, bind_tc_ok]
+    rw [hout1, bind_ok]
     have hi1v : i1.val = 16 + iter.start.val := by scalar_tac
     apply from_ring_elem_loop1_walk iter1 out1 b b0 (by rw [hend']; exact hend)
     · intro t ht
@@ -1513,13 +1517,13 @@ theorem split_and_transform_loop_walk_nored (iter : core.ops.range.Range Usize)
   unfold backend.avx2.ntt.split_and_transform_loop
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hN256 : ((256#usize) : Usize).val = 256 := by scalar_tac
     obtain ⟨x, hx, hxl⟩ := load_u16_spec elem iter.start (by omega)
-    rw [hx, bind_tc_ok]
-    simp only [Bool.false_eq_true, reduceIte, bind_tc_ok]
+    rw [hx, bind_ok]
+    simp only [Bool.false_eq_true, reduceIte, bind_ok]
     obtain ⟨b1, hb1, hb1at, hb1oth⟩ := store_i16_at b iter.start x (by omega)
-    rw [hb1, bind_tc_ok]
+    rw [hb1, bind_ok]
     apply split_and_transform_loop_walk_nored iter1 elem b1 qv bm round q g hg hsmall
       (by rw [hend']; exact hend)
     intro c hc hcs
@@ -1564,18 +1568,21 @@ theorem split_and_transform_walk_nored (SECOND : Bool) (elem : Array U16 256#usi
     backend.avx2.ntt.split_and_transform SECOND false elem b
       ⦃ (r : Array I16 256#usize) => P r ⦄ := by
   unfold backend.avx2.ntt.split_and_transform
-  rw [hqc, bind_tc_ok]
+  rw [hqc, bind_ok]
   obtain ⟨qv, hqv, hqvl⟩ := set1_epi16_spec qc
-  rw [hqv, bind_tc_ok, hmc, bind_tc_ok]
+  rw [hqv, bind_ok, hmc, bind_ok]
   obtain ⟨bm, hbm, hbml⟩ := set1_epi16_spec mc
-  rw [hbm, bind_tc_ok]
+  rw [hbm, bind_ok]
   have hSH : (arithmetic.ntt_crt.BARRETT_SH : I32).val = 11 := by
     simp only [arithmetic.ntt_crt.BARRETT_SH]; rfl
   step*
   have hi2e : i2 = 10#i32 := IScalar.eq_of_val_eq (by rw [i2_post, hSH]; rfl)
-  rw [hi2e, show (1#i16 <<< (10#i32) : Result I16) = ok 1024#i16 from rfl, bind_tc_ok]
+  have hi3e : i3 = 1024#i16 := IScalar.eq_of_val_eq (by
+    rw [i3_post, hi2e]
+    simp only [IScalar.ofInt_val_eq, I16.size, I16.numBits, IScalarTy.I16_numBits_eq]; decide)
+  rw [hi3e]
   obtain ⟨rnd, hrnd, hrndl⟩ := set1_epi16_spec 1024#i16
-  rw [hrnd, bind_tc_ok]
+  rw [hrnd, bind_ok]
   apply WP.spec_bind (split_and_transform_loop_walk_nored { start := 0#usize, «end» := 16#usize }
     elem b qv bm rnd q g hg hsmall rfl (by intro c hc hcs; simp at hcs))
   intro b1 hb1
@@ -1659,7 +1666,7 @@ theorem from_uniform_NttOK (hb : backend.avx2.cpu.available = ok true)
     arithmetic.ntt_arith.NttElem.from_uniform elem
       ⦃ (r : arithmetic.ntt_arith.NttElem) => NttOK g r ⦄ := by
   unfold arithmetic.ntt_arith.NttElem.from_uniform
-  rw [hb, bind_tc_ok]
+  rw [hb, bind_ok]
   simp only [if_true]
   apply WP.spec_bind (show backend.avx2.ntt.from_uniform elem ⦃ (r : Array I16 512#usize) =>
     NttOK g r ⦄ from by unfold backend.avx2.ntt.from_uniform; exact from_ring_elem_NttOK elem g hg)
@@ -1674,7 +1681,7 @@ theorem from_secret_NttOK (hb : backend.avx2.cpu.available = ok true)
     arithmetic.ntt_arith.NttElem.from_secret elem
       ⦃ (r : arithmetic.ntt_arith.NttElem) => NttOK g r ⦄ := by
   unfold arithmetic.ntt_arith.NttElem.from_secret
-  rw [hb, bind_tc_ok]
+  rw [hb, bind_ok]
   simp only [if_true]
   apply WP.spec_bind (show backend.avx2.ntt.from_secret elem ⦃ (r : Array I16 512#usize) =>
     NttOK g r ⦄ from by
@@ -1708,7 +1715,7 @@ theorem pointwise_mul_acc_avx (hb : backend.avx2.cpu.available = ok true)
             + (i16View lhs t).toInt * (i16View rhs t).toInt ∧
           |(i32View r t).toInt| ≤ Ba + Bl * Br ⦄ := by
   unfold arithmetic.ntt_arith.pointwise_mul_acc
-  rw [hb, bind_tc_ok]
+  rw [hb, bind_ok]
   simp only [if_true]
   exact pointwise_acc_int acc lhs rhs Bl Br Ba h0 h1 hl hr ha hfit
 
@@ -1735,7 +1742,7 @@ theorem reduce_invntt_to_ring_elem_avx (hb : backend.avx2.cpu.available = ok tru
       ⦃ (r : arithmetic.plain_arith.RingElem) =>
           ∀ n, n < 256 → ((r.val[n]!).val : ℤ) % 65536 = H n % 65536 ⦄ := by
   unfold arithmetic.ntt_arith.reduce_invntt_to_ring_elem
-  rw [hb, bind_tc_ok]
+  rw [hb, bind_ok]
   simp only [if_true]
   apply WP.spec_bind (ntt_entry_avx N hN acc nu nv gu gv hnu hnv hacc H hHb hH1 hH2)
   intro r hr

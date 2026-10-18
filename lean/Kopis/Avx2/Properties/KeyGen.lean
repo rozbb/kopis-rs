@@ -4,7 +4,6 @@
 import Kopis.Bits.Stream
 import Kopis.Avx2.Properties.ExpandSecretKey
 open Aeneas Aeneas.Std Result RustKopisAvx2
-open Spec (𝔹)
 namespace Kopis.Avx2.Properties
 
 open Kopis.Properties (streamBit streamNat streamNat_zero streamNat_succ streamBit_le_one streamNat_lt streamNat_split lor_add_of_lt lor_mul_of_lt sum_testBit_eq_mod streamNat_byte streamByte streamByte_lt sum_base256 testBit_sum_bytes streamNat_of_byteWindow cbdX cbdX_le testBit_streamNat cbdX_eq_bitSum streamNat_mod streamNat_shiftRight cbdX_eq_bitSum_of_le cbdU16 popcount8 popcount8_eq)
@@ -15,25 +14,25 @@ runs `expand_secret_key` and packs the four outputs into a `KemSecretKey`; each 
 exactly the corresponding `ExpandSecretKey` component (the secret vector, the reject seed
 `z`, the serialized public key, and its hash). -/
 theorem expand_from_seed_spec (L MU : Usize) (seed : Array U8 32#usize)
-    (p : Spec.Kopis.Explicit.ParameterSet)
-    (hℓ : Spec.Kopis.Explicit.ℓ p = L.val) (hμ : Spec.Kopis.Explicit.μ p = MU.val)
+    (p : Kopis.Explicit.ParameterSet)
+    (hℓ : Kopis.Explicit.ℓ p = L.val) (hμ : Kopis.Explicit.μ p = MU.val)
     (hMU : MU.val = 6 ∨ MU.val = 8 ∨ MU.val = 10)
     (hbuf : L.val * 320 + 32 ≤ 1312) (hfit : L.val * 10 * 256 ≤ Usize.max)
     (hL : L.val < 256) (_hL0 : 0 < L.val) :
     kem.KemSecretKey.expand_from_seed L MU seed
       ⦃ (ksk : kem.KemSecretKey L) =>
           (∃ S : Mat L 1#usize, ksk.pke_sk = nttFwdS S ∧
-              toVector13 S = hℓ ▸ (Spec.Kopis.Explicit.ExpandSecretKey p (skBytes seed)).1 ∧
+              toVector13 S = hℓ ▸ (Kopis.Explicit.ExpandSecretKey p (skBytes seed)).1 ∧
               SecretBounded S ((MU.val / 2 : ℕ) : ℤ)) ∧
-          arrayToBytes ksk.z = (Spec.Kopis.Explicit.ExpandSecretKey p (skBytes seed)).2.1 ∧
-          pkStructBytes ksk.kem_pk.pke_pk p hℓ = (Spec.Kopis.Explicit.ExpandSecretKey p (skBytes seed)).2.2.1 ∧
-          arrayToBytes ksk.kem_pk.hash_pke_pk = (Spec.Kopis.Explicit.ExpandSecretKey p (skBytes seed)).2.2.2 ∧
+          arrayToBytes ksk.z = (Kopis.Explicit.ExpandSecretKey p (skBytes seed)).2.1 ∧
+          pkStructBytes ksk.kem_pk.pke_pk p hℓ = (Kopis.Explicit.ExpandSecretKey p (skBytes seed)).2.2.1 ∧
+          arrayToBytes ksk.kem_pk.hash_pke_pk = (Kopis.Explicit.ExpandSecretKey p (skBytes seed)).2.2.2 ∧
           (∃ Amat : Mat L L, ksk.kem_pk.pke_pk.mat_a_ntt = nttFwdU Amat ∧
-              toMatrix13 Amat = Spec.Kopis.Explicit.GenMat L.val (arrayToBytes ksk.kem_pk.pke_pk.matrix_seed) ∧
+              toMatrix13 Amat = Kopis.Explicit.GenMat L.val (arrayToBytes ksk.kem_pk.pke_pk.matrix_seed) ∧
               UniformBounded Amat) ∧
           (∃ V : Mat L 1#usize, ksk.kem_pk.pke_pk.vec_ntt = nttFwdU V ∧
               UniformBounded V ∧
-              vecBytesFlat ksk.kem_pk.pke_pk = Spec.Kopis.Explicit.serialize_vec 10 (toVecN 10 V)) ⦄ := by
+              vecBytesFlat ksk.kem_pk.pke_pk = Kopis.Explicit.serialize_vec 10 (toVecN 10 V)) ⦄ := by
   unfold kem.KemSecretKey.expand_from_seed
   -- `let*` splits each bundled existential into its witness followed by its conjuncts, so the
   -- pattern names 4 tuple components + 15 postcondition parts; regroup them to rebuild the
@@ -54,8 +53,8 @@ The binder names are deliberately unlike `expand_from_seed_spec`'s: `scripts/gen
 patches the call below to pass the extra `0 < L` the twins' `expand_secret_key_spec` wants, and
 the patch anchors on this line's exact text. -/
 theorem expand_from_seed_seed (L MU : Usize) (sd : Array U8 32#usize)
-    (p : Spec.Kopis.Explicit.ParameterSet)
-    (hl : Spec.Kopis.Explicit.ℓ p = L.val) (hm : Spec.Kopis.Explicit.μ p = MU.val)
+    (p : Kopis.Explicit.ParameterSet)
+    (hl : Kopis.Explicit.ℓ p = L.val) (hm : Kopis.Explicit.μ p = MU.val)
     (hmu : MU.val = 6 ∨ MU.val = 8 ∨ MU.val = 10)
     (hb : L.val * 320 + 32 ≤ 1312) (hf : L.val * 10 * 256 ≤ Usize.max)
     (hlt : L.val < 256) (_hl0 : 0 < L.val) :
@@ -63,14 +62,14 @@ theorem expand_from_seed_seed (L MU : Usize) (sd : Array U8 32#usize)
       ⦃ (ksk : kem.KemSecretKey L) => arrayToBytes ksk.seed = arrayToBytes sd ⦄ := by
   unfold kem.KemSecretKey.expand_from_seed
   apply WP.spec_bind (expand_secret_key_spec L MU sd p hl hm hmu hb hf hlt _hl0)
-  rintro _ -
-  rfl
+  rintro ⟨_, _, _, _⟩ -
+  exact (WP.spec_ok _).mpr rfl
 
 /-- **… and `as_bytes()` hands it back.**  The accessor is `ok self.seed`, so this is the previous
 lemma read through the public entry point. -/
 theorem expand_from_seed_then_seed (L MU : Usize) (sd : Array U8 32#usize)
-    (p : Spec.Kopis.Explicit.ParameterSet)
-    (hl : Spec.Kopis.Explicit.ℓ p = L.val) (hm : Spec.Kopis.Explicit.μ p = MU.val)
+    (p : Kopis.Explicit.ParameterSet)
+    (hl : Kopis.Explicit.ℓ p = L.val) (hm : Kopis.Explicit.μ p = MU.val)
     (hmu : MU.val = 6 ∨ MU.val = 8 ∨ MU.val = 10)
     (hb : L.val * 320 + 32 ≤ 1312) (hf : L.val * 10 * 256 ≤ Usize.max)
     (hlt : L.val < 256) (hl0 : 0 < L.val) :
@@ -79,6 +78,7 @@ theorem expand_from_seed_then_seed (L MU : Usize) (sd : Array U8 32#usize)
       ⦃ (r : Array U8 32#usize) => arrayToBytes r = arrayToBytes sd ⦄ := by
   apply WP.spec_bind (expand_from_seed_seed L MU sd p hl hm hmu hb hf hlt hl0)
   rintro ksk h
+  simp only [kem.KemSecretKey.as_bytes, WP.spec_ok]
   exact h
 
 

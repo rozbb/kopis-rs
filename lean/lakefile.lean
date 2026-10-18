@@ -1,6 +1,10 @@
 import Lake
 open Lake DSL
 
+-- TurboSHAKE and Keccak-p specs
+require Wychelean from git "https://github.com/rozbb/wychelean"
+  @ "6024573ddc91d1d1c4a3ca0db240d207887cd58c"
+
 -- We use the aeneas library version given by AENEAS_VERSION.txt in the root of this crate
 def aeneasRev : String := (include_str "../AENEAS_VERSION.txt").trimAscii.toString
 require aeneas from git "https://github.com/AeneasVerif/aeneas.git"
@@ -27,7 +31,9 @@ lean_lib «ExtractedRustNeon» where
 @[default_target]
 lean_lib «KopisSerial» where
   roots := #[`Kopis.Serial]
-  globs := #[.one `Kopis.Serial, .submodules `Kopis.Properties,
+  globs := #[.one `Kopis.Serial, .one `Kopis.AeneasCompat, .one `Kopis.TurboSHAKE,
+             .one `Kopis.Explicit, .one `Kopis.SpecLemmas, .one `Kopis.Equiv,
+             .submodules `Kopis.Properties,
              .submodules `Kopis.Bits, .submodules `Kopis.Crt,
              .submodules `Kopis.Keccak, .one `Kopis.CrtArith,
              .one `Kopis.CrtConv, .one `Kopis.CrtZeta]
@@ -49,8 +55,8 @@ lean_lib «KopisNeonProperties» where
   roots := #[`Kopis.Neon.Properties]
   globs := #[.andSubmodules `Kopis.Neon.Properties]
 
--- Contains the Kopis, TurboSHAKE, and SHA-3 specs
-lean_lib «Spec»
+-- The Kopis spec, copied from C2SP. TurboSHAKE and Keccak come from Wychelean
+lean_lib «KopisSpec»
 
 -- Contains all the main theorems we prove about our Rust impl with serial backend
 @[default_target]
@@ -65,14 +71,6 @@ lean_lib «TopLevelTheoremsNeon»
 -- Contains all the axioms we need in our proofs
 @[default_target]
 lean_lib «AxiomCheck»
-
--- Library with all the known-answer tests for the Lean impls of Kopis and TurboSHAKE
-lean_lib «SpecTests» where
-  globs := #[.andSubmodules `SpecTests]
-
--- Runs all the known-answer tests for the Lean impls of Kopis and TurboSHAKE
-lean_exe kopisTests where
-  root := `SpecTests.Kopis.Run
 
 -- Runs known-answer tests for AVX2 intrinsics
 lean_exe avx2Tests where

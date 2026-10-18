@@ -25,8 +25,7 @@ import Kopis.Keccak.Round
 
 namespace Kopis.Keccak
 
-open Spec.SHA3
-open scoped Spec.Notations
+open Wychelean.Permutations.Keccak
 
 set_option maxHeartbeats 1000000
 

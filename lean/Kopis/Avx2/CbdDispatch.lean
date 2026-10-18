@@ -17,6 +17,7 @@
   over its portable-branch obligation.
 -/
 import Kopis.Avx2.CbdEq
+import Kopis.AeneasCompat
 
 open Aeneas Aeneas.Std Result
 open RustKopisAvx2
@@ -63,22 +64,19 @@ theorem gen_secret_avx_branch_eq {L : Usize} {β : Type} (MU : Usize) (buf1 : Sl
     obtain ⟨x, hx, hxe⟩ := WP.spec_imp_exists (Array.update_spec a 0#usize re1 h0a)
     rw [hx, hxe]
   obtain ⟨b1, hb1⟩ := available_ok
-  rw [hb1, bind_tc_ok]
+  rw [hb1]; simp only [bind_tc_eq, bind_ok]
   cases b1
   · simp only [Bool.false_eq_true, reduceIte]
   · simp only [reduceIte]
     rw [Kopis.Avx2.avx2_cbd_eq buf1 MU re hMU hlen]
-    simp only [hidx, bind_tc_ok]
-    -- both sides now index the same store; `show` performs the iota reduction that `simp`
-    -- leaves alone on `let (x, y) := (a, back)`
+    simp only [hidx, bind_tc_eq, bind_ok]
     show (do let re' ← sample.cbd MU buf1 re
              let a1 ← Array.update a 0#usize re'
              k (back a1))
         = (do let (re2, back2) ← Array.index_mut_usize a 0#usize
               let re1 ← sample.cbd MU buf1 re2
               k (back (back2 re1)))
-    rw [hidx1, bind_tc_ok, hback1]
-    simp only [hupd, bind_tc_ok]
+    simp only [hidx1, hback1, hupd, bind_tc_eq, bind_ok]
     rfl
 
 /-- **Dispatch point 2.**  The full three-way guard collapses to the portable body. -/
@@ -110,7 +108,7 @@ theorem gen_secret_body_eq {L : Usize} {β : Type} (MU : Usize) (buf1 : Slice U8
             let (re, index_mut_back1) ← Array.index_mut_usize a 0#usize
             let re1 ← sample.cbd MU buf1 re
             k (index_mut_back (index_mut_back1 re1))) := by
-  simp only [core.num.Usize.is_multiple_of, UScalar.is_multiple_of, bind_tc_ok]
+  simp only [core.num.Usize.is_multiple_of, UScalar.is_multiple_of, bind_tc_eq, bind_ok]
   by_cases hb : (MU.val % (8#usize).val == 0) = true
   · rw [if_pos hb]
   · rw [if_neg hb]

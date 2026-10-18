@@ -259,7 +259,7 @@ theorem invntt_scale_loop_spec {q : ℕ} (iter : core.ops.range.Range Usize)
   unfold arithmetic.ntt_crt.invntt_block_loop
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hib : iter.start.val < 256 := by omega
     let* ⟨ i1, hi1 ⟩ ← Array.index_usize_spec b iter.start (by simp; omega)
     have hi1v : (i1.val : ℤ) = bZ b iter.start.val := by
@@ -347,8 +347,8 @@ theorem invntt_block_spec {q : ℕ} (SECOND : Bool) (b : Array I16 256#usize)
       ∀ c, c < 256 → |bZ r c| ≤ B0 := by
     intro r h c hc; have := h c hc; omega
   unfold arithmetic.ntt_crt.invntt_block
-  rw [hqSel, bind_tc_ok, hscSel, bind_tc_ok, hqiSel, bind_tc_ok]
-  simp only [lift, bind_tc_ok]
+  rw [hqSel, bind_ok, hscSel, bind_ok, hqiSel, bind_ok]
+  simp only [lift, bind_ok]
   have hRDv : (consts.RING_DEG : Usize).val = 256 := by simp only [consts.RING_DEG]; rfl
   have hscqP : (2 ^ 16 : ℤ) ∣ ((core.num.I16.wrapping_mul scale qiv).val * Q - scale.val) := by
     refine mont_pair_of_qinv hqiv ?_

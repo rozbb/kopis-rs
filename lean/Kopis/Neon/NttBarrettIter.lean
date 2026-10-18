@@ -96,7 +96,7 @@ theorem ntt_barrett_iter_bnd (iter : core.slice.iter.IterMut Vec128)
   · let* ⟨ o, iter1, next_back, h_all ⟩ ← CbdGeneric.iter_mut_next_spec
     obtain ⟨ho, hit2_slice, hit2_i, hnb_none, hnb_some⟩ := h_all
     rw [ho]
-    simp only []
+    simp only [WP.spec_ok]
     have hii : iter.i < 8 := by
       have h := hlt
       rw [← h_len8]

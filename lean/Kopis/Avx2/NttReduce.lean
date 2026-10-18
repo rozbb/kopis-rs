@@ -53,11 +53,11 @@ theorem mont_mul_lane_spec (a z zq qv : Vec256) (Q : ℤ)
             ≤ |(lane16 a i).toInt| * |(lane16 z i).toInt| + 2 ^ 15 * Q ⦄ := by
   unfold backend.avx2.ntt.mont_mul
   obtain ⟨t, ht, htb⟩ := mullo_epi16_model a zq
-  rw [ht, bind_tc_ok]
+  rw [ht, bind_ok]
   obtain ⟨v, hv, hvb⟩ := mulhi_epi16_model a z
-  rw [hv, bind_tc_ok]
+  rw [hv, bind_ok]
   obtain ⟨v1, hv1, hv1b⟩ := mulhi_epi16_model t qv
-  rw [hv1, bind_tc_ok]
+  rw [hv1, bind_ok]
   obtain ⟨c, hc, hcb⟩ := sub_epi16_model v v1
   rw [hc]
   simp only [WP.spec_ok]
@@ -145,13 +145,13 @@ theorem barrett_lane_spec (x m round q : Vec256) (Q M : ℤ)
           Q ∣ ((lane16 c i).toInt - (lane16 x i).toInt) ∧ 2 * |(lane16 c i).toInt| < Q ⦄ := by
   unfold backend.avx2.ntt.barrett
   obtain ⟨v, hv, hvb⟩ := mulhi_epi16_model x m
-  rw [hv, bind_tc_ok]
+  rw [hv, bind_ok]
   obtain ⟨t0, ht0, ht0b⟩ := add_epi16_model v round
-  rw [ht0, bind_tc_ok]
+  rw [ht0, bind_ok]
   obtain ⟨t, ht, htb⟩ := srai_epi16_model 11#i32 t0 (by decide)
-  rw [ht, bind_tc_ok]
+  rw [ht, bind_ok]
   obtain ⟨w, hw, hwb⟩ := mullo_epi16_model t q
-  rw [hw, bind_tc_ok]
+  rw [hw, bind_ok]
   obtain ⟨c, hc, hcb⟩ := sub_epi16_model x w
   rw [hc]
   simp only [WP.spec_ok]

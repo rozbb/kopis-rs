@@ -6,18 +6,18 @@
 
   Bridges the Aeneas-extracted Rust ring element (`RingElem = [u16; 256]`,
   `ExtractedRustAvx2`) to the audited spec ring element
-  (`Spec.Kopis.Poly (2^16)`, `Spec/Kopis/Spec.lean`).
+  (`Kopis.Poly (2^16)`, `KopisSpec.lean`).
 
   ## Abstraction relation
 
   The Rust `RingElem` stores 256 coefficients as `u16`, and `RingElem::sub`
   subtracts them with `u16::wrapping_sub`, i.e. arithmetic modulo `2^16`.  The spec
-  `Spec.Kopis.Poly.sub` is generic in the coefficient modulus `m` and
+  `Kopis.Poly.sub` is generic in the coefficient modulus `m` and
   uses `ZMod m` subtraction, so the faithful correspondence is at `m = 2^16`:
   `toRingElem` maps each stored `u16` to its class in `ZMod (2^16)`.
 
   (Kopis' *logical* moduli are `2^13`/`2^10`/`2^1`; those are recovered from the
-  physical `2^16` representative by `Spec.Kopis.Poly.coerce`, which is a
+  physical `2^16` representative by `Kopis.Poly.coerce`, which is a
   ring hom and hence commutes with `sub`.  Proving the correspondence at the
   physical `2^16` is therefore the strongest statement about what the code
   computes.)
@@ -35,7 +35,7 @@
 -/
 import Kopis.Bits.Stream
 import ExtractedRustAvx2
-import Spec.Kopis.Lemmas
+import Kopis.SpecLemmas
 
 open Aeneas Aeneas.Std Result
 open RustKopisAvx2
@@ -48,9 +48,9 @@ open Kopis.Properties (streamBit streamNat streamNat_zero streamNat_succ streamB
 abbrev RingElem := arithmetic.plain_arith.RingElem
 
 /-- Abstraction relation: interpret the stored `u16` coefficients as an element
-of the spec ring `Spec.Kopis.Poly (2^16) = Vector (ZMod (2^16)) 256`,
+of the spec ring `Kopis.Poly (2^16) = Vector (ZMod (2^16)) 256`,
 coefficient `i` being that of `Xⁱ`. -/
-def toRingElem (a : RingElem) : Spec.Kopis.Poly (2 ^ 16) :=
+def toRingElem (a : RingElem) : Kopis.Poly (2 ^ 16) :=
   Vector.ofFn fun (i : Fin 256) =>
     ((a.val[i.val]'(by have := a.property; grind)).val : ZMod (2 ^ 16))
 
@@ -138,7 +138,7 @@ theorem sub_loop_spec
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only
+    simp only [WP.spec_ok]
     have hi_lt : iter.start.val < 256 := by scalar_tac
     let* ⟨ i1, hi1 ⟩ ← Array.index_usize_spec
     let* ⟨ i2, hi2 ⟩ ← Array.index_usize_spec
@@ -192,16 +192,16 @@ theorem sub_loop_spec
 termination_by iter.«end».val - iter.start.val
 decreasing_by scalar_decr_tac
 
-/-- **Wrapper spec** for `RingElem::sub` — matches `Spec.Kopis.Poly.sub`. -/
+/-- **Wrapper spec** for `RingElem::sub` — matches `Kopis.Poly.sub`. -/
 theorem sub_spec (self other : RingElem) :
     SharedARingElem.Insts.CoreOpsArithSubSharedARingElemRingElem.sub self other
       ⦃ (r : RingElem) =>
-          toRingElem r = Spec.Kopis.Poly.sub (toRingElem self) (toRingElem other) ⦄ := by
+          toRingElem r = Kopis.Poly.sub (toRingElem self) (toRingElem other) ⦄ := by
   unfold SharedARingElem.Insts.CoreOpsArithSubSharedARingElemRingElem.sub
   have h_end : (consts.RING_DEG).val = 256 := by simp [consts.RING_DEG]
   rw [show (arithmetic.plain_arith.RingElem.Insts.CoreDefaultDefault.default : Result RingElem)
         = ok (Array.repeat 256#usize 0#u16) from rfl]
-  simp only [bind_tc_ok]
+  simp only [bind_ok]
   apply WP.spec_mono
     (sub_loop_spec { start := 0#usize, «end» := consts.RING_DEG } self other
       (Array.repeat 256#usize 0#u16) (by scalar_tac) h_end)
@@ -212,7 +212,7 @@ theorem sub_spec (self other : RingElem) :
   rw [Vector.getElem_ofFn]
   show (if (⟨j, hj⟩ : Fin 256).val < (0#usize).val then _ else _) = _
   rw [if_neg (by simp)]
-  unfold Spec.Kopis.Poly.sub
+  unfold Kopis.Poly.sub
   rw [Vector.getElem_zipWith]
   rfl
 
@@ -225,7 +225,7 @@ theorem sub_spec (self other : RingElem) :
   operations went with them.
 
   What stays here is the part that never mentioned Rust: the closed form `convCoeff` of a
-  coefficient of `Spec.Kopis.Poly.mul`, and `mul_get`, which proves the audited spec's
+  coefficient of `Kopis.Poly.mul`, and `mul_get`, which proves the audited spec's
   double `Id.run` loop computes it.  `NttBridge` and `CoerceBridge`/`CoerceBridge10` are the
   consumers. -/
 
@@ -234,7 +234,7 @@ open scoped BigOperators
 /-- Coefficient `m` of a stored `u16` list, as an element of `ZMod (2^16)`. -/
 private def zc (l : List U16) (m : ℕ) : ZMod (2 ^ 16) := ((l[m]!).val : ZMod (2 ^ 16))
 
-export Spec.Kopis (convContrib convCoeff mul_get)
+export Kopis (convContrib convCoeff mul_get)
 
 /-- Coefficient `i` of `toRingElem x` is the `ZMod` image `zc x.val i`. -/
 private theorem toRingElem_getElem (x : RingElem) (i : ℕ) (hi : i < 256) :
@@ -288,7 +288,7 @@ theorem shift_right_loop_spec
     let* ⟨ o, iter1, next_back, h_all ⟩ ← iter_mut_next_spec
     obtain ⟨ho, hit2_slice, hit2_i, _, hsome_set⟩ := h_all
     rw [ho]
-    simp only []
+    simp only [WP.spec_ok]
     have hi_pe : iter.slice.length = orig_slice.length := by rw [h_slice]
     have hi_lt : iter.i < orig_slice.length := by rw [← hi_pe]; scalar_tac
     let* ⟨ coeff1, hcoeff1_val, hcoeff1_bv ⟩ ← U16.ShiftRight_spec
@@ -345,7 +345,7 @@ theorem shift_right_loop_spec
     obtain ⟨ho, hit2_eq, hsome_back⟩ := h_all
     rw [ho]
     show (Result.ok (back (next_back iter1 none))) ⦃ _ ⦄
-    rw [hsome_back, hit2_eq]
+    rw [hsome_back, hit2_eq, WP.spec_ok]
     have hit_pe : iter.slice.length = orig_slice.length := by rw [h_slice]
     refine ⟨hback_len iter hit_pe, ?_⟩
     intro j hj
@@ -354,11 +354,11 @@ theorem shift_right_loop_spec
   decreasing_by scalar_decr_tac
 
 /-- **Correctness of `RingElem::shift_right`** (for `shift < 16`): computes the
-audited coefficient-wise right shift `Spec.Kopis.Poly.shiftRight`. -/
+audited coefficient-wise right shift `Kopis.Poly.shiftRight`. -/
 theorem shift_right_spec (self : RingElem) (shift : Usize) (hshift : shift.val < 16) :
     arithmetic.plain_arith.RingElem.shift_right self shift
       ⦃ (r : RingElem) =>
-          toRingElem r = Spec.Kopis.Poly.shiftRight (toRingElem self) shift.val ⦄ := by
+          toRingElem r = Kopis.Poly.shiftRight (toRingElem self) shift.val ⦄ := by
   unfold arithmetic.plain_arith.RingElem.shift_right
   let* ⟨ s, to_back, hs_val, hto_back ⟩ ← Array.to_slice_mut_spec
   let* ⟨ it0, it_back, h_it_slice, h_it_zero, h_it_back ⟩ ← iter_mut_spec
@@ -378,7 +378,7 @@ theorem shift_right_spec (self : RingElem) (shift : Usize) (hshift : shift.val <
   have h_val_eq : (to_back r_iter.slice).val = r_iter.slice.val := by
     rw [hto_back]; exact Std.Array.from_slice_val self r_iter.slice hri_len
   have htb_len : (to_back r_iter.slice).val.length = 256 := by rw [h_val_eq]; exact hri_len
-  unfold toRingElem Spec.Kopis.Poly.shiftRight
+  unfold toRingElem Kopis.Poly.shiftRight
   rw [Vector.getElem_ofFn, Vector.getElem_map, Vector.getElem_ofFn]
   -- LHS coefficient
   have hval : ((to_back r_iter.slice).val[j]'(by scalar_tac)).val
@@ -427,7 +427,7 @@ theorem shift_left_loop_spec
     let* ⟨ o, iter1, next_back, h_all ⟩ ← iter_mut_next_spec
     obtain ⟨ho, hit2_slice, hit2_i, _, hsome_set⟩ := h_all
     rw [ho]
-    simp only []
+    simp only [WP.spec_ok]
     have hi_pe : iter.slice.length = orig_slice.length := by rw [h_slice]
     have hi_lt : iter.i < orig_slice.length := by rw [← hi_pe]; scalar_tac
     let* ⟨ coeff1, hcoeff1_val, hcoeff1_bv ⟩ ← U16.ShiftLeft_spec
@@ -486,7 +486,7 @@ theorem shift_left_loop_spec
     obtain ⟨ho, hit2_eq, hsome_back⟩ := h_all
     rw [ho]
     show (Result.ok (back (next_back iter1 none))) ⦃ _ ⦄
-    rw [hsome_back, hit2_eq]
+    rw [hsome_back, hit2_eq, WP.spec_ok]
     have hit_pe : iter.slice.length = orig_slice.length := by rw [h_slice]
     refine ⟨hback_len iter hit_pe, ?_⟩
     intro j hj
@@ -495,12 +495,12 @@ theorem shift_left_loop_spec
   decreasing_by scalar_decr_tac
 
 /-- **Correctness of `RingElem::shift_left`** (for `shift < 16`): computes the
-audited coefficient-wise left shift `Spec.Kopis.Poly.shiftLeft` (the cast
+audited coefficient-wise left shift `Kopis.Poly.shiftLeft` (the cast
 back into `ZMod (2¹⁶)` performs the `mod 2¹⁶` reduction the `u16` shift does). -/
 theorem shift_left_spec (self : RingElem) (shift : Usize) (hshift : shift.val < 16) :
     arithmetic.plain_arith.RingElem.shift_left self shift
       ⦃ (r : RingElem) =>
-          toRingElem r = Spec.Kopis.Poly.shiftLeft (toRingElem self) shift.val ⦄ := by
+          toRingElem r = Kopis.Poly.shiftLeft (toRingElem self) shift.val ⦄ := by
   unfold arithmetic.plain_arith.RingElem.shift_left
   let* ⟨ s, to_back, hs_val, hto_back ⟩ ← Array.to_slice_mut_spec
   let* ⟨ it0, it_back, h_it_slice, h_it_zero, h_it_back ⟩ ← iter_mut_spec
@@ -521,7 +521,7 @@ theorem shift_left_spec (self : RingElem) (shift : Usize) (hshift : shift.val < 
     rw [hto_back]; exact Std.Array.from_slice_val self r_iter.slice hri_len
   have htb_len : (to_back r_iter.slice).val.length = 256 := by rw [h_val_eq]; exact hri_len
   have hUsize : U16.size = 2 ^ 16 := by simp [U16.size, U16.numBits]
-  unfold toRingElem Spec.Kopis.Poly.shiftLeft
+  unfold toRingElem Kopis.Poly.shiftLeft
   rw [Vector.getElem_ofFn, Vector.getElem_map, Vector.getElem_ofFn]
   have hval : ((to_back r_iter.slice).val[j]'(by scalar_tac)).val
       = ((it0.slice.val[j]'(by scalar_tac)).val <<< shift.val) % U16.size := by
@@ -571,10 +571,10 @@ theorem wrapping_add_to_all_loop_spec
   · let* ⟨ o, iter1, next_back, h_all ⟩ ← iter_mut_next_spec
     obtain ⟨ho, hit2_slice, hit2_i, _, hsome_set⟩ := h_all
     rw [ho]
-    simp only []
+    simp only [WP.spec_ok]
     have hi_pe : iter.slice.length = orig_slice.length := by rw [h_slice]
     have hi_lt : iter.i < orig_slice.length := by rw [← hi_pe]; scalar_tac
-    simp only [lift, bind_tc_ok]
+    simp only [lift, bind_ok]
     set coeff1 := core.num.U16.wrapping_add iter.slice[iter.i] val with hc1
     apply WP.spec_mono
       (wrapping_add_to_all_loop_spec iter1 (fun im => back (next_back im (some coeff1))) val
@@ -626,7 +626,7 @@ theorem wrapping_add_to_all_loop_spec
     obtain ⟨ho, hit2_eq, hsome_back⟩ := h_all
     rw [ho]
     show (Result.ok (back (next_back iter1 none))) ⦃ _ ⦄
-    rw [hsome_back, hit2_eq]
+    rw [hsome_back, hit2_eq, WP.spec_ok]
     have hit_pe : iter.slice.length = orig_slice.length := by rw [h_slice]
     refine ⟨hback_len iter hit_pe, ?_⟩
     intro j hj
@@ -639,8 +639,8 @@ every coefficient (mod 2¹⁶), i.e. `+ Poly.const val` on the abstraction. -/
 theorem wrapping_add_to_all_spec (self : RingElem) (val : U16) :
     arithmetic.plain_arith.RingElem.wrapping_add_to_all self val
       ⦃ (r : RingElem) =>
-          toRingElem r = Spec.Kopis.Poly.add (toRingElem self)
-            (Spec.Kopis.Poly.const (2 ^ 16) ((val.val : ZMod (2 ^ 16)))) ⦄ := by
+          toRingElem r = Kopis.Poly.add (toRingElem self)
+            (Kopis.Poly.const (2 ^ 16) ((val.val : ZMod (2 ^ 16)))) ⦄ := by
   unfold arithmetic.plain_arith.RingElem.wrapping_add_to_all
   let* ⟨ s, to_back, hs_val, hto_back ⟩ ← Array.to_slice_mut_spec
   let* ⟨ it0, it_back, h_it_slice, h_it_zero, h_it_back ⟩ ← iter_mut_spec
@@ -660,7 +660,7 @@ theorem wrapping_add_to_all_spec (self : RingElem) (val : U16) :
   have h_val_eq : (to_back r_iter.slice).val = r_iter.slice.val := by
     rw [hto_back]; exact Std.Array.from_slice_val self r_iter.slice hri_len
   have htb_len : (to_back r_iter.slice).val.length = 256 := by rw [h_val_eq]; exact hri_len
-  unfold toRingElem Spec.Kopis.Poly.const Spec.Kopis.Poly.add
+  unfold toRingElem Kopis.Poly.const Kopis.Poly.add
   rw [Vector.getElem_ofFn, Vector.getElem_zipWith, Vector.getElem_ofFn, Vector.getElem_replicate]
   -- element equality
   have hval : (to_back r_iter.slice).val[j]'(by scalar_tac)

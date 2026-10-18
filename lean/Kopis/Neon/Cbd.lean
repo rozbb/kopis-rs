@@ -136,11 +136,11 @@ theorem cbd_loop_spec (buf : Slice U8) (mu half : ℕ) (hmu : mu = 2 * half) (hh
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only
+    simp only [WP.spec_ok]
     have hi32 : iter.start.val < 32 := by omega
     -- the eight fields of this block
     obtain ⟨field, hfield, hfieldl⟩ := load_u16_spec fields iter.start (by scalar_tac)
-    rw [hfield, bind_tc_ok]
+    rw [hfield, bind_ok]
     have hfv : ∀ k < 8, (lane16 field k).toNat
         = streamNat buf (mu * (8 * iter.start.val + k)) mu := by
       intro k hk
@@ -148,7 +148,7 @@ theorem cbd_loop_spec (buf : Slice U8) (mu half : ℕ) (hmu : mu = 2 * half) (hh
       exact hfields _ (by omega)
     -- the low half
     obtain ⟨low, hlow, hlowb⟩ := and_model field half_mask
-    rw [hlow, bind_tc_ok]
+    rw [hlow, bind_ok]
     have hlowv : ∀ k < 8, (lane16 low k).toNat
         = streamNat buf (mu * (8 * iter.start.val + k)) half := by
       intro k hk
@@ -161,7 +161,7 @@ theorem cbd_loop_spec (buf : Slice U8) (mu half : ℕ) (hmu : mu = 2 * half) (hh
         Kopis.Properties.streamNat_mod _ _ _ _ (by omega)]
     -- the high half: `ushl` by the negated count
     obtain ⟨sh, hsh, hshb⟩ := ushl_u16_model field half_shift
-    rw [hsh, bind_tc_ok]
+    rw [hsh, bind_ok]
     have hshl : ∀ k < 8, lane16 sh k = lane16 field k >>> half := by
       intro k hk
       show laneOf 16 (bits sh) k = _
@@ -169,7 +169,7 @@ theorem cbd_loop_spec (buf : Slice U8) (mu half : ℕ) (hmu : mu = 2 * half) (hh
       simp only [Model.ushlU16]
       rw [laneOf_ofLanes16 _ hk, hshift k hk, ushlLane_neg]
     obtain ⟨high, hhigh, hhighb⟩ := and_model sh half_mask
-    rw [hhigh, bind_tc_ok]
+    rw [hhigh, bind_ok]
     have hhighv : ∀ k < 8, (lane16 high k).toNat
         = streamNat buf (mu * (8 * iter.start.val + k) + half) half := by
       intro k hk
@@ -196,7 +196,7 @@ theorem cbd_loop_spec (buf : Slice U8) (mu half : ℕ) (hmu : mu = 2 * half) (hh
     intro ph hph
     -- the difference, wrapping
     obtain ⟨coeff, hcoeff, hcoeffb⟩ := sub_16_model pl ph
-    rw [hcoeff, bind_tc_ok]
+    rw [hcoeff, bind_ok]
     have hcv : ∀ k < 8, (lane16 coeff k).toNat
         = Kopis.Properties.cbdU16 buf half (mu * (8 * iter.start.val + k)) := by
       intro k hk
@@ -216,7 +216,7 @@ theorem cbd_loop_spec (buf : Slice U8) (mu half : ℕ) (hmu : mu = 2 * half) (hh
       omega
     -- store, then recurse
     obtain ⟨out1, hout1, hout1v⟩ := store_u16_spec out iter.start coeff (by scalar_tac)
-    rw [hout1, bind_tc_ok]
+    rw [hout1, bind_ok]
     apply WP.spec_mono (cbd_loop_spec buf mu half hmu hhalf hhalf5 fields hfields half_mask
       half_shift hmask hshift iter1 (by rw [hend']; exact hend) out1)
     intro r hr j hj
@@ -276,7 +276,7 @@ theorem cbd_streamNat (buf : Slice U8) (mu half : ℕ) (hmu : mu = 2 * half) (hh
     rw [hi1v]; exact Nat.one_le_two_pow)
   have hi2v : i2.val = 2 ^ half - 1 := by rw [hi2, hi1v]
   obtain ⟨half_mask, hhm, hhml⟩ := dup_n_u16_spec i2
-  rw [hhm, bind_tc_ok]
+  rw [hhm, bind_ok]
   have hmaskv : ∀ m < 8, (lane16 half_mask m).toNat = 2 ^ half - 1 := by
     intro m hm
     rw [hhml m hm]
@@ -291,7 +291,7 @@ theorem cbd_streamNat (buf : Slice U8) (mu half : ℕ) (hmu : mu = 2 * half) (hh
     rw [h] at hi3v
     simp [Std.I16.min_eq] at hi3v)
   obtain ⟨half_shift, hhs, hhsl⟩ := dup_n_s16_spec i4
-  rw [hhs, bind_tc_ok]
+  rw [hhs, bind_ok]
   have hshiftv : ∀ m < 8, shiftAmount (lane16 half_shift m) = -(half : ℤ) := by
     intro m hm
     rw [hhsl m hm]
@@ -301,10 +301,10 @@ theorem cbd_streamNat (buf : Slice U8) (mu half : ℕ) (hmu : mu = 2 * half) (hh
   -- the zero output, and the trip count
   obtain ⟨out, hout⟩ : ∃ o, arithmetic.plain_arith.RingElem.Insts.CoreDefaultDefault.default
       = ok o := ⟨Array.repeat 256#usize 0#u16, rfl⟩
-  rw [hout, bind_tc_ok]
+  rw [hout, bind_ok]
   have hrd : (consts.RING_DEG : Usize) / 8#usize = ok 32#usize := by
     simp only [consts.RING_DEG]; rfl
-  rw [hrd, bind_tc_ok]
+  rw [hrd, bind_ok]
   -- and the loop
   apply WP.spec_mono (cbd_loop_spec buf mu half hmu hhalf hhalf5 fields hfields half_mask
     half_shift hmaskv hshiftv ⟨0#usize, 32#usize⟩ rfl out)

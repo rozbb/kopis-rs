@@ -1,12 +1,12 @@
-import Spec.Kopis.Explicit
+import Kopis.Explicit
 
 /-! # Facts about the Kopis spec's helpers
 
-Lemmas about the ring arithmetic of `Spec.lean`, and about `Explicit.lean`'s `serialize_elem`,
+Lemmas about the ring arithmetic of `KopisSpec.lean`, and about `Explicit.lean`'s `serialize_elem`,
 `deserialize_elem`, `bit_slices` and `hamming` in terms of `bytesToBits` and single bits, which is
 the form the correspondence proofs use. -/
 
-namespace Spec.Kopis
+namespace Kopis
 
 open scoped BigOperators
 
@@ -44,7 +44,7 @@ theorem testBit_from_bits_le (k : ℕ) (v : Vector Bool k) (j : ℕ) (hj : j < k
   testBit_bitSum k (fun i => v[i]) j hj
 
 /-- The spec's byte-to-bit loop is `bytesToBits`. -/
-theorem flatten_to_bits_le {k : ℕ} (B : 𝔹 k) :
+theorem flatten_to_bits_le {k : ℕ} (B : Bytes k) :
     (Vector.ofFn fun i : Fin k => to_bits_le 8 B[i].toNat).flatten
       = (bytesToBits B).cast (Nat.mul_comm 8 k) := by
   apply Vector.ext; intro p hp
@@ -93,7 +93,8 @@ set_option maxRecDepth 8000 in
 theorem mul_get (a b : Poly m) (p : ℕ) (hp : p < 256) :
     (Poly.mul a b)[p]'hp = convCoeff a b p := by
   unfold Poly.mul
-  simp only [Aeneas.SRRange.forIn'_eq_forIn'_range', Aeneas.SRRange.size, Nat.sub_zero,
+  simp only [Aeneas.SRRange.forIn'_eq_forIn'_range', Aeneas.SRRange.size,
+    Std.Legacy.Range.forIn'_eq_forIn'_range', Std.Legacy.Range.size, Nat.sub_zero,
     Nat.add_sub_cancel, Nat.div_one]
   refine forIn'_getElem_indexed (List.range' 0 256) _ _ p hp _
     (P := fun I c => c[p]'hp = ∑ i ∈ Finset.range I, ∑ j ∈ Finset.range 256, convContrib a b i j p)
@@ -125,7 +126,7 @@ theorem mul_get (a b : Poly m) (p : ℕ) (hp : p < 256) :
       have haa256 : aa < 256 := by simpa using hjk
       rw [Finset.sum_range_succ]
       by_cases hC : a' + aa < 256
-      · refine ⟨_, by rw [if_pos hC]; rfl, ?_⟩
+      · refine ⟨_, by rw [if_pos hC], ?_⟩
         rw [Vector.getElem_set]
         by_cases hpk : (a' + aa) % 256 = p
         · rw [if_pos hpk, ← getElem!_pos cc ((a' + aa) % 256) (by rw [hpk]; exact hp), hpk,
@@ -133,7 +134,7 @@ theorem mul_get (a b : Poly m) (p : ℕ) (hp : p < 256) :
             getElem!_pos a a' ha'256, getElem!_pos b aa haa256]
           ring
         · rw [if_neg hpk, hPcc, convContrib, if_neg hpk, add_zero]
-      · refine ⟨_, by rw [if_neg hC]; rfl, ?_⟩
+      · refine ⟨_, by rw [if_neg hC], ?_⟩
         rw [Vector.getElem_set]
         by_cases hpk : (a' + aa) % 256 = p
         · rw [if_pos hpk, ← getElem!_pos cc ((a' + aa) % 256) (by rw [hpk]; exact hp), hpk,
@@ -142,9 +143,9 @@ theorem mul_get (a b : Poly m) (p : ℕ) (hp : p < 256) :
           ring
         · rw [if_neg hpk, hPcc, convContrib, if_neg hpk, add_zero]
 
-end Spec.Kopis
+end Kopis
 
-namespace Spec.Kopis.Explicit
+namespace Kopis.Explicit
 
 open scoped BigOperators
 
@@ -161,24 +162,24 @@ theorem serialize_elem_testBit (n : ℕ) (r : R n) (p j : ℕ)
   simp only [serialize_elem, Vector.getElem_ofFn]
   rw [BitVec.natCast_eq_ofNat, BitVec.toNat_ofNat, Nat.testBit_mod_two_pow, decide_eq_true hj, Bool.true_and,
     testBit_from_bits_le _ _ j hj]
-  simp [Spec.slice, canonical_coeffs, to_bits_le]
+  simp [Wychelean.slice, canonical_coeffs, to_bits_le]
 
 /-- Coefficient `i` of `deserialize_elem n B` is bits `n·i .. n·i+n` of `B`. -/
-theorem deserialize_elem_getElem (n : ℕ) (B : 𝔹 (32 * n)) (i : ℕ) (hi : i < 256) :
+theorem deserialize_elem_getElem (n : ℕ) (B : Bytes (32 * n)) (i : ℕ) (hi : i < 256) :
     (deserialize_elem n B)[i]
       = ((∑ j : Fin n, ((bytesToBits B)[n * i + j.val]'(by
           have := chunk_bound (n := n) hi; have := j.isLt; omega)).toNat * 2 ^ j.val : ℕ)
           : ZMod (2 ^ n)) := by
-  simp [deserialize_elem, make_rn, from_bits_le, Spec.slice, to_bits_le, bytesToBits]
+  simp [deserialize_elem, make_rn, from_bits_le, Wychelean.slice, to_bits_le, bytesToBits]
 
-theorem bit_slices_getElem (μ : ℕ) (B : 𝔹 (32 * μ)) (i : ℕ) (hi : i < 512) (j : ℕ)
+theorem bit_slices_getElem (μ : ℕ) (B : Bytes (32 * μ)) (i : ℕ) (hi : i < 512) (j : ℕ)
     (hj : j < μ / 2) :
     (bit_slices μ B)[i][j] = (bytesToBits B)[i * μ / 2 + j]'(by
       have := Nat.mul_le_mul_right μ (Nat.succ_le_of_lt hi); rw [Nat.succ_mul] at this; omega) := by
-  simp only [bit_slices, Vector.getElem_ofFn, Spec.slice, flatten_to_bits_le, Vector.getElem_cast]
+  simp only [bit_slices, Vector.getElem_ofFn, Wychelean.slice, flatten_to_bits_le, Vector.getElem_cast]
 
 /-- `hamming(vals[2*k])` in `GenSecret` counts bits `μ·k .. μ·k + μ/2`. -/
-theorem hamming_bit_slices_even (μ : ℕ) (B : 𝔹 (32 * μ)) (k : ℕ) (hk : k < 256) :
+theorem hamming_bit_slices_even (μ : ℕ) (B : Bytes (32 * μ)) (k : ℕ) (hk : k < 256) :
     hamming (bit_slices μ B)[2 * k] = ∑ j : Fin (μ / 2), ((bytesToBits B)[μ * k + j.val]'(by
       have := chunk_bound (n := μ) hk; have := j.isLt; omega)).toNat := by
   have h : 2 * k * μ / 2 = μ * k := by
@@ -188,7 +189,7 @@ theorem hamming_bit_slices_even (μ : ℕ) (B : 𝔹 (32 * μ)) (k : ℕ) (hk : 
   simp only [h]
 
 /-- `hamming(vals[2*k+1])` in `GenSecret` counts bits `μ·k + μ/2 .. μ·k + 2·(μ/2)`. -/
-theorem hamming_bit_slices_odd (μ : ℕ) (B : 𝔹 (32 * μ)) (k : ℕ) (hk : k < 256) :
+theorem hamming_bit_slices_odd (μ : ℕ) (B : Bytes (32 * μ)) (k : ℕ) (hk : k < 256) :
     hamming (bit_slices μ B)[2 * k + 1] = ∑ j : Fin (μ / 2),
       ((bytesToBits B)[μ * k + μ / 2 + j.val]'(by
         have := chunk_bound (n := μ) hk; have := j.isLt; omega)).toNat := by
@@ -198,4 +199,4 @@ theorem hamming_bit_slices_odd (μ : ℕ) (B : 𝔹 (32 * μ)) (k : ℕ) (hk : k
   rw [Fin.getElem_fin, bit_slices_getElem _ _ _ (by omega) _ j.isLt]
   simp only [h]
 
-end Spec.Kopis.Explicit
+end Kopis.Explicit

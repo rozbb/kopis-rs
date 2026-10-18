@@ -112,14 +112,14 @@ theorem mont_mul_spec (a z zq q : I16) (Q : ℤ)
       constructor <;> nlinarith [hTb.1, hTb.2, hQpos, hQlt]
     exact bmod32_eq_self (by norm_num at h1 ⊢; omega) (by norm_num at h1 ⊢; omega)
   unfold arithmetic.ntt_crt.mont_mul
-  simp only [lift, bind_tc_ok]
+  simp only [lift, bind_ok]
   obtain ⟨y1, hy1, hy1v⟩ :=
     I32_shr16 (core.num.I32.wrapping_mul (IScalar.cast .I32 a) (IScalar.cast .I32 z))
-  rw [hy1, bind_tc_ok]
+  rw [hy1, bind_ok]
   obtain ⟨y2, hy2, hy2v⟩ :=
     I32_shr16 (core.num.I32.wrapping_mul (IScalar.cast .I32 (core.num.I16.wrapping_mul a zq))
       (IScalar.cast .I32 q))
-  rw [hy2, bind_tc_ok]
+  rw [hy2, bind_ok]
   simp only [WP.spec_ok]
   rw [hprod1] at hy1v
   rw [hprod2] at hy2v
@@ -165,22 +165,22 @@ theorem barrett_spec (x m q : I16) (Q M : ℤ)
       constructor <;> nlinarith [hxlo, hxhi, hMpos, hMlt]
     exact bmod32_eq_self (by norm_num at h1 ⊢; omega) (by norm_num at h1 ⊢; omega)
   unfold arithmetic.ntt_crt.barrett
-  simp only [lift, bind_tc_ok]
+  simp only [lift, bind_ok]
   obtain ⟨y1, hy1, hy1v⟩ :=
     I32_shr16 (core.num.I32.wrapping_mul (IScalar.cast .I32 x) (IScalar.cast .I32 m))
   rw [hprod] at hy1v
-  rw [hy1, bind_tc_ok]
+  rw [hy1, bind_ok]
   -- the rounding addend, and the shift that forms `t ≈ round(x/q)`
   have hsub : (arithmetic.ntt_crt.BARRETT_SH - 1#i32 : Result I32) = ok 10#i32 := by
     have hsh : arithmetic.ntt_crt.BARRETT_SH = 11#i32 := by simp only [arithmetic.ntt_crt.BARRETT_SH]
     rw [hsh]; rfl
-  rw [hsub, bind_tc_ok]
+  rw [hsub, bind_ok]
   have hshl : ((1#i16) <<< (10#i32) : Result I16) = ok 1024#i16 := by
     show IScalar.shiftLeft_IScalar (1#i16) (10#i32) = _
     unfold IScalar.shiftLeft_IScalar IScalar.shiftLeft
     rw [if_pos (by decide), if_pos (by decide)]
     rfl
-  rw [hshl, bind_tc_ok]
+  rw [hshl, bind_ok]
   -- `t = V`, so `t + 1024` is exact
   have hy1V : y1.val = V := by rw [hy1v, hVdef]
   have hcastV : (IScalar.cast .I16 y1).val = V := by
@@ -191,7 +191,7 @@ theorem barrett_spec (x m q : I16) (Q M : ℤ)
       show (2 : ℕ) ^ IScalarTy.I16.numBits = 2 ^ 16 from rfl]
     exact bmod16_eq_self (by norm_num; omega) (by norm_num; omega)
   obtain ⟨y2, hy2, hy2v⟩ := I16_shr11 (core.num.I16.wrapping_add (IScalar.cast .I16 y1) 1024#i16)
-  rw [hy2, bind_tc_ok]
+  rw [hy2, bind_ok]
   simp only [WP.spec_ok]
   rw [hadd] at hy2v
   have hy2T : y2.val = T := by rw [hy2v, hTdef]

@@ -210,7 +210,7 @@ theorem plans_loop_spec (plans : Array backend.neon.ser.Plan 14#usize) (b : Usiz
         rw [hkeep b.val (by omega), hbb]
         exact ⟨hp1, hp2⟩
       · exact hprop w h hhi
-  · rw [if_neg hle]
+  · rw [if_neg hle, WP.spec_ok]
     have : 13 < b.val := by simp only [backend.neon.ser.MAX_BITS] at hle; scalar_tac
     exact ⟨fun w _ => rfl, fun w hlo hhi => by omega⟩
 termination_by 14 - b.val

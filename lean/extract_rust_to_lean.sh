@@ -43,7 +43,7 @@ export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-target/charon}"
 # Extract the serial backend
 export RUSTFLAGS='--cfg kopis_backend="serial"'
 $CHARON cargo --preset=aeneas
-$AENEAS kopis.llbc -backend lean -loops-to-rec -namespace RustKopisSerial
+$AENEAS kopis.llbc -backend lean -loops-to-rec -max-recdepth 4096 -namespace RustKopisSerial
 mv Kopis.lean ./lean/ExtractedRustSerial.lean
 rm kopis.llbc
 
@@ -53,7 +53,7 @@ export RUSTFLAGS='--cfg kopis_backend="avx2" -C target-feature=+avx2'
 $CHARON cargo --preset=aeneas \
     --opaque 'kopis::backend::avx2::intrinsics' \
     -- --target x86_64-unknown-linux-gnu
-$AENEAS kopis.llbc -backend lean -loops-to-rec -namespace RustKopisAvx2
+$AENEAS kopis.llbc -backend lean -loops-to-rec -max-recdepth 4096 -namespace RustKopisAvx2
 mv Kopis.lean ./lean/ExtractedRustAvx2.lean
 rm kopis.llbc
 
@@ -63,6 +63,6 @@ export RUSTFLAGS='--cfg kopis_backend="neon" -C target-feature=+sha3'
 $CHARON cargo --preset=aeneas \
     --opaque 'kopis::backend::neon::intrinsics' \
     -- --target aarch64-unknown-linux-gnu
-$AENEAS kopis.llbc -backend lean -loops-to-rec -namespace RustKopisNeon
+$AENEAS kopis.llbc -backend lean -loops-to-rec -max-recdepth 4096 -namespace RustKopisNeon
 mv Kopis.lean ./lean/ExtractedRustNeon.lean
 rm kopis.llbc

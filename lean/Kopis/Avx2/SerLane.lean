@@ -181,7 +181,7 @@ def permQ : ℕ → ℕ
   | _ => 3
 
 theorem permQ_eq (q : ℕ) (hq : q < 4) :
-    ((216#i32).bv >>> (2 * q) &&& 3#32).toNat = permQ q := by
+    (HShiftRight.hShiftRight (α := BitVec 32) (216#i32).bv (2 * q) &&& 3#32).toNat = permQ q := by
   rcases show q = 0 ∨ q = 1 ∨ q = 2 ∨ q = 3 from by omega with rfl | rfl | rfl | rfl <;> rfl
 
 /-- `vpackusdw` saturates to `u16`, which is exact on a value that already fits in 16 bits. -/

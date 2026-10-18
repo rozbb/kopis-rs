@@ -13,7 +13,7 @@ by executing the real instructions on a real core, through the models and report
 disagreement.
 
 Run with `lake exe neonTests` (= `make test-neon-model`), from `lean/`: the path below is
-relative to the working directory, as in `SpecTests/Kopis/Run.lean`.
+relative to the working directory.
 
 `tests/neon_intrinsics_vectors.jsonl` is committed: 50 176 vectors over all 46 wrappers, ≥ 1 000
 each, recorded on an Apple M1 (`aarch64-apple-darwin`, which enables FEAT_SHA3 by default).  A

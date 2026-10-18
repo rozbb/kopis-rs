@@ -60,12 +60,11 @@ theorem tail_raw (bytes : Slice U8) (w : ℕ) (hw1 : 1 ≤ w)
     (htail : ∀ p < 32, (tailArr.val[p]!).val = streamByte bytes (tailStart w + p))
     (group : ℕ) (hg : headGroups w ≤ group) (hg32 : group < 32)
     (off : Usize) (hoff : off.val = group * w - tailStart w) :
-    (do let s ← lift (Array.to_slice tailArr)
-        load_u8x16 s off)
+    load_u8x16 (Array.to_slice tailArr) off
       ⦃ (raw : Vec128) => ∀ i < 16,
           (lane8 raw i).toNat = streamByte bytes (group * w + i) ⦄ := by
   have hlen32 : (Array.to_slice tailArr).val.length = 32 := by
-    simp [Array.to_slice]
+    simp [Array.to_slice, Slice.from_val]
   have hb : off.val + 16 ≤ (Array.to_slice tailArr).val.length := by
     rw [hlen32, hoff]
     exact tail_load_in_bounds w group hw1 hg32
@@ -76,14 +75,13 @@ theorem tail_raw (bytes : Slice U8) (w : ℕ) (hw1 : 1 ≤ w)
       exact Nat.mul_le_mul_right w hg
     omega
   obtain ⟨v, hv, hvl⟩ := load_u8x16_spec (Array.to_slice tailArr) off hb
-  simp only [lift, bind_tc_ok]
   rw [hv]
   simp only [WP.spec_ok]
   intro i hi
   have hidx : off.val + i < 32 := by
     rw [hoff]; have := tail_load_in_bounds w group hw1 hg32; omega
   have hslice : ((Array.to_slice tailArr).val[off.val + i]!) = (tailArr.val[off.val + i]!) := by
-    simp [Array.to_slice]
+    simp [Array.to_slice, Slice.from_val]
   rw [hvl i hi, hslice]
   show ((tailArr.val[off.val + i]!) : U8).val = _
   rw [htail _ hidx, hoff]
@@ -148,7 +146,7 @@ theorem loop_spec (bytes : Slice U8) (w : ℕ) (hw1 : 1 ≤ w) (hw13 : w ≤ 13)
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only
+    simp only [WP.spec_ok]
     have hg32 : iter.start.val < 32 := by omega
     -- the head/tail split, unified
     have hraw : (if iter.start < headG
@@ -172,7 +170,7 @@ theorem loop_spec (bytes : Slice U8) (w : ℕ) (hw1 : 1 ≤ w) (hw13 : w ≤ 13)
         have hts : tailStart w ≤ iter.start.val * w := by
           unfold tailStart
           exact Nat.mul_le_mul_right w hge
-        simp only [lift, bind_tc_ok]
+        simp only [lift, bind_ok]
         let* ⟨ i1, hi1 ⟩ ← Std.Usize.mul_spec
         let* ⟨ i2, hi2 ⟩ ← Std.Usize.sub_spec (x := i1) (y := tailS) (by scalar_tac)
         exact tail_raw bytes w hw1 tailArr htail iter.start.val hge hg32 i2 (by scalar_tac)
@@ -185,8 +183,8 @@ theorem loop_spec (bytes : Slice U8) (w : ℕ) (hw1 : 1 ≤ w) (hw13 : w ≤ 13)
     obtain ⟨valLo, hvalLo, hvalLob⟩ := and_model shLo maskV
     obtain ⟨shHi, hshHi, hshHib⟩ := ushl_u32_model winHi shiftHi
     obtain ⟨valHi, hvalHi, hvalHib⟩ := and_model shHi maskV
-    rw [hwinLo, bind_tc_ok, hwinHi, bind_tc_ok, hshLo, bind_tc_ok, hvalLo, bind_tc_ok,
-      hshHi, bind_tc_ok, hvalHi, bind_tc_ok]
+    rw [hwinLo, bind_ok, hwinHi, bind_ok, hshLo, bind_ok, hvalLo, bind_ok,
+      hshHi, bind_ok, hvalHi, bind_ok]
     have hlo := lane_chain_value bytes w hw13 iter.start.val 0 (by omega)
       raw shufLo shiftLo maskV winLo shLo valLo hrawb
       (by simpa using hshufLo) (by simpa using hshiftLo) hmask hwinLob hshLob hvalLob
@@ -202,12 +200,12 @@ theorem loop_spec (bytes : Slice U8) (w : ℕ) (hw1 : 1 ≤ w) (hw13 : w ≤ 13)
       exact lt_of_lt_of_le (streamNat_lt _ _ _)
         (Nat.pow_le_pow_right (by norm_num) (by omega))
     obtain ⟨narrow, hnarrow, hnarrowb⟩ := xtn_pair_32_model valLo valHi
-    rw [hnarrow, bind_tc_ok]
+    rw [hnarrow, bind_ok]
     have hlanes := xtn_pair_value valLo valHi narrow (hbound valLo 0 hlo) (hbound valHi 4 hhi)
       hnarrowb
     -- the store writes exactly this group's eight outputs
     obtain ⟨out1, hout1, hout1v⟩ := store_u16_spec out iter.start narrow (by scalar_tac)
-    rw [hout1, bind_tc_ok]
+    rw [hout1, bind_ok]
     apply WP.spec_mono (loop_spec bytes w hw1 hw13 hlen bitsU hbitsU shufLo shufHi shiftLo
       shiftHi maskV hshufLo hshufHi hshiftLo hshiftHi hmask headG tailS hheadG htailS tailArr
       htail iter1 (by rw [hend']; exact hend) out1)
@@ -261,9 +259,8 @@ theorem tail_buffer_bytes (bytes : Slice U8) (w : ℕ) (hlen : bytes.length = 32
   -- `tailArr` is the replicate with the drop written over its front
   have harr : tailArr = Std.Array.setSlice! (Array.repeat 32#usize (0#u8)) 0
       (bytes.val.drop (tailStart w)) := by
-    apply Subtype.ext
-    rw [hval]
-    rfl
+    apply Std.Array.ext
+    rw [hval, Array.setSlice!_val]
   rcases Nat.lt_or_ge p (32 * w - tailStart w) with hin | hout
   · -- inside the copied region
     have hb : tailArr.val[p]! = (bytes.val.drop (tailStart w))[p]! := by
@@ -314,17 +311,17 @@ theorem deserialize_streamNat (bytes : Slice U8) (w : ℕ) (hw1 : 1 ≤ w) (hw13
   have hplan' : plan = a.val[w]! := by
     rw [hplan, getElem!_pos a.val w (by omega)]
     congr 1
-  have hshuflen : (Array.to_slice plan.shuffle).val.length = 32 := by simp [Array.to_slice]
+  have hshuflen : (Array.to_slice plan.shuffle).val.length = 32 := by simp [Array.to_slice, Slice.from_val]
   have hshufval : ∀ m : ℕ,
       ((Array.to_slice plan.shuffle).val[m]! : U8) = (plan.shuffle.val[m]! : U8) := by
-    intro m; simp [Array.to_slice]
-  simp only [lift, bind_tc_ok]
+    intro m; simp [Array.to_slice, Slice.from_val]
+  simp only [lift, bind_ok]
   -- the two halves of the `tbl` control
   obtain ⟨shufLo, hshufLoE, hshufLoL⟩ :=
     load_u8x16_spec (Array.to_slice plan.shuffle) 0#usize (by rw [hshuflen]; scalar_tac)
   obtain ⟨shufHi, hshufHiE, hshufHiL⟩ :=
     load_u8x16_spec (Array.to_slice plan.shuffle) 16#usize (by rw [hshuflen]; scalar_tac)
-  rw [hshufLoE, bind_tc_ok, hshufHiE, bind_tc_ok]
+  rw [hshufLoE, bind_ok, hshufHiE, bind_ok]
   have hshufLo : ∀ i < 16, (lane8 shufLo i).toNat = planShuffle w (i / 4) (i % 4) := by
     intro i hi
     rw [hshufLoL i hi, hshufval]
@@ -343,7 +340,7 @@ theorem deserialize_streamNat (bytes : Slice U8) (w : ℕ) (hw1 : 1 ≤ w) (hw13
   -- the two halves of the shift counts, negated
   obtain ⟨shiftLo, hshiftLoE, hshiftLoL⟩ := load_i32_spec plan.shift 0#usize (by scalar_tac)
   obtain ⟨shiftHi, hshiftHiE, hshiftHiL⟩ := load_i32_spec plan.shift 1#usize (by scalar_tac)
-  rw [hshiftLoE, bind_tc_ok, hshiftHiE, bind_tc_ok]
+  rw [hshiftLoE, bind_ok, hshiftHiE, bind_ok]
   have hshiftLo : ∀ m < 4, shiftAmount (lane32 shiftLo m) = -(planShift w m : ℤ) := by
     intro m hm
     rw [hshiftLoL m hm]
@@ -367,7 +364,7 @@ theorem deserialize_streamNat (bytes : Slice U8) (w : ℕ) (hw1 : 1 ≤ w) (hw13
   let* ⟨ i1, hi1 ⟩ ← Std.U32.sub_spec (x := i) (y := 1#u32) (by scalar_tac)
   have hi1v : i1.val = 2 ^ w - 1 := by rw [hi1, hiv]
   obtain ⟨maskV, hmaskE, hmaskL⟩ := dup_n_u32_spec i1
-  rw [hmaskE, bind_tc_ok]
+  rw [hmaskE, bind_ok]
   have hmask : ∀ m < 4, (lane32 maskV m).toNat = 2 ^ w - 1 := by
     intro m hm
     rw [hmaskL m hm]
@@ -378,7 +375,7 @@ theorem deserialize_streamNat (bytes : Slice U8) (w : ℕ) (hw1 : 1 ≤ w) (hw13
   have hgroups : backend.neon.ser.GROUPS = ok 32#usize := by
     simp only [backend.neon.ser.GROUPS, consts.RING_DEG]
     rfl
-  rw [hgroups, bind_tc_ok]
+  rw [hgroups, bind_ok]
   have htgle : tg.val ≤ 32 := by rw [htgv]; exact le_of_lt (tailGroups_mul w)
   let* ⟨ hg, hhg ⟩ ← Std.Usize.sub_spec (x := 32#usize) (y := tg) (by scalar_tac)
   have hhgv : hg.val = headGroups w := by unfold headGroups; rw [hhg, htgv]

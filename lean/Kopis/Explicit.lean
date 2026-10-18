@@ -1,20 +1,26 @@
 import Mathlib.LinearAlgebra.Matrix.RowCol
-import Spec.Kopis.Spec
+import Aeneas
+import KopisSpec
+import Kopis.TurboSHAKE
 
 /-! # The Kopis spec, with explicit parameters
 
-The definitions `Spec.lean` had before it was rewritten to follow `kopis.py` line by line. Here the
-helper functions take `ℓ`, `μ` and `t` as arguments rather than a `ParameterSet`, so that the
-correspondence proofs can instantiate them with the Rust const generics, and they are written in the
-pure `Vector.ofFn` style those proofs are built on. `Equiv.lean` proves they agree with `Spec.lean`.
+`KopisSpec.lean` restated for the correspondence proofs.  The helper functions take `ℓ`, `μ` and `t`
+as arguments rather than a `ParameterSet`, so that the proofs can instantiate them with the Rust
+const generics; they are written in the `Vector.ofFn` style those proofs are built on; and bytes are
+`BitVec 8` (`Bytes`) rather than `UInt8`.  `Equiv.lean` proves they agree with `KopisSpec.lean`.
 -/
 
-namespace Spec.Kopis.Explicit
+namespace Kopis.Explicit
 
 open Aeneas.Notations.SRRange
-open scoped Spec.Notations
-open Spec.Notations (srrange_lt)
-open Spec.TurboSHAKE (turboSHAKE128 turboSHAKE256)
+open scoped Wychelean.Notations
+open Kopis.TurboSHAKE (turboSHAKE128 turboSHAKE256)
+
+/-- Lets `grind` (our `get_elem_tactic`) bound loop indices `i ∈ [a:b]`. -/
+@[local grind =] private theorem mem_srrange (x n0 n1 : Nat) :
+    x ∈ [n0:n1] ↔ (n0 ≤ x ∧ x < n1) := by
+  simp only [Membership.mem, Nat.mod_one, and_true]
 
 /-- The spec's argument order, `TurboSHAKE128(M, L, D)`. -/
 local notation "TurboSHAKE128" M:max L:max D:max => turboSHAKE128 M D L
@@ -46,28 +52,28 @@ def PolyMatrix.update {m ℓ : ℕ} (M : PolyMatrix m ℓ) (i j : ℕ) (val : Po
 /-! ## Serialization (§"Auxiliary Functions") -/
 
 
-def serialize_elem (n : ℕ) (r : R n) : 𝔹 (32 * n) :=
+def serialize_elem (n : ℕ) (r : R n) : Bytes (32 * n) :=
   let a := canonical_coeffs r
   let all_bits : Vector Bool (256 * n) := (Vector.ofFn fun i : Fin 256 => to_bits_le n a[i]).flatten
   Vector.ofFn fun i : Fin (32 * n) =>
-    (from_bits_le 8 (Spec.slice all_bits (8 * i) 8 (by have := i.isLt; omega)) : Byte)
+    (from_bits_le 8 (Wychelean.slice all_bits (8 * i) 8 (by have := i.isLt; omega)) : Byte)
 
 
-def deserialize_elem (n : ℕ) (bytes : 𝔹 (32 * n)) : R n :=
+def deserialize_elem (n : ℕ) (bytes : Bytes (32 * n)) : R n :=
   let all_bits : Vector Bool (32 * n * 8) :=
     (Vector.ofFn fun i : Fin (32 * n) => to_bits_le 8 bytes[i].toNat).flatten
   let coeffs : Vector (ZMod (2 ^ n)) 256 := Vector.ofFn fun i : Fin 256 =>
-    from_bits_le n (Spec.slice all_bits (n * i) n (by have := chunk_bound (n := n) i.isLt; omega))
+    from_bits_le n (Wychelean.slice all_bits (n * i) n (by have := chunk_bound (n := n) i.isLt; omega))
   make_rn n coeffs
 
 
-def serialize_vec {ℓ : ℕ} (n : ℕ) (v : VecR n ℓ) : 𝔹 (ℓ * (32 * n)) :=
+def serialize_vec {ℓ : ℕ} (n : ℕ) (v : VecR n ℓ) : Bytes (ℓ * (32 * n)) :=
   (v.map (serialize_elem n)).flatten
 
 
-def deserialize_vec {ℓ : ℕ} (n : ℕ) (bytes : 𝔹 (32 * n * ℓ)) : VecR n ℓ :=
+def deserialize_vec {ℓ : ℕ} (n : ℕ) (bytes : Bytes (32 * n * ℓ)) : VecR n ℓ :=
   Vector.ofFn fun i =>
-    deserialize_elem n (Spec.slice bytes (32 * n * i) (32 * n) (chunk_bound i.isLt))
+    deserialize_elem n (Wychelean.slice bytes (32 * n * i) (32 * n) (chunk_bound i.isLt))
 
 /-- The byte lengths above agree with the spec's: `32·n = n·256/8`, and both vector lengths are
 `ℓ·n·256/8`. -/
@@ -131,19 +137,19 @@ example : (pkSize .Kopis_1024, ctSize .Kopis_1024, skSize) = (1312, 1472, 32) :=
 
 /-- This takes `ℓ` rather than a `ParameterSet` so that proofs can instantiate it with the Rust const
 generic. The spec only ever passes `ℓ p`. -/
-def GenMat (ℓ : ℕ) (seed : 𝔹 32) : MatR 13 ℓ := Id.run do
+def GenMat (ℓ : ℕ) (seed : Bytes 32) : MatR 13 ℓ := Id.run do
   let mut A := PolyMatrix.zero (2 ^ 13) ℓ
   for hi : i in [0:ℓ] do
     for hj : j in [0:ℓ] do
-      let buf := TurboSHAKE128 (seed ‖ #v[(i : Byte)] ‖ #v[(j : Byte)]) (32 * 13) DOMSEP_GENMAT
+      let buf := TurboSHAKE128 (seed ‖ #v[(i : Byte)] ‖ #v[(j : Byte)]) (32 * 13) DOMSEP_GENMAT.toBitVec
       A := PolyMatrix.update A i j (deserialize_elem 13 buf)
   pure A
 
 
-def bit_slices (μ : ℕ) (bytes : 𝔹 (32 * μ)) : Vector (Vector Bool (μ / 2)) 512 :=
+def bit_slices (μ : ℕ) (bytes : Bytes (32 * μ)) : Vector (Vector Bool (μ / 2)) 512 :=
   let all_bits : Vector Bool (32 * μ * 8) :=
     (Vector.ofFn fun i : Fin (32 * μ) => to_bits_le 8 bytes[i].toNat).flatten
-  Vector.ofFn fun i : Fin 512 => Spec.slice all_bits (i * μ / 2) (μ / 2) (by
+  Vector.ofFn fun i : Fin 512 => Wychelean.slice all_bits (i * μ / 2) (μ / 2) (by
     have := Nat.mul_le_mul_right μ (Nat.succ_le_of_lt i.isLt); rw [Nat.succ_mul] at this; omega)
 
 
@@ -151,10 +157,10 @@ def hamming {k : ℕ} (b : Vector Bool k) : ℕ := ∑ i : Fin k, b[i].toNat
 
 /-- This takes `ℓ` and `μ` rather than a `ParameterSet` so that proofs can instantiate them with the
 Rust const generics. The spec only ever passes `ℓ p` and `μ p`. -/
-def GenSecret (ℓ μ : ℕ) (seed : 𝔹 32) : VecR 13 ℓ := Id.run do
+def GenSecret (ℓ μ : ℕ) (seed : Bytes 32) : VecR 13 ℓ := Id.run do
   let mut s := PolyVector.zero (2 ^ 13) ℓ
   for hi : i in [0:ℓ] do
-    let buf := TurboSHAKE256 (seed ‖ #v[(i : Byte)]) (32 * μ) DOMSEP_GENSEC
+    let buf := TurboSHAKE256 (seed ‖ #v[(i : Byte)]) (32 * μ) DOMSEP_GENSEC.toBitVec
     let vals := bit_slices μ buf
     let mut r : Vector (ZMod (2 ^ 13)) 256 := Vector.replicate 256 0
     for hk : k in [0:256] do
@@ -193,30 +199,30 @@ theorem DecodeMsg_const_eq (p : ParameterSet) :
 /-! ## Key expansion (spec §"Auxiliary Functions") -/
 
 
-def ExpandSecretKey (p : ParameterSet) (sk : 𝔹 32) :
-    VecR 13 (ℓ p) × 𝔹 32 × 𝔹 (pkSize p) × 𝔹 32 :=
-  let randomness := TurboSHAKE256 (sk ‖ #v[(ℓ p : Byte)]) 96 DOMSEP_KGEXPAND
-  let mat_seed := Spec.slice randomness 0 32
-  let secret_seed := Spec.slice randomness 32 32
-  let z := Spec.slice randomness 64 32
+def ExpandSecretKey (p : ParameterSet) (sk : Bytes 32) :
+    VecR 13 (ℓ p) × Bytes 32 × Bytes (pkSize p) × Bytes 32 :=
+  let randomness := TurboSHAKE256 (sk ‖ #v[(ℓ p : Byte)]) 96 DOMSEP_KGEXPAND.toBitVec
+  let mat_seed := Wychelean.slice randomness 0 32
+  let secret_seed := Wychelean.slice randomness 32 32
+  let z := Wychelean.slice randomness 64 32
   let mat_A := GenMat (ℓ p) mat_seed
   let vec_s := GenSecret (ℓ p) (μ p) secret_seed
   let vec_b := CompressToR10 (ℓ p) (transpose mat_A * vec_s)
-  let pk : 𝔹 (pkSize p) := (serialize_vec 10 vec_b ‖ mat_seed).cast (by simp [pkSize]; ring)
-  let pkh := TurboSHAKE256 pk 32 DOMSEP_PKHASH
+  let pk : Bytes (pkSize p) := (serialize_vec 10 vec_b ‖ mat_seed).cast (by simp [pkSize]; ring)
+  let pkh := TurboSHAKE256 pk 32 DOMSEP_PKHASH.toBitVec
   (vec_s, z, pk, pkh)
 
 /-! ## Public-key encryption (spec §"PKE") -/
 
 
-def SkToPk (p : ParameterSet) (sk : 𝔹 32) : 𝔹 (pkSize p) :=
+def SkToPk (p : ParameterSet) (sk : Bytes 32) : Bytes (pkSize p) :=
   let (_, _, pk, _) := ExpandSecretKey p sk
   pk
 
-def PkeEncrypt (p : ParameterSet) (randomness : 𝔹 32) (pk : 𝔹 (pkSize p)) (msg : 𝔹 32) :
-    𝔹 (ctSize p) :=
-  let vec_b := deserialize_vec (ℓ := ℓ p) 10 (Spec.slice pk 0 (32 * 10 * ℓ p) (by simp [pkSize]))
-  let mat_seed := Spec.slice pk (32 * 10 * ℓ p) 32 (by simp [pkSize])
+def PkeEncrypt (p : ParameterSet) (randomness : Bytes 32) (pk : Bytes (pkSize p)) (msg : Bytes 32) :
+    Bytes (ctSize p) :=
+  let vec_b := deserialize_vec (ℓ := ℓ p) 10 (Wychelean.slice pk 0 (32 * 10 * ℓ p) (by simp [pkSize]))
+  let mat_seed := Wychelean.slice pk (32 * 10 * ℓ p) 32 (by simp [pkSize])
   let m := deserialize_elem 1 msg
   let mat_A := GenMat (ℓ p) mat_seed
   let vec_sprime := GenSecret (ℓ p) (μ p) randomness
@@ -226,10 +232,10 @@ def PkeEncrypt (p : ParameterSet) (randomness : 𝔹 32) (pk : 𝔹 (pkSize p)) 
   let ct := serialize_vec 10 vec_bprime ‖ serialize_elem (t p) cm
   ct.cast (by simp [ctSize]; ring)
 
-def PkeDecrypt (p : ParameterSet) (sk : 𝔹 32) (ct : 𝔹 (ctSize p)) : 𝔹 32 :=
+def PkeDecrypt (p : ParameterSet) (sk : Bytes 32) (ct : Bytes (ctSize p)) : Bytes 32 :=
   let (vec_s, _, _, _) := ExpandSecretKey p sk
-  let vec_bprime := deserialize_vec (ℓ := ℓ p) 10 (Spec.slice ct 0 (32 * 10 * ℓ p) (by simp [ctSize]))
-  let cm := deserialize_elem (t p) (Spec.slice ct (32 * 10 * ℓ p) (32 * t p) (by simp [ctSize]))
+  let vec_bprime := deserialize_vec (ℓ := ℓ p) 10 (Wychelean.slice ct 0 (32 * 10 * ℓ p) (by simp [ctSize]))
+  let cm := deserialize_elem (t p) (Wychelean.slice ct (32 * 10 * ℓ p) (32 * t p) (by simp [ctSize]))
   let v := transpose vec_bprime * vec_s.coerce (2 ^ 10)
   let cm10 := cm.coerce (2 ^ 10) <<< (10 - t p)
   let mprime := DecodeMsg (t p) (v - cm10)
@@ -238,31 +244,31 @@ def PkeDecrypt (p : ParameterSet) (sk : 𝔹 32) (ct : 𝔹 (ctSize p)) : 𝔹 3
 /-! ## Key encapsulation (spec §"KEM") -/
 
 
-def KemEncap (p : ParameterSet) (randomness : 𝔹 32) (pk : 𝔹 (pkSize p)) :
-    𝔹 32 × 𝔹 (ctSize p) :=
-  let pkh := TurboSHAKE256 pk 32 DOMSEP_PKHASH
-  let b := TurboSHAKE256 (randomness ‖ pkh) 64 DOMSEP_FO
-  let k := Spec.slice b 0 32
-  let r := Spec.slice b 32 32
+def KemEncap (p : ParameterSet) (randomness : Bytes 32) (pk : Bytes (pkSize p)) :
+    Bytes 32 × Bytes (ctSize p) :=
+  let pkh := TurboSHAKE256 pk 32 DOMSEP_PKHASH.toBitVec
+  let b := TurboSHAKE256 (randomness ‖ pkh) 64 DOMSEP_FO.toBitVec
+  let k := Wychelean.slice b 0 32
+  let r := Wychelean.slice b 32 32
   let ct := PkeEncrypt p r pk randomness
   (k, ct)
 
 
-def KemDecap (p : ParameterSet) (sk : 𝔹 32) (ct : 𝔹 (ctSize p)) : 𝔹 32 :=
+def KemDecap (p : ParameterSet) (sk : Bytes 32) (ct : Bytes (ctSize p)) : Bytes 32 :=
   let (_, z, pk, pkh) := ExpandSecretKey p sk
   let randomness := PkeDecrypt p sk ct
-  let b := TurboSHAKE256 (randomness ‖ pkh) 64 DOMSEP_FO
-  let k := Spec.slice b 0 32
-  let rprime := Spec.slice b 32 32
+  let b := TurboSHAKE256 (randomness ‖ pkh) 64 DOMSEP_FO.toBitVec
+  let k := Wychelean.slice b 0 32
+  let rprime := Wychelean.slice b 32 32
   let cprime := PkeEncrypt p rprime pk randomness
   if ct = cprime then k
-  else TurboSHAKE256 (z ‖ ct) 32 DOMSEP_NOREJECT
+  else TurboSHAKE256 (z ‖ ct) 32 DOMSEP_NOREJECT.toBitVec
 
 
-/-- The `Spec.lean` parameter set with this name. -/
-def ParameterSet.toSpec : ParameterSet → Spec.Kopis.ParameterSet
+/-- The `KopisSpec.lean` parameter set with this name. -/
+def ParameterSet.toSpec : ParameterSet → Kopis.ParameterSet
   | .Kopis_512  => .Kopis_512
   | .Kopis_768  => .Kopis_768
   | .Kopis_1024 => .Kopis_1024
 
-end Spec.Kopis.Explicit
+end Kopis.Explicit

@@ -13,8 +13,9 @@
 -/
 import Kopis.Avx2.Keccak.Conform
 import Kopis.Avx2.Ser
-import Spec.Kopis.Spec
+import KopisSpec
 import Kopis.Avx2.Properties.Serialize
+import Kopis.AeneasCompat
 
 open Aeneas Aeneas.Std Result
 open RustKopisAvx2
@@ -22,9 +23,8 @@ open Kopis.Avx2
 open Kopis.Avx2.Keccak (min_usize_eq getElem!_list_set bytesOf msgOf getElem!_bytesOf
   getElem!_msgOf xof4_turboSHAKE)
 open Kopis.Properties (streamNat streamNat_lt)
-open Spec (𝔹)
-open scoped Spec.Notations
-open Spec.TurboSHAKE (turboSHAKE128)
+open scoped Wychelean.Notations
+open Kopis.TurboSHAKE (turboSHAKE128)
 open arithmetic.plain_arith (RingElem)
 
 namespace Kopis.Avx2.Properties
@@ -70,11 +70,11 @@ theorem gen_matrix_from_seed_loop0_loop0_spec (L : Std.Usize)
   unfold backend.avx2.sample.gen_matrix_from_seed_loop0_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hl4 : iter.start.val < 4 := by scalar_tac
     let* ⟨ i, hi ⟩ ← Std.Usize.add_spec (x := first) (y := iter.start) (by scalar_tac)
     let* ⟨ i1, hi1 ⟩ ← Std.Usize.sub_spec (x := entries) (y := 1#usize) (by scalar_tac)
-    rw [min_usize_eq, bind_tc_ok]
+    rw [min_usize_eq, bind_ok]
     have hbv : ((if i.val < i1.val then i else i1) : Std.Usize).val
         = batchEntry entries.val first.val iter.start.val := by
       simp only [batchEntry]; split <;> omega
@@ -88,7 +88,7 @@ theorem gen_matrix_from_seed_loop0_loop0_spec (L : Std.Usize)
     have hilen : (indices.val : List (Std.Array Std.U8 2#usize)).length = 4 := indices.property
     let* ⟨ row, back, hrow, hback ⟩ ← Array.index_mut_usize_spec indices iter.start (by scalar_tac)
     rw [show (lift (Std.UScalar.cast .U8 q) : Result Std.U8) = ok (Std.UScalar.cast .U8 q)
-      from rfl, bind_tc_ok]
+      from rfl, bind_ok]
     let* ⟨ row1, hrow1 ⟩ ← Array.update_spec
     let* ⟨ m, hm ⟩ ← Std.Usize.rem_spec
     have hmv : m.val = batchEntry entries.val first.val iter.start.val % L.val := by
@@ -96,7 +96,7 @@ theorem gen_matrix_from_seed_loop0_loop0_spec (L : Std.Usize)
     let* ⟨ row2, back2, hrow2, hback2 ⟩ ←
       Array.index_mut_usize_spec (back row1) iter.start (by scalar_tac)
     rw [show (lift (Std.UScalar.cast .U8 m) : Result Std.U8) = ok (Std.UScalar.cast .U8 m)
-      from rfl, bind_tc_ok]
+      from rfl, bind_ok]
     have hlen2 : ∀ (r : Std.Array Std.U8 2#usize), (r.val : List Std.U8).length = 2 :=
       fun r => r.property
     let* ⟨ row3, hrow3 ⟩ ← Array.update_spec
@@ -174,7 +174,7 @@ theorem gen_matrix_from_seed_loop0_loop1_spec {L : Std.Usize}
   unfold backend.avx2.sample.gen_matrix_from_seed_loop0_loop1
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hl4 : iter.start.val < 4 := by scalar_tac
     let* ⟨ entry, hentry ⟩ ← Std.Usize.add_spec (x := first) (y := iter.start) (by scalar_tac)
     by_cases hin : entry < entries
@@ -186,8 +186,8 @@ theorem gen_matrix_from_seed_loop0_loop1_spec {L : Std.Usize}
           ({ «end» := meb } : core.ops.range.RangeTo Std.Usize) (Std.Array.to_slice buf)
         ⦃ (sl : Slice Std.U8) => sl.val = buf.val ⦄ := by
         unfold core.slice.index.SliceIndexRangeToUsizeSlice.index
-        rw [if_pos (by simp only [Std.Array.to_slice, Slice.length]; scalar_tac)]
-        simp only [WP.spec_ok, Std.Array.to_slice]
+        rw [if_pos (by simp only [Std.Array.to_slice, Slice.length, Slice.from_val]; scalar_tac)]
+        simp only [WP.spec_ok, Std.Array.to_slice, Slice.from_val]
         apply List.ext_getElem (by rw [List.slice_length]; omega)
         intro k hk1 hk2
         rw [← getElem!_pos _ k hk1, ← getElem!_pos _ k hk2,
@@ -248,8 +248,7 @@ theorem gen_matrix_from_seed_loop0_loop1_spec {L : Std.Usize}
           rw [if_pos h2, if_pos ⟨by omega, by omega, by omega⟩, hre j hj,
             show a * L.val + b - first.val = iter.start.val from by omega, hbufv]
           congr 1
-          simp only [Std.Array.to_slice]
-          exact Subtype.ext hsl
+          exact Slice.ext _ _ (by rw [hsl, Array.val_to_slice])
         · have hne : ¬(first.val + iter.start.val ≤ a * L.val + b
               ∧ a * L.val + b < first.val + 4 ∧ a * L.val + b < entries.val) := by
             rintro ⟨hc1, hc2, hc3⟩
@@ -273,15 +272,15 @@ theorem gen_matrix_from_seed_loop0_loop1_spec {L : Std.Usize}
 
 /-! ## Matching the spec's message -/
 
-/-- `Spec.Notations`' `‖` is the bare `Vector.append`, while the `getElem` lemmas are stated for
+/-- `Wychelean.Notations`' `‖` is the bare `Vector.append`, while the `getElem` lemmas are stated for
 `++` (`HAppend.hAppend`).  The two are defeq but not syntactically equal, so rewriting with
 `Vector.getElem_append` silently matches nothing against a `‖`.  This turns one into the other. -/
 theorem vappend_eq {α : Type _} {m n : ℕ} (u : Vector α m) (v : Vector α n) :
     Vector.append u v = u ++ v := rfl
 
-/-- The seed as a spec byte vector at the literal length 32 — `bytesOf` gives `𝔹 ↑32#usize`,
+/-- The seed as a spec byte vector at the literal length 32 — `bytesOf` gives `Bytes ↑32#usize`,
 whose size index is not syntactically `32`, which stops `Vector.getElem_append` firing. -/
-def seedBytes (seed : Std.Array Std.U8 32#usize) : 𝔹 32 := (bytesOf seed).cast (by simp)
+def seedBytes (seed : Std.Array Std.U8 32#usize) : Bytes 32 := (bytesOf seed).cast (by simp)
 
 theorem getElem!_seedBytes (seed : Std.Array Std.U8 32#usize) (j : ℕ) (hj : j < 32) :
     (seedBytes seed)[j]! = (seed.val[j]!).bv := by
@@ -289,10 +288,10 @@ theorem getElem!_seedBytes (seed : Std.Array Std.U8 32#usize) (j : ℕ) (hj : j 
     ← getElem!_pos _ j (by simpa using hj), getElem!_bytesOf seed j (by simpa using hj)]
 
 /-- The spec value of matrix entry `(a, b)`. -/
-def entryOf (seed : Std.Array Std.U8 32#usize) (a b : ℕ) : Spec.Kopis.Poly (2 ^ 13) :=
-  Spec.Kopis.Explicit.deserialize_elem 13
+def entryOf (seed : Std.Array Std.U8 32#usize) (a b : ℕ) : Kopis.Poly (2 ^ 13) :=
+  Kopis.Explicit.deserialize_elem 13
     (turboSHAKE128 (seedBytes seed ‖ #v[(a : Byte)] ‖ #v[(b : Byte)])
-      Spec.Kopis.DOMSEP_GENMAT (32 * 13))
+      Kopis.DOMSEP_GENMAT.toBitVec (32 * 13))
 
 /-- The message `xof4` hashes for entry `(a, b)` is the spec's `seed ‖ a ‖ b`. -/
 theorem msgOf_eq (seed : Std.Array Std.U8 32#usize) (suf : Std.Array Std.U8 2#usize) (a b : ℕ)
@@ -324,7 +323,7 @@ theorem msgOf_eq (seed : Std.Array Std.U8 32#usize) (suf : Std.Array Std.U8 2#us
       simp
 
 /-- **A lane's `xof4` buffer is the spec's hash for that entry.**  Reading the buffer as a spec
-byte vector gives `turboSHAKE128 (seed ‖ a ‖ b) DOMSEP_GENMAT 416` exactly. -/
+byte vector gives `turboSHAKE128 (seed ‖ a ‖ b) DOMSEP_GENMAT.toBitVec 416` exactly. -/
 theorem bufBytes_eq (seed : Std.Array Std.U8 32#usize) (suf : Std.Array Std.U8 2#usize)
     (buf : Std.Array Std.U8 416#usize) (a b : ℕ)
     (ha : (suf.val[0]!).bv = ((a : ℕ) : Byte)) (hb : (suf.val[1]!).bv = ((b : ℕ) : Byte))
@@ -333,19 +332,19 @@ theorem bufBytes_eq (seed : Std.Array Std.U8 32#usize) (suf : Std.Array Std.U8 2
     (hlen : (Std.Array.to_slice buf).length = 32 * 13) :
     sliceToBytes (Std.Array.to_slice buf) (32 * 13) hlen
       = turboSHAKE128 (seedBytes seed ‖ #v[(a : Byte)] ‖ #v[(b : Byte)])
-          Spec.Kopis.DOMSEP_GENMAT (32 * 13) := by
-  have hdom : (2#u8 : Std.U8).bv = Spec.Kopis.DOMSEP_GENMAT := by decide
-  have hcast : ∀ {m n : ℕ} (v : 𝔹 m) (h : m = n) (D : Byte) (o : ℕ),
+          Kopis.DOMSEP_GENMAT.toBitVec (32 * 13) := by
+  have hdom : (2#u8 : Std.U8).bv = Kopis.DOMSEP_GENMAT.toBitVec := by decide
+  have hcast : ∀ {m n : ℕ} (v : Bytes m) (h : m = n) (D : Byte) (o : ℕ),
       turboSHAKE128 (v.cast h) D o = turboSHAKE128 v D o := by
     intro m n v h D o; subst h; rfl
   apply Vector.ext
   intro j hj
   have hj416 : j < 416 := by omega
-  simp only [sliceToBytes, Vector.getElem_ofFn, Std.Array.to_slice]
+  simp only [sliceToBytes, Vector.getElem_ofFn, Std.Array.to_slice, Slice.from_val]
   rw [← getElem!_pos buf.val j (by rw [buf.property]; exact hj416), hbuf j hj416,
     msgOf_eq seed suf a b ha hb, hdom, hcast,
     ← getElem!_pos (turboSHAKE128 (seedBytes seed ‖ #v[(a : Byte)] ‖ #v[(b : Byte)])
-      Spec.Kopis.DOMSEP_GENMAT (32 * 13)) j hj]
+      Kopis.DOMSEP_GENMAT.toBitVec (32 * 13)) j hj]
 
 /-! ## The batching loop -/
 
@@ -387,7 +386,7 @@ theorem gen_matrix_from_seed_loop0_spec {L : Std.Usize} (seed : Std.Array Std.U8
       (xof4_turboSHAKE 168#usize 2#u8 seed indices1
         (Std.Array.repeat 4#usize (Std.Array.repeat 416#usize 0#u8)) 0 (by omega)
         (Or.inl rfl) (by decide) (by decide) (by decide) (by scalar_tac))
-    rw [hb1, bind_tc_ok]
+    rw [hb1, bind_ok]
     have hlane : ∀ l, l < 4 → ∀ j < 416,
         ((bufs1.val[l]!).val[j]!).bv
           = (turboSHAKE128 (msgOf seed (indices1.val[l]!)) (2#u8).bv 416)[j]! := by
@@ -431,7 +430,7 @@ theorem gen_matrix_from_seed_loop0_spec {L : Std.Usize} (seed : Std.Array Std.U8
         have hslen : (Std.Array.to_slice (bufs1.val[a * L.val + b - first.val]!)).length
             = 32 * 13 := by
           simp only [Slice.length, Std.Array.to_slice,
-            (bufs1.val[a * L.val + b - first.val]!).property]
+            (bufs1.val[a * L.val + b - first.val]!).property, Slice.from_val]
           decide
         rw [toRingElem13_of_streamNat _ hslen _
               (fun j hj => by rw [hm1 a ha b hb j hj, if_pos ⟨h0, by omega, habe⟩]),
@@ -463,7 +462,7 @@ theorem avx2_gen_matrix_from_seed_spec (L : Std.Usize) (seed : Std.Array Std.U8 
           toRingElem13 ((r.val[a]!).val[b]!) = entryOf seed a b ⦄ := by
   unfold backend.avx2.sample.gen_matrix_from_seed
   simp only [arithmetic.plain_arith.Matrix.Insts.CoreDefaultDefault.default,
-    arithmetic.plain_arith.RingElem.Insts.CoreDefaultDefault.default, bind_tc_ok]
+    arithmetic.plain_arith.RingElem.Insts.CoreDefaultDefault.default, bind_ok]
   let* ⟨ entries, hent ⟩ ← Std.Usize.mul_spec (x := L) (y := L) (by scalar_tac)
   apply WP.spec_mono (gen_matrix_from_seed_loop0_spec seed _ entries 0#usize
     (by rw [hent]) (by rw [hent]; omega))
@@ -499,7 +498,7 @@ theorem gen_matrix_from_seed_loop0_bd {L : Std.Usize} (seed : Std.Array Std.U8 3
       (Kopis.Avx2.Keccak.xof4_turboSHAKE 168#usize 2#u8 seed indices1
         (Std.Array.repeat 4#usize (Std.Array.repeat 416#usize 0#u8)) 0 (by omega)
         (Or.inl rfl) (by decide) (by decide) (by decide) (by scalar_tac))
-    rw [hb1, bind_tc_ok]
+    rw [hb1, bind_ok]
     let* ⟨ mat1, hm1 ⟩ ← gen_matrix_from_seed_loop0_loop1_spec
       { start := 0#usize, «end» := 4#usize } mat entries first bufs1
       hL rfl (by simp) hentL hfv (by omega)
@@ -541,7 +540,7 @@ theorem avx2_gen_matrix_from_seed_bd (L : Std.Usize) (seed : Std.Array Std.U8 32
           (((r.val[a]!).val[b]!).val[c]!).val < 2 ^ 13 ⦄ := by
   unfold backend.avx2.sample.gen_matrix_from_seed
   simp only [arithmetic.plain_arith.Matrix.Insts.CoreDefaultDefault.default,
-    arithmetic.plain_arith.RingElem.Insts.CoreDefaultDefault.default, bind_tc_ok]
+    arithmetic.plain_arith.RingElem.Insts.CoreDefaultDefault.default, bind_ok]
   let* ⟨ entries, hent ⟩ ← Std.Usize.mul_spec (x := L) (y := L) (by scalar_tac)
   apply WP.spec_mono
     (gen_matrix_from_seed_loop0_bd seed _ entries 0#usize (by rw [hent]) (by rw [hent]; omega)

@@ -193,22 +193,22 @@ theorem transpose8_spec (v : Array Vec128 8#usize) :
   let* ⟨ a1, ha1 ⟩ ← Array.index_usize_spec v 1#usize (by scalar_tac)
   obtain ⟨b0, hb0e, hb0b⟩ := trn1_16_model a0 a1
   obtain ⟨b1, hb1e, hb1b⟩ := trn2_16_model a0 a1
-  rw [hb0e, bind_tc_ok, hb1e, bind_tc_ok]
+  rw [hb0e, bind_ok, hb1e, bind_ok]
   let* ⟨ a2, ha2 ⟩ ← Array.index_usize_spec v 2#usize (by scalar_tac)
   let* ⟨ a3, ha3 ⟩ ← Array.index_usize_spec v 3#usize (by scalar_tac)
   obtain ⟨b2, hb2e, hb2b⟩ := trn1_16_model a2 a3
   obtain ⟨b3, hb3e, hb3b⟩ := trn2_16_model a2 a3
-  rw [hb2e, bind_tc_ok, hb3e, bind_tc_ok]
+  rw [hb2e, bind_ok, hb3e, bind_ok]
   let* ⟨ a4, ha4 ⟩ ← Array.index_usize_spec v 4#usize (by scalar_tac)
   let* ⟨ a5, ha5 ⟩ ← Array.index_usize_spec v 5#usize (by scalar_tac)
   obtain ⟨b4, hb4e, hb4b⟩ := trn1_16_model a4 a5
   obtain ⟨b5, hb5e, hb5b⟩ := trn2_16_model a4 a5
-  rw [hb4e, bind_tc_ok, hb5e, bind_tc_ok]
+  rw [hb4e, bind_ok, hb5e, bind_ok]
   let* ⟨ a6, ha6 ⟩ ← Array.index_usize_spec v 6#usize (by scalar_tac)
   let* ⟨ a7, ha7 ⟩ ← Array.index_usize_spec v 7#usize (by scalar_tac)
   obtain ⟨b6, hb6e, hb6b⟩ := trn1_16_model a6 a7
   obtain ⟨b7, hb7e, hb7b⟩ := trn2_16_model a6 a7
-  rw [hb6e, bind_tc_ok, hb7e, bind_tc_ok]
+  rw [hb6e, bind_ok, hb7e, bind_ok]
   -- stage two
   obtain ⟨c0, hc0e, hc0b⟩ := trn1_32_model b0 b2
   obtain ⟨c2, hc2e, hc2b⟩ := trn2_32_model b0 b2
@@ -218,32 +218,32 @@ theorem transpose8_spec (v : Array Vec128 8#usize) :
   obtain ⟨c6, hc6e, hc6b⟩ := trn2_32_model b4 b6
   obtain ⟨c5, hc5e, hc5b⟩ := trn1_32_model b5 b7
   obtain ⟨c7, hc7e, hc7b⟩ := trn2_32_model b5 b7
-  rw [hc0e, bind_tc_ok, hc2e, bind_tc_ok, hc1e, bind_tc_ok, hc3e, bind_tc_ok,
-    hc4e, bind_tc_ok, hc6e, bind_tc_ok, hc5e, bind_tc_ok, hc7e, bind_tc_ok]
+  rw [hc0e, bind_ok, hc2e, bind_ok, hc1e, bind_ok, hc3e, bind_ok,
+    hc4e, bind_ok, hc6e, bind_ok, hc5e, bind_ok, hc7e, bind_ok]
   -- stage three, interleaved with the write-backs
   obtain ⟨d0, hd0e, hd0b⟩ := trn1_64_model c0 c4
-  rw [hd0e, bind_tc_ok]
+  rw [hd0e, bind_ok]
   let* ⟨ u0, hu0 ⟩ ← Array.update_spec
   obtain ⟨d4, hd4e, hd4b⟩ := trn2_64_model c0 c4
-  rw [hd4e, bind_tc_ok]
+  rw [hd4e, bind_ok]
   let* ⟨ u1, hu1 ⟩ ← Array.update_spec
   obtain ⟨d1, hd1e, hd1b⟩ := trn1_64_model c1 c5
-  rw [hd1e, bind_tc_ok]
+  rw [hd1e, bind_ok]
   let* ⟨ u2, hu2 ⟩ ← Array.update_spec
   obtain ⟨d5, hd5e, hd5b⟩ := trn2_64_model c1 c5
-  rw [hd5e, bind_tc_ok]
+  rw [hd5e, bind_ok]
   let* ⟨ u3, hu3 ⟩ ← Array.update_spec
   obtain ⟨d2, hd2e, hd2b⟩ := trn1_64_model c2 c6
-  rw [hd2e, bind_tc_ok]
+  rw [hd2e, bind_ok]
   let* ⟨ u4, hu4 ⟩ ← Array.update_spec
   obtain ⟨d6, hd6e, hd6b⟩ := trn2_64_model c2 c6
-  rw [hd6e, bind_tc_ok]
+  rw [hd6e, bind_ok]
   let* ⟨ u5, hu5 ⟩ ← Array.update_spec
   obtain ⟨d3, hd3e, hd3b⟩ := trn1_64_model c3 c7
-  rw [hd3e, bind_tc_ok]
+  rw [hd3e, bind_ok]
   let* ⟨ u6, hu6 ⟩ ← Array.update_spec
   obtain ⟨d7, hd7e, hd7b⟩ := trn2_64_model c3 c7
-  rw [hd7e, bind_tc_ok]
+  rw [hd7e, bind_ok]
   let* ⟨ u7, hu7 ⟩ ← Array.update_spec
   rename_i k hk m hm
   -- the group's eight vectors, and the result's, resolved through the eight write-backs

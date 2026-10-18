@@ -18,6 +18,7 @@
   so not reducible by the kernel at all.
 -/
 import Kopis.Avx2.NttGrowth
+import Kopis.AeneasCompat
 
 open Aeneas Aeneas.Std Result
 open RustKopisAvx2
@@ -93,11 +94,11 @@ theorem zetas_qinv_loop_spec (zetas : Array I16 256#usize) (qinv : I16)
   · rw [if_pos (by scalar_tac)]
     obtain ⟨zk, hzk, hzkv⟩ := WP.spec_imp_exists
       (Array.index_usize_spec zetas k (by simp [Array.length]; omega))
-    rw [hzk, bind_tc_ok]
-    simp only [core.num.I16.wrapping_mul, lift, bind_tc_ok]
+    rw [hzk, bind_ok]
+    simp only [core.num.I16.wrapping_mul, lift, bind_ok]
     obtain ⟨a, ha, hav⟩ := WP.spec_imp_exists
       (Array.update_spec table k (IScalar.wrapping_mul zk qinv) (by simp [Array.length]; omega))
-    rw [ha, bind_tc_ok]
+    rw [ha, bind_ok]
     step*
     all_goals first
       | omega
@@ -140,7 +141,7 @@ theorem zeta_table_ok_q1 : ∀ kk : Usize, kk.val < 256 → ∃ zi zqi : I16,
     simp only [Bool.false_eq_true, reduceIte]
     exact hzi
   · unfold arithmetic.ntt_crt.zeta_q
-    simp only [Bool.false_eq_true, reduceIte, arithmetic.ntt_crt.ZETAS_Q1_QINV, ht, bind_tc_ok]
+    simp only [Bool.false_eq_true, reduceIte, arithmetic.ntt_crt.ZETAS_Q1_QINV, ht, bind_ok]
     exact hzqi
   · rw [hziv]
     exact zetas_q1_centred _ (List.getElem_mem _)
@@ -180,7 +181,7 @@ theorem zeta_table_ok_q2 : ∀ kk : Usize, kk.val < 256 → ∃ zi zqi : I16,
     simp only [if_true]
     exact hzi
   · unfold arithmetic.ntt_crt.zeta_q
-    simp only [if_true, arithmetic.ntt_crt.ZETAS_Q2_QINV, ht, bind_tc_ok]
+    simp only [if_true, arithmetic.ntt_crt.ZETAS_Q2_QINV, ht, bind_ok]
     exact hzqi
   · rw [hziv]
     exact zetas_q2_centred _ (List.getElem_mem _)
@@ -216,7 +217,7 @@ private theorem hcast_usize_isize_val (x : Usize) (h : x.val ≤ IScalar.max ISc
   obtain ⟨y, hy, hyv⟩ := WP.spec_imp_exists (UScalar.hcast_inBounds_spec IScalarTy.Isize x h)
   have he : (ok (UScalar.hcast IScalarTy.Isize x) : Result Isize) = ok y := by
     simpa [lift] using hy
-  injection he with he'
+  have he' := Result.ok_injective he
   rw [he']
   exact hyv
 
@@ -226,7 +227,7 @@ private theorem hcast_isize_usize_val (x : Isize)
   obtain ⟨y, hy, hyv⟩ := WP.spec_imp_exists (IScalar.hcast_inBounds_spec UScalarTy.Usize x h)
   have he : (ok (IScalar.hcast UScalarTy.Usize x) : Result Usize) = ok y := by
     simpa [lift] using hy
-  injection he with he'
+  have he' := Result.ok_injective he
   rw [he']
   exact hyv
 
@@ -319,7 +320,7 @@ theorem lane_tbl_loop0_loop0_spec {N : Usize} (zetas : Array I16 256#usize) (qin
           omega
         obtain ⟨r, hr, hrv⟩ := WP.spec_imp_exists (Std.HNeg.hNeg.step value hne)
         exact ⟨r, by simpa using hr, by simp [hrv]⟩
-    rw [hval1, bind_tc_ok]
+    rw [hval1, bind_ok]
     have hvz : |value1.val| ≤ Zb := by
       have habs : |(if neg then (-1 : ℤ) else 1) * value.val| = |value.val| := by
         cases neg <;> simp
@@ -491,7 +492,7 @@ theorem ld_tbl_psiOk {N : Usize} (t : backend.avx2.ntt.Tbl N) (hh : Usize) (Zb Q
   obtain ⟨v1, hv1, hv1l⟩ := load_i16_spec t.zq hh hlt
   refine ⟨v, v1, ?_, ⟨?_, ?_⟩, ?_⟩
   · unfold backend.avx2.ntt.ld_tbl
-    rw [hv, bind_tc_ok, hv1, bind_tc_ok]
+    rw [hv, bind_ok, hv1, bind_ok]
   · intro k hk
     rw [show (lane16 v k).toInt = (t.z.val[16 * hh.val + k]!).val from by rw [hvl k hk]; rfl]
     exact (hTbl (16 * hh.val + k) (by omega)).1
@@ -540,7 +541,7 @@ theorem fwd8_q1_ok : ∀ h : Usize, h.val < 1 → ∃ z zq,
     (by scalar_tac) (by omega)
     (by intro hh' mm h1 h2; rw [hb, hhs, hms]; omega)
   rw [show backend.avx2.ntt.FWD8_Q1 = ok t from by
-    unfold backend.avx2.ntt.FWD8_Q1; exact ht, bind_tc_ok]
+    unfold backend.avx2.ntt.FWD8_Q1; exact ht, bind_ok]
   exact ld_tbl_psiOk_pos t h 3840 7681 arithmetic.ntt_crt.Q1_INV _ _ _ _ hTbl hAt (by omega)
     (by rw [← q1_val]; exact q1_inv_unit)
     (by omega)
@@ -563,7 +564,7 @@ theorem fwd4_q1_ok : ∀ h : Usize, h.val < 2 → ∃ z zq,
     (by scalar_tac) (by omega)
     (by intro hh' mm h1 h2; rw [hb, hhs, hms]; omega)
   rw [show backend.avx2.ntt.FWD4_Q1 = ok t from by
-    unfold backend.avx2.ntt.FWD4_Q1; exact ht, bind_tc_ok]
+    unfold backend.avx2.ntt.FWD4_Q1; exact ht, bind_ok]
   exact ld_tbl_psiOk_pos t h 3840 7681 arithmetic.ntt_crt.Q1_INV _ _ _ _ hTbl hAt (by omega)
     (by rw [← q1_val]; exact q1_inv_unit)
     (by omega)
@@ -586,7 +587,7 @@ theorem fwd2_q1_ok : ∀ h : Usize, h.val < 4 → ∃ z zq,
     (by scalar_tac) (by omega)
     (by intro hh' mm h1 h2; rw [hb, hhs, hms]; omega)
   rw [show backend.avx2.ntt.FWD2_Q1 = ok t from by
-    unfold backend.avx2.ntt.FWD2_Q1; exact ht, bind_tc_ok]
+    unfold backend.avx2.ntt.FWD2_Q1; exact ht, bind_ok]
   exact ld_tbl_psiOk_pos t h 3840 7681 arithmetic.ntt_crt.Q1_INV _ _ _ _ hTbl hAt (by omega)
     (by rw [← q1_val]; exact q1_inv_unit)
     (by omega)
@@ -609,7 +610,7 @@ theorem fwd1_q1_ok : ∀ h : Usize, h.val < 8 → ∃ z zq,
     (by scalar_tac) (by omega)
     (by intro hh' mm h1 h2; rw [hb, hhs, hms]; omega)
   rw [show backend.avx2.ntt.FWD1_Q1 = ok t from by
-    unfold backend.avx2.ntt.FWD1_Q1; exact ht, bind_tc_ok]
+    unfold backend.avx2.ntt.FWD1_Q1; exact ht, bind_ok]
   exact ld_tbl_psiOk_pos t h 3840 7681 arithmetic.ntt_crt.Q1_INV _ _ _ _ hTbl hAt (by omega)
     (by rw [← q1_val]; exact q1_inv_unit)
     (by omega)
@@ -632,7 +633,7 @@ theorem fwd8_q2_ok : ∀ h : Usize, h.val < 1 → ∃ z zq,
     (by scalar_tac) (by omega)
     (by intro hh' mm h1 h2; rw [hb, hhs, hms]; omega)
   rw [show backend.avx2.ntt.FWD8_Q2 = ok t from by
-    unfold backend.avx2.ntt.FWD8_Q2; exact ht, bind_tc_ok]
+    unfold backend.avx2.ntt.FWD8_Q2; exact ht, bind_ok]
   exact ld_tbl_psiOk_pos t h 5376 10753 arithmetic.ntt_crt.Q2_INV _ _ _ _ hTbl hAt (by omega)
     (by rw [← q2_val]; exact q2_inv_unit)
     (by omega)
@@ -655,7 +656,7 @@ theorem fwd4_q2_ok : ∀ h : Usize, h.val < 2 → ∃ z zq,
     (by scalar_tac) (by omega)
     (by intro hh' mm h1 h2; rw [hb, hhs, hms]; omega)
   rw [show backend.avx2.ntt.FWD4_Q2 = ok t from by
-    unfold backend.avx2.ntt.FWD4_Q2; exact ht, bind_tc_ok]
+    unfold backend.avx2.ntt.FWD4_Q2; exact ht, bind_ok]
   exact ld_tbl_psiOk_pos t h 5376 10753 arithmetic.ntt_crt.Q2_INV _ _ _ _ hTbl hAt (by omega)
     (by rw [← q2_val]; exact q2_inv_unit)
     (by omega)
@@ -678,7 +679,7 @@ theorem fwd2_q2_ok : ∀ h : Usize, h.val < 4 → ∃ z zq,
     (by scalar_tac) (by omega)
     (by intro hh' mm h1 h2; rw [hb, hhs, hms]; omega)
   rw [show backend.avx2.ntt.FWD2_Q2 = ok t from by
-    unfold backend.avx2.ntt.FWD2_Q2; exact ht, bind_tc_ok]
+    unfold backend.avx2.ntt.FWD2_Q2; exact ht, bind_ok]
   exact ld_tbl_psiOk_pos t h 5376 10753 arithmetic.ntt_crt.Q2_INV _ _ _ _ hTbl hAt (by omega)
     (by rw [← q2_val]; exact q2_inv_unit)
     (by omega)
@@ -701,7 +702,7 @@ theorem fwd1_q2_ok : ∀ h : Usize, h.val < 8 → ∃ z zq,
     (by scalar_tac) (by omega)
     (by intro hh' mm h1 h2; rw [hb, hhs, hms]; omega)
   rw [show backend.avx2.ntt.FWD1_Q2 = ok t from by
-    unfold backend.avx2.ntt.FWD1_Q2; exact ht, bind_tc_ok]
+    unfold backend.avx2.ntt.FWD1_Q2; exact ht, bind_ok]
   exact ld_tbl_psiOk_pos t h 5376 10753 arithmetic.ntt_crt.Q2_INV _ _ _ _ hTbl hAt (by omega)
     (by rw [← q2_val]; exact q2_inv_unit)
     (by omega)
@@ -741,7 +742,7 @@ private theorem inv_tbl_ok {N : Usize} (zetas : Array I16 256#usize) (qinv : I16
     hzet hbase hhs hms hN hNdvd hidx
   obtain ⟨z, zq, h1, h2, h3⟩ :=
     ld_tbl_psiOk t h Zb Q qinv zetas base h_stride m_stride true hTbl hAt hh hunit hlt
-  exact ⟨z, zq, by rw [htbl, ht, bind_tc_ok]; exact h1, h2, fun k hk => by simpa using h3 k hk⟩
+  exact ⟨z, zq, by rw [htbl, ht, bind_ok]; exact h1, h2, fun k hk => by simpa using h3 k hk⟩
 
 /-- The `INV1` table for `q1`: lane `k` of group `h` holds `−ζ[255 − h − 8k]`. -/
 theorem inv1_q1_ok : ∀ h : Usize, h.val < 8 → ∃ z zq,

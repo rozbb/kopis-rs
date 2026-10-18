@@ -50,7 +50,7 @@ impl RingElem {
         // `contains` returns.  Plain comparisons translate.
         debug_assert!(BITS_PER_ELEM >= 1 && BITS_PER_ELEM <= 13);
         // The bytes must be exactly RING_DEG-many copies of BITS_PER_ELEM
-        assert_eq!(bytes.len(), BITS_PER_ELEM * RING_DEG / 8);
+        assert!(bytes.len() == BITS_PER_ELEM * RING_DEG / 8);
 
         // One AVX2 unpacker covers every width, so it subsumes both specializations below.
         #[cfg(kopis_avx2)]
@@ -100,7 +100,7 @@ impl RingElem {
         // `contains` returns.  Plain comparisons translate.
         debug_assert!(BITS_PER_ELEM >= 1 && BITS_PER_ELEM <= 13);
         // The output must be exactly RING_DEG-many copies of BITS_PER_ELEM
-        assert_eq!(out_buf.len(), BITS_PER_ELEM * RING_DEG / 8);
+        assert!(out_buf.len() == BITS_PER_ELEM * RING_DEG / 8);
 
         // Specialize based on BITS_PER_ELEM. unwrap is okay because of the check above
         match BITS_PER_ELEM {
@@ -192,7 +192,7 @@ impl<const X: usize, const Y: usize> Matrix<X, Y> {
     /// Serializes this matrix, ring element by ring element, treating each ring element
     /// coefficient as having only `BITS_PER_ELEM` bits.
     pub(crate) fn serialize<const BITS_PER_ELEM: usize>(&self, out_buf: &mut [u8]) {
-        assert_eq!(out_buf.len(), X * Y * BITS_PER_ELEM * RING_DEG / 8);
+        assert!(out_buf.len() == X * Y * BITS_PER_ELEM * RING_DEG / 8);
 
         /* More idiomatic version here. We have to use explicit indices because aeneas (the Lean
          * extractor) has a problem with some iterator patterns
@@ -216,7 +216,7 @@ impl<const X: usize, const Y: usize> Matrix<X, Y> {
 
     /// Deserializes a matrix of R10 values, element by element
     pub(crate) fn deserialize_10(bytes: &[u8]) -> Self {
-        assert_eq!(bytes.len(), X * Y * 10 * RING_DEG / 8);
+        assert!(bytes.len() == X * Y * 10 * RING_DEG / 8);
         let mut result = Matrix::default();
 
         /* More idiomatic version here. We have to use explicit indices because aeneas (the Lean

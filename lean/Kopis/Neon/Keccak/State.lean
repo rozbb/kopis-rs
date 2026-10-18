@@ -24,7 +24,6 @@ open Kopis.Bits
 namespace Kopis.Neon.Keccak
 
 open Kopis.Keccak
-open Spec.SHA3
 
 set_option maxHeartbeats 1000000
 

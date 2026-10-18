@@ -7,7 +7,7 @@
   In PKE encryption the 32-byte message is decoded into a bit-per-coefficient ring
   element via the *generic* sliding-window bit-unpacker `ser::deserialize_generic`
   with `bits_per_elem = 1`.  We prove this path computes the audited
-  `Spec.Kopis.Explicit.deserialize_elem 1`.
+  `Kopis.Explicit.deserialize_elem 1`.
 
   The three layers mirror the 13-bit proofs in `Serialize.lean`
   (`deserialize_refill_spec` / `deserialize_outer_spec`), with `13` replaced by `1`.
@@ -21,8 +21,6 @@ import Kopis.Avx2.Properties.SerializeTop
 
 open Aeneas Aeneas.Std Result
 open RustKopisAvx2
-open Spec (𝔹)
-open Spec (bytesToBits)
 open scoped BigOperators
 
 namespace Kopis.Avx2.Properties
@@ -91,7 +89,7 @@ theorem deserialize_refill_spec_1 (bytes : Slice U8) (window : U32) (biw bp : Us
       rw [hsz]; exact hbound
     have hbyte : (bytes.val[bp.val]!).val = i1.val := by
       rw [getElem!_pos bytes.val bp.val hbp, hi1, hi]
-    simp only [lift, bind_tc_ok]
+    simp only [lift, bind_ok]
     let* ⟨ bp1, hbp1 ⟩ ← Std.Usize.add_spec
     let* ⟨ biw1, hbiw1 ⟩ ← Std.Usize.add_spec
     have hbiw1' : biw1.val = biw.val + 8 := by scalar_tac
@@ -134,7 +132,7 @@ theorem deserialize_outer_spec_1 {N : Usize} (hN : N.val = 256)
   unfold ser.deserialize_generic_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hk_lt : iter.start.val < 256 := by scalar_tac
     -- refill
     let* ⟨ window1, biw1, bp1, hbiw1, hbiw1ub, hlo1, hwin1 ⟩ ←
@@ -146,7 +144,7 @@ theorem deserialize_outer_spec_1 {N : Usize} (hN : N.val = 256)
       conv_lhs => rw [show biw1.val = 1 + (biw1.val - 1) from by omega]
       rw [streamNat_split]
     have helem_lt : streamNat bytes (1 * iter.start.val) 1 < 2 ^ 1 := streamNat_lt _ _ _
-    rw [show (lift (window1 &&& bitmask) : Result U32) = ok (window1 &&& bitmask) from rfl, bind_tc_ok]
+    rw [show (lift (window1 &&& bitmask) : Result U32) = ok (window1 &&& bitmask) from rfl, bind_ok]
     have hi_val : (window1 &&& bitmask).val = streamNat bytes (1 * iter.start.val) 1 := by
       rw [UScalar.val_and, hmask, Nat.and_two_pow_sub_one_eq_mod, hwin1, hsplit,
         Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt helem_lt]
@@ -200,36 +198,22 @@ one bit per coefficient). -/
 theorem deserialize_msg_spec (bytes : Slice U8) (hlen : bytes.length = 32) :
     ser.deserialize_generic 256#usize 1#usize bytes
       ⦃ (r : Array U16 256#usize) =>
-          toPolyN 1 r = Spec.Kopis.Explicit.deserialize_elem 1 (sliceToBytes bytes (32 * 1) hlen) ⦄ := by
+          toPolyN 1 r = Kopis.Explicit.deserialize_elem 1 (sliceToBytes bytes (32 * 1) hlen) ⦄ := by
   unfold ser.deserialize_generic
-  -- `let _ ← BITS_PER_ELEM * N`: the overflow check whose value the body discards.  Since
-  -- `BITS_PER_ELEM` is a const generic the product is then *recomputed*, twice, as a wrapping
-  -- multiply; `mul_spec` succeeding is what says the wrap never happens.
   let* ⟨ chk, hchk ⟩ ← Std.Usize.mul_spec
-  have hiv : (Std.Usize.wrapping_mul 1#usize 256#usize).val = 256 := by
-    have hlt : (1#usize).val * (256#usize).val < UScalar.size UScalarTy.Usize := by
-      rw [UScalar.size_def]
-      have := UScalar.hBounds chk
-      simp only [show (1#usize).val = 1 from by simp, show (256#usize).val = 256 from by simp,
-        Nat.one_mul]
-      omega
-    rw [Std.Usize.wrapping_mul_val_eq, Nat.mod_eq_of_lt hlt,
-      show (1#usize).val = 1 from by simp, show (256#usize).val = 256 from by simp, Nat.one_mul]
-  -- one `rw` covers both occurrences: the body recomputes the same wrapping product twice
-  rw [show lift (Std.Usize.wrapping_mul 1#usize 256#usize)
-        = ok (Std.Usize.wrapping_mul 1#usize 256#usize) from rfl, bind_tc_ok]
+  have hiv : chk.val = 256 := by simp [hchk]
   -- left_val = i % 8 = 0, discharge first massert
   let* ⟨ lv, hlv ⟩ ← Std.Usize.rem_spec
   have hlvv : lv.val = 0 := by rw [hlv, hiv]
   rw [show massert (lv = 0#usize) = ok () from by
     have : lv = 0#usize := UScalar.eq_of_val_eq (by rw [hlvv]; rfl)
-    simp only [massert, if_pos this], bind_tc_ok]
+    simp only [massert, if_pos this], bind_ok]
   -- right_val = i / 8 = 32, discharge second massert
   let* ⟨ rv, hrv ⟩ ← Std.Usize.div_spec
   have hrvv : rv.val = 32 := by rw [hrv, hiv]
   have hmeq : Slice.len bytes = rv := UScalar.eq_of_val_eq (by rw [Slice.len_val, hrvv]; exact hlen)
   rw [show massert (Slice.len bytes = rv) = ok () from by
-    simp only [massert, if_pos hmeq], bind_tc_ok]
+    simp only [massert, if_pos hmeq], bind_ok]
   -- bitmask = (1 <<< 1) - 1 = 1 = 2^1 - 1
   let* ⟨ i1, hi1, hi1bv ⟩ ← Std.U32.ShiftLeft_spec
   have hi1v : i1.val = 2 := by rw [hi1]; simp [Std.U32.size, Std.U32.numBits]

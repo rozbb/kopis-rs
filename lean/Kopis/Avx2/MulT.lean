@@ -47,7 +47,7 @@ theorem mulT_inner_avx {X Y Z : Usize} (hb : backend.avx2.cpu.available = ok tru
   unfold arithmetic.ntt_arith.NttMatrix.mul_transpose_loop0_loop0_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨o, iter1, ho, hstart', hend'⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hi_lt : iter.start.val < X.val := by omega
     have hsi : iter.start.val < self.val.length := by have := self.property; scalar_tac
     let* ⟨a, ha⟩ ← Array.index_usize_spec self iter.start hsi

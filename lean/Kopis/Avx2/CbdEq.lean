@@ -15,6 +15,7 @@
 -/
 import Kopis.Avx2.Cbd
 import Kopis.Avx2.CbdGeneric
+import Kopis.AeneasCompat
 
 open Aeneas Aeneas.Std Result
 open RustKopisAvx2
@@ -143,11 +144,11 @@ theorem avx2_cbd_eq (buf : Slice U8) (MU : Usize) (out : RingElem)
   obtain ⟨r2', hr2', hbd⟩ := WP.spec_imp_exists (CbdGeneric.cbd_bd MU buf out hMU hlen)
   have hr2eq : r2 = r2' := by
     have := hr2.symm.trans hr2'
-    exact Result.ok.inj this
+    exact Result.ok_injective this
   subst hr2eq
   rw [hr1, hr2]
   congr 1
-  apply Subtype.ext
+  apply Std.Array.ext
   apply List.ext_getElem
   · have h1 := r1.property
     have h2 := r2.property

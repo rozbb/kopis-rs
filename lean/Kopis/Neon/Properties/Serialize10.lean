@@ -21,7 +21,6 @@
 import Kopis.Bits.Stream
 import Kopis.Neon.Properties.SerializeEnc2
 open Aeneas Aeneas.Std Result RustKopisNeon
-open Spec (𝔹)
 open scoped BigOperators
 
 namespace Kopis.Neon.Properties
@@ -124,7 +123,7 @@ theorem serialize_10_loop_spec (iter : core.ops.range.Range Usize)
   have hob_len : out_buf.val.length = 320 := out_buf.property
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ g, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hg : iter.start.val < 64 := by omega
     let* ⟨ o1, ho1 ⟩ ← Std.Usize.mul_spec (x := 4#usize) (y := iter.start) (by scalar_tac)
     have ho1v : o1.val = 4 * iter.start.val := by rw [ho1]
@@ -139,7 +138,7 @@ theorem serialize_10_loop_spec (iter : core.ops.range.Range Usize)
       rw [hc0, show o1.val + 0 = 4 * iter.start.val from by rw [ho1v]; omega]
     have hc0lt : c0.val < 2 ^ 10 := by rw [hc0v]; exact Nat.mod_lt _ (by norm_num)
     rw [show lift (UScalar.cast (src_ty := .U16) .U8 c0)
-        = ok (UScalar.cast (src_ty := .U16) .U8 c0) from rfl, bind_tc_ok]
+        = ok (UScalar.cast (src_ty := .U16) .U8 c0) from rfl, bind_ok]
     let* ⟨ ob1, hob1 ⟩ ← Array.update_spec
     -- d1 and byte 1
     let* ⟨ s0, hs0, hs0bv ⟩ ← Std.U16.ShiftRight_IScalar_spec c0 8#i32 (by decide) (by decide)
@@ -153,14 +152,14 @@ theorem serialize_10_loop_spec (iter : core.ops.range.Range Usize)
       rw [hsl1, Nat.shiftLeft_eq, Nat.mod_eq_of_lt (show c1.val * 2 ^ 2 < U16.size from by
         rw [h16]; omega)]
       ring
-    rw [show lift (s0 ||| sl1) = ok (s0 ||| sl1) from rfl, bind_tc_ok]
+    rw [show lift (s0 ||| sl1) = ok (s0 ||| sl1) from rfl, bind_ok]
     have hor1 : (s0 ||| sl1).val = c0.val / 256 + c1.val * 4 := by
       rw [UScalar.val_or, hs0, hsl1v, show c1.val * 4 = c1.val * 2 ^ 2 from by ring,
         lor_mul_of_lt (show c0.val >>> 8 < 2 ^ 2 from by
           rw [Nat.shiftRight_eq_div_pow]; omega), Nat.shiftRight_eq_div_pow]
     let* ⟨ i6, hi6 ⟩ ← Std.Usize.add_spec (x := b) (y := 1#usize) (by scalar_tac)
     rw [show lift (UScalar.cast (src_ty := .U16) .U8 (s0 ||| sl1))
-        = ok (UScalar.cast (src_ty := .U16) .U8 (s0 ||| sl1)) from rfl, bind_tc_ok]
+        = ok (UScalar.cast (src_ty := .U16) .U8 (s0 ||| sl1)) from rfl, bind_ok]
     let* ⟨ ob2, hob2 ⟩ ← Array.update_spec
     -- d2 and byte 2
     let* ⟨ s1, hs1, hs1bv ⟩ ← Std.U16.ShiftRight_IScalar_spec c1 6#i32 (by decide) (by decide)
@@ -174,14 +173,14 @@ theorem serialize_10_loop_spec (iter : core.ops.range.Range Usize)
       rw [hsl2, Nat.shiftLeft_eq, Nat.mod_eq_of_lt (show c2.val * 2 ^ 4 < U16.size from by
         rw [h16]; omega)]
       ring
-    rw [show lift (s1 ||| sl2) = ok (s1 ||| sl2) from rfl, bind_tc_ok]
+    rw [show lift (s1 ||| sl2) = ok (s1 ||| sl2) from rfl, bind_ok]
     have hor2 : (s1 ||| sl2).val = c1.val / 64 + c2.val * 16 := by
       rw [UScalar.val_or, hs1, hsl2v, show c2.val * 16 = c2.val * 2 ^ 4 from by ring,
         lor_mul_of_lt (show c1.val >>> 6 < 2 ^ 4 from by
           rw [Nat.shiftRight_eq_div_pow]; omega), Nat.shiftRight_eq_div_pow]
     let* ⟨ i12, hi12 ⟩ ← Std.Usize.add_spec (x := b) (y := 2#usize) (by scalar_tac)
     rw [show lift (UScalar.cast (src_ty := .U16) .U8 (s1 ||| sl2))
-        = ok (UScalar.cast (src_ty := .U16) .U8 (s1 ||| sl2)) from rfl, bind_tc_ok]
+        = ok (UScalar.cast (src_ty := .U16) .U8 (s1 ||| sl2)) from rfl, bind_ok]
     let* ⟨ ob3, hob3 ⟩ ← Array.update_spec
     -- d3 and bytes 3, 4
     let* ⟨ s2, hs2, hs2bv ⟩ ← Std.U16.ShiftRight_IScalar_spec c2 4#i32 (by decide) (by decide)
@@ -195,19 +194,19 @@ theorem serialize_10_loop_spec (iter : core.ops.range.Range Usize)
       rw [hsl3, Nat.shiftLeft_eq, Nat.mod_eq_of_lt (show c3.val * 2 ^ 6 < U16.size from by
         rw [h16]; omega)]
       ring
-    rw [show lift (s2 ||| sl3) = ok (s2 ||| sl3) from rfl, bind_tc_ok]
+    rw [show lift (s2 ||| sl3) = ok (s2 ||| sl3) from rfl, bind_ok]
     have hor3 : (s2 ||| sl3).val = c2.val / 16 + c3.val * 64 := by
       rw [UScalar.val_or, hs2, hsl3v, show c3.val * 64 = c3.val * 2 ^ 6 from by ring,
         lor_mul_of_lt (show c2.val >>> 4 < 2 ^ 6 from by
           rw [Nat.shiftRight_eq_div_pow]; omega), Nat.shiftRight_eq_div_pow]
     let* ⟨ i18, hi18 ⟩ ← Std.Usize.add_spec (x := b) (y := 3#usize) (by scalar_tac)
     rw [show lift (UScalar.cast (src_ty := .U16) .U8 (s2 ||| sl3))
-        = ok (UScalar.cast (src_ty := .U16) .U8 (s2 ||| sl3)) from rfl, bind_tc_ok]
+        = ok (UScalar.cast (src_ty := .U16) .U8 (s2 ||| sl3)) from rfl, bind_ok]
     let* ⟨ ob4, hob4 ⟩ ← Array.update_spec
     let* ⟨ s3, hs3, hs3bv ⟩ ← Std.U16.ShiftRight_IScalar_spec c3 2#i32 (by decide) (by decide)
     let* ⟨ i21, hi21 ⟩ ← Std.Usize.add_spec (x := b) (y := 4#usize) (by scalar_tac)
     rw [show lift (UScalar.cast (src_ty := .U16) .U8 s3)
-        = ok (UScalar.cast (src_ty := .U16) .U8 s3) from rfl, bind_tc_ok]
+        = ok (UScalar.cast (src_ty := .U16) .U8 s3) from rfl, bind_ok]
     let* ⟨ a, ha ⟩ ← Array.update_spec
     -- the five bytes written for this group
     have hu8 : ∀ x : U16, (UScalar.cast (src_ty := .U16) .U8 x).val = x.val % 256 := by
@@ -282,7 +281,7 @@ theorem serialize_10_loop_spec (iter : core.ops.range.Range Usize)
       ring
     intro r hr; exact hr
   · let* ⟨ o, iter1, ho, hiter1 ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have : iter.start.val = 64 := by omega
     rw [this] at hinv
     simpa using hinv

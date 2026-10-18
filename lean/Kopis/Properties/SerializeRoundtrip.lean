@@ -19,7 +19,6 @@
 -/
 import Kopis.Properties.EncodeRoundtrip
 open Aeneas Aeneas.Std Result
-open Spec (𝔹)
 
 namespace Kopis.Properties
 
@@ -63,7 +62,7 @@ private theorem card_vector {α : Type*} {m : ℕ} [Fintype α] :
 2^(256n)` values; a degree-256 polynomial over `ZMod (2ⁿ)` holds `(2ⁿ)^256 = 2^(256n)`.
 This is the whole content of "the `n`-bit packing wastes no space". -/
 private theorem card_bytes_eq_card_poly (n : ℕ) :
-    Fintype.card (𝔹 (32 * n)) = Fintype.card (Spec.Kopis.Poly (2 ^ n)) := by
+    Fintype.card (Bytes (32 * n)) = Fintype.card (Kopis.Poly (2 ^ n)) := by
   haveI : NeZero (2 ^ n) := ⟨by positivity⟩
   rw [card_vector, card_vector, card_bitVec, ZMod.card, ← pow_mul, ← pow_mul]
   congr 1

@@ -17,8 +17,6 @@ import Kopis.Keccak.Squeeze
 
 open Aeneas Aeneas.Std
 open Kopis.Bits
-open Spec.SHA3
-open Spec (𝔹 bytesToBits)
 
 namespace Kopis.Keccak
 
@@ -27,9 +25,9 @@ set_option maxHeartbeats 4000000
 noncomputable section
 
 /-- Squeezing `n` times on the word view is iterating `KP_bytes` `n` times on the byte view. -/
-theorem sqState_KP (st : 𝔹 200) (n : ℕ) :
+theorem sqState_KP (st : Bytes 200) (n : ℕ) :
     sqState (fun x y => leWordB st (8 * idx x y)) n
-      = fun x y => leWordB (Spec.TurboSHAKE.KP_bytes^[n] st) (8 * idx x y) := by
+      = fun x y => leWordB (TurboSHAKE.KP_bytes^[n] st) (8 * idx x y) := by
   induction n with
   | zero => rfl
   | succ m ih =>
@@ -38,7 +36,7 @@ theorem sqState_KP (st : 𝔹 200) (n : ℕ) :
     rw [Function.iterate_succ_apply', leWordB_KP_bytes]
 
 /-- Byte `k` of the word view is byte `k` of the byte view. -/
-theorem wordByte_leWordB (st : 𝔹 200) (k : ℕ) (hk : k < 200) :
+theorem wordByte_leWordB (st : Bytes 200) (k : ℕ) (hk : k < 200) :
     wordByte (fun x y => leWordB st (8 * idx x y)) k = st[k]! := by
   rw [wordByte, idx_coord (k / 8) (by omega)]
   apply BitVec.eq_of_getLsbD_eq
@@ -51,9 +49,9 @@ theorem wordByte_leWordB (st : 𝔹 200) (k : ℕ) (hk : k < 200) :
 
 /-- **The squeeze streams agree.**  `keccak.rs`'s output byte and `turboSHAKE`'s output byte are
 the same function of the start state — the register side read as words, the spec side as bytes. -/
-theorem squeezeByte_eq (st : 𝔹 200) (RATE k : ℕ) (hR : 0 < RATE) (hR200 : RATE ≤ 200) :
+theorem squeezeByte_eq (st : Bytes 200) (RATE k : ℕ) (hR : 0 < RATE) (hR200 : RATE ≤ 200) :
     squeezeByte (fun x y => leWordB st (8 * idx x y)) RATE k
-      = (Spec.TurboSHAKE.KP_bytes^[k / RATE + 1] st)[k % RATE]! := by
+      = (TurboSHAKE.KP_bytes^[k / RATE + 1] st)[k % RATE]! := by
   rw [squeezeByte, sqState_KP,
     wordByte_leWordB _ _ (by have := Nat.mod_lt k hR; omega)]
 
@@ -63,7 +61,7 @@ theorem getLsbD_leWordOf (f : ℕ → Std.U8) (off z : ℕ) (hz : z < 64) :
 
 /-- **The absorbed states agree.**  The register array after absorbing the padded block is the
 spec's start state, read as words. -/
-theorem absorbed_eq (RATE : ℕ) (DS : Std.U8) (pre suf : List Std.U8) (st : 𝔹 200)
+theorem absorbed_eq (RATE : ℕ) (DS : Std.U8) (pre suf : List Std.U8) (st : Bytes 200)
     (hR200 : RATE ≤ 200) (hfit : 32 + suf.length + 1 < RATE)
     (hst : ∀ j < 200, st[j]! = (padByte RATE DS pre suf j).bv) :
     absorbed RATE DS pre suf = fun x y => leWordB st (8 * idx x y) := by
@@ -85,7 +83,7 @@ theorem absorbed_eq (RATE : ℕ) (DS : Std.U8) (pre suf : List Std.U8) (st : �
 /-! ## The conformance statement -/
 
 /-- An extracted byte array as a spec byte vector. -/
-def bytesOf {n : Std.Usize} (a : Std.Array Std.U8 n) : 𝔹 (n : ℕ) :=
+def bytesOf {n : Std.Usize} (a : Std.Array Std.U8 n) : Bytes (n : ℕ) :=
   Vector.ofFn fun (i : Fin (n : ℕ)) => (a.val[i.val]'(by have := a.property; omega)).bv
 
 theorem getElem!_bytesOf {n : Std.Usize} (a : Std.Array Std.U8 n) (j : ℕ) (hj : j < (n : ℕ)) :
@@ -95,7 +93,7 @@ theorem getElem!_bytesOf {n : Std.Usize} (a : Std.Array Std.U8 n) (j : ℕ) (hj 
 
 /-- The message `xof4` hashes in lane `l`: the shared prefix followed by that lane's suffix. -/
 def msgOf {S : Std.Usize} (pre : Std.Array Std.U8 32#usize) (suf : Std.Array Std.U8 S) :
-    𝔹 (32 + S.val) :=
+    Bytes (32 + S.val) :=
   ((bytesOf pre) ++ (bytesOf suf)).cast (by simp)
 
 theorem getElem!_msgOf {S : Std.Usize} (pre : Std.Array Std.U8 32#usize)
@@ -112,7 +110,7 @@ theorem getElem!_msgOf {S : Std.Usize} (pre : Std.Array Std.U8 32#usize)
     exact getElem!_bytesOf suf (j - 32) (by omega)
 
 /-- The padded block as a spec state. -/
-def padState (RATE : ℕ) (DS : Std.U8) (pre suf : List Std.U8) : 𝔹 200 :=
+def padState (RATE : ℕ) (DS : Std.U8) (pre suf : List Std.U8) : Bytes 200 :=
   Vector.ofFn fun (j : Fin 200) => (padByte RATE DS pre suf j.val).bv
 
 theorem getElem!_padState (RATE : ℕ) (DS : Std.U8) (pre suf : List Std.U8) (j : ℕ)

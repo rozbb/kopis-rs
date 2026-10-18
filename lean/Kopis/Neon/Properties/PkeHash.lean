@@ -5,21 +5,20 @@ import Kopis.Bits.Stream
 import Kopis.Neon.Properties.PkeSerialize
 import Kopis.Neon.Properties.GenSecretTop
 open Aeneas Aeneas.Std Result RustKopisNeon
-open Spec (𝔹)
-open scoped Spec.Notations
-open Spec.TurboSHAKE (turboSHAKE256)
-open Spec.Kopis (DOMSEP_PKHASH)
+open scoped Wychelean.Notations
+open Kopis.TurboSHAKE (turboSHAKE256)
+open Kopis (DOMSEP_PKHASH)
 namespace Kopis.Neon.Properties
 
 open Kopis.Properties (streamBit streamNat streamNat_zero streamNat_succ streamBit_le_one streamNat_lt streamNat_split lor_add_of_lt lor_mul_of_lt sum_testBit_eq_mod streamNat_byte streamByte streamByte_lt sum_base256 testBit_sum_bytes streamNat_of_byteWindow cbdX cbdX_le testBit_streamNat cbdX_eq_bitSum streamNat_mod streamNat_shiftRight cbdX_eq_bitSum_of_le cbdU16 popcount8 popcount8_eq)
 set_option maxHeartbeats 2000000
 set_option maxRecDepth 4000
 
-theorem domsep_pkhash_bv : (4#u8).bv = DOMSEP_PKHASH := by decide
+theorem domsep_pkhash_bv : (4#u8).bv = DOMSEP_PKHASH.toBitVec := by decide
 
-/-- The 32-byte matrix seed as a clean `𝔹 32` (literal-sized), matching the spec's
-`mat_seed : 𝔹 32`. -/
-def matSeedBytes {L : Usize} (self : pke.PkePublicKey L) : 𝔹 32 :=
+/-- The 32-byte matrix seed as a clean `Bytes 32` (literal-sized), matching the spec's
+`mat_seed : Bytes 32`. -/
+def matSeedBytes {L : Usize} (self : pke.PkePublicKey L) : Bytes 32 :=
   (arrayToBytes self.matrix_seed).cast rfl
 
 /-- Every `vec_bytes` row is 320 bytes long, whether or not the index is in bounds:
@@ -68,13 +67,13 @@ theorem hash_loop_spec {L : Usize} (self : pke.PkePublicKey L)
   unfold pke.PkePublicKey.hash_loop
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hi_lt : iter.start.val < L.val := by scalar_tac
     have hib : iter.start.val < self.vec_bytes.length := by
       have := self.vec_bytes.property; scalar_tac
     let* ⟨ vb, hvb ⟩ ← Array.index_usize_spec self.vec_bytes iter.start hib
     rw [show (lift (Array.to_slice vb) : Result (Slice U8)) = ok (Array.to_slice vb) from rfl,
-      bind_tc_ok]
+      bind_ok]
     let* ⟨ hasher1, habs1 ⟩ ← hasher_update_spec
     apply WP.spec_mono
       (hash_loop_spec self iter1 hasher1 (by rw [hstart']; scalar_tac) (by rw [hend']; exact hend))
@@ -97,7 +96,7 @@ theorem hash_loop_spec {L : Usize} (self : pke.PkePublicKey L)
 theorem pke_hash_spec {L : Usize} (self : pke.PkePublicKey L) :
     pke.PkePublicKey.hash self
       ⦃ (r : Array U8 32#usize) => arrayToBytes r
-          = turboSHAKE256 (vecBytesFlat self ‖ matSeedBytes self) DOMSEP_PKHASH 32 ⦄ := by
+          = turboSHAKE256 (vecBytesFlat self ‖ matSeedBytes self) DOMSEP_PKHASH.toBitVec 32 ⦄ := by
   have e32 : (32#usize).val = 32 := rfl
   unfold pke.PkePublicKey.hash
   let* ⟨ hasher, hasher_post ⟩ ← hasher_default_spec
@@ -105,7 +104,7 @@ theorem pke_hash_spec {L : Usize} (self : pke.PkePublicKey L) :
     hash_loop_spec self { start := 0#usize, «end» := L } hasher (by simp) rfl
   rw [hself1]
   rw [show (lift (Array.to_slice self.matrix_seed) : Result (Slice U8))
-      = ok (Array.to_slice self.matrix_seed) from rfl, bind_tc_ok]
+      = ok (Array.to_slice self.matrix_seed) from rfl, bind_ok]
   step*
   -- the absorbed bytes are `vecBytesFlat ‖ matrix_seed`
   have hmapped : (hasherAbsorbed hasher2).map (·.bv)
@@ -117,11 +116,11 @@ theorem pke_hash_spec {L : Usize} (self : pke.PkePublicKey L) :
     have := congrArg List.length hmapped
     simpa only [List.length_map, List.length_append, Vector.toList_length, e32] using this
   have hslen : s1.length = 32 := by
-    rw [Slice.length, s1_post1]; simp
-  have hs2len : s2.length = 32 := by rw [__post1, hslen]
-  rw [reader_post1, reader_post2] at __post2
-  dsimp only at __post2
-  rw [Nat.zero_add, hslen] at __post2
+    rw [Slice.length, s1_post]; simp
+  have hs2len : s2.length = 32 := by rw [__post, hslen]
+  rw [reader_post, reader_post1] at __post1
+  dsimp only at __post1
+  rw [Nat.zero_add, hslen] at __post1
   have hXY : (u8ListToBytes (hasherAbsorbed hasher2)).cast hlen2
       = vecBytesFlat self ‖ matSeedBytes self := by
     apply Vector.toList_inj.mp
@@ -135,13 +134,13 @@ theorem pke_hash_spec {L : Usize} (self : pke.PkePublicKey L) :
     rw [Vector.toList_append]
     rfl
   have hbridge : turboSHAKE256 (u8ListToBytes (hasherAbsorbed hasher2)) (4#u8).bv 32
-      = turboSHAKE256 (vecBytesFlat self ‖ matSeedBytes self) DOMSEP_PKHASH 32 := by
+      = turboSHAKE256 (vecBytesFlat self ‖ matSeedBytes self) DOMSEP_PKHASH.toBitVec 32 := by
     rw [domsep_pkhash_bv,
-      ← turboSHAKE256_cast hlen2 (u8ListToBytes (hasherAbsorbed hasher2)) DOMSEP_PKHASH 32, hXY]
-  rw [s1_post2]
+      ← turboSHAKE256_cast hlen2 (u8ListToBytes (hasherAbsorbed hasher2)) DOMSEP_PKHASH.toBitVec 32, hXY]
+  rw [to_slice_mut_back_post]
   apply Vector.toList_inj.mp
   rw [arrayToBytes_toList, Array.from_slice_val _ s2 (by rw [← Slice.length, hs2len]; exact e32.symm),
     ← hbridge]
-  exact __post2
+  exact __post1
 
 end Kopis.Neon.Properties

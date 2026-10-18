@@ -26,6 +26,7 @@ import Kopis.Avx2.Properties.Ntt
 import Kopis.Avx2.Properties.NttCrtMul
 import Kopis.CrtConv
 import Kopis.Bits.Stream
+import Kopis.AeneasCompat
 
 open Aeneas Aeneas.Std Result RustKopisAvx2
 open scoped BigOperators
@@ -130,10 +131,13 @@ quantified over. -/
 /-- Total value extractor for a `Result`: the `ok` value, or `default` on failure/divergence.
 Used only to give the forward NTT denotations below a total definition; every use is paired
 with a success proof, so the `default` branch is never the value being reasoned about. -/
-def Result.getD {α : Type} [Inhabited α] (r : Result α) : α :=
-  match r with
+noncomputable def Result.getD {α : Type} [Inhabited α] (r : Result α) : α :=
+  match r.match with
   | .ok v => v
   | _ => default
+
+@[simp] theorem Result.getD_ok {α : Type} [Inhabited α] (v : α) : Result.getD (ok v) = v := by
+  simp [Result.getD]
 
 /-- The NTT-domain matrix denoting the uniform coefficient matrix `A` — i.e. what
 `from_uniform_matrix` computes from it. -/
@@ -193,7 +197,7 @@ theorem from_uniform_matrix_inner_spec {X Y : Usize}
   unfold arithmetic.ntt_arith.NttMatrix.from_uniform_matrix_loop0_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨o, iter1, ho, hstart', hend'⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hj_lt : iter.start.val < Y.val := by omega
     have hmi : i.val < mat.val.length := by have := mat.property; scalar_tac
     let* ⟨a, ha⟩ ← Array.index_usize_spec mat i hmi
@@ -254,7 +258,7 @@ theorem from_uniform_matrix_outer_spec {X Y : Usize}
   unfold arithmetic.ntt_arith.NttMatrix.from_uniform_matrix_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨o, iter1, ho, hstart', hend'⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hi_lt : iter.start.val < X.val := by omega
     let* ⟨mat1, ret1, hm1, hf1, hu1⟩ ←
       from_uniform_matrix_inner_spec { start := 0#usize, «end» := Y } mat ret iter.start hi_lt rfl
@@ -286,7 +290,7 @@ theorem from_uniform_matrix_full {X Y : Usize} (A : Mat X Y) :
   unfold arithmetic.ntt_arith.NttMatrix.from_uniform_matrix
     arithmetic.ntt_arith.NttMatrix.Insts.CoreDefaultDefault.default
     arithmetic.ntt_arith.NttElem.Insts.CoreDefaultDefault.default
-  simp only [bind_tc_ok]
+  simp only [bind_ok]
   apply WP.spec_mono (from_uniform_matrix_outer_spec { start := 0#usize, «end» := X } A _ rfl)
   rintro r ⟨hr1, _⟩
   exact fun a b ha hb => hr1 a b (Nat.zero_le a) ha hb
@@ -306,7 +310,7 @@ theorem from_secret_matrix_inner_spec {X Y : Usize}
   unfold arithmetic.ntt_arith.NttMatrix.from_secret_matrix_loop0_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨o, iter1, ho, hstart', hend'⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hj_lt : iter.start.val < Y.val := by omega
     have hmi : i.val < mat.val.length := by have := mat.property; scalar_tac
     let* ⟨a, ha⟩ ← Array.index_usize_spec mat i hmi
@@ -371,7 +375,7 @@ theorem from_secret_matrix_outer_spec {X Y : Usize}
   unfold arithmetic.ntt_arith.NttMatrix.from_secret_matrix_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨o, iter1, ho, hstart', hend'⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hi_lt : iter.start.val < X.val := by omega
     let* ⟨mat1, ret1, hm1, hf1, hu1⟩ ←
       from_secret_matrix_inner_spec { start := 0#usize, «end» := Y } mat hsm ret iter.start hi_lt rfl
@@ -403,7 +407,7 @@ theorem from_secret_matrix_full {X Y : Usize} (s : Mat X Y) (hsm : SecretSmall s
   unfold arithmetic.ntt_arith.NttMatrix.from_secret_matrix
     arithmetic.ntt_arith.NttMatrix.Insts.CoreDefaultDefault.default
     arithmetic.ntt_arith.NttElem.Insts.CoreDefaultDefault.default
-  simp only [bind_tc_ok]
+  simp only [bind_ok]
   apply WP.spec_mono (from_secret_matrix_outer_spec { start := 0#usize, «end» := X } s hsm _ rfl)
   rintro r ⟨hr1, _⟩
   exact fun a b ha hb => hr1 a b (Nat.zero_le a) ha hb
@@ -418,10 +422,8 @@ pointing the bridge forward: the two `from_*_matrix` specs and the entrywise cha
 /-- Any postcondition of a triple holds of the extracted `Result.getD` value. -/
 theorem getD_of_spec {α : Type} [Inhabited α] {m : Result α} {P : α → Prop} (h : m ⦃ P ⦄) :
     P (Result.getD m) := by
-  cases hm : m with
-  | ok v => rw [hm] at h; simpa only [Result.getD, WP.spec_ok] using h
-  | fail e => rw [hm] at h; simp [WP.spec, WP.theta] at h
-  | div => rw [hm] at h; simp [WP.spec, WP.theta] at h
+  obtain ⟨v, rfl, hv⟩ := WP.spec_imp_exists h
+  rwa [Result.getD_ok]
 
 /-- Weakening to the pure success claim, which `spec_eq_getD` turns into the value. -/
 theorem from_uniform_matrix_ok {X Y : Usize} (A : Mat X Y) :
@@ -435,10 +437,8 @@ theorem from_secret_matrix_ok {X Y : Usize} (s : Mat X Y) (hsm : SecretSmall s) 
 /-- A `⦃ fun _ => True ⦄` triple is exactly success, so the `Result.getD` value is the result. -/
 theorem spec_eq_getD {α : Type} [Inhabited α] {m : Result α} (h : m ⦃ fun _ => True ⦄) :
     m ⦃ (r : α) => r = Result.getD m ⦄ := by
-  cases hm : m with
-  | ok v => simp only [Result.getD, WP.spec_ok]
-  | fail e => rw [hm] at h; simp [WP.spec, WP.theta] at h
-  | div => rw [hm] at h; simp [WP.spec, WP.theta] at h
+  obtain ⟨v, rfl, _⟩ := WP.spec_imp_exists h
+  simp only [Result.getD_ok, WP.spec_ok]
 
 /-- **`from_uniform_matrix A` succeeds, with value `nttFwdU A`.** -/
 theorem from_uniform_matrix_spec {X Y : Usize} (A : Mat X Y) :
@@ -475,18 +475,18 @@ The three nested loops on top of it are ordinary bookkeeping. -/
 
 /-! ### Coefficientwise reading of the spec's polynomials -/
 
-private theorem poly_add_get {m : ℕ} (f g : Spec.Kopis.Poly m) (n : ℕ) (hn : n < 256) :
+private theorem poly_add_get {m : ℕ} (f g : Kopis.Poly m) (n : ℕ) (hn : n < 256) :
     (f + g)[n]'hn = f[n]'hn + g[n]'hn := by
-  show (Spec.Kopis.Poly.add f g)[n]'hn = _
-  simp only [Spec.Kopis.Poly.add, Vector.getElem_zipWith]
+  show (Kopis.Poly.add f g)[n]'hn = _
+  simp only [Kopis.Poly.add, Vector.getElem_zipWith]
 
 private theorem poly_zero_get {m : ℕ} (n : ℕ) (hn : n < 256) :
-    (0 : Spec.Kopis.Poly m)[n]'hn = 0 := by
-  show (Spec.Kopis.Poly.zero m)[n]'hn = 0
-  simp only [Spec.Kopis.Poly.zero, Vector.getElem_replicate]
+    (0 : Kopis.Poly m)[n]'hn = 0 := by
+  show (Kopis.Poly.zero m)[n]'hn = 0
+  simp only [Kopis.Poly.zero, Vector.getElem_replicate]
 
 /-- Coefficient `n` of a finite sum of ring elements is the sum of the coefficients. -/
-theorem poly_sum_get {m : ℕ} (S : Finset ℕ) (F : ℕ → Spec.Kopis.Poly m)
+theorem poly_sum_get {m : ℕ} (S : Finset ℕ) (F : ℕ → Kopis.Poly m)
     (n : ℕ) (hn : n < 256) : (∑ j ∈ S, F j)[n]'hn = ∑ j ∈ S, (F j)[n]'hn := by
   classical
   induction S using Finset.induction with
@@ -510,7 +510,7 @@ theorem toRingElem_get! (re : arithmetic.plain_arith.RingElem) (n : ℕ) (hn : n
   exact toRingElem_get re n hn
 
 /-- The audited negacyclic product coefficient is the single-sum convolution. -/
-theorem convCoeff_eq_nconvR {m : ℕ} (a b : Spec.Kopis.Poly m) (n : ℕ) (hn : n < 256) :
+theorem convCoeff_eq_nconvR {m : ℕ} (a b : Kopis.Poly m) (n : ℕ) (hn : n < 256) :
     convCoeff a b n = Kopis.CrtConv.nconvR (fun i => a[i]!) (fun j => b[j]!) n := by
   unfold convCoeff Kopis.CrtConv.nconvR
   refine Finset.sum_congr rfl (fun i hi => ?_)
@@ -621,7 +621,7 @@ theorem ntt_entry_spec (N : ℕ) (sBound : ℤ)
     obtain ⟨bb, hbb⟩ := Kopis.Avx2.available_ok
     cases bb
     · unfold arithmetic.ntt_arith.reduce_invntt_to_ring_elem
-      rw [hbb, bind_tc_ok]
+      rw [hbb, bind_ok]
       simp only [Bool.false_eq_true, if_false]
       apply WP.spec_bind (crt_entry_spec N hN acc nu nv (fun jj => uP (u jj))
         (fun jj => sP (v jj)) hu hv hacc (convZ u v N) hHb hres1 hres2)
@@ -688,7 +688,7 @@ theorem ntt_mul_inner_spec {X Y Z : Usize} (iter : core.ops.range.Range Usize)
   unfold arithmetic.ntt_arith.NttMatrix.mul_loop0_loop0_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨o, iter1, ho, hstart', hend'⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hj_lt : iter.start.val < Y.val := by omega
     have hsi : i.val < self.val.length := by have := self.property; scalar_tac
     let* ⟨a, ha⟩ ← Array.index_usize_spec self i hsi
@@ -717,7 +717,7 @@ theorem ntt_mul_inner_spec {X Y Z : Usize} (iter : core.ops.range.Range Usize)
       obtain ⟨bb, hbb⟩ := Kopis.Avx2.available_ok
       cases bb
       · unfold arithmetic.ntt_arith.pointwise_mul_acc
-        rw [hbb, bind_tc_ok]
+        rw [hbb, bind_ok]
         simp only [Bool.false_eq_true, if_false]
         exact pointwise_mul_acc_spec acc ne ne1 B B
           ((iter.start.val : ℤ) * (B * B)) h0 h0 (mul_nonneg hstz hBB)
@@ -773,7 +773,7 @@ theorem ntt_mul_mid_spec {X Y Z : Usize} (A : Mat X Y) (s : Mat Y Z) (sBound : �
   unfold arithmetic.ntt_arith.NttMatrix.mul_loop0_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨o, iter1, ho, hstart', hend'⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hk_lt : iter.start.val < Z.val := by omega
     have hzero : ∀ t, t < 512 → accZ arithmetic.ntt_arith.ACC_ZERO t = 0 := by
       intro t ht
@@ -866,7 +866,7 @@ theorem ntt_mul_outer_spec {X Y Z : Usize} (A : Mat X Y) (s : Mat Y Z) (sBound :
   unfold arithmetic.ntt_arith.NttMatrix.mul_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨o, iter1, ho, hstart', hend'⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hi_lt : iter.start.val < X.val := by omega
     let* ⟨self1, other1, ret1, hs1, ho1, hmid⟩ ←
       ntt_mul_mid_spec A s sBound hfit hA hs hsb hY { start := 0#usize, «end» := Z } result
@@ -920,12 +920,12 @@ theorem ntt_mul_spec {X Y Z : Usize}
                     * toRingElem ((s.val[jj]!).val[k]!) ⦄ := by
   unfold arithmetic.ntt_arith.NttMatrix.mul
   have hle : Y ≤ consts.MAX_L := by simp only [consts.MAX_L]; scalar_tac
-  rw [show massert (Y ≤ consts.MAX_L) = ok () from by simp only [massert, if_pos hle], bind_tc_ok]
+  rw [show massert (Y ≤ consts.MAX_L) = ok () from by simp only [massert, if_pos hle], bind_ok]
   have hdef : arithmetic.plain_arith.Matrix.Insts.CoreDefaultDefault.default X Z
       = ok (Array.repeat X (Array.repeat Z (Array.repeat 256#usize 0#u16))) := by
     simp only [arithmetic.plain_arith.Matrix.Insts.CoreDefaultDefault.default,
-      arithmetic.plain_arith.RingElem.Insts.CoreDefaultDefault.default, bind_tc_ok]
-  rw [hdef, bind_tc_ok]
+      arithmetic.plain_arith.RingElem.Insts.CoreDefaultDefault.default, bind_ok]
+  rw [hdef, bind_ok]
   apply WP.spec_mono (ntt_mul_outer_spec A s sBound hfit hA hs hsb hY
     { start := 0#usize, «end» := X } _ rfl)
   intro r hr i hi k hk
@@ -961,7 +961,7 @@ theorem ntt_mulT_inner_spec {X Y Z : Usize} (iter : core.ops.range.Range Usize)
   unfold arithmetic.ntt_arith.NttMatrix.mul_transpose_loop0_loop0_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨o, iter1, ho, hstart', hend'⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hi_lt : iter.start.val < X.val := by omega
     have hsi : iter.start.val < self.val.length := by have := self.property; scalar_tac
     let* ⟨a, ha⟩ ← Array.index_usize_spec self iter.start hsi
@@ -991,7 +991,7 @@ theorem ntt_mulT_inner_spec {X Y Z : Usize} (iter : core.ops.range.Range Usize)
       obtain ⟨bb, hbb⟩ := Kopis.Avx2.available_ok
       cases bb
       · unfold arithmetic.ntt_arith.pointwise_mul_acc
-        rw [hbb, bind_tc_ok]
+        rw [hbb, bind_ok]
         simp only [Bool.false_eq_true, if_false]
         exact pointwise_mul_acc_spec acc ne ne1 B B
           ((iter.start.val : ℤ) * (B * B)) h0 h0 (mul_nonneg hstz hBB)
@@ -1048,7 +1048,7 @@ theorem ntt_mulT_mid_spec {X Y Z : Usize} (A : Mat X Y) (s : Mat X Z) (sBound : 
   unfold arithmetic.ntt_arith.NttMatrix.mul_transpose_loop0_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨o, iter1, ho, hstart', hend'⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hk_lt : iter.start.val < Z.val := by omega
     have hzero : ∀ t, t < 512 → accZ arithmetic.ntt_arith.ACC_ZERO t = 0 := by
       intro t ht
@@ -1141,7 +1141,7 @@ theorem ntt_mulT_outer_spec {X Y Z : Usize} (A : Mat X Y) (s : Mat X Z) (sBound 
   unfold arithmetic.ntt_arith.NttMatrix.mul_transpose_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨o, iter1, ho, hstart', hend'⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hj_lt : iter.start.val < Y.val := by omega
     let* ⟨self1, other1, ret1, hs1, ho1, hmid⟩ ←
       ntt_mulT_mid_spec A s sBound hfit hA hs hsb hX { start := 0#usize, «end» := Z } result
@@ -1193,12 +1193,12 @@ theorem ntt_mul_transpose_spec {X Y Z : Usize}
                     * toRingElem ((s.val[ii]!).val[k]!) ⦄ := by
   unfold arithmetic.ntt_arith.NttMatrix.mul_transpose
   have hle : X ≤ consts.MAX_L := by simp only [consts.MAX_L]; scalar_tac
-  rw [show massert (X ≤ consts.MAX_L) = ok () from by simp only [massert, if_pos hle], bind_tc_ok]
+  rw [show massert (X ≤ consts.MAX_L) = ok () from by simp only [massert, if_pos hle], bind_ok]
   have hdef : arithmetic.plain_arith.Matrix.Insts.CoreDefaultDefault.default Y Z
       = ok (Array.repeat Y (Array.repeat Z (Array.repeat 256#usize 0#u16))) := by
     simp only [arithmetic.plain_arith.Matrix.Insts.CoreDefaultDefault.default,
-      arithmetic.plain_arith.RingElem.Insts.CoreDefaultDefault.default, bind_tc_ok]
-  rw [hdef, bind_tc_ok]
+      arithmetic.plain_arith.RingElem.Insts.CoreDefaultDefault.default, bind_ok]
+  rw [hdef, bind_ok]
   apply WP.spec_mono (ntt_mulT_outer_spec A s sBound hfit hA hs hsb hX
     { start := 0#usize, «end» := Y } _ rfl)
   intro r hr j hj k hk

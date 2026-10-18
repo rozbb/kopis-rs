@@ -56,9 +56,9 @@ theorem ct_butterfly_val (lo hi z zq qv : Vec256) (q : ℕ) (Zb A T : ℤ) (Rinv
     have : (2:ℤ) ^ 16 * |(lane16 t i).toInt| ≤ 2 ^ 16 * T := by linarith
     exact le_of_mul_le_mul_left this (by norm_num)
   obtain ⟨hi1, hhi1, hhi1b⟩ := sub_epi16_model lo t
-  rw [hhi1, bind_tc_ok]
+  rw [hhi1, bind_ok]
   obtain ⟨lo1, hlo1, hlo1b⟩ := add_epi16_model lo t
-  rw [hlo1, bind_tc_ok]
+  rw [hlo1, bind_ok]
   simp only [WP.spec_ok]
   intro i hi'
   -- the Montgomery output, as a residue
@@ -119,9 +119,9 @@ theorem gs_butterfly_bnd (lo hi z zq qv : Vec256) (Q Zb A T : ℤ)
       ⦃ (r : Vec256 × Vec256) => VecBnd r.1 (2 * A) ∧ VecBnd r.2 T ⦄ := by
   unfold backend.avx2.ntt.gs_butterfly
   obtain ⟨d, hd, hdb⟩ := sub_epi16_model lo hi
-  rw [hd, bind_tc_ok]
+  rw [hd, bind_ok]
   obtain ⟨lo1, hlo1, hlo1b⟩ := add_epi16_model lo hi
-  rw [hlo1, bind_tc_ok]
+  rw [hlo1, bind_ok]
   have hdbnd : VecBnd d (2 * A) := by
     intro i hi'
     rw [sub_lane_toInt lo hi d hdb i hi',
@@ -169,9 +169,9 @@ theorem gs_butterfly_val (lo hi z zq qv : Vec256) (q : ℕ) (Zb A _T : ℤ) (Rin
           laneZ q r.2 i = (laneZ q z i * Rinv) * (laneZ q lo i - laneZ q hi i) ⦄ := by
   unfold backend.avx2.ntt.gs_butterfly
   obtain ⟨d, hd, hdb⟩ := sub_epi16_model lo hi
-  rw [hd, bind_tc_ok]
+  rw [hd, bind_ok]
   obtain ⟨lo1, hlo1, hlo1b⟩ := add_epi16_model lo hi
-  rw [hlo1, bind_tc_ok]
+  rw [hlo1, bind_ok]
   have hdex : ∀ i < 16, (lane16 d i).toInt = (lane16 lo i).toInt - (lane16 hi i).toInt := by
     intro i hi'
     rw [sub_lane_toInt lo hi d hdb i hi',

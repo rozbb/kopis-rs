@@ -46,8 +46,8 @@ pub(crate) fn deserialize_generic<const N: usize, const BITS_PER_ELEM: usize>(
     bytes: &[u8],
 ) -> [u16; N] {
     // Serialized bitlength must be a multiple of 8, and `bytes` must be the correct length
-    assert_eq!((BITS_PER_ELEM * N) % 8, 0);
-    assert_eq!(bytes.len(), BITS_PER_ELEM * N / 8);
+    assert!((BITS_PER_ELEM * N) % 8 == 0);
+    assert!(bytes.len() == BITS_PER_ELEM * N / 8);
 
     let mut out = [0u16; N];
     let bitmask: u32 = (1 << BITS_PER_ELEM) - 1;

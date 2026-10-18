@@ -7,7 +7,7 @@
   In PKE decryption the ciphertext `cm` element is decoded with a compression width
   `t ∈ {3, 4, 6}` bits per coefficient.  This routes through the *generic* sliding-window
   bit-unpacker `ser::deserialize_generic` (the `bits_per_elem ∉ {13, 10}` else-branch of
-  `RingElem::deserialize`).  We prove that path computes the audited `Spec.Kopis.Explicit.deserialize_elem n`
+  `RingElem::deserialize`).  We prove that path computes the audited `Kopis.Explicit.deserialize_elem n`
   for any `1 ≤ n ≤ 12`, so it instantiates at `n = 3, 4, 6`.
 
   The three layers mirror the width-1 proofs in `DeserializeMsg.lean`
@@ -27,8 +27,6 @@ import Kopis.Neon.Properties.SerializeTop
 
 open Aeneas Aeneas.Std Result
 open RustKopisNeon
-open Spec (𝔹)
-open Spec (bytesToBits)
 open scoped BigOperators
 
 namespace Kopis.Neon.Properties
@@ -99,7 +97,7 @@ theorem deserialize_refill_spec_gen (n : ℕ) (hn : 1 ≤ n ∧ n ≤ 12)
       rw [hsz]; exact hbound
     have hbyte : (bytes.val[bp.val]!).val = i1.val := by
       rw [getElem!_pos bytes.val bp.val hbp, hi1, hi]
-    simp only [lift, bind_tc_ok]
+    simp only [lift, bind_ok]
     let* ⟨ bp1, hbp1 ⟩ ← Std.Usize.add_spec
     let* ⟨ biw1, hbiw1 ⟩ ← Std.Usize.add_spec
     have hbiw1' : biw1.val = biw.val + 8 := by scalar_tac
@@ -143,7 +141,7 @@ theorem deserialize_outer_spec_gen (n : ℕ) (hn : 1 ≤ n ∧ n ≤ 12) {N : Us
   unfold ser.deserialize_generic_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hk_lt : iter.start.val < 256 := by scalar_tac
     have hbytes_step : n * iter.start.val + n ≤ 8 * bytes.length := by
       have h1 : n * iter.start.val + n = n * (iter.start.val + 1) := by ring
@@ -161,7 +159,7 @@ theorem deserialize_outer_spec_gen (n : ℕ) (hn : 1 ≤ n ∧ n ≤ 12) {N : Us
       conv_lhs => rw [show biw1.val = n + (biw1.val - n) from by omega]
       rw [streamNat_split]
     have helem_lt : streamNat bytes (n * iter.start.val) n < 2 ^ n := streamNat_lt _ _ _
-    rw [show (lift (window1 &&& bitmask) : Result U32) = ok (window1 &&& bitmask) from rfl, bind_tc_ok]
+    rw [show (lift (window1 &&& bitmask) : Result U32) = ok (window1 &&& bitmask) from rfl, bind_ok]
     have hi_val : (window1 &&& bitmask).val = streamNat bytes (n * iter.start.val) n := by
       rw [UScalar.val_and, hmask, Nat.and_two_pow_sub_one_eq_mod, hwin1, hsplit,
         Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt helem_lt]
@@ -217,36 +215,24 @@ theorem deserialize_generic_gen_spec (bytes : Slice U8) (n : ℕ) (hn : 1 ≤ n 
     (hlen : bytes.length = 32 * n) :
     ser.deserialize_generic 256#usize n#usize bytes
       ⦃ (r : Array U16 256#usize) =>
-          toPolyN n r = Spec.Kopis.Explicit.deserialize_elem n (sliceToBytes bytes (32 * n) hlen) ⦄ := by
+          toPolyN n r = Kopis.Explicit.deserialize_elem n (sliceToBytes bytes (32 * n) hlen) ⦄ := by
   obtain ⟨hn1, hn2⟩ := hn
   have hnv : (n#usize).val = n := by simp
   unfold ser.deserialize_generic
-  -- `let _ ← BITS_PER_ELEM * N`: the overflow check whose value the body discards.  Since
-  -- `BITS_PER_ELEM` is a const generic the product is then *recomputed*, twice, as a wrapping
-  -- multiply; `mul_spec` succeeding is what says the wrap never happens.
   let* ⟨ chk, hchk ⟩ ← Std.Usize.mul_spec
-  have h256 : (256#usize).val = 256 := by simp
-  have hlt : (n#usize).val * (256#usize).val < UScalar.size UScalarTy.Usize := by
-    rw [hnv, h256, UScalar.size_def]
-    have := UScalar.hBounds chk
-    omega
-  have hiv : (Std.Usize.wrapping_mul n#usize 256#usize).val = n * 256 := by
-    rw [Std.Usize.wrapping_mul_val_eq, Nat.mod_eq_of_lt hlt, hnv, h256]
-  -- one `rw` covers both occurrences: the body recomputes the same wrapping product twice
-  rw [show lift (Std.Usize.wrapping_mul n#usize 256#usize)
-        = ok (Std.Usize.wrapping_mul n#usize 256#usize) from rfl, bind_tc_ok]
+  have hiv : chk.val = n * 256 := by simp [hchk]
   -- left_val = i % 8 = 0, discharge first massert
   let* ⟨ lv, hlv ⟩ ← Std.Usize.rem_spec
   have hlvv : lv.val = 0 := by rw [hlv, hiv]; omega
   rw [show massert (lv = 0#usize) = ok () from by
     have : lv = 0#usize := UScalar.eq_of_val_eq (by rw [hlvv]; rfl)
-    simp only [massert, if_pos this], bind_tc_ok]
+    simp only [massert, if_pos this], bind_ok]
   -- right_val = i / 8 = 32·n, discharge second massert
   let* ⟨ rv, hrv ⟩ ← Std.Usize.div_spec
   have hrvv : rv.val = 32 * n := by rw [hrv, hiv]; omega
   have hmeq : Slice.len bytes = rv := UScalar.eq_of_val_eq (by rw [Slice.len_val, hrvv]; exact hlen)
   rw [show massert (Slice.len bytes = rv) = ok () from by
-    simp only [massert, if_pos hmeq], bind_tc_ok]
+    simp only [massert, if_pos hmeq], bind_ok]
   -- bitmask = (1 <<< n) - 1 = 2ⁿ - 1
   have hszU : Std.U32.size = 2 ^ 32 := by simp [Std.U32.size, Std.U32.numBits]
   have h2n : (2:ℕ) ^ n < 2 ^ 32 := by
@@ -277,12 +263,12 @@ theorem deserialize_generic_gen_spec (bytes : Slice U8) (n : ℕ) (hn : 1 ≤ n 
 
 /-- **`RingElem.deserialize` correctness at a general width `n ∉ {10, 13}`.**  For the `cm`
 decode width `t ∈ {3, 4, 6}` (all `≤ 12` and `≠ 10, 13`), `RingElem::deserialize` takes the
-generic else-branch and computes the audited `Spec.Kopis.Explicit.deserialize_elem n`. -/
+generic else-branch and computes the audited `Kopis.Explicit.deserialize_elem n`. -/
 theorem ringElem_deserialize_gen_spec (bytes : Slice U8) (n : ℕ) (hn : 1 ≤ n ∧ n ≤ 12)
     (_hne13 : n ≠ 13) (hne10 : n ≠ 10) (hlen : bytes.length = 32 * n) :
     arithmetic.plain_arith.RingElem.deserialize n#usize bytes
       ⦃ (r : arithmetic.plain_arith.RingElem) =>
-          toPolyN n r = Spec.Kopis.Explicit.deserialize_elem n (sliceToBytes bytes (32 * n) hlen) ⦄ := by
+          toPolyN n r = Kopis.Explicit.deserialize_elem n (sliceToBytes bytes (32 * n) hlen) ⦄ := by
   obtain ⟨hn1, hn2⟩ := hn
   have hnv : (n#usize).val = n := by simp
   -- The dispatch is proved once in `Kopis/Neon/SerDispatch.lean`; here it is instantiated at
@@ -306,7 +292,7 @@ theorem ringElem_deserialize_gen_spec' (bytes : Slice U8) (bits : Usize) (n : �
     (hlen : bytes.length = 32 * n) :
     arithmetic.plain_arith.RingElem.deserialize bits bytes
       ⦃ (r : arithmetic.plain_arith.RingElem) =>
-          toPolyN n r = Spec.Kopis.Explicit.deserialize_elem n (sliceToBytes bytes (32 * n) hlen) ⦄ := by
+          toPolyN n r = Kopis.Explicit.deserialize_elem n (sliceToBytes bytes (32 * n) hlen) ⦄ := by
   have hbeq : bits = n#usize := UScalar.eq_of_val_eq (by rw [hbn]; simp)
   rw [hbeq]
   exact ringElem_deserialize_gen_spec bytes n hn hne13 hne10 hlen

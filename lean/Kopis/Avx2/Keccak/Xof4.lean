@@ -20,7 +20,6 @@ open Aeneas Aeneas.Std Result
 open RustKopisAvx2
 open RustKopisAvx2.backend.avx2.intrinsics
 open Kopis.Avx2
-open Spec.SHA3
 
 namespace Kopis.Avx2.Keccak
 
@@ -47,21 +46,22 @@ theorem xof4_spec (RATE : Std.Usize) (DS : Std.U8) {S N : Std.Usize}
   unfold backend.avx2.keccak.xof4
   have hRv : RATE.val = 168 ∨ RATE.val = 136 := hR
   -- the four `massert`s
-  rw [show (if RATE = 168#usize then ok () else massert (RATE = 136#usize)) = ok () from by
-        by_cases h : RATE = 168#usize
-        · rw [if_pos h]
-        · rw [if_neg h]
-          simp only [massert, if_pos (show RATE = 136#usize by scalar_tac)],
-      bind_tc_ok,
+  rw [show massert ((RATE = 168#usize) || (RATE = 136#usize)) = ok () from by
+        have hR' : ((RATE = 168#usize) || (RATE = 136#usize)) = true := by
+          rcases hR with h | h
+          · simp [show RATE = 168#usize by scalar_tac]
+          · simp [show RATE = 136#usize by scalar_tac]
+        simp only [massert, hR', ↓reduceIte],
+      bind_ok,
       show massert (DS ≥ 1#u8) = ok () from by
         simp only [massert, if_pos (show DS ≥ 1#u8 by scalar_tac)],
-      bind_tc_ok,
+      bind_ok,
       show massert (DS ≤ 127#u8) = ok () from by
         simp only [massert, if_pos (show DS ≤ 127#u8 by scalar_tac)],
-      bind_tc_ok]
+      bind_ok]
   let* ⟨ i, hi ⟩ ← Std.Usize.add_spec (x := 32#usize) (y := S) (by scalar_tac)
   rw [show massert (i < RATE) = ok () from by
-        simp only [massert, if_pos (show i < RATE by scalar_tac)], bind_tc_ok]
+        simp only [massert, if_pos (show i < RATE by scalar_tac)], bind_ok]
   have hsl : (suffixes.val : List (Std.Array Std.U8 S)).length = 4 := suffixes.property
   let* ⟨ s0, hs0 ⟩ ← Array.index_usize_spec suffixes 0#usize (by scalar_tac)
   let* ⟨ s1, hs1 ⟩ ← Array.index_usize_spec suffixes 1#usize (by scalar_tac)
@@ -72,7 +72,7 @@ theorem xof4_spec (RATE : Std.Usize) (DS : Std.U8) {S N : Std.Usize}
   let* ⟨ b2, hb2 ⟩ ← pad_block_spec RATE DS prefix1 s2 hS
   let* ⟨ b3, hb3 ⟩ ← pad_block_spec RATE DS prefix1 s3 hS
   obtain ⟨z, hz, hzb⟩ := setzero_si256_spec
-  rw [hz, bind_tc_ok]
+  rw [hz, bind_ok]
   let* ⟨ words, hwords ⟩ ← Std.Usize.div_spec
   have hwv : words.val = RATE.val / 8 := hwords
   have h8w : 8 * words.val = RATE.val := by omega

@@ -15,6 +15,7 @@
 -/
 import Kopis.Avx2.Keccak.Fused
 import Kopis.Avx2.Keccak.Const
+import Kopis.AeneasCompat
 
 open Aeneas Aeneas.Std Result
 open RustKopisAvx2
@@ -38,9 +39,9 @@ theorem rotateLeft_eq_or (x : BitVec 64) (r : Nat) (h : r < 64) :
   rw [BitVec.getLsbD_rotateLeft, BitVec.getLsbD_or, BitVec.getLsbD_ushiftRight,
     BitVec.getLsbD_shiftLeft, hr]
   rcases Nat.lt_or_ge i r with hlt | hge
-  · rw [Bool.cond_eq_ite, if_pos (by simpa using hlt)]
+  · rw [if_pos (by simpa using hlt)]
     simp only [hlt, decide_true, Bool.not_true, Bool.and_false, Bool.false_and, Bool.false_or]
-  · rw [Bool.cond_eq_ite, if_neg (by simpa using hge),
+  · rw [if_neg (by simpa using hge),
       BitVec.getLsbD_of_ge x (64 - r + i) (by omega)]
     simp only [Bool.or_false, decide_eq_false (by omega : ¬ i < r), Bool.not_false,
       Bool.and_true]
@@ -61,15 +62,11 @@ theorem rotl_spec (L R : Std.I32) (v : Vec256)
   refine ⟨c, ?_, ?_⟩
   · -- the extracted body: `L + R`, the assertion, the two shifts, the or
     have hadd : (L + R : Result Std.I32) = ok (64#i32) := by
-      have hspec := Std.I32.add_spec (x := L) (y := R) (by scalar_tac) (by scalar_tac)
-      cases hcase : (L + R : Result Std.I32) with
-      | ok z =>
-          rw [hcase] at hspec
-          simp only [WP.spec, WP.theta, WP.wp_return] at hspec
-          exact congrArg ok (Std.IScalar.eq_of_val_eq (by rw [hspec, hsum]; rfl))
-      | fail e => rw [hcase] at hspec; simp [WP.spec, WP.theta] at hspec
-      | div => rw [hcase] at hspec; simp [WP.spec, WP.theta] at hspec
-    simp only [backend.avx2.keccak.rotl, hadd, bind_tc_ok, massert, hs, ht, hc]
+      obtain ⟨z, hz, hzv⟩ := WP.spec_imp_exists
+        (Std.I32.add_spec (x := L) (y := R) (by scalar_tac) (by scalar_tac))
+      rw [hz]
+      exact congrArg ok (Std.IScalar.eq_of_val_eq (by rw [hzv, hsum]; rfl))
+    simp only [backend.avx2.keccak.rotl, hadd, bind_ok, massert, hs, ht, hc]
     simp
   · intro i hi
     have hlane : lane64 c i = lane64 s i ||| lane64 t i := by
@@ -128,7 +125,7 @@ theorem transpose4x64_spec (a b c d : Vec256) :
   obtain ⟨r3, hr3, hr3h⟩ := permute2x128_si256_spec 49#i32 t1 t3
   refine ⟨r0, r1, r2, r3, ?_, ?_⟩
   · simp only [backend.avx2.keccak.transpose4x64, ht0, ht1, ht2, ht3, hr0, hr1, hr2, hr3,
-      bind_tc_ok]
+      bind_ok]
   · -- `0x20` takes the low half of each operand, `0x31` the high half.
     have e0 : half r0 0 = half t0 0 := half_perm 0 (by norm_num) 0 (by decide) (by decide) hr0h
     have e1 : half r0 1 = half t2 0 := half_perm 1 (by norm_num) 2 (by decide) (by decide) hr0h
@@ -213,7 +210,7 @@ theorem round_const_spec (r : Std.Usize) (hr : r.val < 12) :
   unfold backend.avx2.keccak.round_const
   simp only [backend.avx2.keccak.ROUNDS]
   rw [show massert (r < 12#usize) = ok () from by
-        simp only [massert, if_pos (show r < 12#usize by scalar_tac)], bind_tc_ok]
+        simp only [massert, if_pos (show r < 12#usize by scalar_tac)], bind_ok]
   let* ⟨ i, hi, _ ⟩ ← Std.Usize.sub_spec (x := 24#usize) (y := 12#usize) (by scalar_tac)
   have hiv : i.val = 12 := by rw [hi]
   let* ⟨ i1, hi1 ⟩ ← Std.Usize.add_spec (x := i) (y := r) (by rw [hiv]; scalar_tac)
@@ -223,7 +220,7 @@ theorem round_const_spec (r : Std.Usize) (hr : r.val < 12) :
     rw [hi1v, hlen]; omega
   let* ⟨ i2, hi2 ⟩ ← Array.index_usize_spec backend.avx2.keccak.RC i1 hbnd
   rw [show (lift (UScalar.hcast IScalarTy.I64 i2) : Result Std.I64)
-        = ok (UScalar.hcast IScalarTy.I64 i2) from rfl, bind_tc_ok]
+        = ok (UScalar.hcast IScalarTy.I64 i2) from rfl, bind_ok]
   obtain ⟨c, hc, hcl⟩ := set1_epi64x_spec (UScalar.hcast IScalarTy.I64 i2)
   rw [hc]
   simp only [WP.spec_ok]
@@ -327,7 +324,7 @@ theorem pad_block_spec (RATE : Std.Usize) (DS : Std.U8) {S : Std.Usize}
   have h32 : (32#usize : Std.Usize) ≤ RATE := by rw [Std.UScalar.le_equiv]; simp; omega
   step with Std.Array.index_mut_SliceIndexRangeToUsizeSlice as ⟨s, back, hsval, hslen, hsback⟩
   rw [show (lift (Std.Array.to_slice prefix1) : Result (Slice Std.U8))
-        = ok (Std.Array.to_slice prefix1) from rfl, bind_tc_ok]
+        = ok (Std.Array.to_slice prefix1) from rfl, bind_ok]
   have hcp1 : s.length = (Std.Array.to_slice prefix1).length := by
     rw [hslen]; simp only [Slice.length, Std.Array.val_to_slice, hplen]
   step with core.slice.Slice.copy_from_slice.step_spec as ⟨s2, hs2⟩
@@ -338,7 +335,7 @@ theorem pad_block_spec (RATE : Std.Usize) (DS : Std.U8) {S : Std.Usize}
   have hhi : i ≤ RATE := by rw [Std.UScalar.le_equiv, hiv]; omega
   step with Std.Array.index_mut_SliceIndexRangeUsizeSlice.step as ⟨s3, imb1, hs3val, hs3len, hs3back⟩
   rw [show (lift (Std.Array.to_slice suffix) : Result (Slice Std.U8))
-        = ok (Std.Array.to_slice suffix) from rfl, bind_tc_ok]
+        = ok (Std.Array.to_slice suffix) from rfl, bind_ok]
   have hcp2 : s3.length = (Std.Array.to_slice suffix).length := by
     rw [hs3len]; simp only [Slice.length, Std.Array.val_to_slice, hsuflen]; omega
   step with core.slice.Slice.copy_from_slice.step_spec as ⟨s5, hs5⟩
@@ -364,7 +361,7 @@ theorem pad_block_spec (RATE : Std.Usize) (DS : Std.U8) {S : Std.Usize}
   have hb2 : (imb1 s5).val = (back s2).val.setSlice! 32 suffix.val := by
     rw [hs3back s5, hs5, Std.Array.val_to_slice]
   have hb3v : b3.val = ((imb1 s5).val).set i.val DS := by rw [hb3]; simp only [Std.Array.set_val_eq]
-  rw [show (lift (i2 ||| 128#u8) : Result Std.U8) = ok (i2 ||| 128#u8) from rfl, bind_tc_ok]
+  rw [show (lift (i2 ||| 128#u8) : Result Std.U8) = ok (i2 ||| 128#u8) from rfl, bind_ok]
   have hlenb2 : (imb1 s5).val.length = RATE.val := hb2len
   have hi2zero : i2 = 0#u8 := by
     rw [hi2, ← getElem!_pos b3.val i1.val (by rw [hb3len, hi1v]; omega), hb3v,

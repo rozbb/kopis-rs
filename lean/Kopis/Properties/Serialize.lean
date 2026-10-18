@@ -2,7 +2,7 @@
   # Kopis/Properties/Serialize.lean — `deserialize` / `from_bytes` correspondence.
 
   Proves the Aeneas-extracted `ser::deserialize` (via `RingElem::from_bytes`)
-  computes the audited `Spec.Kopis.Explicit.deserialize_elem`.
+  computes the audited `Kopis.Explicit.deserialize_elem`.
 
   `ser::deserialize` is a sliding-window bit-unpacker: it maintains a `u32`
   `window` holding `bits_in_window` pending bits (LSB-aligned), refills one byte
@@ -12,12 +12,10 @@
 -/
 import ExtractedRustSerial
 import Kopis.Bits.Stream
-import Spec.Kopis.Lemmas
+import Kopis.SpecLemmas
 
 open Aeneas Aeneas.Std Result
 open RustKopisSerial
-open Spec (𝔹)
-open Spec (bytesToBits)
 
 namespace Kopis.Properties
 
@@ -25,8 +23,8 @@ open arithmetic.plain_arith (RingElem)
 
 /-! ## Bridges -/
 
-/-- Interpret a Rust `Slice U8` of length `n` as a spec `𝔹 n`. -/
-def sliceToBytes (s : Slice U8) (n : ℕ) (h : s.length = n) : 𝔹 n :=
+/-- Interpret a Rust `Slice U8` of length `n` as a spec `Bytes n`. -/
+def sliceToBytes (s : Slice U8) (n : ℕ) (h : s.length = n) : Bytes n :=
   Vector.ofFn fun (i : Fin n) => (s.val[i.val]'(by have := i.isLt; simp only [Slice.length] at h; omega)).bv
 
 /-- `sliceToBytes` in list form: the underlying `U8` slice mapped to bit-vectors. -/
@@ -40,7 +38,7 @@ theorem sliceToBytes_toList {s : Slice U8} {n : ℕ} (h : s.length = n) :
 
 /-- Interpret a Rust `RingElem` as a spec ring element over `ZMod (2¹³)` (the
 modulus `deserialize_elem 13` targets; each decoded coefficient is `< 2¹³`). -/
-def toRingElem13 (a : RingElem) : Spec.Kopis.Poly (2 ^ 13) :=
+def toRingElem13 (a : RingElem) : Kopis.Poly (2 ^ 13) :=
   Vector.ofFn fun (i : Fin 256) =>
     ((a.val[i.val]'(by have := a.property; grind)).val : ZMod (2 ^ 13))
 
@@ -83,7 +81,7 @@ theorem deserialize_refill_spec (bytes : Slice U8) (window : U32) (biw bp : Usiz
       rw [hsz]; exact hbound
     have hbyte : (bytes.val[bp.val]!).val = i1.val := by
       rw [getElem!_pos bytes.val bp.val hbp, hi1, hi]
-    simp only [lift, bind_tc_ok]
+    simp only [lift, bind_ok]
     let* ⟨ bp1, hbp1 ⟩ ← Std.Usize.add_spec
     let* ⟨ biw1, hbiw1 ⟩ ← Std.Usize.add_spec
     have hbiw1' : biw1.val = biw.val + 8 := by scalar_tac
@@ -123,7 +121,7 @@ theorem deserialize_outer_spec {N : Usize} (hN : N.val = 256)
   unfold ser.deserialize_generic_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hk_lt : iter.start.val < 256 := by scalar_tac
     -- refill
     let* ⟨ window1, biw1, bp1, hbiw1, hbiw1ub, hlo1, hwin1 ⟩ ←
@@ -135,7 +133,7 @@ theorem deserialize_outer_spec {N : Usize} (hN : N.val = 256)
       conv_lhs => rw [show biw1.val = 13 + (biw1.val - 13) from by omega]
       rw [streamNat_split]
     have helem_lt : streamNat bytes (13 * iter.start.val) 13 < 2 ^ 13 := streamNat_lt _ _ _
-    rw [show (lift (window1 &&& bitmask) : Result U32) = ok (window1 &&& bitmask) from rfl, bind_tc_ok]
+    rw [show (lift (window1 &&& bitmask) : Result U32) = ok (window1 &&& bitmask) from rfl, bind_ok]
     have hi_val : (window1 &&& bitmask).val = streamNat bytes (13 * iter.start.val) 13 := by
       rw [UScalar.val_and, hmask, Nat.and_two_pow_sub_one_eq_mod, hwin1, hsplit,
         Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt helem_lt]
@@ -219,10 +217,10 @@ private theorem deser_idx_lt {n i j : ℕ} (hi : i < 256) (hj : j < n) :
     _ = 8 * (32 * n) := by ring
 
 /-- The `i`-th coefficient of the spec `deserialize` is exactly its loop body. -/
-theorem deserialize_get (n : ℕ) (B : 𝔹 (32 * n)) (i : ℕ) (hi : i < 256) :
-    (Spec.Kopis.Explicit.deserialize_elem n B)[i]'hi
+theorem deserialize_get (n : ℕ) (B : Bytes (32 * n)) (i : ℕ) (hi : i < 256) :
+    (Kopis.Explicit.deserialize_elem n B)[i]'hi
       = ∑ j : Fin n, ((bytesToBits B)[n * i + j.val]'(deser_idx_lt hi j.isLt)).toNat * 2 ^ j.val := by
-  rw [Spec.Kopis.Explicit.deserialize_elem_getElem]
+  rw [Kopis.Explicit.deserialize_elem_getElem]
 
 /-- The bridged spec bit stream `bytesToBits (sliceToBytes …)` agrees with `streamBit`. -/
 theorem streamBit_eq_bit (bytes : Slice U8) (n m : ℕ) (h : bytes.length = 32 * n)
@@ -503,17 +501,17 @@ private theorem deserialize_13_loop_spec (bytes : Slice U8) (arr : Array U8 416#
   unfold ser.deserialize_13_loop
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ g, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hg32 : iter.start.val < 32 := by scalar_tac
     let* ⟨ i, hi ⟩ ← Std.Usize.mul_spec
     let* ⟨ i1, hi1 ⟩ ← Std.Usize.add_spec
     have hb_spec : core.slice.index.SliceIndexRangeUsizeSlice.index
           ({ start := i, «end» := i1 } : core.ops.range.Range Usize) arr.to_slice
         ⦃ (s : Slice U8) => s.val = arr.val.slice i.val i1.val ∧ s.length = i1.val - i.val ⦄ := by
-      have hts : arr.to_slice.length = 416 := by simp [Array.to_slice, Slice.length]
+      have hts : arr.to_slice.length = 416 := by simp [Array.to_slice, Slice.length, Slice.from_val]
       simp only [core.slice.index.SliceIndexRangeUsizeSlice.index, UScalar.le_equiv, Slice.length]
       split
-      · simp only [WP.spec_ok, Array.to_slice]; scalar_tac
+      · simp only [WP.spec_ok, Array.to_slice, Slice.from_val]; scalar_tac
       · scalar_tac
     let* ⟨ b, hb_val, hb_len ⟩ ← hb_spec
     let* ⟨ o1, ho1 ⟩ ← Std.Usize.mul_spec
@@ -709,7 +707,7 @@ Stated separately from `from_bytes_spec` because the AVX2 unpacker is specified 
 `RingElem.deserialize`, so it needs this last step on its own. -/
 theorem toRingElem13_of_streamNat (bytes : Slice U8) (hlen : bytes.length = 32 * 13)
     (r : RingElem) (hr : ∀ j < 256, (r.val[j]!).val = streamNat bytes (13 * j) 13) :
-    toRingElem13 r = Spec.Kopis.Explicit.deserialize_elem 13 (sliceToBytes bytes (32 * 13) hlen) := by
+    toRingElem13 r = Kopis.Explicit.deserialize_elem 13 (sliceToBytes bytes (32 * 13) hlen) := by
   have hrlen : (r.val : List U16).length = 256 := by have := r.property; scalar_tac
   apply Vector.ext
   intro jj hjj
@@ -725,37 +723,28 @@ branchless `deserialize_13` fast path.) -/
 theorem from_bytes_spec (bytes : Slice U8) (hlen : bytes.length = 32 * 13) :
     arithmetic.plain_arith.RingElem.deserialize 13#usize bytes
       ⦃ (r : RingElem) =>
-          toRingElem13 r = Spec.Kopis.Explicit.deserialize_elem 13 (sliceToBytes bytes (32 * 13) hlen) ⦄ := by
+          toRingElem13 r = Kopis.Explicit.deserialize_elem 13 (sliceToBytes bytes (32 * 13) hlen) ⦄ := by
   unfold arithmetic.plain_arith.RingElem.deserialize
   simp only [consts.RING_DEG]
   have hlen416 : bytes.length = 416 := by omega
   -- The preamble is stepped by hand rather than with `step*`.  `step*` walks into the width
   -- `match` and spends the whole heartbeat budget normalising `↑13#usize` down to `13`.
   rw [show massert (13#usize >= 1#usize) = ok () from by
-        simp only [massert, if_pos (show 13#usize >= 1#usize by scalar_tac)], bind_tc_ok]
+        simp only [massert, if_pos (show 13#usize >= 1#usize by scalar_tac)], bind_ok]
   rw [show massert (13#usize <= 13#usize) = ok () from by
-        simp only [massert, if_pos (show 13#usize <= 13#usize by scalar_tac)], bind_tc_ok]
+        simp only [massert, if_pos (show 13#usize <= 13#usize by scalar_tac)], bind_ok]
   let* ⟨ chk, hchk ⟩ ← Std.Usize.mul_spec
-  have h256 : (256#usize).val = 256 := by simp
-  have hw : (13#usize).val = 13 := by simp
-  have hlt : (13#usize).val * (256#usize).val < UScalar.size UScalarTy.Usize := by
-    rw [h256, hw, UScalar.size_def]
-    have := UScalar.hBounds chk
-    omega
-  have hiv : (Std.Usize.wrapping_mul 13#usize 256#usize).val = 13 * 256 := by
-    rw [Std.Usize.wrapping_mul_val_eq, Nat.mod_eq_of_lt hlt, h256, hw]
-  rw [show lift (Std.Usize.wrapping_mul 13#usize 256#usize)
-        = ok (Std.Usize.wrapping_mul 13#usize 256#usize) from rfl, bind_tc_ok]
+  have hiv : chk.val = 13 * 256 := by simp [hchk]
   let* ⟨ rv, hrv ⟩ ← Std.Usize.div_spec
   have hmeq : Slice.len bytes = rv :=
-    UScalar.eq_of_val_eq (by rw [Slice.len_val, hrv, hiv]; omega)
+    UScalar.eq_of_val_eq (by rw [Slice.len_val, hrv, hiv]; try omega)
   rw [show massert (Slice.len bytes = rv) = ok () from by
-    simp only [massert, if_pos hmeq], bind_tc_ok]
+    simp only [massert, if_pos hmeq], bind_ok]
   -- resolve `try_from 416` (lengths match) and `unwrap`, exposing `arr.val = bytes.val`
   have hb : bytes.len = 416#usize := by scalar_tac
-  simp only [core.array.TryFromSharedArraySlice.try_from, dif_pos hb, bind_tc_ok,
+  simp only [core.array.TryFromSharedArraySlice.try_from, dif_pos hb, bind_ok,
     core.result.Result.unwrap]
-  apply WP.spec_bind (deserialize_13_spec bytes ⟨bytes.val, by scalar_tac⟩ rfl hlen416)
+  apply WP.spec_bind (deserialize_13_spec bytes (Array.from bytes.val (by scalar_tac)) (Array.from_val _ _) hlen416)
   intro r hr
   simp only [WP.spec_ok]
   apply Vector.ext

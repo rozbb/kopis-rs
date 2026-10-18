@@ -21,31 +21,31 @@ theorem compress10_bridge (c : ℕ) :
 
 /-- **Spec-side `CompressToR10` coefficient.**  Coefficient `k` of row `i` of `CompressToR10 ℓ vv`
 is `(((vv[i][k].val + 4) mod 2¹³) >>> 3)`. -/
-theorem compressR10_coeff {ℓ : ℕ} (vv : Spec.Kopis.PolyVector (2 ^ 13) ℓ) (i : ℕ) (hi : i < ℓ)
+theorem compressR10_coeff {ℓ : ℕ} (vv : Kopis.PolyVector (2 ^ 13) ℓ) (i : ℕ) (hi : i < ℓ)
     (k : ℕ) (hk : k < 256) :
-    (((Spec.Kopis.Explicit.CompressToR10 ℓ vv)[i]'hi)[k]'hk).val
+    (((Kopis.Explicit.CompressToR10 ℓ vv)[i]'hi)[k]'hk).val
       = ((((vv[i]'hi)[k]'hk).val + 4) % 2 ^ 13) >>> 3 := by
   have hlt : ((((vv[i]'hi)[k]'hk).val + 4) % 2 ^ 13) >>> 3 < 2 ^ 10 := by
     have h1 : (((vv[i]'hi)[k]'hk).val + 4) % 2 ^ 13 < 2 ^ 13 := Nat.mod_lt _ (by positivity)
     rw [Nat.shiftRight_eq_div_pow]; omega
   -- coefficient `k` of the pointwise-add `vv[i] + const 4`
   have h4 : (4 : ZMod (2 ^ 13)).val = 4 := by decide
-  have hcoeff : ((vv[i]'hi + Spec.Kopis.Poly.const (2 ^ 13) 4)[k]'hk).val
+  have hcoeff : ((vv[i]'hi + Kopis.Poly.const (2 ^ 13) 4)[k]'hk).val
       = (((vv[i]'hi)[k]'hk).val + 4) % 2 ^ 13 := by
-    show (((Spec.Kopis.Poly.add (vv[i]'hi) (Spec.Kopis.Poly.const (2 ^ 13) 4))[k]'hk).val
+    show (((Kopis.Poly.add (vv[i]'hi) (Kopis.Poly.const (2 ^ 13) 4))[k]'hk).val
         : ℕ) = (((vv[i]'hi)[k]'hk).val + 4) % 2 ^ 13
-    simp only [Spec.Kopis.Poly.add, Vector.getElem_zipWith, Spec.Kopis.Poly.const,
+    simp only [Kopis.Poly.add, Vector.getElem_zipWith, Kopis.Poly.const,
       Vector.getElem_replicate, ZMod.val_add, h4]
   -- coefficient `i` of the pointwise vector-add
-  have hveci : ((vv + Vector.replicate ℓ (Spec.Kopis.Poly.const (2 ^ 13) 4))[i]'hi)
-      = vv[i]'hi + Spec.Kopis.Poly.const (2 ^ 13) 4 := by
-    show (Vector.ofFn fun j => vv[j] + (Vector.replicate ℓ (Spec.Kopis.Poly.const (2 ^ 13) 4))[j])[i]'hi
-        = vv[i]'hi + Spec.Kopis.Poly.const (2 ^ 13) 4
+  have hveci : ((vv + Vector.replicate ℓ (Kopis.Poly.const (2 ^ 13) 4))[i]'hi)
+      = vv[i]'hi + Kopis.Poly.const (2 ^ 13) 4 := by
+    show (Vector.ofFn fun j => vv[j] + (Vector.replicate ℓ (Kopis.Poly.const (2 ^ 13) 4))[j])[i]'hi
+        = vv[i]'hi + Kopis.Poly.const (2 ^ 13) 4
     simp [Vector.getElem_ofFn, Vector.getElem_replicate]
-  unfold Spec.Kopis.Explicit.CompressToR10
-  simp only [Spec.Kopis.Explicit.make_rn_replicate, Spec.Kopis.PolyVector.shiftRight_def]
-  simp only [Spec.Kopis.PolyVector.coerce, Spec.Kopis.PolyVector.shiftRight, Vector.getElem_map,
-    Spec.Kopis.Poly.coerce, Spec.Kopis.Poly.shiftRight, hveci,
+  unfold Kopis.Explicit.CompressToR10
+  simp only [Kopis.Explicit.make_rn_replicate, Kopis.PolyVector.shiftRight_def]
+  simp only [Kopis.PolyVector.coerce, Kopis.PolyVector.shiftRight, Vector.getElem_map,
+    Kopis.Poly.coerce, Kopis.Poly.shiftRight, hveci,
     ZMod.val_natCast, hcoeff]
   rw [Nat.mod_eq_of_lt (lt_trans hlt (by norm_num : (2 : ℕ) ^ 10 < 2 ^ 13)), Nat.mod_eq_of_lt hlt]
 

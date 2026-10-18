@@ -16,14 +16,13 @@
 -/
 import Kopis.Bits.Stream
 import Kopis.Avx2.Properties.PkeFromBytes
-import Spec.Kopis.Equiv
+import Kopis.Equiv
 import Kopis.Avx2.Properties.SerializeRoundtrip
 import Kopis.Avx2.Properties.Impls
 open Aeneas Aeneas.Std Result RustKopisAvx2
-open Spec (𝔹)
-open scoped Spec.Notations
-open Spec.TurboSHAKE (turboSHAKE256)
-open Spec.Kopis (DOMSEP_PKHASH)
+open scoped Wychelean.Notations
+open Kopis.TurboSHAKE (turboSHAKE256)
+open Kopis (DOMSEP_PKHASH)
 
 namespace Kopis.Avx2.Properties
 
@@ -37,15 +36,15 @@ struct's vector is the decoding of the input's prefix and its seed is the input'
 suffix, the struct's abstract serialization `pkStructBytes` *is* the input.  This is
 where the `serialize ∘ deserialize = id` round-trip is used. -/
 theorem pkStructBytes_eq_of_parts {L : Usize} (pk : pke.PkePublicKey L)
-    (p : Spec.Kopis.Explicit.ParameterSet) (hℓ : Spec.Kopis.Explicit.ℓ p = L.val)
-    (pkB : 𝔹 (Spec.Kopis.Explicit.pkSize p))
-    (h1 : 0 + 32 * 10 * L.val ≤ Spec.Kopis.Explicit.pkSize p)
-    (h2 : 32 * 10 * L.val + 32 ≤ Spec.Kopis.Explicit.pkSize p)
-    (hvecbytes : vecBytesFlat pk = (Spec.slice pkB 0 (32 * 10 * L.val) h1).cast (by ring))
-    (hseed : matSeedBytes pk = Spec.slice pkB (32 * 10 * L.val) 32 h2) :
+    (p : Kopis.Explicit.ParameterSet) (hℓ : Kopis.Explicit.ℓ p = L.val)
+    (pkB : Bytes (Kopis.Explicit.pkSize p))
+    (h1 : 0 + 32 * 10 * L.val ≤ Kopis.Explicit.pkSize p)
+    (h2 : 32 * 10 * L.val + 32 ≤ Kopis.Explicit.pkSize p)
+    (hvecbytes : vecBytesFlat pk = (Wychelean.slice pkB 0 (32 * 10 * L.val) h1).cast (by ring))
+    (hseed : matSeedBytes pk = Wychelean.slice pkB (32 * 10 * L.val) 32 h2) :
     pkStructBytes pk p hℓ = pkB := by
-  have hpk : Spec.Kopis.Explicit.pkSize p = 320 * L.val + 32 := by
-    simp only [Spec.Kopis.Explicit.pkSize, hℓ]
+  have hpk : Kopis.Explicit.pkSize p = 320 * L.val + 32 := by
+    simp only [Kopis.Explicit.pkSize, hℓ]
   have hlenB : pkB.toList.length = 320 * L.val + 32 := by rw [Vector.toList_length, hpk]
   have hdrop : (pkB.toList.drop (32 * 10 * L.val)).take 32
       = pkB.toList.drop (32 * 10 * L.val) :=
@@ -65,18 +64,18 @@ theorem kopis512_kem_from_bytes_spec (bytes : Slice U8) (hlen : bytes.length = 6
       ⦃ (kpk : kem.KemPublicKey 2#usize) =>
           (∃ V : Mat 2#usize 1#usize, kpk.pke_pk.vec_ntt = nttFwdU V ∧
               toVecN 10 V
-                = Spec.Kopis.Explicit.deserialize_vec 10
-                    (Spec.slice (sliceToBytes bytes 672 hlen) 0
-                      (32 * 10 * Spec.Kopis.Explicit.ℓ .Kopis_512) (by decide)) ∧
+                = Kopis.Explicit.deserialize_vec 10
+                    (Wychelean.slice (sliceToBytes bytes 672 hlen) 0
+                      (32 * 10 * Kopis.Explicit.ℓ .Kopis_512) (by decide)) ∧
               UniformBounded V) ∧
           (∃ Amat : Mat 2#usize 2#usize, kpk.pke_pk.mat_a_ntt = nttFwdU Amat ∧
               toMatrix13 Amat
-                = Spec.Kopis.Explicit.GenMat (Spec.Kopis.Explicit.ℓ .Kopis_512)
-                    (Spec.slice (sliceToBytes bytes 672 hlen)
-                      (32 * 10 * Spec.Kopis.Explicit.ℓ .Kopis_512) 32 (by decide)) ∧
+                = Kopis.Explicit.GenMat (Kopis.Explicit.ℓ .Kopis_512)
+                    (Wychelean.slice (sliceToBytes bytes 672 hlen)
+                      (32 * 10 * Kopis.Explicit.ℓ .Kopis_512) 32 (by decide)) ∧
               UniformBounded Amat) ∧
           arrayToBytes kpk.hash_pke_pk
-            = turboSHAKE256 (sliceToBytes bytes 672 hlen) DOMSEP_PKHASH 32 ⦄ := by
+            = turboSHAKE256 (sliceToBytes bytes 672 hlen) DOMSEP_PKHASH.toBitVec 32 ⦄ := by
   unfold kem.KemPublicKey.from_bytes_inner
   let* ⟨ pke_pk, V, hvfwd, hvec, hvecbnd, hseed, Am, hmfwd, hmat, hmatbnd, hvecbytes ⟩ ←
     pke_from_bytes_spec (L := 2#usize) bytes
@@ -87,7 +86,7 @@ theorem kopis512_kem_from_bytes_spec (bytes : Slice U8) (hlen : bytes.length = 6
     pkStructBytes_eq_of_parts pke_pk .Kopis_512 rfl (sliceToBytes bytes 672 hlen)
       (by decide) (by decide) hvecbytes hseed
   refine ⟨⟨V, hvfwd, hvec, hvecbnd⟩, ⟨Am, hmfwd, ?_, hmatbnd⟩, ?_⟩
-  · exact hmat.trans (congrArg (Spec.Kopis.Explicit.GenMat 2) hseed)
+  · exact hmat.trans (congrArg (Kopis.Explicit.GenMat 2) hseed)
   · rw [hh]
     refine turboSHAKE256_congr _ _ _ _ ?_
     rw [← hpk, pkStructBytes_toList, bappend_toList]
@@ -101,13 +100,13 @@ theorem kopis512_from_bytes_encap_spec_explicit (pk_bytes : Array U8 672#usize)
     (do let kpk ← impls.kopis512.KemPublicKey2.from_bytes pk_bytes
         impls.kopis512.KemPublicKey2.encapsulate_deterministic kpk randomness)
       ⦃ (r : Array U8 736#usize × kem.SharedSecret) =>
-          arrayToBytes r.1 = (Spec.Kopis.Explicit.KemEncap .Kopis_512 ((arrayToBytes randomness).cast rfl)
+          arrayToBytes r.1 = (Kopis.Explicit.KemEncap .Kopis_512 ((arrayToBytes randomness).cast rfl)
               ((arrayToBytes pk_bytes).cast rfl)).2
-          ∧ arrayToBytes r.2 = (Spec.Kopis.Explicit.KemEncap .Kopis_512 ((arrayToBytes randomness).cast rfl)
+          ∧ arrayToBytes r.2 = (Kopis.Explicit.KemEncap .Kopis_512 ((arrayToBytes randomness).cast rfl)
               ((arrayToBytes pk_bytes).cast rfl)).1 ⦄ := by
   unfold impls.kopis512.KemPublicKey2.from_bytes
   rw [show (lift pk_bytes.to_slice : Result (Slice U8)) = ok (Array.to_slice pk_bytes) from rfl,
-    bind_tc_ok]
+    bind_ok]
   set s := Array.to_slice pk_bytes with hsdef
   have hsval : s.val = pk_bytes.val := by rw [hsdef, Array.val_to_slice]
   have hslen : s.length = 672 := by
@@ -124,18 +123,20 @@ theorem kopis512_from_bytes_encap_spec_explicit (pk_bytes : Array U8 672#usize)
   exact hres
 
 
-/-- `kopis512_from_bytes_encap_spec_explicit`, stated against `Spec.lean`. -/
+/-- `kopis512_from_bytes_encap_spec_explicit`, stated against `KopisSpec.lean`. -/
 theorem kopis512_from_bytes_encap_spec (pk_bytes : Array U8 672#usize)
     (randomness : Array U8 32#usize) :
     (do let kpk ← impls.kopis512.KemPublicKey2.from_bytes pk_bytes
         impls.kopis512.KemPublicKey2.encapsulate_deterministic kpk randomness)
       ⦃ (r : Array U8 736#usize × kem.SharedSecret) =>
-          arrayToBytes r.1 = (Spec.Kopis.KemEncap .Kopis_512 ((arrayToBytes randomness).cast rfl)
-              ((arrayToBytes pk_bytes).cast rfl)).2
-          ∧ arrayToBytes r.2 = (Spec.Kopis.KemEncap .Kopis_512 ((arrayToBytes randomness).cast rfl)
-              ((arrayToBytes pk_bytes).cast rfl)).1 ⦄ := by
-  simp only [Spec.Kopis.Equiv.KemEncap_eq_512]
-  exact kopis512_from_bytes_encap_spec_explicit pk_bytes randomness
+          arrayToSpecBytes r.1 = (Kopis.KemEncap .Kopis_512 ((arrayToSpecBytes randomness).cast rfl)
+              ((arrayToSpecBytes pk_bytes).cast rfl)).2
+          ∧ arrayToSpecBytes r.2 = (Kopis.KemEncap .Kopis_512 ((arrayToSpecBytes randomness).cast rfl)
+              ((arrayToSpecBytes pk_bytes).cast rfl)).1 ⦄ := by
+  refine WP.spec_mono (kopis512_from_bytes_encap_spec_explicit pk_bytes randomness) fun r h => ?_
+  simp only [arrayToSpecBytes_eq]
+  erw [Kopis.Equiv.KemEncap_toU8_512]
+  exact ⟨congrArg Bytes.toU8 h.1, congrArg Bytes.toU8 h.2⟩
 /-! ## Kopis-768 -/
 
 /-- **Kopis-768 `KemPublicKey::from_bytes` matches the spec.**  Every field of the
@@ -146,18 +147,18 @@ theorem kopis768_kem_from_bytes_spec (bytes : Slice U8) (hlen : bytes.length = 9
       ⦃ (kpk : kem.KemPublicKey 3#usize) =>
           (∃ V : Mat 3#usize 1#usize, kpk.pke_pk.vec_ntt = nttFwdU V ∧
               toVecN 10 V
-                = Spec.Kopis.Explicit.deserialize_vec 10
-                    (Spec.slice (sliceToBytes bytes 992 hlen) 0
-                      (32 * 10 * Spec.Kopis.Explicit.ℓ .Kopis_768) (by decide)) ∧
+                = Kopis.Explicit.deserialize_vec 10
+                    (Wychelean.slice (sliceToBytes bytes 992 hlen) 0
+                      (32 * 10 * Kopis.Explicit.ℓ .Kopis_768) (by decide)) ∧
               UniformBounded V) ∧
           (∃ Amat : Mat 3#usize 3#usize, kpk.pke_pk.mat_a_ntt = nttFwdU Amat ∧
               toMatrix13 Amat
-                = Spec.Kopis.Explicit.GenMat (Spec.Kopis.Explicit.ℓ .Kopis_768)
-                    (Spec.slice (sliceToBytes bytes 992 hlen)
-                      (32 * 10 * Spec.Kopis.Explicit.ℓ .Kopis_768) 32 (by decide)) ∧
+                = Kopis.Explicit.GenMat (Kopis.Explicit.ℓ .Kopis_768)
+                    (Wychelean.slice (sliceToBytes bytes 992 hlen)
+                      (32 * 10 * Kopis.Explicit.ℓ .Kopis_768) 32 (by decide)) ∧
               UniformBounded Amat) ∧
           arrayToBytes kpk.hash_pke_pk
-            = turboSHAKE256 (sliceToBytes bytes 992 hlen) DOMSEP_PKHASH 32 ⦄ := by
+            = turboSHAKE256 (sliceToBytes bytes 992 hlen) DOMSEP_PKHASH.toBitVec 32 ⦄ := by
   unfold kem.KemPublicKey.from_bytes_inner
   let* ⟨ pke_pk, V, hvfwd, hvec, hvecbnd, hseed, Am, hmfwd, hmat, hmatbnd, hvecbytes ⟩ ←
     pke_from_bytes_spec (L := 3#usize) bytes
@@ -168,7 +169,7 @@ theorem kopis768_kem_from_bytes_spec (bytes : Slice U8) (hlen : bytes.length = 9
     pkStructBytes_eq_of_parts pke_pk .Kopis_768 rfl (sliceToBytes bytes 992 hlen)
       (by decide) (by decide) hvecbytes hseed
   refine ⟨⟨V, hvfwd, hvec, hvecbnd⟩, ⟨Am, hmfwd, ?_, hmatbnd⟩, ?_⟩
-  · exact hmat.trans (congrArg (Spec.Kopis.Explicit.GenMat 3) hseed)
+  · exact hmat.trans (congrArg (Kopis.Explicit.GenMat 3) hseed)
   · rw [hh]
     refine turboSHAKE256_congr _ _ _ _ ?_
     rw [← hpk, pkStructBytes_toList, bappend_toList]
@@ -182,13 +183,13 @@ theorem kopis768_from_bytes_encap_spec_explicit (pk_bytes : Array U8 992#usize)
     (do let kpk ← impls.kopis768.KemPublicKey3.from_bytes pk_bytes
         impls.kopis768.KemPublicKey3.encapsulate_deterministic kpk randomness)
       ⦃ (r : Array U8 1088#usize × kem.SharedSecret) =>
-          arrayToBytes r.1 = (Spec.Kopis.Explicit.KemEncap .Kopis_768 ((arrayToBytes randomness).cast rfl)
+          arrayToBytes r.1 = (Kopis.Explicit.KemEncap .Kopis_768 ((arrayToBytes randomness).cast rfl)
               ((arrayToBytes pk_bytes).cast rfl)).2
-          ∧ arrayToBytes r.2 = (Spec.Kopis.Explicit.KemEncap .Kopis_768 ((arrayToBytes randomness).cast rfl)
+          ∧ arrayToBytes r.2 = (Kopis.Explicit.KemEncap .Kopis_768 ((arrayToBytes randomness).cast rfl)
               ((arrayToBytes pk_bytes).cast rfl)).1 ⦄ := by
   unfold impls.kopis768.KemPublicKey3.from_bytes
   rw [show (lift pk_bytes.to_slice : Result (Slice U8)) = ok (Array.to_slice pk_bytes) from rfl,
-    bind_tc_ok]
+    bind_ok]
   set s := Array.to_slice pk_bytes with hsdef
   have hsval : s.val = pk_bytes.val := by rw [hsdef, Array.val_to_slice]
   have hslen : s.length = 992 := by
@@ -205,18 +206,20 @@ theorem kopis768_from_bytes_encap_spec_explicit (pk_bytes : Array U8 992#usize)
   exact hres
 
 
-/-- `kopis768_from_bytes_encap_spec_explicit`, stated against `Spec.lean`. -/
+/-- `kopis768_from_bytes_encap_spec_explicit`, stated against `KopisSpec.lean`. -/
 theorem kopis768_from_bytes_encap_spec (pk_bytes : Array U8 992#usize)
     (randomness : Array U8 32#usize) :
     (do let kpk ← impls.kopis768.KemPublicKey3.from_bytes pk_bytes
         impls.kopis768.KemPublicKey3.encapsulate_deterministic kpk randomness)
       ⦃ (r : Array U8 1088#usize × kem.SharedSecret) =>
-          arrayToBytes r.1 = (Spec.Kopis.KemEncap .Kopis_768 ((arrayToBytes randomness).cast rfl)
-              ((arrayToBytes pk_bytes).cast rfl)).2
-          ∧ arrayToBytes r.2 = (Spec.Kopis.KemEncap .Kopis_768 ((arrayToBytes randomness).cast rfl)
-              ((arrayToBytes pk_bytes).cast rfl)).1 ⦄ := by
-  simp only [Spec.Kopis.Equiv.KemEncap_eq_768]
-  exact kopis768_from_bytes_encap_spec_explicit pk_bytes randomness
+          arrayToSpecBytes r.1 = (Kopis.KemEncap .Kopis_768 ((arrayToSpecBytes randomness).cast rfl)
+              ((arrayToSpecBytes pk_bytes).cast rfl)).2
+          ∧ arrayToSpecBytes r.2 = (Kopis.KemEncap .Kopis_768 ((arrayToSpecBytes randomness).cast rfl)
+              ((arrayToSpecBytes pk_bytes).cast rfl)).1 ⦄ := by
+  refine WP.spec_mono (kopis768_from_bytes_encap_spec_explicit pk_bytes randomness) fun r h => ?_
+  simp only [arrayToSpecBytes_eq]
+  erw [Kopis.Equiv.KemEncap_toU8_768]
+  exact ⟨congrArg Bytes.toU8 h.1, congrArg Bytes.toU8 h.2⟩
 /-! ## Kopis-1024 -/
 
 /-- **Kopis-1024 `KemPublicKey::from_bytes` matches the spec.**  Every field of the
@@ -227,18 +230,18 @@ theorem kopis1024_kem_from_bytes_spec (bytes : Slice U8) (hlen : bytes.length = 
       ⦃ (kpk : kem.KemPublicKey 4#usize) =>
           (∃ V : Mat 4#usize 1#usize, kpk.pke_pk.vec_ntt = nttFwdU V ∧
               toVecN 10 V
-                = Spec.Kopis.Explicit.deserialize_vec 10
-                    (Spec.slice (sliceToBytes bytes 1312 hlen) 0
-                      (32 * 10 * Spec.Kopis.Explicit.ℓ .Kopis_1024) (by decide)) ∧
+                = Kopis.Explicit.deserialize_vec 10
+                    (Wychelean.slice (sliceToBytes bytes 1312 hlen) 0
+                      (32 * 10 * Kopis.Explicit.ℓ .Kopis_1024) (by decide)) ∧
               UniformBounded V) ∧
           (∃ Amat : Mat 4#usize 4#usize, kpk.pke_pk.mat_a_ntt = nttFwdU Amat ∧
               toMatrix13 Amat
-                = Spec.Kopis.Explicit.GenMat (Spec.Kopis.Explicit.ℓ .Kopis_1024)
-                    (Spec.slice (sliceToBytes bytes 1312 hlen)
-                      (32 * 10 * Spec.Kopis.Explicit.ℓ .Kopis_1024) 32 (by decide)) ∧
+                = Kopis.Explicit.GenMat (Kopis.Explicit.ℓ .Kopis_1024)
+                    (Wychelean.slice (sliceToBytes bytes 1312 hlen)
+                      (32 * 10 * Kopis.Explicit.ℓ .Kopis_1024) 32 (by decide)) ∧
               UniformBounded Amat) ∧
           arrayToBytes kpk.hash_pke_pk
-            = turboSHAKE256 (sliceToBytes bytes 1312 hlen) DOMSEP_PKHASH 32 ⦄ := by
+            = turboSHAKE256 (sliceToBytes bytes 1312 hlen) DOMSEP_PKHASH.toBitVec 32 ⦄ := by
   unfold kem.KemPublicKey.from_bytes_inner
   let* ⟨ pke_pk, V, hvfwd, hvec, hvecbnd, hseed, Am, hmfwd, hmat, hmatbnd, hvecbytes ⟩ ←
     pke_from_bytes_spec (L := 4#usize) bytes
@@ -249,7 +252,7 @@ theorem kopis1024_kem_from_bytes_spec (bytes : Slice U8) (hlen : bytes.length = 
     pkStructBytes_eq_of_parts pke_pk .Kopis_1024 rfl (sliceToBytes bytes 1312 hlen)
       (by decide) (by decide) hvecbytes hseed
   refine ⟨⟨V, hvfwd, hvec, hvecbnd⟩, ⟨Am, hmfwd, ?_, hmatbnd⟩, ?_⟩
-  · exact hmat.trans (congrArg (Spec.Kopis.Explicit.GenMat 4) hseed)
+  · exact hmat.trans (congrArg (Kopis.Explicit.GenMat 4) hseed)
   · rw [hh]
     refine turboSHAKE256_congr _ _ _ _ ?_
     rw [← hpk, pkStructBytes_toList, bappend_toList]
@@ -263,13 +266,13 @@ theorem kopis1024_from_bytes_encap_spec_explicit (pk_bytes : Array U8 1312#usize
     (do let kpk ← impls.kopis1024.KemPublicKey4.from_bytes pk_bytes
         impls.kopis1024.KemPublicKey4.encapsulate_deterministic kpk randomness)
       ⦃ (r : Array U8 1472#usize × kem.SharedSecret) =>
-          arrayToBytes r.1 = (Spec.Kopis.Explicit.KemEncap .Kopis_1024 ((arrayToBytes randomness).cast rfl)
+          arrayToBytes r.1 = (Kopis.Explicit.KemEncap .Kopis_1024 ((arrayToBytes randomness).cast rfl)
               ((arrayToBytes pk_bytes).cast rfl)).2
-          ∧ arrayToBytes r.2 = (Spec.Kopis.Explicit.KemEncap .Kopis_1024 ((arrayToBytes randomness).cast rfl)
+          ∧ arrayToBytes r.2 = (Kopis.Explicit.KemEncap .Kopis_1024 ((arrayToBytes randomness).cast rfl)
               ((arrayToBytes pk_bytes).cast rfl)).1 ⦄ := by
   unfold impls.kopis1024.KemPublicKey4.from_bytes
   rw [show (lift pk_bytes.to_slice : Result (Slice U8)) = ok (Array.to_slice pk_bytes) from rfl,
-    bind_tc_ok]
+    bind_ok]
   set s := Array.to_slice pk_bytes with hsdef
   have hsval : s.val = pk_bytes.val := by rw [hsdef, Array.val_to_slice]
   have hslen : s.length = 1312 := by
@@ -286,16 +289,18 @@ theorem kopis1024_from_bytes_encap_spec_explicit (pk_bytes : Array U8 1312#usize
   exact hres
 
 
-/-- `kopis1024_from_bytes_encap_spec_explicit`, stated against `Spec.lean`. -/
+/-- `kopis1024_from_bytes_encap_spec_explicit`, stated against `KopisSpec.lean`. -/
 theorem kopis1024_from_bytes_encap_spec (pk_bytes : Array U8 1312#usize)
     (randomness : Array U8 32#usize) :
     (do let kpk ← impls.kopis1024.KemPublicKey4.from_bytes pk_bytes
         impls.kopis1024.KemPublicKey4.encapsulate_deterministic kpk randomness)
       ⦃ (r : Array U8 1472#usize × kem.SharedSecret) =>
-          arrayToBytes r.1 = (Spec.Kopis.KemEncap .Kopis_1024 ((arrayToBytes randomness).cast rfl)
-              ((arrayToBytes pk_bytes).cast rfl)).2
-          ∧ arrayToBytes r.2 = (Spec.Kopis.KemEncap .Kopis_1024 ((arrayToBytes randomness).cast rfl)
-              ((arrayToBytes pk_bytes).cast rfl)).1 ⦄ := by
-  simp only [Spec.Kopis.Equiv.KemEncap_eq_1024]
-  exact kopis1024_from_bytes_encap_spec_explicit pk_bytes randomness
+          arrayToSpecBytes r.1 = (Kopis.KemEncap .Kopis_1024 ((arrayToSpecBytes randomness).cast rfl)
+              ((arrayToSpecBytes pk_bytes).cast rfl)).2
+          ∧ arrayToSpecBytes r.2 = (Kopis.KemEncap .Kopis_1024 ((arrayToSpecBytes randomness).cast rfl)
+              ((arrayToSpecBytes pk_bytes).cast rfl)).1 ⦄ := by
+  refine WP.spec_mono (kopis1024_from_bytes_encap_spec_explicit pk_bytes randomness) fun r h => ?_
+  simp only [arrayToSpecBytes_eq]
+  erw [Kopis.Equiv.KemEncap_toU8_1024]
+  exact ⟨congrArg Bytes.toU8 h.1, congrArg Bytes.toU8 h.2⟩
 end Kopis.Avx2.Properties

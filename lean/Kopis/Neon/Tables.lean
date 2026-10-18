@@ -35,6 +35,7 @@
   kind of thing: negating a `zetas` entry is fallible at `−2¹⁵`, and no ψ is anywhere near.
 -/
 import Kopis.Neon.NttGrowth
+import Kopis.AeneasCompat
 
 open Aeneas Aeneas.Std Result
 open RustKopisNeon
@@ -182,7 +183,7 @@ theorem lane_tbl_inner_spec {N : Usize} (zetas : Array I16 256#usize) (qinv : I1
           rw [← hvaluev, hcon]
           simp [Std.I16.min_eq]))
         exact ⟨v1, hv1, by simp only [tblZ, if_true]; rw [hv1v, hvaluev]⟩
-    rw [hvalue1, bind_tc_ok]
+    rw [hvalue1, bind_ok]
     let* ⟨ i7, hi7 ⟩ ← Std.Usize.mul_spec
     let* ⟨ i8, hi8 ⟩ ← Std.Usize.add_spec
     have hi8v : i8.val = 8 * g.val + m.val := by omega
@@ -192,7 +193,7 @@ theorem lane_tbl_inner_spec {N : Usize} (zetas : Array I16 256#usize) (qinv : I1
       show ((value1.bv * qinv.bv : BitVec 16)).toInt = _
       rw [BitVec.toInt_mul, ← hvalue1v]
       rfl
-    simp only [lift, bind_tc_ok]
+    simp only [lift, bind_ok]
     let* ⟨ i10, hi10 ⟩ ← Std.Usize.add_spec
     have hi10v : i10.val = 8 * g.val + m.val := by omega
     let* ⟨ a1, ha1 ⟩ ← Array.update_spec
@@ -449,11 +450,11 @@ theorem zetas_qinv_loop_spec (zetas : Array I16 256#usize) (qinv : I16)
   · rw [if_pos (by scalar_tac)]
     obtain ⟨zk, hzk, hzkv⟩ := WP.spec_imp_exists
       (Array.index_usize_spec zetas k (by simp [Array.length]; omega))
-    rw [hzk, bind_tc_ok]
-    simp only [core.num.I16.wrapping_mul, lift, bind_tc_ok]
+    rw [hzk, bind_ok]
+    simp only [core.num.I16.wrapping_mul, lift, bind_ok]
     obtain ⟨a, ha, hav⟩ := WP.spec_imp_exists
       (Array.update_spec table k (IScalar.wrapping_mul zk qinv) (by simp [Array.length]; omega))
-    rw [ha, bind_tc_ok]
+    rw [ha, bind_ok]
     step*
     all_goals first
       | omega
@@ -496,7 +497,7 @@ theorem zeta_table_ok_q1 : ∀ kk : Usize, kk.val < 256 → ∃ zi zqi : I16,
     simp only [Bool.false_eq_true, reduceIte]
     exact hzi
   · unfold arithmetic.ntt_crt.zeta_q
-    simp only [Bool.false_eq_true, reduceIte, arithmetic.ntt_crt.ZETAS_Q1_QINV, ht, bind_tc_ok]
+    simp only [Bool.false_eq_true, reduceIte, arithmetic.ntt_crt.ZETAS_Q1_QINV, ht, bind_ok]
     exact hzqi
   · rw [hziv]
     exact zetas_q1_centred _ (List.getElem_mem _)
@@ -536,7 +537,7 @@ theorem zeta_table_ok_q2 : ∀ kk : Usize, kk.val < 256 → ∃ zi zqi : I16,
     simp only [if_true]
     exact hzi
   · unfold arithmetic.ntt_crt.zeta_q
-    simp only [if_true, arithmetic.ntt_crt.ZETAS_Q2_QINV, ht, bind_tc_ok]
+    simp only [if_true, arithmetic.ntt_crt.ZETAS_Q2_QINV, ht, bind_ok]
     exact hzqi
   · rw [hziv]
     exact zetas_q2_centred _ (List.getElem_mem _)
@@ -828,9 +829,9 @@ theorem ld_tbl_spec {N : Usize} (zetas : Array I16 256#usize) (qinv : I16) (neg 
           (lane16 r.2 m).toInt = tblZq (tblZ zetas neg (f (8 * g.val + m))) qinv.val ⦄ := by
   unfold backend.neon.ntt.ld_tbl
   obtain ⟨v, hv, hvl⟩ := load_i16_spec table.z g hg
-  rw [hv, bind_tc_ok]
+  rw [hv, bind_ok]
   obtain ⟨v1, hv1, hv1l⟩ := load_i16_spec table.zq g hg
-  rw [hv1, bind_tc_ok]
+  rw [hv1, bind_ok]
   refine (WP.spec_ok _).mpr ?_
   intro m hm
   obtain ⟨h1, h2⟩ := ht (8 * g.val + m) (by omega)

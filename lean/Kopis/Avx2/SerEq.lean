@@ -18,6 +18,7 @@
 -/
 import Kopis.Avx2.Ser
 import Kopis.Avx2.SerGeneric
+import Kopis.AeneasCompat
 
 open Aeneas Aeneas.Std Result
 open RustKopisAvx2
@@ -42,7 +43,7 @@ theorem avx2_deserialize_eq (bytes : Slice U8) (n : ℕ) (hn1 : 1 ≤ n) (hn13 :
   obtain ⟨r2, hr2, hp2⟩ := WP.spec_imp_exists hgen
   rw [hr1, hr2]
   congr 1
-  apply Subtype.ext
+  apply Std.Array.ext
   apply List.ext_getElem
   · have h1 := r1.property
     have h2 := r2.property

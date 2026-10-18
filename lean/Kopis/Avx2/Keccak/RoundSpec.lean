@@ -35,7 +35,6 @@ open Aeneas Aeneas.Std Result
 open RustKopisAvx2
 open RustKopisAvx2.backend.avx2.intrinsics
 open Kopis.Avx2
-open Spec.SHA3
 
 namespace Kopis.Avx2.Keccak
 

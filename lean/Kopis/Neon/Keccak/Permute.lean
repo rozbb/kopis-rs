@@ -23,7 +23,6 @@ open Kopis.Bits
 namespace Kopis.Neon.Keccak
 
 open Kopis.Keccak
-open Spec.SHA3
 
 set_option maxHeartbeats 2000000
 
@@ -43,7 +42,7 @@ theorem permute_loop_spec (iter : core.ops.range.Range Std.Usize)
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only
+    simp only [WP.spec_ok]
     have hs6 : iter.start.val < 6 := by scalar_tac
     let* ⟨ i, hi ⟩ ← Std.Usize.mul_spec (x := 2#usize) (y := iter.start) (by scalar_tac)
     have hiv : i.val = 2 * iter.start.val := by rw [hi]
@@ -84,7 +83,7 @@ theorem permute_spec (state : Std.Array Vec128 25#usize) (l : ℕ) (hl : l < 2) 
           stateWords r l = rounds (stateWords state l) 12 12 ⦄ := by
   unfold backend.neon.keccak.permute
   obtain ⟨z, hz, _⟩ := dup_n_u64_spec 0#u64
-  rw [hz, bind_tc_ok]
+  rw [hz, bind_ok]
   simp only [show backend.neon.keccak.ROUNDS = 12#usize from by decide]
   let* ⟨ i, hi ⟩ ← Std.Usize.div_spec
   have hiv : i.val = 6 := by rw [hi]

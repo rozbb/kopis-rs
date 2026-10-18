@@ -14,6 +14,7 @@
   and `cbdX` is the same definition the portable sampler is proved against.
 -/
 import Kopis.Avx2.Ser
+import Kopis.AeneasCompat
 
 open Aeneas Aeneas.Std Result
 open RustKopisAvx2
@@ -73,17 +74,17 @@ theorem popcount_small_spec (v lut : Vec256)
             = ∑ i ∈ Finset.range 5, ((lane16 v m).toNat.testBit i).toNat ⦄ := by
   unfold backend.avx2.sample.popcount_small
   obtain ⟨v1, hv1, hv1l⟩ := set1_epi16_spec 15#i16
-  rw [hv1, bind_tc_ok]
+  rw [hv1, bind_ok]
   obtain ⟨v2, hv2, hv2b⟩ := and_si256_model v v1
-  rw [hv2, bind_tc_ok]
+  rw [hv2, bind_ok]
   obtain ⟨low, hlow, hlowb⟩ := shuffle_epi8_model lut v2
-  rw [hlow, bind_tc_ok]
+  rw [hlow, bind_ok]
   obtain ⟨v3, hv3, hv3b⟩ := srli_epi16_model 4#i32 v (by decide)
-  rw [hv3, bind_tc_ok]
+  rw [hv3, bind_ok]
   obtain ⟨v4, hv4, hv4l⟩ := set1_epi16_spec 1#i16
-  rw [hv4, bind_tc_ok]
+  rw [hv4, bind_ok]
   obtain ⟨bit4, hbit4, hbit4b⟩ := and_si256_model v3 v4
-  rw [hbit4, bind_tc_ok]
+  rw [hbit4, bind_ok]
   obtain ⟨c, hc, hcb⟩ := add_epi16_model low bit4
   rw [hc]
   simp only [WP.spec_ok]
@@ -203,7 +204,7 @@ theorem shift_right_dynamic_spec (v : Vec256) (count : Usize) (hc : count.val �
   unfold backend.avx2.sample.shift_right_dynamic
   let* ⟨ ic, hic ⟩ ← UScalar.hcast_inBounds_spec .I32 count (by scalar_tac)
   obtain ⟨w, hw, hwb⟩ := cvtsi32_si128_model ic
-  rw [hw, bind_tc_ok]
+  rw [hw, bind_ok]
   obtain ⟨c, hc', hcl⟩ := srl_epi16_spec v w
   rw [hc']
   simp only [WP.spec_ok]
@@ -241,11 +242,11 @@ theorem cbd_loop_spec (buf : Slice U8) (mu half : ℕ) (hmu : mu = 2 * half) (hh
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only
+    simp only [WP.spec_ok]
     have hi16 : iter.start.val < 16 := by omega
     -- the sixteen fields of this block
     obtain ⟨field, hfield, hfieldl⟩ := load_u16_spec fields iter.start (by scalar_tac)
-    rw [hfield, bind_tc_ok]
+    rw [hfield, bind_ok]
     have hfv : ∀ k < 16, (lane16 field k).toNat
         = streamNat buf (mu * (16 * iter.start.val + k)) mu := by
       intro k hk
@@ -253,7 +254,7 @@ theorem cbd_loop_spec (buf : Slice U8) (mu half : ℕ) (hmu : mu = 2 * half) (hh
       exact hfields _ (by omega)
     -- the low half
     obtain ⟨low, hlow, hlowb⟩ := and_si256_model field half_mask
-    rw [hlow, bind_tc_ok]
+    rw [hlow, bind_ok]
     have hlowv : ∀ k < 16, (lane16 low k).toNat
         = streamNat buf (mu * (16 * iter.start.val + k)) half := by
       intro k hk
@@ -268,7 +269,7 @@ theorem cbd_loop_spec (buf : Slice U8) (mu half : ℕ) (hmu : mu = 2 * half) (hh
     apply WP.spec_bind (shift_right_dynamic_spec field halfU (by omega))
     intro sh hshl
     obtain ⟨high, hhigh, hhighb⟩ := and_si256_model sh half_mask
-    rw [hhigh, bind_tc_ok]
+    rw [hhigh, bind_ok]
     have hhighv : ∀ k < 16, (lane16 high k).toNat
         = streamNat buf (mu * (16 * iter.start.val + k) + half) half := by
       intro k hk
@@ -297,7 +298,7 @@ theorem cbd_loop_spec (buf : Slice U8) (mu half : ℕ) (hmu : mu = 2 * half) (hh
     intro ph hph
     -- the difference, wrapping
     obtain ⟨coeff, hcoeff, hcoeffb⟩ := sub_epi16_model pl ph
-    rw [hcoeff, bind_tc_ok]
+    rw [hcoeff, bind_ok]
     have hcv : ∀ k < 16, (lane16 coeff k).toNat
         = Kopis.Properties.cbdU16 buf half (mu * (16 * iter.start.val + k)) := by
       intro k hk
@@ -317,7 +318,7 @@ theorem cbd_loop_spec (buf : Slice U8) (mu half : ℕ) (hmu : mu = 2 * half) (hh
       omega
     -- store, then recurse
     obtain ⟨out1, hout1, hout1v⟩ := store_u16_spec out iter.start coeff (by scalar_tac)
-    rw [hout1, bind_tc_ok]
+    rw [hout1, bind_ok]
     apply WP.spec_mono (cbd_loop_spec buf mu half hmu hhalf hhalf5 halfU hhalfU fields hfields
       lut half_mask hlut hmask iter1 (by rw [hend']; exact hend) out1)
     intro r hr j hj
@@ -362,11 +363,11 @@ theorem cbd_streamNat (buf : Slice U8) (mu half : ℕ) (hmu : mu = 2 * half) (hh
   -- the `const` assert on `MU`
   rw [show core.num.Usize.is_multiple_of MU 2#usize = ok true from by
         simp only [core.num.Usize.is_multiple_of, UScalar.is_multiple_of]; simp [hMU, hmu],
-      bind_tc_ok, show massert true = ok () from rfl, bind_tc_ok]
+      bind_ok, show massert true = ok () from rfl, bind_ok]
   rw [show massert (2#usize <= MU) = ok () from by
-        simp only [massert, if_pos (show 2#usize <= MU by scalar_tac)], bind_tc_ok]
+        simp only [massert, if_pos (show 2#usize <= MU by scalar_tac)], bind_ok]
   rw [show massert (MU <= 10#usize) = ok () from by
-        simp only [massert, if_pos (show MU <= 10#usize by scalar_tac)], bind_tc_ok]
+        simp only [massert, if_pos (show MU <= 10#usize by scalar_tac)], bind_ok]
   -- the fields: Phase C
   apply WP.spec_bind (deserialize_streamNat buf mu (by omega) hmu13 hlen MU hMU)
   intro fields hfields
@@ -398,7 +399,7 @@ theorem cbd_streamNat (buf : Slice U8) (mu half : ℕ) (hmu : mu = 2 * half) (hh
     simp [Std.I16.max_eq]
   let* ⟨ i3, hi3 ⟩ ← UScalar.hcast_inBounds_spec .I16 i2 (by rw [hi2v, hi16max]; omega)
   obtain ⟨half_mask, hhm, hhml⟩ := set1_epi16_spec i3
-  rw [hhm, bind_tc_ok]
+  rw [hhm, bind_ok]
   have hmaskv : ∀ m < 16, (lane16 half_mask m).toNat = 2 ^ half - 1 := by
     intro m hm
     rw [hhml m hm]
@@ -407,10 +408,10 @@ theorem cbd_streamNat (buf : Slice U8) (mu half : ℕ) (hmu : mu = 2 * half) (hh
   -- the zero output, and the trip count
   obtain ⟨out, hout⟩ : ∃ o, arithmetic.plain_arith.RingElem.Insts.CoreDefaultDefault.default
       = ok o := ⟨Array.repeat 256#usize 0#u16, rfl⟩
-  rw [hout, bind_tc_ok]
+  rw [hout, bind_ok]
   have hrd : (consts.RING_DEG : Usize) / 16#usize = ok 16#usize := by
     simp only [consts.RING_DEG]; rfl
-  rw [hrd, bind_tc_ok]
+  rw [hrd, bind_ok]
   -- and the loop
   apply WP.spec_mono (cbd_loop_spec buf mu half hmu hhalf hhalf5 halfU hhalfUv fields hfields
     lut half_mask hlutv hmaskv ⟨0#usize, 16#usize⟩ rfl out)

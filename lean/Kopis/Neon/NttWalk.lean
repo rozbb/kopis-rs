@@ -26,6 +26,7 @@
 import Kopis.Neon.NttValue
 import Kopis.Neon.NttGroupLoop
 import Kopis.Crt.NttLevelFn
+import Kopis.AeneasCompat
 
 open Aeneas Aeneas.Std Result
 open RustKopisNeon
@@ -42,13 +43,8 @@ deterministic, so a program cannot satisfy `P` at one value and `Q` at another. 
 what lets the walk pass a loop's *bound* and its *value* to the same recursive call
 without either theorem having to re-prove the other.  -/
 theorem WP.spec_both {α : Type} {prog : Result α} {P Q : α → Prop}
-    (h1 : prog ⦃P⦄) (h2 : prog ⦃Q⦄) : prog ⦃(r : α) => P r ∧ Q r⦄ := by
-  obtain ⟨r1, hr1, hp1⟩ := Aeneas.Std.WP.spec_imp_exists h1
-  obtain ⟨r2, hr2, hp2⟩ := Aeneas.Std.WP.spec_imp_exists h2
-  rw [hr1] at hr2
-  cases hr2
-  rw [hr1]
-  exact (Aeneas.Std.WP.spec_ok _).mpr ⟨hp1, hp2⟩
+    (h1 : prog ⦃P⦄) (h2 : prog ⦃Q⦄) : prog ⦃(r : α) => P r ∧ Q r⦄ :=
+  Aeneas.Std.WP.spec_and h1 h2
 
 /-- **One whole-vector level's butterfly pass, as residues.**  The two intervals `pending` names
 come out as the two halves of a Cooley-Tukey butterfly with the broadcast twiddle `ψ`; everything
@@ -90,11 +86,11 @@ theorem ntt_inner_val {N : Usize} (b : Array I16 N) (base : Usize) (qv z zq : Ve
     let* ⟨ i2, hi2 ⟩ ← Std.Usize.add_spec (x := base) (y := i) (by omega)
     have hi2v : i2.val = base.val + i.val := by scalar_tac
     obtain ⟨lo, hlo, hlol⟩ := load_i16_gen b i2 (by omega)
-    rw [hlo, bind_tc_ok]
+    rw [hlo, bind_ok]
     let* ⟨ i3, hi3 ⟩ ← Std.Usize.add_spec (x := i2) (y := half) (by omega)
     have hi3v : i3.val = base.val + i.val + half.val := by scalar_tac
     obtain ⟨hv, hhi, hhil⟩ := load_i16_gen b i3 (by omega)
-    rw [hhi, bind_tc_ok]
+    rw [hhi, bind_ok]
     have hlob : VecBnd lo B := by
       intro k hk
       rw [hlol k hk, hi2v]
@@ -130,11 +126,11 @@ theorem ntt_inner_val {N : Usize} (b : Array I16 N) (base : Usize) (qv z zq : Ve
                 = posZ q b (8 * base.val + (c - 8 * half.val)) - ψ * posZ q b (8 * base.val + c)
             else posZ q r (8 * base.val + c) = posZ q b (8 * base.val + c) ⦄
     obtain ⟨b1, hb1, hb1v⟩ := store_i16_gen b i2 lo1 (by omega)
-    rw [hb1, bind_tc_ok]
+    rw [hb1, bind_ok]
     let* ⟨ i4, hi4 ⟩ ← Std.Usize.add_spec (x := i2) (y := half) (by omega)
     have hi4v : i4.val = base.val + i.val + half.val := by scalar_tac
     obtain ⟨b2, hb2, hb2v⟩ := store_i16_gen b1 i4 hi1' (by omega)
-    rw [hb2, bind_tc_ok]
+    rw [hb2, bind_ok]
     let* ⟨ i5, hi5 ⟩ ← Std.Usize.add_spec (x := i) (y := 1#usize) (by scalar_tac)
     have hi5v : i5.val = i.val + 1 := by scalar_tac
     have hb2all : ∀ c < 256, (b2.val[8 * base.val + c]!).val =
@@ -258,7 +254,7 @@ theorem ntt_start_val (SECOND : Bool) {N : Usize} (b : Array I16 N) (base : Usiz
   unfold backend.neon.ntt.ntt_block_loop0_loop0
   have hvecs : backend.neon.ntt.VECS = ok 32#usize := by
     simp only [backend.neon.ntt.VECS, consts.RING_DEG]; rfl
-  rw [hvecs, bind_tc_ok]
+  rw [hvecs, bind_ok]
   by_cases hlt : start < 32#usize
   · rw [if_pos hlt]
     have hs32 : start.val < 32 := by scalar_tac
@@ -275,11 +271,11 @@ theorem ntt_start_val (SECOND : Bool) {N : Usize} (b : Array I16 N) (base : Usiz
     let* ⟨ k1, hk1 ⟩ ← Std.Usize.add_spec (x := k) (y := 1#usize) (by scalar_tac)
     have hk1v : k1.val = k.val + 1 := by scalar_tac
     obtain ⟨zi, zqi, hzi, hzqi, hzib, hzqib, hzpsi⟩ := hzeta k1 (by omega)
-    rw [hzi, bind_tc_ok]
+    rw [hzi, bind_ok]
     obtain ⟨z, hz, hzl⟩ := dup_n_s16_spec zi
-    rw [hz, bind_tc_ok, hzqi, bind_tc_ok]
+    rw [hz, bind_ok, hzqi, bind_ok]
     obtain ⟨zq, hzq, hzql⟩ := dup_n_s16_spec zqi
-    rw [hzq, bind_tc_ok]
+    rw [hzq, bind_ok]
     have hzlv : ∀ i < 8, |(lane16 z i).toInt| ≤ Zb := by
       intro i hi; rw [hzl i hi]; exact hzib
     have hzqlv : ∀ i < 8, (2 ^ 16 : ℤ) ∣ ((lane16 zq i).toInt * (q : ℤ) - (lane16 z i).toInt) := by
@@ -432,7 +428,7 @@ theorem ntt_horizontal_val (SECOND : Bool) {N : Usize} (b : Array I16 N) (base :
           (∀ p < N.val, if fromVec base.val 0 p then |(r.val[p]!).val| ≤ A2
             else (r.val[p]!).val = (b.val[p]!).val) ∧
           (∀ c < 256, posZ q r (8 * base.val + c) = fwdH q ψ f c) ⦄
-  rw [show (16#usize : Usize) / 2#usize = ok 8#usize from by rfl, bind_tc_ok]
+  rw [show (16#usize : Usize) / 2#usize = ok 8#usize from by rfl, bind_ok]
 
   -- level 1: half = 8, nb = 2, m' = 64
   unfold backend.neon.ntt.ntt_block_loop0
@@ -460,7 +456,7 @@ theorem ntt_horizontal_val (SECOND : Bool) {N : Usize} (b : Array I16 N) (base :
           (∀ p < N.val, if fromVec base.val 0 p then |(r.val[p]!).val| ≤ A2
             else (r.val[p]!).val = (b.val[p]!).val) ∧
           (∀ c < 256, posZ q r (8 * base.val + c) = fwdH q ψ f c) ⦄
-  rw [show (8#usize : Usize) / 2#usize = ok 4#usize from by rfl, bind_tc_ok]
+  rw [show (8#usize : Usize) / 2#usize = ok 4#usize from by rfl, bind_ok]
 
   -- half = 4: the loop stops
   unfold backend.neon.ntt.ntt_block_loop0
@@ -508,7 +504,7 @@ theorem ntt_len4_val (qv z zq : Vec128) (q : ℕ) (Zb B Bt : ℤ) (Rinv : ZMod q
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only
+    simp only [WP.spec_ok]
     have hi4 : iter.start.val < 4 := by omega
     let* ⟨ lo, hlo ⟩ ← Array.index_usize_spec v iter.start (by scalar_tac)
     have hloe : lo = vAt v iter.start.val (by omega) := by rw [hlo]; rfl
@@ -634,7 +630,7 @@ theorem ntt_len2_val (qv z zq : Vec128) (q : ℕ) (Zb B Bt : ℤ) (Rinv : ZMod q
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only
+    simp only [WP.spec_ok]
     have hi2 : iter.start.val < 2 := by omega
     let* ⟨ i1, hi1 ⟩ ← Std.Usize.mul_spec (x := 4#usize) (y := h) (by scalar_tac)
     let* ⟨ base, hbase ⟩ ← Std.Usize.add_spec (x := i1) (y := iter.start) (by scalar_tac)
@@ -774,13 +770,13 @@ theorem ntt_len1_val (SECOND : Bool) (qv : Vec128) (q : ℕ) (Zb B Bt : ℤ) (Ri
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only
+    simp only [WP.spec_ok]
     have hr4 : iter.start.val < 4 := by omega
     let* ⟨ i, hi ⟩ ← Std.Usize.mul_spec (x := 4#usize) (y := g) (by scalar_tac)
     let* ⟨ i1, hi1 ⟩ ← Std.Usize.add_spec (x := i) (y := iter.start) (by scalar_tac)
     have hi1v : i1.val = 4 * g.val + iter.start.val := by scalar_tac
     obtain ⟨z, zq, hzt, hz, hzq, hzpsi⟩ := htbl i1 (by scalar_tac)
-    rw [hzt, bind_tc_ok]
+    rw [hzt, bind_ok]
     let* ⟨ i2, hi2 ⟩ ← Std.Usize.mul_spec (x := 2#usize) (y := iter.start) (by scalar_tac)
     have hi2v : i2.val = 2 * iter.start.val := by scalar_tac
     let* ⟨ lo, hlo ⟩ ← Array.index_usize_spec v i2 (by scalar_tac)
@@ -911,13 +907,13 @@ theorem ntt_len2_outer_val (SECOND : Bool) (qv : Vec128) (q : ℕ) (Zb B Bt : �
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only
+    simp only [WP.spec_ok]
     have hh2 : iter.start.val < 2 := by omega
     let* ⟨ i, hi ⟩ ← Std.Usize.mul_spec (x := 2#usize) (y := g) (by scalar_tac)
     let* ⟨ i1, hi1 ⟩ ← Std.Usize.add_spec (x := i) (y := iter.start) (by scalar_tac)
     have hi1v : i1.val = 2 * g.val + iter.start.val := by scalar_tac
     obtain ⟨z, zq, hzt, hz, hzq, hzpsi⟩ := htbl i1 (by scalar_tac)
-    rw [hzt, bind_tc_ok]
+    rw [hzt, bind_ok]
     apply WP.spec_bind (WP.spec_both
       (ntt_len2_bnd qv z zq (q : ℤ) Zb B Bt hQ hQpos hQlt hz hZb hzq hB0 hBZ hBt hfit
         v iter.start hh2 ⟨0#usize, 2#usize⟩ rfl (by
@@ -1022,7 +1018,7 @@ theorem ntt_barrett_iter_val (iter : core.slice.iter.IterMut Vec128)
   · let* ⟨ o, iter1, next_back, h_all ⟩ ← CbdGeneric.iter_mut_next_spec
     obtain ⟨ho, hit2_slice, hit2_i, hnb_none, hnb_some⟩ := h_all
     rw [ho]
-    simp only []
+    simp only [WP.spec_ok]
     have hii : iter.i < 8 := by
       have h := hlt
       rw [← h_len8]
@@ -1239,18 +1235,18 @@ theorem ntt_lvl3_val (SECOND : Bool) (qv : Vec128) (q : ℕ) (Zb B Bt : ℤ) (Ri
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only
+    simp only [WP.spec_ok]
     have hh2 : iter.start.val < 2 := by omega
     let* ⟨ i, hi ⟩ ← Std.Usize.mul_spec (x := 2#usize) (y := g) (by scalar_tac)
     let* ⟨ i0, hi0 ⟩ ← Std.Usize.add_spec (x := 8#usize) (y := i) (by scalar_tac)
     let* ⟨ kk, hkk ⟩ ← Std.Usize.add_spec (x := i0) (y := iter.start) (by scalar_tac)
     have hkkv : kk.val = 8 + (2 * g.val + iter.start.val) := by scalar_tac
     obtain ⟨zi, zqi, hzi, hzqi, hzib, hzqib, hzpsi⟩ := hzeta kk (by scalar_tac)
-    rw [hzi, bind_tc_ok]
+    rw [hzi, bind_ok]
     obtain ⟨z, hz, hzl⟩ := dup_n_s16_spec zi
-    rw [hz, bind_tc_ok, hzqi, bind_tc_ok]
+    rw [hz, bind_ok, hzqi, bind_ok]
     obtain ⟨zq, hzq, hzql⟩ := dup_n_s16_spec zqi
-    rw [hzq, bind_tc_ok]
+    rw [hzq, bind_ok]
     have hzlv : ∀ i < 8, |(lane16 z i).toInt| ≤ Zb := by
       intro i hi'; rw [hzl i hi']; exact hzib
     have hzqlv : ∀ i < 8, (2 ^ 16 : ℤ) ∣ ((lane16 zq i).toInt * (q : ℤ) - (lane16 z i).toInt) := by
@@ -1351,18 +1347,18 @@ theorem ntt_lvl4_val (SECOND : Bool) (qv : Vec128) (q : ℕ) (Zb B Bt : ℤ) (Ri
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only
+    simp only [WP.spec_ok]
     have hr4 : iter.start.val < 4 := by omega
     let* ⟨ i, hi ⟩ ← Std.Usize.mul_spec (x := 4#usize) (y := g) (by scalar_tac)
     let* ⟨ i0, hi0 ⟩ ← Std.Usize.add_spec (x := 16#usize) (y := i) (by scalar_tac)
     let* ⟨ kk, hkk ⟩ ← Std.Usize.add_spec (x := i0) (y := iter.start) (by scalar_tac)
     have hkkv : kk.val = 16 + (4 * g.val + iter.start.val) := by scalar_tac
     obtain ⟨zi, zqi, hzi, hzqi, hzib, hzqib, hzpsi⟩ := hzeta kk (by scalar_tac)
-    rw [hzi, bind_tc_ok]
+    rw [hzi, bind_ok]
     obtain ⟨z, hz, hzl⟩ := dup_n_s16_spec zi
-    rw [hz, bind_tc_ok, hzqi, bind_tc_ok]
+    rw [hz, bind_ok, hzqi, bind_ok]
     obtain ⟨zq, hzq, hzql⟩ := dup_n_s16_spec zqi
-    rw [hzq, bind_tc_ok]
+    rw [hzq, bind_ok]
     have hzlv : ∀ i < 8, |(lane16 z i).toInt| ≤ Zb := by
       intro i hi'; rw [hzl i hi']; exact hzib
     have hzqlv : ∀ i < 8, (2 ^ 16 : ℤ) ∣ ((lane16 zq i).toInt * (q : ℤ) - (lane16 z i).toInt) := by
@@ -1544,7 +1540,7 @@ theorem ntt_group_val (SECOND : Bool) {N : Usize} (b : Array I16 N) (base : Usiz
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only
+    simp only [WP.spec_ok]
     have hg4 : iter.start.val < 4 := by omega
     set g := iter.start with hg_def
     -- 1. the eight vectors of the group, in coefficient order
@@ -1553,42 +1549,42 @@ theorem ntt_group_val (SECOND : Bool) {N : Usize} (b : Array I16 N) (base : Usiz
     have hiv : i.val = 8 * g.val := by scalar_tac
     let* ⟨ j0, hj0 ⟩ ← Std.Usize.add_spec (x := base) (y := i) (by omega)
     obtain ⟨w0, hw0, hw0l⟩ := load_i16_gen b j0 (by omega)
-    rw [hw0, bind_tc_ok]
+    rw [hw0, bind_ok]
     let* ⟨ e1, he1 ⟩ ← Std.Usize.add_spec (x := base) (y := i) (by omega)
     let* ⟨ j1, hj1 ⟩ ← Std.Usize.add_spec (x := e1) (y := 1#usize)
       (by simp only [UScalar.ofNatCore_val_eq]; omega)
     obtain ⟨w1, hw1, hw1l⟩ := load_i16_gen b j1 (by omega)
-    rw [hw1, bind_tc_ok]
+    rw [hw1, bind_ok]
     let* ⟨ e2, he2 ⟩ ← Std.Usize.add_spec (x := base) (y := i) (by omega)
     let* ⟨ j2, hj2 ⟩ ← Std.Usize.add_spec (x := e2) (y := 2#usize)
       (by simp only [UScalar.ofNatCore_val_eq]; omega)
     obtain ⟨w2, hw2, hw2l⟩ := load_i16_gen b j2 (by omega)
-    rw [hw2, bind_tc_ok]
+    rw [hw2, bind_ok]
     let* ⟨ e3, he3 ⟩ ← Std.Usize.add_spec (x := base) (y := i) (by omega)
     let* ⟨ j3, hj3 ⟩ ← Std.Usize.add_spec (x := e3) (y := 3#usize)
       (by simp only [UScalar.ofNatCore_val_eq]; omega)
     obtain ⟨w3, hw3, hw3l⟩ := load_i16_gen b j3 (by omega)
-    rw [hw3, bind_tc_ok]
+    rw [hw3, bind_ok]
     let* ⟨ e4, he4 ⟩ ← Std.Usize.add_spec (x := base) (y := i) (by omega)
     let* ⟨ j4, hj4 ⟩ ← Std.Usize.add_spec (x := e4) (y := 4#usize)
       (by simp only [UScalar.ofNatCore_val_eq]; omega)
     obtain ⟨w4, hw4, hw4l⟩ := load_i16_gen b j4 (by omega)
-    rw [hw4, bind_tc_ok]
+    rw [hw4, bind_ok]
     let* ⟨ e5, he5 ⟩ ← Std.Usize.add_spec (x := base) (y := i) (by omega)
     let* ⟨ j5, hj5 ⟩ ← Std.Usize.add_spec (x := e5) (y := 5#usize)
       (by simp only [UScalar.ofNatCore_val_eq]; omega)
     obtain ⟨w5, hw5, hw5l⟩ := load_i16_gen b j5 (by omega)
-    rw [hw5, bind_tc_ok]
+    rw [hw5, bind_ok]
     let* ⟨ e6, he6 ⟩ ← Std.Usize.add_spec (x := base) (y := i) (by omega)
     let* ⟨ j6, hj6 ⟩ ← Std.Usize.add_spec (x := e6) (y := 6#usize)
       (by simp only [UScalar.ofNatCore_val_eq]; omega)
     obtain ⟨w6, hw6, hw6l⟩ := load_i16_gen b j6 (by omega)
-    rw [hw6, bind_tc_ok]
+    rw [hw6, bind_ok]
     let* ⟨ e7, he7 ⟩ ← Std.Usize.add_spec (x := base) (y := i) (by omega)
     let* ⟨ j7, hj7 ⟩ ← Std.Usize.add_spec (x := e7) (y := 7#usize)
       (by simp only [UScalar.ofNatCore_val_eq]; omega)
     obtain ⟨w7, hw7, hw7l⟩ := load_i16_gen b j7 (by omega)
-    rw [hw7, bind_tc_ok]
+    rw [hw7, bind_ok]
     set v : Array Vec128 8#usize := Array.make 8#usize [w0, w1, w2, w3, w4, w5, w6, w7] with hvdef
     have hvlane : ∀ j (hj : j < 8), ∀ m < 8,
         (lane16 (vAt v j hj) m).toInt = (b.val[8 * base.val + (64 * g.val + 8 * j + m)]!).val := by
@@ -1626,11 +1622,11 @@ theorem ntt_group_val (SECOND : Bool) {N : Usize} (b : Array I16 N) (base : Usiz
       (by simp only [UScalar.ofNatCore_val_eq]; omega)
     have hk2v : k2.val = 4 + g.val := by simpa only [UScalar.ofNatCore_val_eq] using hk2
     obtain ⟨zi, zqi, hzi, hzqi, hzib, hzqib, hzpsi⟩ := hzeta k2 (by omega)
-    rw [hzi, bind_tc_ok]
+    rw [hzi, bind_ok]
     obtain ⟨z2, hz2, hz2l⟩ := dup_n_s16_spec zi
-    rw [hz2, bind_tc_ok, hzqi, bind_tc_ok]
+    rw [hz2, bind_ok, hzqi, bind_ok]
     obtain ⟨zq2, hzq2, hzq2l⟩ := dup_n_s16_spec zqi
-    rw [hzq2, bind_tc_ok]
+    rw [hzq2, bind_ok]
     have hz2v : ∀ i < 8, |(lane16 z2 i).toInt| ≤ Zb := by
       intro i hi'; rw [hz2l i hi']; exact hzib
     have hzq2v : ∀ i < 8, (2 ^ 16 : ℤ) ∣ ((lane16 zq2 i).toInt * (q : ℤ) - (lane16 z2 i).toInt) := by
@@ -1833,7 +1829,7 @@ theorem ntt_group_val (SECOND : Bool) {N : Usize} (b : Array I16 N) (base : Usiz
       hv4v
     -- 7. `len = 4`
     obtain ⟨z4, zq4, hz4e, ⟨hz4, hzq4⟩, hz4v⟩ := htbl4 g hg4
-    rw [hz4e, bind_tc_ok, loop1_loop4_eq]
+    rw [hz4e, bind_ok, loop1_loop4_eq]
     apply WP.spec_bind (WP.spec_both
       (ntt_len4_bnd qv z4 zq4 (q : ℤ) Zb B1 (B2 - B1) hQ hQpos (by omega)
         hz4 hZb hzq4 hB1 hs5.1 hs5.2.1 hs5.2.2 v4 ⟨0#usize, 4#usize⟩ rfl
@@ -2135,17 +2131,17 @@ theorem ntt_block_val (SECOND : Bool) {N : Usize} (b : Array I16 N) (base : Usiz
           (∀ c < 256, posZ q r (8 * base.val + c) = fwdAll q ψ f c) ⦄ := by
   have hQ0 : (0 : ℤ) ≤ ((q : ℤ) - 1) / 2 := by omega
   unfold backend.neon.ntt.ntt_block
-  rw [hq, bind_tc_ok]
+  rw [hq, bind_ok]
   obtain ⟨qv, hqe, hql⟩ := dup_n_s16_spec qc
-  rw [hqe, bind_tc_ok, hm, bind_tc_ok]
+  rw [hqe, bind_ok, hm, bind_ok]
   obtain ⟨bm, hbme, hbml⟩ := dup_n_s16_spec mc
-  rw [hbme, bind_tc_ok]
+  rw [hbme, bind_ok]
   have hsh : arithmetic.ntt_crt.BARRETT_SH - (1#i32 : Std.I32) = ok (10#i32 : Std.I32) := by
     simp only [arithmetic.ntt_crt.BARRETT_SH]
     rfl
-  rw [hsh, bind_tc_ok, hrc, bind_tc_ok]
+  rw [hsh, bind_ok, hrc, bind_ok]
   obtain ⟨round, hre, hrl⟩ := dup_n_s16_spec rc
-  rw [hre, bind_tc_ok]
+  rw [hre, bind_ok]
   have hQv : ∀ i < 8, (lane16 qv i).toInt = (q : ℤ) := by
     intro i hi; rw [hql i hi]; exact hqv
   have hMv : ∀ i < 8, (lane16 bm i).toInt = M := by

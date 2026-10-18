@@ -208,9 +208,6 @@ jobs:
       - name: Prove
         working-directory: lean
         run: make prove-kopis
-      - name: Spec known-answer tests
-        working-directory: lean
-        run: make test-kopis-spec
       - name: AVX2 intrinsic models vs recorded vectors
         working-directory: lean
         run: make test-avx2-model

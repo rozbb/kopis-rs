@@ -40,7 +40,7 @@ fn cbd_diff(raw: u16, half_mu: u32) -> u16 {
 
 /// Computes the Centered Binomial Distribution using the given bytes as randomness
 pub(crate) fn cbd<const MU: usize>(buf: &[u8], out: &mut RingElem) {
-    assert_eq!(buf.len(), RING_DEG * MU / 8);
+    assert!(buf.len() == RING_DEG * MU / 8);
 
     // We optimize sampling based on MU
     if MU == 8 {

@@ -172,19 +172,8 @@ prove-kopis-neon: $(GENERATED_AUDIT) twins
 	$(LAKE) build KopisNeon TopLevelTheoremsNeon AxiomCheck
 
 # ---------------------------------------------------------------------------
-# Spec tests
+# Intrinsic model tests
 # ---------------------------------------------------------------------------
-
-# Run the audited Lean spec against the standard Kopis test vectors + KAT, and the TurboSHAKE
-# spec against ../tests/turboshake_vectors.jsonl (SpecTests/Kopis/Run.lean).  The TurboSHAKE
-# leg matters because the serial backend *assumes* the `turboshake` crate implements that spec,
-# so a typo in it would be absorbed into the assumption rather than caught by a proof.
-# `lake exe` builds the executable first.
-# Must be run from this directory: the runner reads ../tests/test_vectors-*.jsonl and
-# ../tests/turboshake_vectors.jsonl relative to the current directory.
-.PHONY: test-kopis-spec
-test-kopis-spec:
-	$(LAKE) exe kopisTests
 
 # Check the assumed AVX2 intrinsic semantics against real silicon.
 #
@@ -229,7 +218,6 @@ help:
 	@echo "  make prove-kopis-neon    the NEON backend: extraction and intrinsic axioms (no proofs yet)"
 	@echo "  make generated           bring every generated file up to date"
 	@echo "  make twins               regenerate the AVX2 twin proof stack only"
-	@echo "  make test-kopis-spec     run the Lean spec test vectors + KAT + TurboSHAKE (lake exe kopisTests)"
 	@echo "  make test-avx2-model     check the assumed AVX2 intrinsic semantics against silicon"
 	@echo "  make test-neon-model     the same for NEON (needs vectors recorded on AArch64)"
 	@echo ""

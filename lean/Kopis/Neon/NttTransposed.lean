@@ -68,7 +68,7 @@ theorem ntt_len4_bnd (qv z zq : Vec128) (Q Zb B Bt : ℤ)
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only
+    simp only [WP.spec_ok]
     have hi4 : iter.start.val < 4 := by omega
     let* ⟨ lo, hlo ⟩ ← Array.index_usize_spec v iter.start (by scalar_tac)
     have hloe : lo = vAt v iter.start.val (by omega) := by rw [hlo]; rfl
@@ -154,7 +154,7 @@ theorem ntt_len2_bnd (qv z zq : Vec128) (Q Zb B Bt : ℤ)
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only
+    simp only [WP.spec_ok]
     have hi2 : iter.start.val < 2 := by omega
     let* ⟨ i1, hi1 ⟩ ← Std.Usize.mul_spec (x := 4#usize) (y := h) (by scalar_tac)
     let* ⟨ base, hbase ⟩ ← Std.Usize.add_spec (x := i1) (y := iter.start) (by scalar_tac)
@@ -243,12 +243,12 @@ theorem ntt_len1_bnd (SECOND : Bool) (qv : Vec128) (Q Zb B Bt : ℤ)
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only
+    simp only [WP.spec_ok]
     have hr4 : iter.start.val < 4 := by omega
     let* ⟨ i, hi ⟩ ← Std.Usize.mul_spec (x := 4#usize) (y := g) (by scalar_tac)
     let* ⟨ i1, hi1 ⟩ ← Std.Usize.add_spec (x := i) (y := iter.start) (by scalar_tac)
     obtain ⟨z, zq, hzt, hz, hzq⟩ := htbl i1 (by scalar_tac)
-    rw [hzt, bind_tc_ok]
+    rw [hzt, bind_ok]
     let* ⟨ i2, hi2 ⟩ ← Std.Usize.mul_spec (x := 2#usize) (y := iter.start) (by scalar_tac)
     have hi2v : i2.val = 2 * iter.start.val := by scalar_tac
     let* ⟨ lo, hlo ⟩ ← Array.index_usize_spec v i2 (by scalar_tac)
@@ -334,12 +334,12 @@ theorem ntt_len2_outer_bnd (SECOND : Bool) (qv : Vec128) (Q Zb B Bt : ℤ)
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only
+    simp only [WP.spec_ok]
     have hh2 : iter.start.val < 2 := by omega
     let* ⟨ i, hi ⟩ ← Std.Usize.mul_spec (x := 2#usize) (y := g) (by scalar_tac)
     let* ⟨ i1, hi1 ⟩ ← Std.Usize.add_spec (x := i) (y := iter.start) (by scalar_tac)
     obtain ⟨z, zq, hzt, hz, hzq⟩ := htbl i1 (by scalar_tac)
-    rw [hzt, bind_tc_ok]
+    rw [hzt, bind_ok]
     apply WP.spec_bind (ntt_len2_bnd qv z zq Q Zb B Bt hQ hQpos hQlt hz hZb hzq hB0 hBZ hBt hfit
       v iter.start hh2 ⟨0#usize, 2#usize⟩ rfl (by
         intro j hj hpend
@@ -408,17 +408,17 @@ theorem ntt_lvl3_bnd (SECOND : Bool) (qv : Vec128) (Q Zb B Bt : ℤ)
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only
+    simp only [WP.spec_ok]
     have hh2 : iter.start.val < 2 := by omega
     let* ⟨ i, hi ⟩ ← Std.Usize.mul_spec (x := 2#usize) (y := g) (by scalar_tac)
     let* ⟨ i1, hi1 ⟩ ← Std.Usize.add_spec (x := 8#usize) (y := i) (by scalar_tac)
     let* ⟨ kk, hkk ⟩ ← Std.Usize.add_spec (x := i1) (y := iter.start) (by scalar_tac)
     obtain ⟨zi, zqi, hzi, hzqi, hzib, hzqib⟩ := hzeta kk (by scalar_tac)
-    rw [hzi, bind_tc_ok]
+    rw [hzi, bind_ok]
     obtain ⟨z, hz, hzl⟩ := dup_n_s16_spec zi
-    rw [hz, bind_tc_ok, hzqi, bind_tc_ok]
+    rw [hz, bind_ok, hzqi, bind_ok]
     obtain ⟨zq, hzq, hzql⟩ := dup_n_s16_spec zqi
-    rw [hzq, bind_tc_ok]
+    rw [hzq, bind_ok]
     have hzlv : ∀ i < 8, |(lane16 z i).toInt| ≤ Zb := by
       intro i hi; rw [hzl i hi]; exact hzib
     have hzqlv : ∀ i < 8, (2 ^ 16 : ℤ) ∣ ((lane16 zq i).toInt * Q - (lane16 z i).toInt) := by
@@ -481,17 +481,17 @@ theorem ntt_lvl4_bnd (SECOND : Bool) (qv : Vec128) (Q Zb B Bt : ℤ)
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only
+    simp only [WP.spec_ok]
     have hr4 : iter.start.val < 4 := by omega
     let* ⟨ i, hi ⟩ ← Std.Usize.mul_spec (x := 4#usize) (y := g) (by scalar_tac)
     let* ⟨ i1, hi1 ⟩ ← Std.Usize.add_spec (x := 16#usize) (y := i) (by scalar_tac)
     let* ⟨ kk, hkk ⟩ ← Std.Usize.add_spec (x := i1) (y := iter.start) (by scalar_tac)
     obtain ⟨zi, zqi, hzi, hzqi, hzib, hzqib⟩ := hzeta kk (by scalar_tac)
-    rw [hzi, bind_tc_ok]
+    rw [hzi, bind_ok]
     obtain ⟨z, hz, hzl⟩ := dup_n_s16_spec zi
-    rw [hz, bind_tc_ok, hzqi, bind_tc_ok]
+    rw [hz, bind_ok, hzqi, bind_ok]
     obtain ⟨zq, hzq, hzql⟩ := dup_n_s16_spec zqi
-    rw [hzq, bind_tc_ok]
+    rw [hzq, bind_ok]
     have hz' : ∀ i < 8, |(lane16 z i).toInt| ≤ Zb := by
       intro i hi; rw [hzl i hi]; exact hzib
     have hzq' : ∀ i < 8, (2 ^ 16 : ℤ) ∣ ((lane16 zq i).toInt * Q - (lane16 z i).toInt) := by

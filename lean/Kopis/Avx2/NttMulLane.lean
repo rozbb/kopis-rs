@@ -129,38 +129,38 @@ theorem pointwise_mul_acc_loop0_loop0_spec (iter : core.ops.range.Range Usize)
   unfold backend.avx2.ntt.pointwise_mul_acc_loop0_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     step*
     obtain ⟨lv, hlv, hlvb⟩ := load_i16_view lhs i2 (by scalar_tac)
-    rw [hlv, bind_tc_ok]
+    rw [hlv, bind_ok]
     step*
     obtain ⟨rv, hrv, hrvb⟩ := load_i16_view rhs i3 (by scalar_tac)
-    rw [hrv, bind_tc_ok]
+    rw [hrv, bind_ok]
     obtain ⟨lov, hlo, hlob⟩ := mullo_epi16_model lv rv
-    rw [hlo, bind_tc_ok]
+    rw [hlo, bind_ok]
     obtain ⟨hiv, hhi, hhib⟩ := mulhi_epi16_model lv rv
-    rw [hhi, bind_tc_ok]
+    rw [hhi, bind_ok]
     obtain ⟨p0, hp0, hp0b⟩ := unpacklo_epi16_model lov hiv
-    rw [hp0, bind_tc_ok]
+    rw [hp0, bind_ok]
     obtain ⟨p1, hp1, hp1b⟩ := unpackhi_epi16_model lov hiv
-    rw [hp1, bind_tc_ok]
+    rw [hp1, bind_ok]
     obtain ⟨fst, hfst, hfstb⟩ := permute2x128_si256_model 32#i32 p0 p1
-    rw [hfst, bind_tc_ok]
+    rw [hfst, bind_ok]
     obtain ⟨snd, hsnd, hsndb⟩ := permute2x128_si256_model 49#i32 p0 p1
-    rw [hsnd, bind_tc_ok]
+    rw [hsnd, bind_ok]
     step*
     obtain ⟨vv, hv, hvb⟩ := load_i32_view acc a0 (by scalar_tac)
-    rw [hv, bind_tc_ok]
+    rw [hv, bind_ok]
     obtain ⟨v1, hv1, hv1b⟩ := add_epi32_model vv fst
-    rw [hv1, bind_tc_ok]
+    rw [hv1, bind_ok]
     obtain ⟨acc1, hacc1, hacc1b⟩ := store_i32_view acc a0 v1 (by scalar_tac)
-    rw [hacc1, bind_tc_ok]
+    rw [hacc1, bind_ok]
     obtain ⟨v2, hv2, hv2b⟩ := load_i32_view acc1 a1 (by scalar_tac)
-    rw [hv2, bind_tc_ok]
+    rw [hv2, bind_ok]
     obtain ⟨v3, hv3, hv3b⟩ := add_epi32_model v2 snd
-    rw [hv3, bind_tc_ok]
+    rw [hv3, bind_ok]
     obtain ⟨acc2, hacc2, hacc2b⟩ := store_i32_view acc1 a1 v3 (by scalar_tac)
-    rw [hacc2, bind_tc_ok]
+    rw [hacc2, bind_ok]
     -- the two output vectors hold the products of the sixteen lanes, in order
     rw [show I32.bv 32#i32 = 0x20#32 from by decide] at hfstb
     rw [show I32.bv 49#i32 = 0x31#32 from by decide] at hsndb
@@ -237,7 +237,7 @@ theorem pointwise_mul_acc_loop0_spec (iter : core.ops.range.Range Usize)
   unfold backend.avx2.ntt.pointwise_mul_acc_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     apply WP.spec_bind (pointwise_mul_acc_loop0_loop0_spec { start := 0#usize, «end» := 16#usize }
       acc lhs rhs iter.start (by omega) rfl)
     intro acc1 hacc1

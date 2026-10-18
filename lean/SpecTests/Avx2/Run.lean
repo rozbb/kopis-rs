@@ -13,7 +13,7 @@ would convict it.  This runner is the second half: it replays
 CPU, through the models and reports any disagreement.
 
 Run with `lake exe avx2Tests` (= `make test-avx2-model`), from `lean/`: the path below is
-relative to the working directory, as in `SpecTests/Kopis/Run.lean`.
+relative to the working directory.
 
 Every value in the file is a hex string in **memory order** — least significant byte first — so
 a 256-bit register is 64 hex digits with the low lane leftmost.  Buffers for the memory

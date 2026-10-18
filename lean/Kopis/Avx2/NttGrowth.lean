@@ -24,6 +24,7 @@
 -/
 import Kopis.Avx2.NttReduce
 import Kopis.Avx2.TransposeSpec
+import Kopis.AeneasCompat
 
 open Aeneas Aeneas.Std Result
 open RustKopisAvx2
@@ -98,9 +99,9 @@ theorem ct_butterfly_bnd (lo hi z zq qv : Vec256) (Q Zb A T : ℤ)
     have : (2:ℤ) ^ 16 * |(lane16 t i).toInt| ≤ 2 ^ 16 * T := by linarith
     exact le_of_mul_le_mul_left this (by norm_num)
   obtain ⟨hi1, hhi1, hhi1b⟩ := sub_epi16_model lo t
-  rw [hhi1, bind_tc_ok]
+  rw [hhi1, bind_ok]
   obtain ⟨lo1, hlo1, hlo1b⟩ := add_epi16_model lo t
-  rw [hlo1, bind_tc_ok]
+  rw [hlo1, bind_ok]
   simp only [WP.spec_ok]
   constructor
   · intro i hi'
@@ -139,14 +140,14 @@ theorem barrett_block_loop_bnd (iter : core.ops.range.Range Usize) (b : Array I1
   unfold backend.avx2.ntt.barrett_block_loop
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     obtain ⟨v, hv, hvval⟩ := load_i16_val b iter.start (by omega)
-    rw [hv, bind_tc_ok]
+    rw [hv, bind_ok]
     apply WP.spec_bind (barrett_lane_spec v m round qv Q M hQ hM hRnd hQpos hQlt hQodd hMpos hMlt
       hD)
     intro v1 hv1
     obtain ⟨b1, hb1, hb1val⟩ := store_i16_val b iter.start v1 (by omega)
-    rw [hb1, bind_tc_ok]
+    rw [hb1, bind_ok]
     apply WP.spec_mono (barrett_block_loop_bnd iter1 b1 m round qv Q M hQ hM hRnd hQpos hQlt
       hQodd hMpos hMlt hD (by rw [hend']; exact hend))
     intro r hr j hj

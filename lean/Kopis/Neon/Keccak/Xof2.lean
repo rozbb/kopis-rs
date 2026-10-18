@@ -20,12 +20,10 @@ open Aeneas Aeneas.Std Result
 open RustKopisNeon
 open RustKopisNeon.backend.neon.intrinsics
 open Kopis.Bits
-open Spec (𝔹)
 
 namespace Kopis.Neon.Keccak
 
 open Kopis.Keccak
-open Spec.SHA3
 
 set_option maxHeartbeats 4000000
 set_option maxRecDepth 100000
@@ -57,7 +55,7 @@ theorem pad_block_spec (RATE : Std.Usize) (DS : Std.U8) {S : Std.Usize}
   have h32 : (32#usize : Std.Usize) ≤ RATE := by rw [Std.UScalar.le_equiv]; simp; omega
   step with Std.Array.index_mut_SliceIndexRangeToUsizeSlice as ⟨s, back, hsval, hslen, hsback⟩
   rw [show (lift (Std.Array.to_slice prefix1) : Result (Slice Std.U8))
-        = ok (Std.Array.to_slice prefix1) from rfl, bind_tc_ok]
+        = ok (Std.Array.to_slice prefix1) from rfl, bind_ok]
   have hcp1 : s.length = (Std.Array.to_slice prefix1).length := by
     rw [hslen]; simp only [Slice.length, Std.Array.val_to_slice, hplen]
   step with core.slice.Slice.copy_from_slice.step_spec as ⟨s2, hs2⟩
@@ -68,7 +66,7 @@ theorem pad_block_spec (RATE : Std.Usize) (DS : Std.U8) {S : Std.Usize}
   have hhi : i ≤ RATE := by rw [Std.UScalar.le_equiv, hiv]; omega
   step with Std.Array.index_mut_SliceIndexRangeUsizeSlice.step as ⟨s3, imb1, hs3val, hs3len, hs3back⟩
   rw [show (lift (Std.Array.to_slice suffix) : Result (Slice Std.U8))
-        = ok (Std.Array.to_slice suffix) from rfl, bind_tc_ok]
+        = ok (Std.Array.to_slice suffix) from rfl, bind_ok]
   have hcp2 : s3.length = (Std.Array.to_slice suffix).length := by
     rw [hs3len]; simp only [Slice.length, Std.Array.val_to_slice, hsuflen]; omega
   step with core.slice.Slice.copy_from_slice.step_spec as ⟨s5, hs5⟩
@@ -94,7 +92,7 @@ theorem pad_block_spec (RATE : Std.Usize) (DS : Std.U8) {S : Std.Usize}
   have hb2 : (imb1 s5).val = (back s2).val.setSlice! 32 suffix.val := by
     rw [hs3back s5, hs5, Std.Array.val_to_slice]
   have hb3v : b3.val = ((imb1 s5).val).set i.val DS := by rw [hb3]; simp only [Std.Array.set_val_eq]
-  rw [show (lift (i2 ||| 128#u8) : Result Std.U8) = ok (i2 ||| 128#u8) from rfl, bind_tc_ok]
+  rw [show (lift (i2 ||| 128#u8) : Result Std.U8) = ok (i2 ||| 128#u8) from rfl, bind_ok]
   have hlenb2 : (imb1 s5).val.length = RATE.val := hb2len
   have hi2zero : i2 = 0#u8 := by
     rw [hi2, ← getElem!_pos b3.val i1.val (by rw [hb3len, hi1v]; omega), hb3v,
@@ -155,21 +153,22 @@ theorem xof2_spec (RATE : Std.Usize) (DS : Std.U8) {S N : Std.Usize}
       := by
   unfold backend.neon.keccak.xof2
   -- the four `massert`s
-  rw [show (if RATE = 168#usize then ok () else massert (RATE = 136#usize)) = ok () from by
-        by_cases h : RATE = 168#usize
-        · rw [if_pos h]
-        · rw [if_neg h]
-          simp only [massert, if_pos (show RATE = 136#usize by scalar_tac)],
-      bind_tc_ok,
+  rw [show massert ((RATE = 168#usize) || (RATE = 136#usize)) = ok () from by
+        have hR' : ((RATE = 168#usize) || (RATE = 136#usize)) = true := by
+          rcases hR with h | h
+          · simp [show RATE = 168#usize by scalar_tac]
+          · simp [show RATE = 136#usize by scalar_tac]
+        simp only [massert, hR', ↓reduceIte],
+      bind_ok,
       show massert (DS ≥ 1#u8) = ok () from by
         simp only [massert, if_pos (show DS ≥ 1#u8 by scalar_tac)],
-      bind_tc_ok,
+      bind_ok,
       show massert (DS ≤ 127#u8) = ok () from by
         simp only [massert, if_pos (show DS ≤ 127#u8 by scalar_tac)],
-      bind_tc_ok]
+      bind_ok]
   let* ⟨ i, hi ⟩ ← Std.Usize.add_spec (x := 32#usize) (y := S) (by scalar_tac)
   rw [show massert (i < RATE) = ok () from by
-        simp only [massert, if_pos (show i < RATE by scalar_tac)], bind_tc_ok]
+        simp only [massert, if_pos (show i < RATE by scalar_tac)], bind_ok]
   let* ⟨ words, hwords ⟩ ← Std.Usize.div_spec
   have hwv : words.val = RATE.val / 8 := hwords
   have h8w : 8 * words.val = RATE.val := by omega
@@ -180,7 +179,7 @@ theorem xof2_spec (RATE : Std.Usize) (DS : Std.U8) {S N : Std.Usize}
         congr 1
         simp only [beq_eq_false_iff_ne, ne_eq]
         rcases hR with h | h <;> (rw [hwv, h]; decide),
-      bind_tc_ok,
+      bind_ok,
       show massert (¬ false) = ok () from by simp [massert]]
   have hsl : (suffixes.val : List (Std.Array Std.U8 S)).length = 2 := suffixes.property
   let* ⟨ s0, hs0 ⟩ ← Array.index_usize_spec suffixes 0#usize (by scalar_tac)
@@ -188,7 +187,7 @@ theorem xof2_spec (RATE : Std.Usize) (DS : Std.U8) {S N : Std.Usize}
   let* ⟨ s1, hs1 ⟩ ← Array.index_usize_spec suffixes 1#usize (by scalar_tac)
   let* ⟨ b1, hb1 ⟩ ← pad_block_spec RATE DS prefix1 s1 hS
   obtain ⟨z, hz, hzb⟩ := dup_n_u64_spec 0#u64
-  rw [hz, bind_tc_ok]
+  rw [hz, bind_ok]
   -- the padded block of each sponge, pointwise
   have hblk : ∀ l' < 2, ∀ j < RATE.val,
       (inBlk b0 b1 l').val[j]!
@@ -230,24 +229,24 @@ theorem xof2_spec (RATE : Std.Usize) (DS : Std.U8) {S N : Std.Usize}
   intro j hj
   -- the two output buffers go back where they came from
   have hslen2 : (s.val : List (Std.Array Std.U8 N)).length = 2 := by
-    rw [s_post1]; exact out.property
-  have hheadlen : (head.val : List (Std.Array Std.U8 N)).length = 1 := head_post1
+    rw [s_post]; exact out.property
+  have hheadlen : (head.val : List (Std.Array Std.U8 N)).length = 1 := head_post
   have htaillen : (tail.val : List (Std.Array Std.U8 N)).length = 1 := by
-    have h := head_post2
+    have h := head_post1
     simp only [Std.Slice.length, hslen2] at h
     exact h
   obtain ⟨ha, hheadv⟩ := List.length_eq_one_iff.mp hheadlen
   obtain ⟨hb, htailv⟩ := List.length_eq_one_iff.mp htaillen
   have hb0v : (index_mut_back o0).val = [o0] := by
-    rw [out0_post2]; show (head.val).set 0 o0 = [o0]; rw [hheadv]; rfl
+    rw [index_mut_back_post, Slice.set_val_eq, hheadv]; rfl
   have hb1v : (index_mut_back1 o1).val = [o1] := by
-    rw [out1_post2]; show (tail.val).set 0 o1 = [o1]; rw [htailv]; rfl
-  obtain ⟨hsplit, hsplitlen⟩ := head_post5 (index_mut_back o0) (index_mut_back1 o1)
+    rw [index_mut_back1_post, Slice.set_val_eq, htailv]; rfl
+  obtain ⟨hsplit, hsplitlen⟩ := head_post4 (index_mut_back o0) (index_mut_back1 o1)
     (by simp only [Std.Slice.length, hb0v]; rfl)
     (by simp only [Std.Slice.length, hb1v, hslen2]; rfl)
   have hfin : (to_slice_mut_back (split_at_mut_back
       (index_mut_back o0, index_mut_back1 o1))).val = [o0, o1] := by
-    rw [s_post2, Std.Array.from_slice_val _ _ (by rw [hsplit, hb0v, hb1v]; rfl),
+    rw [to_slice_mut_back_post, Std.Array.from_slice_val _ _ (by rw [hsplit, hb0v, hb1v]; rfl),
       hsplit, hb0v, hb1v]
     rfl
   rw [hfin]
@@ -272,7 +271,7 @@ theorem xof2_turboSHAKE (RATE : Std.Usize) (DS : Std.U8) {S N : Std.Usize}
     backend.neon.keccak.xof2 RATE DS prefix1 suffixes out
       ⦃ (o : Std.Array (Std.Array Std.U8 N) 2#usize) => ∀ j < N.val,
           ((o.val[l]!).val[j]!).bv
-            = (Spec.TurboSHAKE.turboSHAKE RATE.val (msgOf prefix1 (suffixes.val[l]!)) DS.bv
+            = (TurboSHAKE.turboSHAKE RATE.val (msgOf prefix1 (suffixes.val[l]!)) DS.bv
                 N.val ⟨by omega, by omega⟩)[j]! ⦄ := by
   apply WP.spec_mono (xof2_spec RATE DS prefix1 suffixes out l hl hR hDS1 hDS2 hS hNmax)
   intro o ho j hj
@@ -286,8 +285,9 @@ theorem xof2_turboSHAKE (RATE : Std.Usize) (DS : Std.U8) {S N : Std.Usize}
     absorbed_eq RATE.val DS prefix1.val (suffixes.val[l]!).val _ (by omega)
       (by rw [hsuflen]; omega) hpad,
     squeezeByte_eq _ RATE.val j (by omega) (by omega),
-    ← Spec.TurboSHAKE.turboSHAKE_oneBlock_getElem RATE.val (msgOf prefix1 (suffixes.val[l]!))
-      DS.bv N.val ⟨by omega, by omega⟩ (by omega) _ ?_ j hj]
+    ← TurboSHAKE.turboSHAKE_oneBlock_getElem RATE.val (msgOf prefix1 (suffixes.val[l]!))
+      DS.bv N.val ⟨by omega, by omega⟩ (by omega)
+      (by simp only [UScalar.bv_toNat]; omega) _ ?_ j hj]
   intro k hk
   rw [hpad k hk, padByte, hsuflen]
   by_cases h1 : k < 32

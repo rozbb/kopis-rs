@@ -42,7 +42,7 @@ theorem pointwise_mul_acc_neon (acc : Array I32 512#usize)
     rw [abs_le]
     omega
   unfold arithmetic.ntt_arith.pointwise_mul_acc
-  rw [show backend.neon.cpu.available = ok true from rfl, bind_tc_ok, if_pos rfl]
+  rw [show backend.neon.cpu.available = ok true from rfl, bind_ok, if_pos rfl]
   apply WP.spec_mono (pointwise_acc_int acc lhs rhs (Ba + Bl * Br) hstep (by omega))
   intro r hr' t ht
   exact ⟨hr' t ht, by rw [hr' t ht]; exact hstep t ht⟩

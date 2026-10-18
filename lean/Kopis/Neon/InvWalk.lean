@@ -12,6 +12,7 @@
 -/
 import Kopis.Neon.NttWalk
 import Kopis.Neon.InvNttLevel
+import Kopis.AeneasCompat
 
 open Aeneas Aeneas.Std Result
 open RustKopisNeon
@@ -76,13 +77,13 @@ theorem invntt_len1_val (SECOND : Bool) (qv : Vec128) (q : ℕ) (Zb B Bt : ℤ) 
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only
+    simp only [WP.spec_ok]
     have hr4 : iter.start.val < 4 := by omega
     let* ⟨ i, hi ⟩ ← Std.Usize.mul_spec (x := 4#usize) (y := g) (by scalar_tac)
     let* ⟨ i1, hi1 ⟩ ← Std.Usize.add_spec (x := i) (y := iter.start) (by scalar_tac)
     have hi1v : i1.val = 4 * g.val + iter.start.val := by scalar_tac
     obtain ⟨z, zq, hzt, hz, hzq, hzpsi⟩ := htbl i1 (by scalar_tac)
-    rw [hzt, bind_tc_ok]
+    rw [hzt, bind_ok]
     let* ⟨ i2, hi2 ⟩ ← Std.Usize.mul_spec (x := 2#usize) (y := iter.start) (by scalar_tac)
     have hi2v : i2.val = 2 * iter.start.val := by scalar_tac
     let* ⟨ lo, hlo ⟩ ← Array.index_usize_spec v i2 (by scalar_tac)
@@ -206,7 +207,7 @@ theorem invntt_len2_val (qv z zq : Vec128) (q : ℕ) (Zb B Bt : ℤ) (Rinv : ZMo
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only
+    simp only [WP.spec_ok]
     have hi2 : iter.start.val < 2 := by omega
     let* ⟨ i1, hi1 ⟩ ← Std.Usize.mul_spec (x := 4#usize) (y := h) (by scalar_tac)
     let* ⟨ base, hbase ⟩ ← Std.Usize.add_spec (x := i1) (y := iter.start) (by scalar_tac)
@@ -341,7 +342,7 @@ theorem invntt_len4_val (qv z zq : Vec128) (q : ℕ) (Zb B Bt : ℤ) (Rinv : ZMo
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only
+    simp only [WP.spec_ok]
     have hi4 : iter.start.val < 4 := by omega
     let* ⟨ lo, hlo ⟩ ← Array.index_usize_spec v iter.start (by scalar_tac)
     have hloe : lo = vAt v iter.start.val (by omega) := by rw [hlo]; rfl
@@ -474,13 +475,13 @@ theorem invntt_len2_outer_val (SECOND : Bool) (qv : Vec128) (q : ℕ) (Zb B Bt C
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only
+    simp only [WP.spec_ok]
     have hh2 : iter.start.val < 2 := by omega
     let* ⟨ i, hi ⟩ ← Std.Usize.mul_spec (x := 2#usize) (y := g) (by scalar_tac)
     let* ⟨ i1, hi1 ⟩ ← Std.Usize.add_spec (x := i) (y := iter.start) (by scalar_tac)
     have hi1v : i1.val = 2 * g.val + iter.start.val := by scalar_tac
     obtain ⟨z, zq, hzt, hz, hzq, hzpsi⟩ := htbl i1 (by scalar_tac)
-    rw [hzt, bind_tc_ok]
+    rw [hzt, bind_ok]
     apply WP.spec_bind (WP.spec_both
       (invntt_len2_bnd qv z zq (q : ℤ) Zb B Bt C hQ hQpos hQlt hz hZb hzq hB0 hBZ hBt hfit
         hC1 hC2 v iter.start hh2 ⟨0#usize, 2#usize⟩ rfl (by
@@ -569,11 +570,11 @@ theorem invntt_inner_val (b : Array I16 256#usize) (qv z zq : Vec128) (q : ℕ) 
   · rw [if_pos hlt]
     have hiv : i.val < start.val + half.val := by scalar_tac
     obtain ⟨lo, hlo, hlol⟩ := load_i16_val b i (by omega)
-    rw [hlo, bind_tc_ok]
+    rw [hlo, bind_ok]
     let* ⟨ i2, hi2 ⟩ ← Std.Usize.add_spec (x := i) (y := half) (by scalar_tac)
     have hi2v : i2.val = i.val + half.val := by scalar_tac
     obtain ⟨hv, hhi, hhil⟩ := load_i16_val b i2 (by omega)
-    rw [hhi, bind_tc_ok]
+    rw [hhi, bind_ok]
     have hlob : VecBnd lo B := by
       intro k hk
       rw [hlol k hk]
@@ -600,9 +601,9 @@ theorem invntt_inner_val (b : Array I16 256#usize) (qv z zq : Vec128) (q : ℕ) 
               posZ q r p = ψ * (posZ q b (p - 8 * half.val) - posZ q b p)
             else posZ q r p = posZ q b p ⦄
     obtain ⟨b1, hb1, hb1v⟩ := store_i16_val b i lo1 (by omega)
-    rw [hb1, bind_tc_ok]
+    rw [hb1, bind_ok]
     obtain ⟨b2, hb2, hb2v⟩ := store_i16_val b1 i2 hi1' (by omega)
-    rw [hb2, bind_tc_ok]
+    rw [hb2, bind_ok]
     let* ⟨ i3, hi3 ⟩ ← Std.Usize.add_spec (x := i) (y := 1#usize) (by scalar_tac)
     have hi3v : i3.val = i.val + 1 := by scalar_tac
     have hb2all : ∀ p < 256, (b2.val[p]!).val =
@@ -724,7 +725,7 @@ theorem invntt_start_val (SECOND : Bool) (b : Array I16 256#usize) (qv : Vec128)
     obtain ⟨zi, hzi, hzib, hzpsi⟩ := hzeta k1 (by omega)
     obtain ⟨z, zq, hnz, hzlv, hzqlv, hzk'⟩ :=
       neg_zeta_val SECOND q Zb Rinv ζ k1 zi hzi hzib hzpsi hZb qic hqinv hqinvu
-    rw [hnz, bind_tc_ok]
+    rw [hnz, bind_ok]
     have hzk : ∀ m < 8, laneZ q z m * Rinv = -(ζ (2 * nb - 1 - bIdx)) := by
       intro m hm
       rw [hzk' m hm, hk1v]
@@ -851,7 +852,7 @@ theorem invntt_lvl3_val (SECOND : Bool) (qv : Vec128) (q : ℕ) (Zb B Bt : ℤ) 
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only
+    simp only [WP.spec_ok]
     have hr4 : iter.start.val < 4 := by omega
     let* ⟨ i, hi ⟩ ← Std.Usize.mul_spec (x := 4#usize) (y := g) (by scalar_tac)
     let* ⟨ i0, hi0 ⟩ ← Std.Usize.sub_spec (x := 31#usize) (y := i) (by scalar_tac)
@@ -860,7 +861,7 @@ theorem invntt_lvl3_val (SECOND : Bool) (qv : Vec128) (q : ℕ) (Zb B Bt : ℤ) 
     obtain ⟨zi, hzie, hzib, hzv⟩ := hzeta i1 (by scalar_tac)
     obtain ⟨z, zq, hzt, hz, hzq, hzpsi⟩ :=
       neg_zeta_val SECOND q Zb Rinv ζ i1 zi hzie hzib hzv hZb qic hqinv hqinvu
-    rw [hzt, bind_tc_ok]
+    rw [hzt, bind_ok]
     let* ⟨ i2, hi2 ⟩ ← Std.Usize.mul_spec (x := 2#usize) (y := iter.start) (by scalar_tac)
     have hi2v : i2.val = 2 * iter.start.val := by scalar_tac
     let* ⟨ lo, hlo ⟩ ← Array.index_usize_spec v i2 (by scalar_tac)
@@ -988,7 +989,7 @@ theorem invntt_lvl4_val (SECOND : Bool) (qv : Vec128) (q : ℕ) (Zb B Bt C : ℤ
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only
+    simp only [WP.spec_ok]
     have hh2 : iter.start.val < 2 := by omega
     let* ⟨ i, hi ⟩ ← Std.Usize.mul_spec (x := 2#usize) (y := g) (by scalar_tac)
     let* ⟨ i0, hi0 ⟩ ← Std.Usize.sub_spec (x := 15#usize) (y := i) (by scalar_tac)
@@ -997,7 +998,7 @@ theorem invntt_lvl4_val (SECOND : Bool) (qv : Vec128) (q : ℕ) (Zb B Bt C : ℤ
     obtain ⟨zi, hzie, hzib, hzv⟩ := hzeta i1 (by scalar_tac)
     obtain ⟨z, zq, hzt, hz, hzq, hzpsi⟩ :=
       neg_zeta_val SECOND q Zb Rinv ζ i1 zi hzie hzib hzv hZb qic hqinv hqinvu
-    rw [hzt, bind_tc_ok, invntt_loop0_loop6_loop0_eq]
+    rw [hzt, bind_ok, invntt_loop0_loop6_loop0_eq]
     apply WP.spec_bind (WP.spec_both
       (invntt_len2_bnd qv z zq (q : ℤ) Zb B Bt C hQ hQpos hQlt hz hZb hzq hB0 hBZ hBt hfit
         hC1 hC2 v iter.start hh2 ⟨0#usize, 2#usize⟩ rfl (by
@@ -1092,7 +1093,7 @@ theorem invntt_horizontal_val (SECOND : Bool) (b : Array I16 256#usize) (qv : Ve
 
   -- level 6: half = 8, nb = 2
   unfold backend.neon.ntt.invntt_block_loop1
-  rw [hvecs, bind_tc_ok, if_pos (show (8#usize : Usize) < 32#usize by decide)]
+  rw [hvecs, bind_ok, if_pos (show (8#usize : Usize) < 32#usize by decide)]
   apply WP.spec_bind (invntt_start_val SECOND b qv q Zb B0 T6 C6 Rinv ζ a0
     2 0 hR hQ hQpos hQ14' hZb (by omega) l6.bz l6.bt l6.fit l6.c1 l6.c2 hzeta qic hqinv hqinvu
     32#usize 4#usize 8#usize 0#usize rfl (by scalar_tac) (by scalar_tac) (by scalar_tac)
@@ -1108,14 +1109,14 @@ theorem invntt_horizontal_val (SECOND : Bool) (b : Array I16 256#usize) (qv : Ve
       ⦃ (r : Array I16 256#usize) =>
           BlockBnd r C7 ∧ ∀ c < 256, posZ q r c = invH q ζ a0 c ⦄
   rw [show (8#usize : Usize) * 2#usize = ok 16#usize from
-      usize_mul_two _ _ (by scalar_tac), bind_tc_ok]
+      usize_mul_two _ _ (by scalar_tac), bind_ok]
   have hb1 : BlockBnd b1 C6 := blockBnd_of_inv_start hsb1
   have hk1 : k1 = 2#usize := UScalar.eq_of_val_eq (by scalar_tac)
   subst hk1
 
   -- level 7: half = 16, nb = 1
   unfold backend.neon.ntt.invntt_block_loop1
-  rw [hvecs, bind_tc_ok, if_pos (show (16#usize : Usize) < 32#usize by decide)]
+  rw [hvecs, bind_ok, if_pos (show (16#usize : Usize) < 32#usize by decide)]
   apply WP.spec_bind (invntt_start_val SECOND b1 qv q Zb C6 T7 C7 Rinv ζ (gsLvl q ζ 2 64 a0)
     1 0 hR hQ hQpos hQ14' hZb (by omega) l7.bz l7.bt l7.fit l7.c1 l7.c2 hzeta qic hqinv hqinvu
     32#usize 2#usize 16#usize 0#usize rfl (by scalar_tac) (by scalar_tac) (by scalar_tac)
@@ -1131,9 +1132,9 @@ theorem invntt_horizontal_val (SECOND : Bool) (b : Array I16 256#usize) (qv : Ve
       ⦃ (r : Array I16 256#usize) =>
           BlockBnd r C7 ∧ ∀ c < 256, posZ q r c = invH q ζ a0 c ⦄
   rw [show (16#usize : Usize) * 2#usize = ok 32#usize from
-      usize_mul_two _ _ (by scalar_tac), bind_tc_ok]
+      usize_mul_two _ _ (by scalar_tac), bind_ok]
   unfold backend.neon.ntt.invntt_block_loop1
-  rw [hvecs, bind_tc_ok, if_neg (by decide)]
+  rw [hvecs, bind_ok, if_neg (by decide)]
   exact (WP.spec_ok _).mpr ⟨blockBnd_of_inv_start hsb2, hvb2n⟩
 
 /-! ## The three inverse transposed layers, in coefficient coordinates
@@ -1302,7 +1303,7 @@ theorem invntt_barrett_iter_val (iter : core.slice.iter.IterMut Vec128)
   · let* ⟨ o, iter1, next_back, h_all ⟩ ← CbdGeneric.iter_mut_next_spec
     obtain ⟨ho, hit2_slice, hit2_i, hnb_none, hnb_some⟩ := h_all
     rw [ho]
-    simp only []
+    simp only [WP.spec_ok]
     have hii : iter.i < 8 := by
       have h := hlt
       rw [← h_len8]
@@ -1483,7 +1484,7 @@ theorem invntt_group_val (SECOND : Bool) (b : Array I16 256#usize) (qv bm round 
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only
+    simp only [WP.spec_ok]
     have hgi : iter.start.val < 4 := by omega
     set g := iter.start with hg_def
     apply WP.spec_bind (load_group_spec b g hgi)
@@ -1813,7 +1814,7 @@ theorem invntt_group_val (SECOND : Bool) (b : Array I16 256#usize) (qv bm round 
     obtain ⟨zi7, hzie7, hzib7, hzv7⟩ := hzeta i7 (by omega)
     obtain ⟨z5, zq5, hnz5, hz5b, hzq5b, hz5v⟩ :=
       neg_zeta_val SECOND q Zb Rinv ζ i7 zi7 hzie7 hzib7 hzv7 hZb qic hqinv hqinvu
-    rw [hnz5, bind_tc_ok, invntt_loop0_loop7_eq]
+    rw [hnz5, bind_ok, invntt_loop0_loop7_eq]
     apply WP.spec_bind (WP.spec_both
       (invntt_len4_bnd qv z5 zq5 (q : ℤ) Zb C4 T5 C5 hQ hQpos (by omega) hz5b hZb hzq5b
         hC4 g5.bz g5.bt g5.fit g5.c1 g5.c2 v6 ⟨0#usize, 4#usize⟩ rfl (fun j hj _ => hv6b j hj))
@@ -1917,52 +1918,52 @@ theorem invntt_group_val (SECOND : Bool) (b : Array I16 256#usize) (qv bm round 
       congr 1
       rw [hw.2]
       rfl
-    rw [hv0e 0#usize (by decide), bind_tc_ok]
+    rw [hv0e 0#usize (by decide), bind_ok]
     obtain ⟨b1, hb1e, hb1v⟩ := hstore 0#usize (by decide) b i8
       (by simp only [UScalar.ofNatCore_val_eq]; omega)
-    rw [hb1e, bind_tc_ok]
+    rw [hb1e, bind_ok]
     let* ⟨ j1, hj1 ⟩ ← Std.Usize.add_spec (x := i8) (y := 1#usize)
       (by simp only [UScalar.ofNatCore_val_eq]; omega)
-    rw [hv0e 1#usize (by decide), bind_tc_ok]
+    rw [hv0e 1#usize (by decide), bind_ok]
     obtain ⟨b2, hb2e, hb2v⟩ := hstore 1#usize (by decide) b1 j1
       (by simp only [UScalar.ofNatCore_val_eq]; omega)
-    rw [hb2e, bind_tc_ok]
+    rw [hb2e, bind_ok]
     let* ⟨ j2, hj2 ⟩ ← Std.Usize.add_spec (x := i8) (y := 2#usize)
       (by simp only [UScalar.ofNatCore_val_eq]; omega)
-    rw [hv0e 2#usize (by decide), bind_tc_ok]
+    rw [hv0e 2#usize (by decide), bind_ok]
     obtain ⟨b3, hb3e, hb3v⟩ := hstore 2#usize (by decide) b2 j2
       (by simp only [UScalar.ofNatCore_val_eq]; omega)
-    rw [hb3e, bind_tc_ok]
+    rw [hb3e, bind_ok]
     let* ⟨ j3, hj3 ⟩ ← Std.Usize.add_spec (x := i8) (y := 3#usize)
       (by simp only [UScalar.ofNatCore_val_eq]; omega)
-    rw [hv0e 3#usize (by decide), bind_tc_ok]
+    rw [hv0e 3#usize (by decide), bind_ok]
     obtain ⟨b4, hb4e, hb4v⟩ := hstore 3#usize (by decide) b3 j3
       (by simp only [UScalar.ofNatCore_val_eq]; omega)
-    rw [hb4e, bind_tc_ok]
+    rw [hb4e, bind_ok]
     let* ⟨ j4, hj4 ⟩ ← Std.Usize.add_spec (x := i8) (y := 4#usize)
       (by simp only [UScalar.ofNatCore_val_eq]; omega)
-    rw [hv0e 4#usize (by decide), bind_tc_ok]
+    rw [hv0e 4#usize (by decide), bind_ok]
     obtain ⟨b5, hb5e, hb5v⟩ := hstore 4#usize (by decide) b4 j4
       (by simp only [UScalar.ofNatCore_val_eq]; omega)
-    rw [hb5e, bind_tc_ok]
+    rw [hb5e, bind_ok]
     let* ⟨ j5, hj5 ⟩ ← Std.Usize.add_spec (x := i8) (y := 5#usize)
       (by simp only [UScalar.ofNatCore_val_eq]; omega)
-    rw [hv0e 5#usize (by decide), bind_tc_ok]
+    rw [hv0e 5#usize (by decide), bind_ok]
     obtain ⟨b6, hb6e, hb6v⟩ := hstore 5#usize (by decide) b5 j5
       (by simp only [UScalar.ofNatCore_val_eq]; omega)
-    rw [hb6e, bind_tc_ok]
+    rw [hb6e, bind_ok]
     let* ⟨ j6, hj6 ⟩ ← Std.Usize.add_spec (x := i8) (y := 6#usize)
       (by simp only [UScalar.ofNatCore_val_eq]; omega)
-    rw [hv0e 6#usize (by decide), bind_tc_ok]
+    rw [hv0e 6#usize (by decide), bind_ok]
     obtain ⟨b7, hb7e, hb7v⟩ := hstore 6#usize (by decide) b6 j6
       (by simp only [UScalar.ofNatCore_val_eq]; omega)
-    rw [hb7e, bind_tc_ok]
+    rw [hb7e, bind_ok]
     let* ⟨ j7, hj7 ⟩ ← Std.Usize.add_spec (x := i8) (y := 7#usize)
       (by simp only [UScalar.ofNatCore_val_eq]; omega)
-    rw [hv0e 7#usize (by decide), bind_tc_ok]
+    rw [hv0e 7#usize (by decide), bind_ok]
     obtain ⟨b8, hb8e, hb8v⟩ := hstore 7#usize (by decide) b7 j7
       (by simp only [UScalar.ofNatCore_val_eq]; omega)
-    rw [hb8e, bind_tc_ok]
+    rw [hb8e, bind_ok]
     have hb8lane : ∀ p < 256, ∀ (hd : (p - 64 * g.val) / 8 < 8),
         64 * g.val ≤ p → p < 64 * g.val + 64 →
         (b8.val[p]!).val
@@ -2081,10 +2082,10 @@ theorem invntt_scale_val (b : Array I16 256#usize) (qv scale scaleq : Vec128) (q
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only
+    simp only [WP.spec_ok]
     have hi32 : iter.start.val < 32 := by omega
     obtain ⟨vec, hvec, hvecl⟩ := load_i16_val b iter.start hi32
-    rw [hvec, bind_tc_ok]
+    rw [hvec, bind_ok]
     have hvb : VecBnd vec B := by
       intro k hk
       rw [hvecl k hk]
@@ -2102,7 +2103,7 @@ theorem invntt_scale_val (b : Array I16 256#usize) (qv scale scaleq : Vec128) (q
         show (((lane16 vec m).toInt : ℤ) : ZMod q) = laneZ q vec m from rfl,
         hsc m hm, hvZ m hm]
     obtain ⟨b1, hb1, hb1v⟩ := store_i16_val b iter.start v1 hi32
-    rw [hb1, bind_tc_ok]
+    rw [hb1, bind_ok]
     have hb1Z : ∀ p < 256, posZ q b1 p =
         if 8 * iter.start.val ≤ p ∧ p < 8 * iter.start.val + 8 then sc * posZ q b p
         else posZ q b p := by
@@ -2187,17 +2188,17 @@ theorem invntt_block_val (SECOND : Bool) (b : Array I16 256#usize)
       ⦃ (r : Array I16 256#usize) => ∀ c < 256,
           posZ q r c = (((sc.val : ℤ) : ZMod q) * Rinv) * invAllRaw q ζ a0 c ⦄ := by
   unfold backend.neon.ntt.invntt_block
-  rw [hq, bind_tc_ok]
+  rw [hq, bind_ok]
   obtain ⟨qv, hqe, hql⟩ := dup_n_s16_spec qc
-  rw [hqe, bind_tc_ok, hm, bind_tc_ok]
+  rw [hqe, bind_ok, hm, bind_ok]
   obtain ⟨bm, hbme, hbml⟩ := dup_n_s16_spec mc
-  rw [hbme, bind_tc_ok]
+  rw [hbme, bind_ok]
   have hsh : arithmetic.ntt_crt.BARRETT_SH - (1#i32 : Std.I32) = ok (10#i32 : Std.I32) := by
     simp only [arithmetic.ntt_crt.BARRETT_SH]
     rfl
-  rw [hsh, bind_tc_ok, hrc, bind_tc_ok]
+  rw [hsh, bind_ok, hrc, bind_ok]
   obtain ⟨round, hre, hrl⟩ := dup_n_s16_spec rc
-  rw [hre, bind_tc_ok]
+  rw [hre, bind_ok]
   have hQv : ∀ i < 8, (lane16 qv i).toInt = (q : ℤ) := by
     intro i hi; rw [hql i hi]; exact hqv
   have hMv : ∀ i < 8, (lane16 bm i).toInt = M := by
@@ -2223,15 +2224,15 @@ theorem invntt_block_val (SECOND : Bool) (b : Array I16 256#usize)
     hb1' hb1v)
   rintro b2 ⟨hb2, hb2v⟩
   -- and the final scaling
-  rw [hsc, bind_tc_ok]
+  rw [hsc, bind_ok]
   obtain ⟨scale, hse, hsl⟩ := dup_n_s16_spec sc
-  rw [hse, bind_tc_ok, hqi, bind_tc_ok]
-  simp only [lift, bind_tc_ok]
+  rw [hse, bind_ok, hqi, bind_ok]
+  simp only [lift, bind_ok]
   obtain ⟨scaleq, hsqe, hsql⟩ := dup_n_s16_spec (core.num.I16.wrapping_mul sc qic)
-  rw [hsqe, bind_tc_ok]
+  rw [hsqe, bind_ok]
   have hvecs : backend.neon.ntt.VECS = ok 32#usize := by
     simp only [backend.neon.ntt.VECS, consts.RING_DEG]; rfl
-  rw [hvecs, bind_tc_ok]
+  rw [hvecs, bind_ok]
   apply WP.spec_mono (invntt_scale_val b2 qv scale scaleq q Zb Chi Bt Rinv
     (((sc.val : ℤ) : ZMod q) * Rinv) hR
     (by intro m hm; unfold laneZ; rw [hsl m hm]; rfl)

@@ -4,8 +4,7 @@
 import Kopis.Bits.Stream
 import Kopis.Neon.Properties.GenMatrix
 open Aeneas Aeneas.Std Result RustKopisNeon
-open Spec (𝔹)
-open Spec.TurboSHAKE (turboSHAKE256)
+open Kopis.TurboSHAKE (turboSHAKE256)
 namespace Kopis.Neon.Properties
 
 open Kopis.Properties (streamBit streamNat streamNat_zero streamNat_succ streamBit_le_one streamNat_lt streamNat_split lor_add_of_lt lor_mul_of_lt sum_testBit_eq_mod streamNat_byte streamByte streamByte_lt sum_base256 testBit_sum_bytes streamNat_of_byteWindow cbdX cbdX_le testBit_streamNat cbdX_eq_bitSum streamNat_mod streamNat_shiftRight cbdX_eq_bitSum_of_le cbdU16 popcount8 popcount8_eq)
@@ -27,15 +26,15 @@ theorem turboshake256_hash_spec (DS : Std.U8) (input0 input1 : Slice U8)
   have habs : hasherAbsorbed hasher2 = input0.val ++ input1.val := by
     rw [hasher2_post, hasher1_post, hasher_post]; simp
   have hslen : s.length = 32 := by
-    rw [Slice.length, s_post1]; exact (Array.repeat 32#usize 0#u8).property
-  have hs1len : s1.length = 32 := by rw [__post1, hslen]
-  rw [reader_post1, reader_post2] at __post2
-  dsimp only at __post2
-  rw [Nat.zero_add, hslen] at __post2
-  rw [habs] at __post2
-  rw [s_post2]
+    rw [Slice.length, s_post]; exact (Array.repeat 32#usize 0#u8).property
+  have hs1len : s1.length = 32 := by rw [__post, hslen]
+  rw [reader_post, reader_post1] at __post1
+  dsimp only at __post1
+  rw [Nat.zero_add, hslen] at __post1
+  rw [habs] at __post1
+  rw [to_slice_mut_back_post]
   apply Vector.toList_inj.mp
   rw [arrayToBytes_toList, Array.from_slice_val _ s1 (by rw [← Slice.length, hs1len]; exact e32.symm)]
-  exact __post2
+  exact __post1
 
 end Kopis.Neon.Properties

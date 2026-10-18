@@ -3,7 +3,7 @@
 
   Proves the Aeneas-extracted 10-bit branchless decoder (`ser::deserialize_10`,
   `RingElem::deserialize … 10`, `Matrix::deserialize_10`) computes the audited
-  `Spec.Kopis.Explicit.deserialize_elem 10` / `deserialize_vec 10`.  This is the
+  `Kopis.Explicit.deserialize_elem 10` / `deserialize_vec 10`.  This is the
   ciphertext-vector deserialization used in PKE decryption.
 
   The 10-bit fast path unpacks each aligned 5-byte group into 4 coefficients with
@@ -12,12 +12,10 @@
   mirrors `MatrixSerialize.lean` in reverse.
 -/
 import Kopis.Properties.MatrixSerialize
-import Spec.Kopis.Lemmas
+import Kopis.SpecLemmas
 
 open Aeneas Aeneas.Std Result
 open RustKopisSerial
-open Spec (𝔹)
-open Spec (bytesToBits slice)
 open scoped BigOperators
 
 namespace Kopis.Properties
@@ -172,17 +170,17 @@ private theorem deserialize_10_loop_spec (bytes : Slice U8) (arr : Array U8 320#
   unfold ser.deserialize_10_loop
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ g, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hg64 : iter.start.val < 64 := by scalar_tac
     let* ⟨ i, hi ⟩ ← Std.Usize.mul_spec
     let* ⟨ i1, hi1 ⟩ ← Std.Usize.add_spec
     have hb_spec : core.slice.index.SliceIndexRangeUsizeSlice.index
           ({ start := i, «end» := i1 } : core.ops.range.Range Usize) arr.to_slice
         ⦃ (s : Slice U8) => s.val = arr.val.slice i.val i1.val ∧ s.length = i1.val - i.val ⦄ := by
-      have hts : arr.to_slice.length = 320 := by simp [Array.to_slice, Slice.length]
+      have hts : arr.to_slice.length = 320 := by simp [Array.to_slice, Slice.length, Slice.from_val]
       simp only [core.slice.index.SliceIndexRangeUsizeSlice.index, UScalar.le_equiv, Slice.length]
       split
-      · simp only [WP.spec_ok, Array.to_slice]; scalar_tac
+      · simp only [WP.spec_ok, Array.to_slice, Slice.from_val]; scalar_tac
       · scalar_tac
     let* ⟨ b, hb_val, hb_len ⟩ ← hb_spec
     let* ⟨ o1, ho1 ⟩ ← Std.Usize.mul_spec
@@ -300,36 +298,27 @@ theorem deserialize_10_spec (bytes : Slice U8) (arr : Array U8 320#usize)
 buffer yields the spec ring element `deserialize_elem 10`. -/
 theorem ringElem_deserialize_10_spec (bytes : Slice U8) (hlen : bytes.length = 32 * 10) :
     arithmetic.plain_arith.RingElem.deserialize 10#usize bytes
-      ⦃ (r : RingElem) => toPolyN 10 r = Spec.Kopis.Explicit.deserialize_elem 10 (sliceToBytes bytes (32 * 10) hlen) ⦄ := by
+      ⦃ (r : RingElem) => toPolyN 10 r = Kopis.Explicit.deserialize_elem 10 (sliceToBytes bytes (32 * 10) hlen) ⦄ := by
   unfold arithmetic.plain_arith.RingElem.deserialize
   simp only [consts.RING_DEG]
   have hlen320 : bytes.length = 320 := by omega
   -- The preamble is stepped by hand rather than with `step*`.  `step*` walks into the width
   -- `match` and spends the whole heartbeat budget normalising `↑10#usize` down to `10`.
   rw [show massert (10#usize >= 1#usize) = ok () from by
-        simp only [massert, if_pos (show 10#usize >= 1#usize by scalar_tac)], bind_tc_ok]
+        simp only [massert, if_pos (show 10#usize >= 1#usize by scalar_tac)], bind_ok]
   rw [show massert (10#usize <= 13#usize) = ok () from by
-        simp only [massert, if_pos (show 10#usize <= 13#usize by scalar_tac)], bind_tc_ok]
+        simp only [massert, if_pos (show 10#usize <= 13#usize by scalar_tac)], bind_ok]
   let* ⟨ chk, hchk ⟩ ← Std.Usize.mul_spec
-  have h256 : (256#usize).val = 256 := by simp
-  have hw : (10#usize).val = 10 := by simp
-  have hlt : (10#usize).val * (256#usize).val < UScalar.size UScalarTy.Usize := by
-    rw [h256, hw, UScalar.size_def]
-    have := UScalar.hBounds chk
-    omega
-  have hiv : (Std.Usize.wrapping_mul 10#usize 256#usize).val = 10 * 256 := by
-    rw [Std.Usize.wrapping_mul_val_eq, Nat.mod_eq_of_lt hlt, h256, hw]
-  rw [show lift (Std.Usize.wrapping_mul 10#usize 256#usize)
-        = ok (Std.Usize.wrapping_mul 10#usize 256#usize) from rfl, bind_tc_ok]
+  have hiv : chk.val = 10 * 256 := by simp [hchk]
   let* ⟨ rv, hrv ⟩ ← Std.Usize.div_spec
   have hmeq : Slice.len bytes = rv :=
-    UScalar.eq_of_val_eq (by rw [Slice.len_val, hrv, hiv]; omega)
+    UScalar.eq_of_val_eq (by rw [Slice.len_val, hrv, hiv]; try omega)
   rw [show massert (Slice.len bytes = rv) = ok () from by
-    simp only [massert, if_pos hmeq], bind_tc_ok]
+    simp only [massert, if_pos hmeq], bind_ok]
   have hb : bytes.len = 320#usize := by scalar_tac
-  simp only [core.array.TryFromSharedArraySlice.try_from, dif_pos hb, bind_tc_ok,
+  simp only [core.array.TryFromSharedArraySlice.try_from, dif_pos hb, bind_ok,
     core.result.Result.unwrap]
-  apply WP.spec_bind (deserialize_10_spec bytes ⟨bytes.val, by scalar_tac⟩ rfl hlen320)
+  apply WP.spec_bind (deserialize_10_spec bytes (Array.from bytes.val (by scalar_tac)) (Array.from_val _ _) hlen320)
   intro r hr
   simp only [WP.spec_ok]
   apply Vector.ext
@@ -341,8 +330,8 @@ theorem ringElem_deserialize_10_spec (bytes : Slice U8) (hlen : bytes.length = 3
 
 /-! ## Matrix (vector) level: `Matrix.deserialize_10` for `Y = 1` -/
 
-/-- The `32·10`-byte block of `bytes` for output row `a`, as a spec `𝔹 (32·10)`. -/
-private def chunkBytes (bytes : Slice U8) (a : ℕ) : 𝔹 (32 * 10) :=
+/-- The `32·10`-byte block of `bytes` for output row `a`, as a spec `Bytes (32·10)`. -/
+private def chunkBytes (bytes : Slice U8) (a : ℕ) : Bytes (32 * 10) :=
   Vector.ofFn fun (q : Fin (32 * 10)) => (bytes.val[32 * 10 * a + q.val]!).bv
 
 /-- `getElem!` after a `List.set` at an in-bounds index. -/
@@ -375,14 +364,14 @@ theorem matrix_deserialize_10_inner_spec {L : Usize}
       ⦃ (r : arithmetic.plain_arith.Matrix L 1#usize) =>
           ∀ a (_ha : a < L.val),
             toPolyN 10 ((r.val[a]!).val[0]!)
-              = if a = i.val then Spec.Kopis.Explicit.deserialize_elem 10 (chunkBytes bytes i.val)
+              = if a = i.val then Kopis.Explicit.deserialize_elem 10 (chunkBytes bytes i.val)
                 else toPolyN 10 ((result.val[a]!).val[0]!) ⦄ := by
   unfold arithmetic.plain_arith.Matrix.deserialize_10_loop0_loop0
   have hm : 0 < 32 * 10 := by norm_num
   have hbufmax : L.val * (32 * 10) ≤ Usize.max := hlen ▸ bytes.property
   have hlt : iter.start.val < iter.«end».val := by omega
   let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-  rw [ho]; simp only
+  rw [ho]; simp only [WP.spec_ok]
   let* ⟨ i1, hi1 ⟩ ← Std.Usize.mul_spec (show i.val * (1#usize).val ≤ Usize.max from by
     simpa using le_trans (le_of_lt hi) (le_trans (Nat.le_mul_of_pos_right _ hm) hbufmax))
   have hi1v : i1.val = i.val := by rw [hi1]; simp
@@ -409,8 +398,8 @@ theorem matrix_deserialize_10_inner_spec {L : Usize}
     simp only [core.slice.index.SliceIndexRangeUsizeSlice.index, UScalar.le_equiv]
     rw [if_pos ⟨hle, hbnd⟩]
     simp only [WP.spec_ok]
-    refine ⟨trivial, ?_⟩
-    show (bytes.val.slice i2.val i4.val).length = 32 * 10
+    refine ⟨Slice.from_val _ _, ?_⟩
+    simp only [Slice.length, Slice.from_val]
     rw [List.slice_length, hi2v, hi4v]
     have h1 : (i.val + 1) * (32 * 10) ≤ bytes.val.length := hi4v ▸ hbndl
     omega
@@ -456,12 +445,12 @@ theorem matrix_deserialize_10_outer_spec {L : Usize}
           ∀ a (_ha : a < L.val),
             toPolyN 10 ((r.val[a]!).val[0]!)
               = if iter.start.val ≤ a
-                then Spec.Kopis.Explicit.deserialize_elem 10 (chunkBytes bytes a)
+                then Kopis.Explicit.deserialize_elem 10 (chunkBytes bytes a)
                 else toPolyN 10 ((result.val[a]!).val[0]!) ⦄ := by
   unfold arithmetic.plain_arith.Matrix.deserialize_10_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hi_lt : iter.start.val < L.val := by scalar_tac
     let* ⟨ result1, hres1 ⟩ ←
       matrix_deserialize_10_inner_spec { start := 0#usize, «end» := 1#usize } bytes result
@@ -491,22 +480,22 @@ theorem matrix_deserialize_10_outer_spec {L : Usize}
 `chunkBytes` deserialization. -/
 private theorem polyDeser_getElem {L : Usize} (bytes : Slice U8)
     (hlen : bytes.length = L.val * (32 * 10)) (a : ℕ) (ha : a < L.val) :
-    (Spec.Kopis.Explicit.deserialize_vec (ℓ := L.val) 10
+    (Kopis.Explicit.deserialize_vec (ℓ := L.val) 10
         ((sliceToBytes bytes (L.val * (32 * 10)) hlen).cast (by ring)))[a]'ha
-      = Spec.Kopis.Explicit.deserialize_elem 10 (chunkBytes bytes a) := by
+      = Kopis.Explicit.deserialize_elem 10 (chunkBytes bytes a) := by
   have hXY : ∀ (h : 32 * 10 * a + 32 * 10 ≤ 32 * 10 * L.val),
-      slice ((sliceToBytes bytes (L.val * (32 * 10)) hlen).cast (by ring)) (32 * 10 * a) (32 * 10) h
+      Wychelean.slice ((sliceToBytes bytes (L.val * (32 * 10)) hlen).cast (by ring)) (32 * 10 * a) (32 * 10) h
         = chunkBytes bytes a := by
     intro h
     apply Vector.ext
     intro q hq
-    simp only [slice, Vector.getElem_ofFn, Vector.getElem_cast, chunkBytes]
+    simp only [Wychelean.slice, Vector.getElem_ofFn, Vector.getElem_cast, chunkBytes]
     rw [sliceToBytes_getElem! bytes (L.val * (32 * 10)) hlen (32 * 10 * a + q) (by
       have hb : 32 * 10 * a + 32 * 10 ≤ 32 * 10 * L.val := by
         calc 32 * 10 * a + 32 * 10 = 32 * 10 * (a + 1) := by ring
           _ ≤ 32 * 10 * L.val := Nat.mul_le_mul_left _ (by omega)
       omega)]
-  simp only [Spec.Kopis.Explicit.deserialize_vec, Vector.getElem_ofFn, hXY]
+  simp only [Kopis.Explicit.deserialize_vec, Vector.getElem_ofFn, hXY]
 
 /-- **Correctness of `Matrix::deserialize_10` for `Y = 1` (ciphertext-vector case).**
 Deserializing an `L × 1` matrix of `10`-bit coefficients from a
@@ -515,7 +504,7 @@ theorem matrix_deserialize_10_spec {L : Usize} (bytes : Slice U8)
     (hlen : bytes.length = L.val * (32 * 10)) (hfit : L.val * 10 * 256 ≤ Usize.max) :
     arithmetic.plain_arith.Matrix.deserialize_10 L 1#usize bytes
       ⦃ (r : arithmetic.plain_arith.Matrix L 1#usize) =>
-          toVecN 10 r = Spec.Kopis.Explicit.deserialize_vec (ℓ := L.val) 10
+          toVecN 10 r = Kopis.Explicit.deserialize_vec (ℓ := L.val) 10
             ((sliceToBytes bytes (L.val * (32 * 10)) hlen).cast (by ring)) ⦄ := by
   unfold arithmetic.plain_arith.Matrix.deserialize_10
   simp only [consts.RING_DEG]
@@ -543,28 +532,21 @@ theorem matrix_deserialize_10_spec {L : Usize} (bytes : Slice U8)
   -- unused checked mul i1 * 256 (needs hfit)
   let* ⟨ iu, hiu ⟩ ← Std.Usize.mul_spec (show i1.val * (256#usize).val ≤ Usize.max from by
     rw [hi1v]; simp only [show (256#usize).val = 256 from rfl]; omega)
-  -- reduce the `lift (wrapping_mul …)` binds
-  simp only [lift, bind_tc_ok]
-  -- right_val = i4 / 8 ;  massert left = right
+  -- right_val = iu / 8 ;  massert left = right
   let* ⟨ right_val, hrv ⟩ ← Std.Usize.div_spec
   have hrvv : right_val.val = L.val * (32 * 10) := by
-    rw [hrv]
-    simp only [Std.Usize.wrapping_mul_val_eq, show (1#usize).val = 1 from rfl,
-      show (10#usize).val = 10 from rfl, show (256#usize).val = 256 from rfl, Nat.mul_one]
-    rw [Nat.mod_eq_of_lt (hsz _ hLmax), Nat.mod_eq_of_lt (hsz _ hb1),
-      Nat.mod_eq_of_lt (hsz _ hfit),
-      show L.val * 10 * 256 = L.val * (32 * 10) * 8 from by ring,
+    rw [hrv, hiu, hi1v, show L.val * 10 * 256 = L.val * (32 * 10) * 8 from by ring,
       Nat.mul_div_cancel _ (by norm_num)]
   have hmeq : Slice.len bytes = right_val :=
     UScalar.eq_of_val_eq (by rw [Slice.len_val, hrvv]; exact hlen)
   rw [show massert (Slice.len bytes = right_val) = ok () from by
-    simp only [massert, if_pos hmeq], bind_tc_ok]
+    simp only [massert, if_pos hmeq], bind_ok]
   -- default matrix (value irrelevant: the loop overwrites every row)
   have hdef : arithmetic.plain_arith.Matrix.Insts.CoreDefaultDefault.default L 1#usize
       = ok (Array.repeat L (Array.repeat 1#usize (Array.repeat 256#usize 0#u16))) := by
     simp only [arithmetic.plain_arith.Matrix.Insts.CoreDefaultDefault.default,
-      arithmetic.plain_arith.RingElem.Insts.CoreDefaultDefault.default, bind_tc_ok]
-  rw [hdef, bind_tc_ok]
+      arithmetic.plain_arith.RingElem.Insts.CoreDefaultDefault.default, bind_ok]
+  rw [hdef, bind_ok]
   -- chunk_len = 10 * 256 / 8 = 320
   let* ⟨ i5, hi5 ⟩ ← Std.Usize.mul_spec (show (10#usize).val * (256#usize).val ≤ Usize.max from by
     have h2560 : (10#usize).val * (256#usize).val = 2560 := rfl

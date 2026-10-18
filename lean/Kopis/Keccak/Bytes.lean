@@ -12,7 +12,6 @@ open Aeneas Aeneas.Std
 
 namespace Kopis.Keccak
 
-open Spec.SHA3
 
 noncomputable section
 

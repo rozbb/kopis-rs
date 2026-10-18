@@ -4,7 +4,7 @@
 import Kopis.Bits.Stream
 import Kopis.Neon.Properties.RingArith
 import Kopis.Neon.Properties.GenMatrix
-import Spec.Kopis.Lemmas
+import Kopis.SpecLemmas
 import Kopis.Neon.Properties.Serialize
 open Aeneas Aeneas.Std Result RustKopisNeon
 open scoped BigOperators
@@ -63,7 +63,7 @@ values). -/
   have hhi : ∀ j < 8, i3.bv.getLsbD j = x.bv.getLsbD (8 + j) := by
     intro j hj
     rw [← BitVec.testBit_toNat, ← BitVec.testBit_toNat, UScalar.bv_toNat, UScalar.bv_toNat, i3_post,
-      UScalar.cast_val_eq, Nat.testBit_mod_two_pow, i2_post1, Nat.testBit_shiftRight]
+      UScalar.cast_val_eq, Nat.testBit_mod_two_pow, i2_post, Nat.testBit_shiftRight]
     simp [hj]
   rw [r_post, i1_post, i4_post, show Finset.range 16 = Finset.range (8 + 8) from rfl,
     Finset.sum_range_add]

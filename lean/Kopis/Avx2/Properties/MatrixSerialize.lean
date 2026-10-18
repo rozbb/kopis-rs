@@ -4,7 +4,6 @@
 import Kopis.Bits.Stream
 import Kopis.Avx2.Properties.SerializeTop
 open Aeneas Aeneas.Std Result RustKopisAvx2
-open Spec (𝔹)
 open scoped BigOperators
 namespace Kopis.Avx2.Properties
 
@@ -17,12 +16,12 @@ set_option maxRecDepth 4000
 /-! # `Matrix.serialize` correctness (Y = 1 / column case).
 
 Proves the Aeneas-extracted `arithmetic.plain_arith.Matrix.serialize` matches
-the spec `Spec.Kopis.Explicit.serialize_vec` for the `Y = 1` matrices used by the
+the spec `Kopis.Explicit.serialize_vec` for the `Y = 1` matrices used by the
 public key. -/
 
 /-- Abstraction of a `Matrix L 1` as a spec `PolyVector` of length `L`. -/
 def toVecN (n : ℕ) {L : Usize} (self : arithmetic.plain_arith.Matrix L 1#usize) :
-    Spec.Kopis.PolyVector (2 ^ n) L.val :=
+    Kopis.PolyVector (2 ^ n) L.val :=
   Vector.ofFn fun (a : Fin L.val) => toPolyN n ((self.val[a.val]!).val[0]!)
 
 /-- If `q` lies in the `row`-th block of width `m`, then `q / m = row` and
@@ -61,14 +60,14 @@ theorem serialize_col_inner_spec {L : Usize}
             ∀ q, q < L.val * (32 * n) →
               (p.2.val[q]!).bv
                 = if iter.start.val = 0 ∧ i.val * (32 * n) ≤ q ∧ q < (i.val + 1) * (32 * n)
-                  then (Spec.Kopis.Explicit.serialize_elem n (toPolyN n ((self.val[i.val]!).val[0]!)))[q - i.val * (32 * n)]!
+                  then (Kopis.Explicit.serialize_elem n (toPolyN n ((self.val[i.val]!).val[0]!)))[q - i.val * (32 * n)]!
                   else (out_buf.val[q]!).bv ⦄ := by
   unfold arithmetic.plain_arith.Matrix.serialize_loop0_loop0
   have hm : 0 < 32 * n := by omega
   have hbufmax : L.val * (32 * n) ≤ Usize.max := hlen ▸ out_buf.property
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hstart0 : iter.start.val = 0 := by scalar_tac
     have hik : ∀ k, k ≤ L.val → k * (32 * n) ≤ Usize.max :=
       fun k hk => le_trans (Nat.mul_le_mul_right (32 * n) hk) hbufmax
@@ -105,9 +104,9 @@ theorem serialize_col_inner_spec {L : Usize}
       rw [if_pos ⟨h_i2i4, h_i4len⟩]
       simp only [WP.spec_ok]
       refine ⟨?_, ?_⟩
-      · show (out_buf.val.slice i2.val i4.val).length = 32 * n
+      · simp only [Slice.length, Slice.from_val]
         rw [List.slice_length]; omega
-      · intro s'; trivial
+      · intro s'; simp only [Slice.from_val]
     let* ⟨ out_chunk, index_mut_back, hoclen, hback ⟩ ← himspec
     have hself_len : self.val.length = L.val := self.property
     have hb1 : i.val < self.val.length := lt_of_lt_of_eq hi hself_len.symm
@@ -122,9 +121,9 @@ theorem serialize_col_inner_spec {L : Usize}
     have hoc_len' : out_chunk1.val.length = 32 * n := hoc_len
     -- per-byte value of the freshly serialized chunk
     have hserbyte : ∀ k, k < 32 * n → (out_chunk1.val[k]!).bv
-        = (Spec.Kopis.Explicit.serialize_elem n (toPolyN n re))[k]! := by
+        = (Kopis.Explicit.serialize_elem n (toPolyN n re))[k]! := by
       intro k hk
-      rw [getElem!_pos (Spec.Kopis.Explicit.serialize_elem n (toPolyN n re)) k hk,
+      rw [getElem!_pos (Kopis.Explicit.serialize_elem n (toPolyN n re)) k hk,
         ← hoc_eq, sliceToBytes_getElem! out_chunk1 (32 * n) hoc_len k hk]
     have hlen1 : (index_mut_back out_chunk1).length = L.val * (32 * n) := by
       have hb := hback out_chunk1
@@ -169,13 +168,13 @@ theorem serialize_col_outer_spec {L : Usize}
           ∀ q, q < L.val * (32 * n) →
             (r.val[q]!).bv
               = if iter.start.val ≤ q / (32 * n)
-                then (Spec.Kopis.Explicit.serialize_elem n (toPolyN n ((self.val[q / (32 * n)]!).val[0]!)))[q % (32 * n)]!
+                then (Kopis.Explicit.serialize_elem n (toPolyN n ((self.val[q / (32 * n)]!).val[0]!)))[q % (32 * n)]!
                 else (out_buf.val[q]!).bv ⦄ := by
   unfold arithmetic.plain_arith.Matrix.serialize_loop0
   have hm : 0 < 32 * n := by omega
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hi_lt : iter.start.val < L.val := by scalar_tac
     let* ⟨ self1, out_buf1, hself1, hlen1, hob1 ⟩ ←
       serialize_col_inner_spec { start := 0#usize, «end» := 1#usize } self out_buf bits chunk_len
@@ -230,45 +229,29 @@ theorem matrix_serialize_col_spec {L : Usize}
     (hfit : L.val * n * 256 ≤ Usize.max) :
     arithmetic.plain_arith.Matrix.serialize bits self out
       ⦃ (r : Slice U8) => ∃ h : r.length = L.val * (32 * n),
-          sliceToBytes r (L.val * (32 * n)) h = Spec.Kopis.Explicit.serialize_vec n (toVecN n self) ⦄ := by
+          sliceToBytes r (L.val * (32 * n)) h = Kopis.Explicit.serialize_vec n (toVecN n self) ⦄ := by
   unfold arithmetic.plain_arith.Matrix.serialize
   simp only [consts.RING_DEG]
   have hm : 0 < 32 * n := by omega
   have hbufmax : L.val * (32 * n) ≤ Usize.max := hlen ▸ out.property
   have hLmax : L.val ≤ Usize.max := le_trans (Nat.le_mul_of_pos_right _ hm) hbufmax
   have hb1 : L.val * n ≤ Usize.max := le_trans (Nat.le_mul_of_pos_right _ (by norm_num)) hfit
-  have hsz : ∀ x : ℕ, x ≤ Usize.max → x < UScalar.size .Usize := by
-    intro x hx
-    have h1 : UScalar.size .Usize = 2 ^ System.Platform.numBits := by
-      simp only [UScalar.size, UScalarTy.Usize_numBits_eq]
-    have h2 : (Usize.max : ℕ) = 2 ^ System.Platform.numBits - 1 := by
-      simp only [Usize.max, Usize.numBits, UScalarTy.Usize_numBits_eq]
-    have h3 : 0 < 2 ^ System.Platform.numBits := by positivity
-    omega
   let* ⟨ i, hi ⟩ ← Std.Usize.mul_spec (show L.val * (1#usize).val ≤ Usize.max from by
     simpa using hLmax)
   have hiv : i.val = L.val := by rw [hi]; simp
   let* ⟨ i1, hi1 ⟩ ← Std.Usize.mul_spec (show i.val * bits.val ≤ Usize.max from by
     rw [hiv, hn]; exact hb1)
   have hi1v : i1.val = L.val * n := by rw [hi1, hiv, hn]
-  -- the checked `X * Y * BITS_PER_ELEM * RING_DEG` whose value the const-generic body discards
   let* ⟨ iu, hiu ⟩ ← Std.Usize.mul_spec (show i1.val * (256#usize).val ≤ Usize.max from by
     rw [hi1v]; exact hfit)
-  -- the same three products, recomputed as wrapping multiplies
-  simp only [lift, bind_tc_ok]
   let* ⟨ right_val, hrv ⟩ ← Std.Usize.div_spec
   have hrvv : right_val.val = L.val * (32 * n) := by
-    rw [hrv]
-    simp only [Std.Usize.wrapping_mul_val_eq, show (1#usize).val = 1 from rfl,
-      show (256#usize).val = 256 from rfl, Nat.mul_one, hn]
-    rw [Nat.mod_eq_of_lt (hsz _ hLmax), Nat.mod_eq_of_lt (hsz _ hb1),
-      Nat.mod_eq_of_lt (hsz _ hfit),
-      show L.val * n * 256 = L.val * (32 * n) * 8 from by ring,
+    rw [hrv, hiu, hi1v, show L.val * n * 256 = L.val * (32 * n) * 8 from by ring,
       Nat.mul_div_cancel _ (by norm_num)]
   have hmeq : Slice.len out = right_val :=
     UScalar.eq_of_val_eq (by rw [Slice.len_val, hrvv]; exact hlen)
   rw [show massert (Slice.len out = right_val) = ok () from by
-    simp only [massert, if_pos hmeq], bind_tc_ok]
+    simp only [massert, if_pos hmeq], bind_ok]
   let* ⟨ i3, hi3 ⟩ ← Std.Usize.mul_spec (show bits.val * (256#usize).val ≤ Usize.max from by
     rw [hn, show (256#usize).val = 256 from rfl]
     have h1 : n * 256 ≤ 13 * 256 := by omega
@@ -290,9 +273,9 @@ theorem matrix_serialize_col_spec {L : Usize}
     Nat.zero_le _
   have hmod2 : q % (32 * n) < 32 * n := Nat.mod_lt q hm
   rw [sliceToBytes_getElem! r (L.val * (32 * n)) hrlen q hq, hrbytes q hq,
-    if_pos hcond, getElem!_pos (Spec.Kopis.Explicit.serialize_elem n (toPolyN n ((self.val[q / (32 * n)]!).val[0]!)))
+    if_pos hcond, getElem!_pos (Kopis.Explicit.serialize_elem n (toPolyN n ((self.val[q / (32 * n)]!).val[0]!)))
       (q % (32 * n)) hmod2]
-  simp only [Spec.Kopis.Explicit.serialize_vec]
+  simp only [Kopis.Explicit.serialize_vec]
   rw [Vector.getElem_flatten hq, Vector.getElem_map]
   simp only [toVecN, Vector.getElem_ofFn]
 

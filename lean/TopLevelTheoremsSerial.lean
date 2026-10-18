@@ -1,7 +1,6 @@
 import Kopis.Serial
 
 open Aeneas Aeneas.Std Result
-open Spec (𝔹)
 
 namespace Kopis.TopLevelSerial
 
@@ -14,9 +13,9 @@ theorem triple_means_success {α : Type} {x : Result α} {p : α → Prop} (h : 
     ∃ v, x = ok v ∧ p v :=
   Kopis.Properties.triple_means_success h
 
-/-- Converts a Rust `[u8; n]` to a Lean bye array `𝔹 n` -/
+/-- Converts a Rust `[u8; n]` to a spec byte array `𝔹 n` -/
 def arrayToBytes {n : Usize} (a : Array U8 n) : 𝔹 (n : ℕ) :=
-  Vector.ofFn fun (i : Fin (n : ℕ)) => (a.val[i.val]'(by have := a.property; grind)).bv
+  Vector.ofFn fun (i : Fin (n : ℕ)) => UInt8.ofBitVec (a.val[i.val]'(by have := a.property; grind)).bv
 
 /-- The three parameter sets, as an index to quantify over. -/
 inductive Size | k512 | k768 | k1024
@@ -26,7 +25,7 @@ namespace Size
 /-- The Rust const generic `ℓ`: the module rank. -/
 def L : Size → Usize | .k512 => 2#usize | .k768 => 3#usize | .k1024 => 4#usize
 /-- The spec's name for the same parameter set. -/
-def ps : Size → Spec.Kopis.ParameterSet
+def ps : Size → Kopis.ParameterSet
   | .k512 => .Kopis_512 | .k768 => .Kopis_768 | .k1024 => .Kopis_1024
 /-- Serialized public key, in bytes. -/
 def pkLen : Size → Usize | .k512 => 672#usize | .k768 => 992#usize | .k1024 => 1312#usize
@@ -90,7 +89,7 @@ theorem keygen_then_to_bytes : ∀ (s : Size) (sk : Array U8 32#usize),
         let kpk ← s.publicKey ksk
         s.toBytes kpk)
       ⦃ (r : Array U8 s.pkLen) =>
-          (arrayToBytes r).toList = (Spec.Kopis.SkToPk s.ps (arrayToBytes sk)).toList ⦄
+          (arrayToBytes r).toList = (Kopis.SkToPk s.ps (arrayToBytes sk)).toList ⦄
   | .k512, sk => Kopis.Properties.kopis512_keygen_to_bytes_spec sk
   | .k768, sk => Kopis.Properties.kopis768_keygen_to_bytes_spec sk
   | .k1024, sk => Kopis.Properties.kopis1024_keygen_to_bytes_spec sk
@@ -101,8 +100,8 @@ theorem keygen_then_encapsulate : ∀ (s : Size) (sk randomness : Array U8 32#us
         let kpk ← s.publicKey ksk
         s.encap kpk randomness)
       ⦃ (ct : Array U8 s.ctLen) (ss : RustKopisSerial.kem.SharedSecret) =>
-          let (spec_ss, spec_ct) := Spec.Kopis.KemEncap s.ps (arrayToBytes randomness)
-                                      (Spec.Kopis.SkToPk s.ps (arrayToBytes sk))
+          let (spec_ss, spec_ct) := Kopis.KemEncap s.ps (arrayToBytes randomness)
+                                      (Kopis.SkToPk s.ps (arrayToBytes sk))
           arrayToBytes ct = s.ctSize ▸ spec_ct ∧
           arrayToBytes ss = spec_ss ⦄
   | .k512, sk, randomness => Kopis.Properties.kopis512_keygen_encap_spec sk randomness
@@ -115,7 +114,7 @@ theorem from_bytes_then_encapsulate : ∀ (s : Size) (pk_bytes : Array U8 s.pkLe
     (do let kpk ← s.fromBytes pk_bytes
         s.encap kpk randomness)
       ⦃ (ct : Array U8 s.ctLen) (ss : RustKopisSerial.kem.SharedSecret) =>
-          let (spec_ss, spec_ct) := Spec.Kopis.KemEncap s.ps (arrayToBytes randomness)
+          let (spec_ss, spec_ct) := Kopis.KemEncap s.ps (arrayToBytes randomness)
                                       (s.pkSize ▸ arrayToBytes pk_bytes)
           arrayToBytes ct = s.ctSize ▸ spec_ct ∧
           arrayToBytes ss = spec_ss ⦄
@@ -152,7 +151,7 @@ theorem keygen_then_decapsulate : ∀ (s : Size) (sk : Array U8 32#usize)
         s.decap ksk ek)
       ⦃ (r : RustKopisSerial.kem.SharedSecret) =>
           arrayToBytes r
-            = Spec.Kopis.KemDecap s.ps (arrayToBytes sk)
+            = Kopis.KemDecap s.ps (arrayToBytes sk)
                 (s.ctSize ▸ arrayToBytes ek) ⦄
   | .k512, sk, ek => Kopis.Properties.kopis512_keygen_decap_spec sk ek
   | .k768, sk, ek => Kopis.Properties.kopis768_keygen_decap_spec sk ek

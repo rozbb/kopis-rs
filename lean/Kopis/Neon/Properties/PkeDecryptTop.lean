@@ -14,26 +14,25 @@ import Kopis.Neon.Properties.DeserializeVec
 import Kopis.Neon.Properties.DeserializeCm
 import Kopis.Neon.Properties.PkeHelpers
 open Aeneas Aeneas.Std Result RustKopisNeon
-open Spec (𝔹)
-open scoped Spec.Notations
+open scoped Wychelean.Notations
 namespace Kopis.Neon.Properties
 
 open Kopis.Properties (streamBit streamNat streamNat_zero streamNat_succ streamBit_le_one streamNat_lt streamNat_split lor_add_of_lt lor_mul_of_lt sum_testBit_eq_mod streamNat_byte streamByte streamByte_lt sum_base256 testBit_sum_bytes streamNat_of_byteWindow cbdX cbdX_le testBit_streamNat cbdX_eq_bitSum streamNat_mod streamNat_shiftRight cbdX_eq_bitSum_of_le cbdU16 popcount8 popcount8_eq)
 set_option maxHeartbeats 10000000
 set_option maxRecDepth 8000
 
-/-- Prefix slice: `sliceToBytes` of the `take k` prefix equals `Spec.slice` at offset 0. -/
+/-- Prefix slice: `sliceToBytes` of the `take k` prefix equals `Wychelean.slice` at offset 0. -/
 theorem sliceToBytes_take_eq_slice (s t : Slice U8) (N k : ℕ) (hN : s.length = N)
     (hk : k ≤ N) (hval : t.val = s.val.take k) (ht : t.length = k) :
-    sliceToBytes t k ht = Spec.slice (sliceToBytes s N hN) 0 k (by omega) := by
+    sliceToBytes t k ht = Wychelean.slice (sliceToBytes s N hN) 0 k (by omega) := by
   apply Vector.ext; intro i hi
   rw [slice_getElem]
   simp only [sliceToBytes, Vector.getElem_ofFn, Nat.zero_add, hval, List.getElem_take]
 
-/-- Suffix slice: `sliceToBytes` of the `drop k` suffix equals `Spec.slice` at offset `k`. -/
+/-- Suffix slice: `sliceToBytes` of the `drop k` suffix equals `Wychelean.slice` at offset `k`. -/
 theorem sliceToBytes_drop_eq_slice (s t : Slice U8) (N k len : ℕ) (hN : s.length = N)
     (hkl : k + len = N) (hval : t.val = s.val.drop k) (ht : t.length = len) :
-    sliceToBytes t len ht = Spec.slice (sliceToBytes s N hN) k len (by omega) := by
+    sliceToBytes t len ht = Wychelean.slice (sliceToBytes s N hN) k len (by omega) := by
   apply Vector.ext; intro i hi
   rw [slice_getElem]
   simp only [sliceToBytes, Vector.getElem_ofFn, hval, List.getElem_drop]
@@ -41,49 +40,49 @@ theorem sliceToBytes_drop_eq_slice (s t : Slice U8) (N k len : ℕ) (hN : s.leng
 /-- `deserialize_vec` transports across a length cast when the two byte inputs
 have equal underlying lists. -/
 theorem deserialize_vec_toList_cast {ℓ ℓ' n : ℕ} (h : ℓ = ℓ')
-    (a : 𝔹 (32 * n * ℓ)) (b : 𝔹 (32 * n * ℓ')) (hab : a.toList = b.toList) :
-    h ▸ Spec.Kopis.Explicit.deserialize_vec (ℓ := ℓ) n a
-      = Spec.Kopis.Explicit.deserialize_vec (ℓ := ℓ') n b := by
-  cases h; exact congrArg (Spec.Kopis.Explicit.deserialize_vec n) (Vector.toList_inj.mp hab)
+    (a : Bytes (32 * n * ℓ)) (b : Bytes (32 * n * ℓ')) (hab : a.toList = b.toList) :
+    h ▸ Kopis.Explicit.deserialize_vec (ℓ := ℓ) n a
+      = Kopis.Explicit.deserialize_vec (ℓ := ℓ') n b := by
+  cases h; exact congrArg (Kopis.Explicit.deserialize_vec n) (Vector.toList_inj.mp hab)
 
 /-- The coerced `deserialize` of a `cm` slice is invariant under swapping the bit-width
 `t p` for the definitionally-equal `Usize` value `↑T` (the `coerce` erases the type index,
 so the propositional equality `t p = ↑T` suffices). -/
-theorem deserialize_slice_coerce_cast {p : Spec.Kopis.Explicit.ParameterSet} (T : Usize)
-    (ht : Spec.Kopis.Explicit.t p = T.val) (C : 𝔹 (Spec.Kopis.Explicit.ctSize p)) (off m : ℕ)
-    (hA : off + 32 * T.val ≤ Spec.Kopis.Explicit.ctSize p)
-    (hB : off + 32 * Spec.Kopis.Explicit.t p ≤ Spec.Kopis.Explicit.ctSize p) :
-    (Spec.Kopis.Explicit.deserialize_elem (Spec.Kopis.Explicit.t p) (Spec.slice C off (32 * Spec.Kopis.Explicit.t p) hB)).coerce m
-      = (Spec.Kopis.Explicit.deserialize_elem T.val (Spec.slice C off (32 * T.val) hA)).coerce m := by
-  generalize hk : Spec.Kopis.Explicit.t p = k at ht hB ⊢
+theorem deserialize_slice_coerce_cast {p : Kopis.Explicit.ParameterSet} (T : Usize)
+    (ht : Kopis.Explicit.t p = T.val) (C : Bytes (Kopis.Explicit.ctSize p)) (off m : ℕ)
+    (hA : off + 32 * T.val ≤ Kopis.Explicit.ctSize p)
+    (hB : off + 32 * Kopis.Explicit.t p ≤ Kopis.Explicit.ctSize p) :
+    (Kopis.Explicit.deserialize_elem (Kopis.Explicit.t p) (Wychelean.slice C off (32 * Kopis.Explicit.t p) hB)).coerce m
+      = (Kopis.Explicit.deserialize_elem T.val (Wychelean.slice C off (32 * T.val) hA)).coerce m := by
+  generalize hk : Kopis.Explicit.t p = k at ht hB ⊢
   cases ht
   rfl
 
 /-- **Rust `pke.decrypt` matches the spec `PkeDecrypt`.** -/
 theorem decrypt_spec {L : Usize} (T : Usize) (sk : pke.PkeSecretKey L)
-    (ciphertext : Slice U8) (p : Spec.Kopis.Explicit.ParameterSet) (sk_seed : 𝔹 32) (sBound : ℤ)
-    (hℓ : Spec.Kopis.Explicit.ℓ p = L.val) (ht : Spec.Kopis.Explicit.t p = T.val)
+    (ciphertext : Slice U8) (p : Kopis.Explicit.ParameterSet) (sk_seed : Bytes 32) (sBound : ℤ)
+    (hℓ : Kopis.Explicit.ℓ p = L.val) (ht : Kopis.Explicit.t p = T.val)
     (hT : 3 ≤ T.val ∧ T.val ≤ 6)
     (hfit : L.val * 10 * 256 ≤ Usize.max)
     (hfitex : fitsExactly L.val sBound)
     -- the secret coefficient vector the stored NTT-domain secret key denotes
     (S : Mat L 1#usize) (hskfwd : sk = nttFwdS S)
     (hskbnd : SecretBounded S sBound) (hsb : sBound ≤ 3840)
-    (hlenct : ciphertext.length = Spec.Kopis.Explicit.ctSize p)
-    (hsk : toVector13 S = hℓ ▸ (Spec.Kopis.Explicit.ExpandSecretKey p sk_seed).1) :
+    (hlenct : ciphertext.length = Kopis.Explicit.ctSize p)
+    (hsk : toVector13 S = hℓ ▸ (Kopis.Explicit.ExpandSecretKey p sk_seed).1) :
     pke.decrypt T sk ciphertext
       ⦃ (r : Array U8 32#usize) => arrayToBytes r
-          = Spec.Kopis.Explicit.PkeDecrypt p sk_seed (sliceToBytes ciphertext (Spec.Kopis.Explicit.ctSize p) hlenct) ⦄ := by
+          = Kopis.Explicit.PkeDecrypt p sk_seed (sliceToBytes ciphertext (Kopis.Explicit.ctSize p) hlenct) ⦄ := by
   unfold pke.decrypt
-  have hct : Spec.Kopis.Explicit.ctSize p = L.val * 320 + T.val * 32 := by
-    simp only [Spec.Kopis.Explicit.ctSize, hℓ, ht]; ring
+  have hct : Kopis.Explicit.ctSize p = L.val * 320 + T.val * 32 := by
+    simp only [Kopis.Explicit.ctSize, hℓ, ht]; ring
   have hlenmax : ciphertext.length ≤ Usize.max := by
     have := ciphertext.property; simpa [Slice.length] using this
-  simp only [pke.ciphertext_len, consts.RING_DEG]
-  let* ⟨n0, hn0⟩ ← Std.Usize.mul_spec (x := L) (y := 10#usize) (by scalar_tac)
-  let* ⟨n1, hn1⟩ ← Std.Usize.mul_spec (x := n0) (y := 256#usize) (by rw [hn0]; scalar_tac)
+  simp only [pke.ciphertext_len]
+  let* ⟨n0, hn0⟩ ← Std.Usize.mul_spec (x := 256#usize) (y := L) (by scalar_tac)
+  let* ⟨n1, hn1⟩ ← Std.Usize.mul_spec (x := n0) (y := 10#usize) (by rw [hn0]; scalar_tac)
   let* ⟨n2, hn2⟩ ← Std.Usize.div_spec
-  let* ⟨n3, hn3⟩ ← Std.Usize.mul_spec (x := T) (y := 256#usize) (by scalar_tac)
+  let* ⟨n3, hn3⟩ ← Std.Usize.mul_spec (x := 256#usize) (y := T) (by scalar_tac)
   let* ⟨n4, hn4⟩ ← Std.Usize.div_spec
   let* ⟨rv, hrv⟩ ← Std.Usize.add_spec (x := n2) (y := n4)
     (by rw [hn2, hn1, hn0, hn4, hn3]; rw [hct] at hlenct; scalar_tac)
@@ -92,9 +91,9 @@ theorem decrypt_spec {L : Usize} (T : Usize) (sk : pke.PkeSecretKey L)
       apply Std.UScalar.eq_of_val_eq
       rw [hct] at hlenct
       rw [hrv, hn2, hn1, hn0, hn4, hn3]; show ciphertext.length = _; omega
-    simp only [massert, if_pos hlv], bind_tc_ok]
-  let* ⟨m0, hm0⟩ ← Std.Usize.mul_spec (x := L) (y := 10#usize) (by scalar_tac)
-  let* ⟨m1, hm1⟩ ← Std.Usize.mul_spec (x := m0) (y := 256#usize) (by rw [hm0]; scalar_tac)
+    simp only [massert, if_pos hlv], bind_ok]
+  let* ⟨m0, hm0⟩ ← Std.Usize.mul_spec (x := 256#usize) (y := L) (by scalar_tac)
+  let* ⟨m1, hm1⟩ ← Std.Usize.mul_spec (x := m0) (y := 10#usize) (by rw [hm0]; scalar_tac)
   let* ⟨m2, hm2⟩ ← Std.Usize.div_spec
   have hm2v : m2.val = L.val * 320 := by rw [hm2, hm1, hm0]; omega
   have hsple : m2.val ≤ ciphertext.length := by rw [hm2v, hlenct, hct]; omega
@@ -149,38 +148,38 @@ theorem decrypt_spec {L : Usize} (T : Usize) (sk : pke.PkeSecretKey L)
       = ((toPolyN T.val cm).coerce (2 ^ 10)).shiftLeft (10 - T.val) := by
     rw [hc1, hi3v]; exact shiftLeft_coerce_bridge cm T.val (by omega)
   have hmcoerce : (toRingElem mprime).coerce (2 ^ 10)
-      = Spec.Kopis.Poly.sub
-          ((Spec.Kopis.PolyVector.transpose (toVecN 10 bprime) * ((toVector13 S).coerce (2 ^ 10))))
+      = Kopis.Poly.sub
+          ((Kopis.PolyVector.transpose (toVecN 10 bprime) * ((toVector13 S).coerce (2 ^ 10))))
           (((toPolyN T.val cm).coerce (2 ^ 10)).shiftLeft (10 - T.val)) := by
     rw [hmprime, coerce_sub10, hvcoerce, hc1coerce]
   -- spec-side slice/cast bridging
-  have hk_eq : m2.val = 32 * 10 * Spec.Kopis.Explicit.ℓ p := by rw [hm2v, hℓ]; ring
-  have hbb_val' : bprime_bytes.val = ciphertext.val.take (32 * 10 * Spec.Kopis.Explicit.ℓ p) := by
+  have hk_eq : m2.val = 32 * 10 * Kopis.Explicit.ℓ p := by rw [hm2v, hℓ]; ring
+  have hbb_val' : bprime_bytes.val = ciphertext.val.take (32 * 10 * Kopis.Explicit.ℓ p) := by
     rw [hbb_val, hk_eq]
-  have hbb_len' : bprime_bytes.length = 32 * 10 * Spec.Kopis.Explicit.ℓ p := by rw [hbb_len, hk_eq]
-  have hcb_val' : c_bytes.val = ciphertext.val.drop (32 * 10 * Spec.Kopis.Explicit.ℓ p) := by
+  have hbb_len' : bprime_bytes.length = 32 * 10 * Kopis.Explicit.ℓ p := by rw [hbb_len, hk_eq]
+  have hcb_val' : c_bytes.val = ciphertext.val.drop (32 * 10 * Kopis.Explicit.ℓ p) := by
     rw [hcb_val, hk_eq]
-  have hbprime_spec : hℓ ▸ Spec.Kopis.Explicit.deserialize_vec (ℓ := Spec.Kopis.Explicit.ℓ p) 10
-        (Spec.slice (sliceToBytes ciphertext (Spec.Kopis.Explicit.ctSize p) hlenct) 0
-          (32 * 10 * Spec.Kopis.Explicit.ℓ p) (by rw [hct, hℓ]; omega))
+  have hbprime_spec : hℓ ▸ Kopis.Explicit.deserialize_vec (ℓ := Kopis.Explicit.ℓ p) 10
+        (Wychelean.slice (sliceToBytes ciphertext (Kopis.Explicit.ctSize p) hlenct) 0
+          (32 * 10 * Kopis.Explicit.ℓ p) (by rw [hct, hℓ]; omega))
       = toVecN 10 bprime := by
     rw [hbprime]
     apply deserialize_vec_toList_cast hℓ
-    rw [← sliceToBytes_take_eq_slice ciphertext bprime_bytes (Spec.Kopis.Explicit.ctSize p)
-          (32 * 10 * Spec.Kopis.Explicit.ℓ p) hlenct (by rw [hct, hℓ]; omega) hbb_val' hbb_len',
+    rw [← sliceToBytes_take_eq_slice ciphertext bprime_bytes (Kopis.Explicit.ctSize p)
+          (32 * 10 * Kopis.Explicit.ℓ p) hlenct (by rw [hct, hℓ]; omega) hbb_val' hbb_len',
         sliceToBytes_toList, Vector.toList_cast, sliceToBytes_toList]
-  have hcm_spec : toPolyN T.val cm = Spec.Kopis.Explicit.deserialize_elem T.val
-      (Spec.slice (sliceToBytes ciphertext (Spec.Kopis.Explicit.ctSize p) hlenct)
-        (32 * 10 * Spec.Kopis.Explicit.ℓ p) (32 * T.val) (by rw [hct, hℓ]; omega)) := by
-    rw [hcm, sliceToBytes_drop_eq_slice ciphertext c_bytes (Spec.Kopis.Explicit.ctSize p)
-        (32 * 10 * Spec.Kopis.Explicit.ℓ p) (32 * T.val) hlenct (by rw [hct, hℓ]; ring) hcb_val' hlen_cb]
+  have hcm_spec : toPolyN T.val cm = Kopis.Explicit.deserialize_elem T.val
+      (Wychelean.slice (sliceToBytes ciphertext (Kopis.Explicit.ctSize p) hlenct)
+        (32 * 10 * Kopis.Explicit.ℓ p) (32 * T.val) (by rw [hct, hℓ]; omega)) := by
+    rw [hcm, sliceToBytes_drop_eq_slice ciphertext c_bytes (Kopis.Explicit.ctSize p)
+        (32 * 10 * Kopis.Explicit.ℓ p) (32 * T.val) hlenct (by rw [hct, hℓ]; ring) hcb_val' hlen_cb]
   have hvecs_coerce : (toVector13 S).coerce (2 ^ 10)
-      = hℓ ▸ ((Spec.Kopis.Explicit.ExpandSecretKey p sk_seed).1.coerce (2 ^ 10)) := by
+      = hℓ ▸ ((Kopis.Explicit.ExpandSecretKey p sk_seed).1.coerce (2 ^ 10)) := by
     rw [hsk, coerceVec_cast]
-  have hv_spec : (Spec.Kopis.PolyVector.transpose (toVecN 10 bprime) * ((toVector13 S).coerce (2 ^ 10)))
-      = (Spec.Kopis.PolyVector.transpose (Spec.Kopis.Explicit.deserialize_vec (ℓ := Spec.Kopis.Explicit.ℓ p) 10
-            (Spec.slice (sliceToBytes ciphertext (Spec.Kopis.Explicit.ctSize p) hlenct) 0
-              (32 * 10 * Spec.Kopis.Explicit.ℓ p) (by rw [hct, hℓ]; omega))) * (((Spec.Kopis.Explicit.ExpandSecretKey p sk_seed).1).coerce (2 ^ 10))) := by
+  have hv_spec : (Kopis.PolyVector.transpose (toVecN 10 bprime) * ((toVector13 S).coerce (2 ^ 10)))
+      = (Kopis.PolyVector.transpose (Kopis.Explicit.deserialize_vec (ℓ := Kopis.Explicit.ℓ p) 10
+            (Wychelean.slice (sliceToBytes ciphertext (Kopis.Explicit.ctSize p) hlenct) 0
+              (32 * 10 * Kopis.Explicit.ℓ p) (by rw [hct, hℓ]; omega))) * (((Kopis.Explicit.ExpandSecretKey p sk_seed).1).coerce (2 ^ 10))) := by
     rw [← hbprime_spec, hvecs_coerce, innerProduct_cast]
   -- === assemble the output ===
   rw [hto_back]
@@ -192,12 +191,12 @@ theorem decrypt_spec {L : Usize} (T : Usize) (sk : pke.PkeSecretKey L)
   rw [arrayToBytes_toList, houtval, ← sliceToBytes_toList hs1len, hs1eq, hdecode, hmcoerce, hv_spec,
     hcm_spec]
   -- reduce the spec side: destructure `ExpandSecretKey` to collapse the `match`, align `t p = ↑T`
-  unfold Spec.Kopis.Explicit.PkeDecrypt
-  generalize Spec.Kopis.Explicit.ExpandSecretKey p sk_seed = E
+  unfold Kopis.Explicit.PkeDecrypt
+  generalize Kopis.Explicit.ExpandSecretKey p sk_seed = E
   obtain ⟨vec_s, _, _, _⟩ := E
   simp only [ht]
-  rw [deserialize_slice_coerce_cast T ht (sliceToBytes ciphertext (Spec.Kopis.Explicit.ctSize p) hlenct)
-    (32 * 10 * Spec.Kopis.Explicit.ℓ p) (2 ^ 10) (by rw [hct, hℓ]; omega) (by rw [hct, hℓ, ht]; omega)]
+  rw [deserialize_slice_coerce_cast T ht (sliceToBytes ciphertext (Kopis.Explicit.ctSize p) hlenct)
+    (32 * 10 * Kopis.Explicit.ℓ p) (2 ^ 10) (by rw [hct, hℓ]; omega) (by rw [hct, hℓ, ht]; omega)]
   rfl
 
 end Kopis.Neon.Properties

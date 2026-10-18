@@ -53,10 +53,11 @@ agreeing on the representation. -/
 /-- A stored `u16` read as an `i16` is exactly its `BitVec` signed reading, which is the form the
 AVX2 lemmas use. -/
 theorem signedOfU16_toInt (v : U16) : (v.bv).toInt = signedOfU16 v := by
-  have hn : v.bv.toNat = v.val := rfl
-  have hlt : v.val < 65536 := by have := v.hBounds; scalar_tac
-  simp only [BitVec.toInt, signedOfU16, hn]
-  norm_num
+  have hlt : v.val < 65536 := by scalar_tac
+  unfold signedOfU16
+  rw [BitVec.toInt_eq_toNat_cond]
+  have hn : v.bv.toNat = v.val := UScalar.bv_toNat v
+  simp only [hn]
   split <;> split <;> omega
 
 /-- The AVX2 stack's `NttOK` and this one are the same predicate, spelled through `i16View`
@@ -73,7 +74,7 @@ _ELEM.append((
     """  obtain ⟨b, hb⟩ := Kopis.Avx2.available_ok
   cases b
   · unfold arithmetic.ntt_arith.NttElem.from_uniform
-    rw [hb, bind_tc_ok]
+    rw [hb, bind_ok]
     simp only [Bool.false_eq_true, if_false]
     apply WP.spec_bind (show arithmetic.ntt_crt.from_uniform elem
         ⦃ (r : Array I16 512#usize) =>
@@ -96,7 +97,7 @@ _ELEM.append((
     """  obtain ⟨b, hb⟩ := Kopis.Avx2.available_ok
   cases b
   · unfold arithmetic.ntt_arith.NttElem.from_secret
-    rw [hb, bind_tc_ok]
+    rw [hb, bind_ok]
     simp only [Bool.false_eq_true, if_false]
     apply WP.spec_bind (show arithmetic.ntt_crt.from_secret elem
         ⦃ (r : Array I16 512#usize) =>
@@ -130,7 +131,7 @@ _PW_NEW = r"""    apply WP.spec_bind (show arithmetic.ntt_arith.pointwise_mul_ac
       obtain ⟨bb, hbb⟩ := Kopis.Avx2.available_ok
       cases bb
       · unfold arithmetic.ntt_arith.pointwise_mul_acc
-        rw [hbb, bind_tc_ok]
+        rw [hbb, bind_ok]
         simp only [Bool.false_eq_true, if_false]
         exact pointwise_mul_acc_spec acc ne ne1 B B
           ((iter.start.val : ℤ) * (B * B)) h0 h0 (mul_nonneg hstz hBB)
@@ -147,14 +148,6 @@ _PW_NEW = r"""    apply WP.spec_bind (show arithmetic.ntt_arith.pointwise_mul_ac
 
 for _g in ("hj_lt", "hi_lt"):
     _BRIDGE.append((_PW_OLD % (_g, _g), _PW_NEW % (_g, _g, _g, _g), 1))
-
-_BRIDGE.append((
-    "def nttFwdU {X Y : Usize} (A : Mat X Y) : arithmetic.ntt_arith.NttMatrix X Y :=",
-    "noncomputable def nttFwdU {X Y : Usize} (A : Mat X Y) : arithmetic.ntt_arith.NttMatrix X Y :=", 1))
-
-_BRIDGE.append((
-    "def nttFwdS {X Y : Usize} (s : Mat X Y) : arithmetic.ntt_arith.NttMatrix X Y :=",
-    "noncomputable def nttFwdS {X Y : Usize} (s : Mat X Y) : arithmetic.ntt_arith.NttMatrix X Y :=", 1))
 
 _BRIDGE.append((
     """  unfold arithmetic.ntt_arith.reduce_invntt_to_ring_elem
@@ -184,7 +177,7 @@ _BRIDGE.append((
     obtain ⟨bb, hbb⟩ := Kopis.Avx2.available_ok
     cases bb
     · unfold arithmetic.ntt_arith.reduce_invntt_to_ring_elem
-      rw [hbb, bind_tc_ok]
+      rw [hbb, bind_ok]
       simp only [Bool.false_eq_true, if_false]
       apply WP.spec_bind (crt_entry_spec N hN acc nu nv (fun jj => uP (u jj))
         (fun jj => sP (v jj)) hu hv hacc (convZ u v N) hHb hres1 hres2)

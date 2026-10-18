@@ -5,7 +5,6 @@ import Kopis.Bits.Stream
 import Kopis.Avx2.Properties.MatrixSerialize
 import Kopis.Avx2.Properties.GenMatrix
 open Aeneas Aeneas.Std Result RustKopisAvx2
-open Spec (𝔹)
 namespace Kopis.Avx2.Properties
 
 open Kopis.Properties (streamBit streamNat streamNat_zero streamNat_succ streamBit_le_one streamNat_lt streamNat_split lor_add_of_lt lor_mul_of_lt sum_testBit_eq_mod streamNat_byte streamByte streamByte_lt sum_base256 testBit_sum_bytes streamNat_of_byteWindow cbdX cbdX_le testBit_streamNat cbdX_eq_bitSum streamNat_mod streamNat_shiftRight cbdX_eq_bitSum_of_le cbdU16 popcount8 popcount8_eq)
@@ -15,7 +14,7 @@ set_option maxRecDepth 4000
 /-- The public key's already-serialized vector bytes (`vec_bytes`), flattened to a single
 byte-vector.  With the pubkey refactor the struct stores these bytes verbatim rather than the
 structured vector, so `serialize` merely concatenates them (followed by the matrix seed). -/
-def vecBytesFlat {L : Usize} (self : pke.PkePublicKey L) : 𝔹 (L.val * 320) :=
+def vecBytesFlat {L : Usize} (self : pke.PkePublicKey L) : Bytes (L.val * 320) :=
   Vector.ofFn (fun (idx : Fin (L.val * 320)) =>
     ((self.vec_bytes.val[idx.val / 320]!).val[idx.val % 320]!).bv)
 
@@ -27,8 +26,8 @@ theorem vecBytesFlat_getElem! {L : Usize} (self : pke.PkePublicKey L) (pos : ℕ
 
 /-- `PK_VEC_ELEM_BYTES` evaluates to `320` (`= 10·256/8`). -/
 theorem pk_vec_elem_bytes_spec : pke.PK_VEC_ELEM_BYTES ⦃ (r : Usize) => r.val = 320 ⦄ := by
-  simp only [pke.PK_VEC_ELEM_BYTES, consts.RING_DEG]
-  let* ⟨ a, ha ⟩ ← Std.Usize.mul_spec (x := 10#usize) (y := 256#usize) (by scalar_tac)
+  simp only [pke.PK_VEC_ELEM_BYTES]
+  let* ⟨ a, ha ⟩ ← Std.Usize.mul_spec (x := 256#usize) (y := 10#usize) (by scalar_tac)
   let* ⟨ b, hb ⟩ ← Std.Usize.div_spec
   rw [hb, ha]
 
@@ -53,7 +52,7 @@ theorem serialize_loop_val_spec {L : Usize} (self : pke.PkePublicKey L)
     exact le_trans this (hlen ▸ out_buf.property)
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hi_lt : iter.start.val < L.val := by scalar_tac
     let* ⟨ eb, hebv ⟩ ← pk_vec_elem_bytes_spec
     -- start = i * 320
@@ -81,7 +80,7 @@ theorem serialize_loop_val_spec {L : Usize} (self : pke.PkePublicKey L)
       have := self.vec_bytes.property; scalar_tac
     let* ⟨ vb, hvb ⟩ ← Array.index_usize_spec self.vec_bytes iter.start hib
     rw [show (lift (Array.to_slice vb) : Result (Slice U8)) = ok (Array.to_slice vb) from rfl,
-      bind_tc_ok]
+      bind_ok]
     set s1 := Array.to_slice vb with hs1def
     have hs1val : s1.val = vb.val := by rw [hs1def, Array.val_to_slice]
     have hvblen : vb.val.length = 320 := vb.property
@@ -91,7 +90,7 @@ theorem serialize_loop_val_spec {L : Usize} (self : pke.PkePublicKey L)
     step with core.slice.Slice.copy_from_slice.step_spec as ⟨ s2, hs2 ⟩
     -- out_buf1 = out_buf.setSlice! (start·320) vec_bytes[i]
     have hob1val : (index_mut_back s2).val = out_buf.val.setSlice! (iter.start.val * 320) vb.val := by
-      rw [hs_back s2, hs2, hs1val, hstv]; rfl
+      rw [hs_back s2, hs2, hs1val, hstv, Slice.setSlice!_val]
     have hob1len : (index_mut_back s2).val.length = L.val * 320 + 32 := by
       rw [hob1val, List.length_setSlice!, hlen]
     -- recurse; the byte at `index_mut_back s2` was `hvb`-fixed to the original vec_bytes[i]
@@ -142,18 +141,17 @@ theorem pke_serialize_spec {L : Usize} (self : pke.PkePublicKey L) (out_buf : Sl
   have hmax : L.val * 320 + 32 ≤ Usize.max := by rw [← hlen]; exact out_buf.property
   have hb0 : L.val * 10 ≤ Usize.max := le_trans (Nat.le_mul_of_pos_right _ (by norm_num)) hfit
   unfold pke.PkePublicKey.serialize pke.PkePublicKey.SERIALIZED_LEN
-  simp only [consts.RING_DEG]
-  let* ⟨ i0, hi0 ⟩ ← Std.Usize.mul_spec (x := L) (y := 10#usize) hb0
-  let* ⟨ i1, hi1 ⟩ ← Std.Usize.mul_spec (x := i0) (y := 256#usize) (by rw [hi0]; exact hfit)
+  let* ⟨ i0, hi0 ⟩ ← Std.Usize.mul_spec (x := 256#usize) (y := L) (by scalar_tac)
+  let* ⟨ i1, hi1 ⟩ ← Std.Usize.mul_spec (x := i0) (y := 10#usize) (by rw [hi0]; scalar_tac)
   let* ⟨ i2, hi2 ⟩ ← Std.Usize.div_spec
   have hi2v : i2.val = L.val * 320 := by rw [hi2, hi1, hi0]; omega
-  let* ⟨ out_size, hos ⟩ ← Std.Usize.add_spec (x := 32#usize) (y := i2) (by rw [hi2v]; scalar_tac)
-  have hosv : out_size.val = L.val * 320 + 32 := by rw [hos, hi2v]; omega
+  let* ⟨ out_size, hos ⟩ ← Std.Usize.add_spec (x := i2) (y := 32#usize) (by rw [hi2v]; scalar_tac)
+  have hosv : out_size.val = L.val * 320 + 32 := by rw [hos, hi2v]
   have hoblen : out_buf.length = L.val * 320 + 32 := by rw [Slice.length]; exact hlen
   rw [show massert (Slice.len out_buf = out_size) = ok () from by
     have : Slice.len out_buf = out_size := by
       apply Std.UScalar.eq_of_val_eq; rw [Slice.len_val, hoblen, hosv]
-    simp only [massert, if_pos this], bind_tc_ok]
+    simp only [massert, if_pos this], bind_ok]
   -- the vec_bytes-copy loop
   let* ⟨ self1, out_buf1, hself1, hlr_len, hlr_val ⟩ ←
     serialize_loop_val_spec self { start := 0#usize, «end» := L } out_buf hlen (by simp) rfl
@@ -170,7 +168,7 @@ theorem pke_serialize_spec {L : Usize} (self : pke.PkePublicKey L) (out_buf : Sl
   step with core.slice.index.SliceIndexRangeFromUsizeSlice.index_mut.step_spec as
     ⟨ s2, index_mut_back1, hs2_val, hs2_len, hs2_back ⟩
   rw [show (lift self.matrix_seed.to_slice : Result (Slice U8))
-      = ok (Array.to_slice self.matrix_seed) from rfl, bind_tc_ok]
+      = ok (Array.to_slice self.matrix_seed) from rfl, bind_ok]
   set s3 := Array.to_slice self.matrix_seed with hs3def
   have hs3 : s3.val = self.matrix_seed.val := by rw [hs3def, Array.val_to_slice]
   have hs3len : s3.length = 32 := by

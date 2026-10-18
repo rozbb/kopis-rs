@@ -49,9 +49,9 @@ theorem ct_butterfly_spec (lo hi z zq qv : Vec128) (Q Zb B Bt : ℤ)
   apply WP.spec_bind (mont_mul_bnd hi z zq qv Q Zb B Bt hQ hQpos hQlt hz hZb hzq hhi hB0 hBZ hBt)
   rintro t ⟨htb, htd⟩
   obtain ⟨hi1, hhi1, hhi1b⟩ := sub_16_model lo t
-  rw [hhi1, bind_tc_ok]
+  rw [hhi1, bind_ok]
   obtain ⟨lo1, hlo1, hlo1b⟩ := add_16_model lo t
-  rw [hlo1, bind_tc_ok]
+  rw [hlo1, bind_ok]
   -- both sums stay inside a lane, so `bmod` is the identity on them
   have hadd : ∀ i < 8, (lane16 lo1 i).toInt = (lane16 lo i).toInt + (lane16 t i).toInt := by
     intro i hi'
@@ -92,9 +92,9 @@ theorem gs_butterfly_spec (lo hi z zq qv : Vec128) (Q Zb B Bt : ℤ)
                   - ((lane16 lo i).toInt - (lane16 hi i).toInt) * (lane16 z i).toInt) ⦄ := by
   unfold backend.neon.ntt.gs_butterfly
   obtain ⟨diff, hdiff, hdiffb⟩ := sub_16_model lo hi
-  rw [hdiff, bind_tc_ok]
+  rw [hdiff, bind_ok]
   obtain ⟨lo1, hlo1, hlo1b⟩ := add_16_model lo hi
-  rw [hlo1, bind_tc_ok]
+  rw [hlo1, bind_ok]
   have hdv : ∀ i < 8, (lane16 diff i).toInt
       = (lane16 lo i).toInt - (lane16 hi i).toInt := by
     intro i hi'

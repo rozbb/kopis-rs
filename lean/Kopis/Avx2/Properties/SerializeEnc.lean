@@ -35,7 +35,7 @@ theorem serialize_loop0_loop0_spec (out_buf : Slice U8) (window : U32)
     have hf1 : 1 ≤ bits_in_window.val / 8 := by omega
     have hbp_lt : byte_pos.val < out_buf.length := by omega
     have hbp_lt' : byte_pos.val < out_buf.val.length := by rw [← hlen]; exact hbp_lt
-    rw [show lift (UScalar.cast .U8 window) = ok (UScalar.cast .U8 window) from rfl, bind_tc_ok]
+    rw [show lift (UScalar.cast .U8 window) = ok (UScalar.cast .U8 window) from rfl, bind_ok]
     let* ⟨ s, hs ⟩ ← Slice.update_spec out_buf byte_pos (UScalar.cast .U8 window) hbp_lt
     let* ⟨ window1, hw1, hw1bv ⟩ ← Std.U32.ShiftRight_IScalar_spec window 8#i32 (by decide) (by decide)
     let* ⟨ biw1, hbiw1, _ ⟩ ← Std.Usize.sub_spec (show (8#usize).val ≤ bits_in_window.val by scalar_tac)

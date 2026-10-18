@@ -10,7 +10,6 @@ import Kopis.Keccak.Round
 
 open Aeneas Aeneas.Std
 open Kopis.Bits
-open Spec.SHA3
 
 namespace Kopis.Keccak
 

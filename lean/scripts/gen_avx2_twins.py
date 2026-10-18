@@ -53,29 +53,20 @@ PATCHES = [
   -- The preamble is stepped by hand rather than with `step*`.  `step*` walks into the width
   -- `match` and spends the whole heartbeat budget normalising `↑13#usize` down to `13`.
   rw [show massert (13#usize >= 1#usize) = ok () from by
-        simp only [massert, if_pos (show 13#usize >= 1#usize by scalar_tac)], bind_tc_ok]
+        simp only [massert, if_pos (show 13#usize >= 1#usize by scalar_tac)], bind_ok]
   rw [show massert (13#usize <= 13#usize) = ok () from by
-        simp only [massert, if_pos (show 13#usize <= 13#usize by scalar_tac)], bind_tc_ok]
+        simp only [massert, if_pos (show 13#usize <= 13#usize by scalar_tac)], bind_ok]
   let* ⟨ chk, hchk ⟩ ← Std.Usize.mul_spec
-  have h256 : (256#usize).val = 256 := by simp
-  have hw : (13#usize).val = 13 := by simp
-  have hlt : (13#usize).val * (256#usize).val < UScalar.size UScalarTy.Usize := by
-    rw [h256, hw, UScalar.size_def]
-    have := UScalar.hBounds chk
-    omega
-  have hiv : (Std.Usize.wrapping_mul 13#usize 256#usize).val = 13 * 256 := by
-    rw [Std.Usize.wrapping_mul_val_eq, Nat.mod_eq_of_lt hlt, h256, hw]
-  rw [show lift (Std.Usize.wrapping_mul 13#usize 256#usize)
-        = ok (Std.Usize.wrapping_mul 13#usize 256#usize) from rfl, bind_tc_ok]
+  have hiv : chk.val = 13 * 256 := by simp [hchk]
   let* ⟨ rv, hrv ⟩ ← Std.Usize.div_spec
   have hmeq : Slice.len bytes = rv :=
-    UScalar.eq_of_val_eq (by rw [Slice.len_val, hrv, hiv]; omega)
+    UScalar.eq_of_val_eq (by rw [Slice.len_val, hrv, hiv]; try omega)
   rw [show massert (Slice.len bytes = rv) = ok () from by
-    simp only [massert, if_pos hmeq], bind_tc_ok]
+    simp only [massert, if_pos hmeq], bind_ok]
   have hb : bytes.len = 416#usize := by scalar_tac
-  simp only [core.array.TryFromSharedArraySlice.try_from, dif_pos hb, bind_tc_ok,
+  simp only [core.array.TryFromSharedArraySlice.try_from, dif_pos hb, bind_ok,
     core.result.Result.unwrap]
-  apply WP.spec_bind (deserialize_13_spec bytes ⟨bytes.val, by scalar_tac⟩ rfl hlen416)
+  apply WP.spec_bind (deserialize_13_spec bytes (Array.from bytes.val (by scalar_tac)) (Array.from_val _ _) hlen416)
   intro r hr
   simp only [WP.spec_ok]
   intro c hc
@@ -105,29 +96,20 @@ PATCHES = [
   -- The preamble is stepped by hand rather than with `step*`.  `step*` walks into the width
   -- `match` and spends the whole heartbeat budget normalising `↑10#usize` down to `10`.
   rw [show massert (10#usize >= 1#usize) = ok () from by
-        simp only [massert, if_pos (show 10#usize >= 1#usize by scalar_tac)], bind_tc_ok]
+        simp only [massert, if_pos (show 10#usize >= 1#usize by scalar_tac)], bind_ok]
   rw [show massert (10#usize <= 13#usize) = ok () from by
-        simp only [massert, if_pos (show 10#usize <= 13#usize by scalar_tac)], bind_tc_ok]
+        simp only [massert, if_pos (show 10#usize <= 13#usize by scalar_tac)], bind_ok]
   let* ⟨ chk, hchk ⟩ ← Std.Usize.mul_spec
-  have h256 : (256#usize).val = 256 := by simp
-  have hw : (10#usize).val = 10 := by simp
-  have hlt : (10#usize).val * (256#usize).val < UScalar.size UScalarTy.Usize := by
-    rw [h256, hw, UScalar.size_def]
-    have := UScalar.hBounds chk
-    omega
-  have hiv : (Std.Usize.wrapping_mul 10#usize 256#usize).val = 10 * 256 := by
-    rw [Std.Usize.wrapping_mul_val_eq, Nat.mod_eq_of_lt hlt, h256, hw]
-  rw [show lift (Std.Usize.wrapping_mul 10#usize 256#usize)
-        = ok (Std.Usize.wrapping_mul 10#usize 256#usize) from rfl, bind_tc_ok]
+  have hiv : chk.val = 10 * 256 := by simp [hchk]
   let* ⟨ rv, hrv ⟩ ← Std.Usize.div_spec
   have hmeq : Slice.len bytes = rv :=
-    UScalar.eq_of_val_eq (by rw [Slice.len_val, hrv, hiv]; omega)
+    UScalar.eq_of_val_eq (by rw [Slice.len_val, hrv, hiv]; try omega)
   rw [show massert (Slice.len bytes = rv) = ok () from by
-    simp only [massert, if_pos hmeq], bind_tc_ok]
+    simp only [massert, if_pos hmeq], bind_ok]
   have hb : bytes.len = 320#usize := by scalar_tac
-  simp only [core.array.TryFromSharedArraySlice.try_from, dif_pos hb, bind_tc_ok,
+  simp only [core.array.TryFromSharedArraySlice.try_from, dif_pos hb, bind_ok,
     core.result.Result.unwrap]
-  apply WP.spec_bind (deserialize_10_spec bytes ⟨bytes.val, by scalar_tac⟩ rfl hlen320)
+  apply WP.spec_bind (deserialize_10_spec bytes (Array.from bytes.val (by scalar_tac)) (Array.from_val _ _) hlen320)
   intro r hr
   simp only [WP.spec_ok]
   intro c hc
@@ -160,30 +142,21 @@ PATCHES = [
   -- The preamble is stepped by hand rather than with `step*`.  `step*` walks into the width
   -- `match` and spends the whole heartbeat budget normalising `↑13#usize` down to `13`.
   rw [show massert (13#usize >= 1#usize) = ok () from by
-        simp only [massert, if_pos (show 13#usize >= 1#usize by scalar_tac)], bind_tc_ok]
+        simp only [massert, if_pos (show 13#usize >= 1#usize by scalar_tac)], bind_ok]
   rw [show massert (13#usize <= 13#usize) = ok () from by
-        simp only [massert, if_pos (show 13#usize <= 13#usize by scalar_tac)], bind_tc_ok]
+        simp only [massert, if_pos (show 13#usize <= 13#usize by scalar_tac)], bind_ok]
   let* ⟨ chk, hchk ⟩ ← Std.Usize.mul_spec
-  have h256 : (256#usize).val = 256 := by simp
-  have hw : (13#usize).val = 13 := by simp
-  have hlt : (13#usize).val * (256#usize).val < UScalar.size UScalarTy.Usize := by
-    rw [h256, hw, UScalar.size_def]
-    have := UScalar.hBounds chk
-    omega
-  have hiv : (Std.Usize.wrapping_mul 13#usize 256#usize).val = 13 * 256 := by
-    rw [Std.Usize.wrapping_mul_val_eq, Nat.mod_eq_of_lt hlt, h256, hw]
-  rw [show lift (Std.Usize.wrapping_mul 13#usize 256#usize)
-        = ok (Std.Usize.wrapping_mul 13#usize 256#usize) from rfl, bind_tc_ok]
+  have hiv : chk.val = 13 * 256 := by simp [hchk]
   let* ⟨ rv, hrv ⟩ ← Std.Usize.div_spec
   have hmeq : Slice.len bytes = rv :=
-    UScalar.eq_of_val_eq (by rw [Slice.len_val, hrv, hiv]; omega)
+    UScalar.eq_of_val_eq (by rw [Slice.len_val, hrv, hiv]; try omega)
   rw [show massert (Slice.len bytes = rv) = ok () from by
-    simp only [massert, if_pos hmeq], bind_tc_ok]
+    simp only [massert, if_pos hmeq], bind_ok]
   -- resolve `try_from 416` (lengths match) and `unwrap`, exposing `arr.val = bytes.val`
   have hb : bytes.len = 416#usize := by scalar_tac
-  simp only [core.array.TryFromSharedArraySlice.try_from, dif_pos hb, bind_tc_ok,
+  simp only [core.array.TryFromSharedArraySlice.try_from, dif_pos hb, bind_ok,
     core.result.Result.unwrap]
-  apply WP.spec_bind (deserialize_13_spec bytes ⟨bytes.val, by scalar_tac⟩ rfl hlen416)
+  apply WP.spec_bind (deserialize_13_spec bytes (Array.from bytes.val (by scalar_tac)) (Array.from_val _ _) hlen416)
   intro r hr
   simp only [WP.spec_ok]
   apply Vector.ext""",
@@ -210,26 +183,17 @@ PATCHES = [
   simp only [consts.RING_DEG]
   -- the width guard `debug_assert!((1..=13).contains(&BITS_PER_ELEM))`, now a `massert`
   rw [show massert (n#usize >= 1#usize) = ok () from by
-        simp only [massert, if_pos (show n#usize >= 1#usize by scalar_tac)], bind_tc_ok]
+        simp only [massert, if_pos (show n#usize >= 1#usize by scalar_tac)], bind_ok]
   rw [show massert (n#usize <= 13#usize) = ok () from by
-        simp only [massert, if_pos (show n#usize <= 13#usize by scalar_tac)], bind_tc_ok]
-  -- the discarded overflow check, then the same product as a wrapping multiply
+        simp only [massert, if_pos (show n#usize <= 13#usize by scalar_tac)], bind_ok]
   let* ⟨ chk, hchk ⟩ ← Std.Usize.mul_spec
-  have h256 : (256#usize).val = 256 := by simp
-  have hlt : (n#usize).val * (256#usize).val < UScalar.size UScalarTy.Usize := by
-    rw [h256, hnv, UScalar.size_def]
-    have := UScalar.hBounds chk
-    omega
-  have hiv : (Std.Usize.wrapping_mul n#usize 256#usize).val = n * 256 := by
-    rw [Std.Usize.wrapping_mul_val_eq, Nat.mod_eq_of_lt hlt, h256, hnv]
-  rw [show lift (Std.Usize.wrapping_mul n#usize 256#usize)
-        = ok (Std.Usize.wrapping_mul n#usize 256#usize) from rfl, bind_tc_ok]
+  have hiv : chk.val = n * 256 := by simp [hchk]
   -- right_val = 32·n, discharge the length massert
   let* ⟨ rv, hrv ⟩ ← Std.Usize.div_spec
   have hrvv : rv.val = 32 * n := by rw [hrv, hiv]; omega
   have hmeq : Slice.len bytes = rv := UScalar.eq_of_val_eq (by rw [Slice.len_val, hrvv]; exact hlen)
   rw [show massert (Slice.len bytes = rv) = ok () from by
-    simp only [massert, if_pos hmeq], bind_tc_ok]
+    simp only [massert, if_pos hmeq], bind_ok]
   -- neither the 13-bit nor the 10-bit fast path: take the generic else-branch
   rw [hnv]
   split
@@ -258,29 +222,20 @@ PATCHES = [
   -- The preamble is stepped by hand rather than with `step*`.  `step*` walks into the width
   -- `match` and spends the whole heartbeat budget normalising `↑10#usize` down to `10`.
   rw [show massert (10#usize >= 1#usize) = ok () from by
-        simp only [massert, if_pos (show 10#usize >= 1#usize by scalar_tac)], bind_tc_ok]
+        simp only [massert, if_pos (show 10#usize >= 1#usize by scalar_tac)], bind_ok]
   rw [show massert (10#usize <= 13#usize) = ok () from by
-        simp only [massert, if_pos (show 10#usize <= 13#usize by scalar_tac)], bind_tc_ok]
+        simp only [massert, if_pos (show 10#usize <= 13#usize by scalar_tac)], bind_ok]
   let* ⟨ chk, hchk ⟩ ← Std.Usize.mul_spec
-  have h256 : (256#usize).val = 256 := by simp
-  have hw : (10#usize).val = 10 := by simp
-  have hlt : (10#usize).val * (256#usize).val < UScalar.size UScalarTy.Usize := by
-    rw [h256, hw, UScalar.size_def]
-    have := UScalar.hBounds chk
-    omega
-  have hiv : (Std.Usize.wrapping_mul 10#usize 256#usize).val = 10 * 256 := by
-    rw [Std.Usize.wrapping_mul_val_eq, Nat.mod_eq_of_lt hlt, h256, hw]
-  rw [show lift (Std.Usize.wrapping_mul 10#usize 256#usize)
-        = ok (Std.Usize.wrapping_mul 10#usize 256#usize) from rfl, bind_tc_ok]
+  have hiv : chk.val = 10 * 256 := by simp [hchk]
   let* ⟨ rv, hrv ⟩ ← Std.Usize.div_spec
   have hmeq : Slice.len bytes = rv :=
-    UScalar.eq_of_val_eq (by rw [Slice.len_val, hrv, hiv]; omega)
+    UScalar.eq_of_val_eq (by rw [Slice.len_val, hrv, hiv]; try omega)
   rw [show massert (Slice.len bytes = rv) = ok () from by
-    simp only [massert, if_pos hmeq], bind_tc_ok]
+    simp only [massert, if_pos hmeq], bind_ok]
   have hb : bytes.len = 320#usize := by scalar_tac
-  simp only [core.array.TryFromSharedArraySlice.try_from, dif_pos hb, bind_tc_ok,
+  simp only [core.array.TryFromSharedArraySlice.try_from, dif_pos hb, bind_ok,
     core.result.Result.unwrap]
-  apply WP.spec_bind (deserialize_10_spec bytes ⟨bytes.val, by scalar_tac⟩ rfl hlen320)
+  apply WP.spec_bind (deserialize_10_spec bytes (Array.from bytes.val (by scalar_tac)) (Array.from_val _ _) hlen320)
   intro r hr
   simp only [WP.spec_ok]
   apply Vector.ext
@@ -335,7 +290,7 @@ theorem pointwise_mul_acc_spec (hb : backend.avx2.cpu.available = ok false)
      """  unfold arithmetic.ntt_arith.pointwise_mul_acc
   apply WP.spec_mono""",
      """  unfold arithmetic.ntt_arith.pointwise_mul_acc
-  rw [hb, bind_tc_ok]
+  rw [hb, bind_ok]
   simp only [Bool.false_eq_true, if_false]
   apply WP.spec_mono"""),
     ("NttMul.lean",
@@ -346,7 +301,7 @@ theorem pointwise_mul_acc_spec (hb : backend.avx2.cpu.available = ok false)
      """  unfold arithmetic.ntt_arith.reduce_invntt_to_ring_elem
   let* ⟨v1, hv1a, hv1b⟩ ← reduce_loop0_spec""",
      """  unfold arithmetic.ntt_arith.reduce_invntt_to_ring_elem
-  rw [hb, bind_tc_ok]
+  rw [hb, bind_ok]
   simp only [Bool.false_eq_true, if_false]
   let* ⟨v1, hv1a, hv1b⟩ ← reduce_loop0_spec"""),
     # The two `from_secret_matrix_spec` call sites: the vector `from_secret` needs its input
@@ -365,20 +320,20 @@ import Kopis.Avx2.SampleBridge"""),
      """theorem gen_matrix_from_seed_spec (L : Usize) (seed : Array U8 32#usize) :
     sample.gen_matrix_from_seed L seed
       ⦃ (r : arithmetic.plain_arith.Matrix L L) =>
-          toMatrix13 r = Spec.Kopis.Explicit.GenMat (L : ℕ) (arrayToBytes seed) ⦄ := by
+          toMatrix13 r = Kopis.Explicit.GenMat (L : ℕ) (arrayToBytes seed) ⦄ := by
   unfold sample.gen_matrix_from_seed
   simp only [""",
      """theorem gen_matrix_from_seed_spec (L : Usize) (seed : Array U8 32#usize)
     (hLmax : L.val * L.val + 4 ≤ Usize.max) :
     sample.gen_matrix_from_seed L seed
       ⦃ (r : arithmetic.plain_arith.Matrix L L) =>
-          toMatrix13 r = Spec.Kopis.Explicit.GenMat (L : ℕ) (arrayToBytes seed) ⦄ := by
+          toMatrix13 r = Kopis.Explicit.GenMat (L : ℕ) (arrayToBytes seed) ⦄ := by
   unfold sample.gen_matrix_from_seed
   obtain ⟨b1, hb1⟩ := Kopis.Avx2.available_ok
-  rw [hb1, bind_tc_ok]
+  rw [hb1, bind_ok]
   have havx : backend.avx2.sample.gen_matrix_from_seed L seed
       ⦃ (r : arithmetic.plain_arith.Matrix L L) =>
-          toMatrix13 r = Spec.Kopis.Explicit.GenMat (L : ℕ) (arrayToBytes seed) ⦄ := by
+          toMatrix13 r = Kopis.Explicit.GenMat (L : ℕ) (arrayToBytes seed) ⦄ := by
     apply WP.spec_mono (Kopis.Avx2.Properties.avx2_gen_matrix_from_seed_spec L seed hLmax)
     intro r hr
     apply Matrix.ext
@@ -404,27 +359,27 @@ import Kopis.Avx2.SecretBridge"""),
     (hMU : MU.val = 6 ∨ MU.val = 8 ∨ MU.val = 10) :
     sample.gen_secret_from_seed L MU seed
       ⦃ (r : arithmetic.plain_arith.Matrix L 1#usize) =>
-          toVector13 r = Spec.Kopis.Explicit.GenSecret L.val MU.val (arrayToBytes seed) ⦄ := by
+          toVector13 r = Kopis.Explicit.GenSecret L.val MU.val (arrayToBytes seed) ⦄ := by
   unfold sample.gen_secret_from_seed
   simp only [""",
      """theorem gen_secret_from_seed_spec (L MU : Usize) (seed : Array U8 32#usize)
     (hMU : MU.val = 6 ∨ MU.val = 8 ∨ MU.val = 10) (hL : 0 < L.val) (hL4 : L.val ≤ 4) :
     sample.gen_secret_from_seed L MU seed
       ⦃ (r : arithmetic.plain_arith.Matrix L 1#usize) =>
-          toVector13 r = Spec.Kopis.Explicit.GenSecret L.val MU.val (arrayToBytes seed) ⦄ := by
+          toVector13 r = Kopis.Explicit.GenSecret L.val MU.val (arrayToBytes seed) ⦄ := by
   unfold sample.gen_secret_from_seed
   obtain ⟨bAvx, hbAvx⟩ := Kopis.Avx2.available_ok
-  rw [hbAvx, bind_tc_ok]
+  rw [hbAvx, bind_ok]
   have havx : backend.avx2.sample.gen_secret_from_seed L MU seed
       ⦃ (r : arithmetic.plain_arith.Matrix L 1#usize) =>
-          toVector13 r = Spec.Kopis.Explicit.GenSecret L.val MU.val (arrayToBytes seed) ⦄ := by
+          toVector13 r = Kopis.Explicit.GenSecret L.val MU.val (arrayToBytes seed) ⦄ := by
     apply WP.spec_mono
       (Kopis.Avx2.Properties.avx2_gen_secret_from_seed_spec L MU seed hMU hL hL4)
     intro r hr
     apply Vector.ext
     intro a ha
     rw [toVector13, Vector.getElem_ofFn, hr a ha,
-      getElem!_pos (Spec.Kopis.Explicit.GenSecret L.val MU.val (arrayToBytes seed)) a (by simpa using ha)]
+      getElem!_pos (Kopis.Explicit.GenSecret L.val MU.val (arrayToBytes seed)) a (by simpa using ha)]
   cases bAvx
   case true => simpa only [reduceIte] using havx
   all_goals simp only [Bool.false_eq_true, reduceIte]
@@ -447,7 +402,7 @@ import Kopis.Avx2.SecretBridge"""),
             smallSignedU16 (((r.val[a]!).val[0]!).val[c]!) (MU.val / 2) ⦄ := by
   unfold sample.gen_secret_from_seed
   obtain ⟨bAvx2, hbAvx2⟩ := Kopis.Avx2.available_ok
-  rw [hbAvx2, bind_tc_ok]
+  rw [hbAvx2, bind_ok]
   have havx : backend.avx2.sample.gen_secret_from_seed L MU seed
       ⦃ (r : arithmetic.plain_arith.Matrix L 1#usize) =>
           ∀ a (_ha : a < L.val) c (_hc : c < 256),
@@ -478,7 +433,7 @@ import Kopis.Avx2.SampleBridge"""),
       ⦃ (r : arithmetic.plain_arith.Matrix L L) => UniformBounded r ⦄ := by
   unfold sample.gen_matrix_from_seed
   obtain ⟨bU, hbU⟩ := Kopis.Avx2.available_ok
-  rw [hbU, bind_tc_ok]
+  rw [hbU, bind_ok]
   have havx : backend.avx2.sample.gen_matrix_from_seed L seed
       ⦃ (r : arithmetic.plain_arith.Matrix L L) => UniformBounded r ⦄ := by
     apply WP.spec_mono
@@ -516,7 +471,7 @@ import Kopis.Avx2.SampleBridge"""),
      """  let* ⟨mat_a, hmata, hmatbnd⟩ ← spec_and (gen_matrix_from_seed_spec L (to_slice_mut_back s3))
     (gen_matrix_uniformBounded (to_slice_mut_back s3))
   let* ⟨ a3, ha3 ⟩ ← zeroizing_deref_spec
-  rw [a1_post2] at ha3; subst a3
+  rw [a1_post1] at ha3; subst a3
   let* ⟨vec_s, hvecs, hvecbnd⟩ ← spec_and (gen_secret_from_seed_spec L MU (to_slice_mut_back1 s5) hMU)
     (gen_secret_secretBounded (to_slice_mut_back1 s5) hMU)""",
      """  have hLsq : L.val * L.val + 4 ≤ Usize.max := by
@@ -527,7 +482,7 @@ import Kopis.Avx2.SampleBridge"""),
     spec_and (gen_matrix_from_seed_spec L (to_slice_mut_back s3) hLsq)
     (gen_matrix_uniformBounded (to_slice_mut_back s3) hLsq)
   let* ⟨ a3, ha3 ⟩ ← zeroizing_deref_spec
-  rw [a1_post2] at ha3; subst a3
+  rw [a1_post1] at ha3; subst a3
   let* ⟨vec_s, hvecs, hvecbnd⟩ ←
     spec_and (gen_secret_from_seed_spec L MU (to_slice_mut_back1 s5) hMU hL0 hL4)
     (gen_secret_secretBounded (to_slice_mut_back1 s5) hMU hL0 hL4)"""),
@@ -560,10 +515,10 @@ import Kopis.Avx2.SampleBridge"""),
      """    (to_slice_mut_back1 s5) out_buf p hℓ hμ ht hMU hT hL0 hL4 hfit hlenout pk_bytes V Amat"""),
     ("KemDecap.lean",
      """    (hMU : MU.val = 6 ∨ MU.val = 8 ∨ MU.val = 10) (hT : 3 ≤ T.val ∧ T.val ≤ 6)
-    (hfit : L.val * 10 * 256 ≤ Usize.max) (hbuf : Spec.Kopis.Explicit.ctSize p ≤ 1472)""",
+    (hfit : L.val * 10 * 256 ≤ Usize.max) (hbuf : Kopis.Explicit.ctSize p ≤ 1472)""",
      """    (hMU : MU.val = 6 ∨ MU.val = 8 ∨ MU.val = 10) (hT : 3 ≤ T.val ∧ T.val ≤ 6)
     (hL0 : 0 < L.val) (hL4 : L.val ≤ 4)
-    (hfit : L.val * 10 * 256 ≤ Usize.max) (hbuf : Spec.Kopis.Explicit.ctSize p ≤ 1472)"""),
+    (hfit : L.val * 10 * 256 ≤ Usize.max) (hbuf : Kopis.Explicit.ctSize p ≤ 1472)"""),
     ("KemDecap.lean",
      """    (to_slice_mut_back1 s5) cprime p hℓ hμ ht hMU ⟨by omega, by omega⟩ hfit hrclen""",
      """    (to_slice_mut_back1 s5) cprime p hℓ hμ ht hMU ⟨by omega, by omega⟩ hL0 hL4 hfit

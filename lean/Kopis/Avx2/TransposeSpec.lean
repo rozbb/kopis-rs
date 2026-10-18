@@ -41,66 +41,66 @@ theorem inlane_transpose8_spec (v : Array Vec256 8#usize) (V : ℕ → BitVec 25
   let* ⟨ w0, hw0 ⟩ ← Array.index_usize_spec v 0#usize (by simp)
   let* ⟨ w1, hw1 ⟩ ← Array.index_usize_spec v 1#usize (by simp)
   obtain ⟨a0, ha0, hb0⟩ := unpacklo_epi16_model w0 w1
-  rw [ha0, bind_tc_ok]
+  rw [ha0, bind_ok]
   obtain ⟨a1, ha1, hb1⟩ := unpackhi_epi16_model w0 w1
-  rw [ha1, bind_tc_ok]
+  rw [ha1, bind_ok]
   let* ⟨ w2, hw2 ⟩ ← Array.index_usize_spec v 2#usize (by simp)
   let* ⟨ w3, hw3 ⟩ ← Array.index_usize_spec v 3#usize (by simp)
   obtain ⟨a2, ha2, hb2⟩ := unpacklo_epi16_model w2 w3
-  rw [ha2, bind_tc_ok]
+  rw [ha2, bind_ok]
   obtain ⟨a3, ha3, hb3⟩ := unpackhi_epi16_model w2 w3
-  rw [ha3, bind_tc_ok]
+  rw [ha3, bind_ok]
   let* ⟨ w4, hw4 ⟩ ← Array.index_usize_spec v 4#usize (by simp)
   let* ⟨ w5, hw5 ⟩ ← Array.index_usize_spec v 5#usize (by simp)
   obtain ⟨a4, ha4, hb4⟩ := unpacklo_epi16_model w4 w5
-  rw [ha4, bind_tc_ok]
+  rw [ha4, bind_ok]
   obtain ⟨a5, ha5, hb5⟩ := unpackhi_epi16_model w4 w5
-  rw [ha5, bind_tc_ok]
+  rw [ha5, bind_ok]
   let* ⟨ w6, hw6 ⟩ ← Array.index_usize_spec v 6#usize (by simp)
   let* ⟨ w7, hw7 ⟩ ← Array.index_usize_spec v 7#usize (by simp)
   obtain ⟨a6, ha6, hb6⟩ := unpacklo_epi16_model w6 w7
-  rw [ha6, bind_tc_ok]
+  rw [ha6, bind_ok]
   obtain ⟨a7, ha7, hb7⟩ := unpackhi_epi16_model w6 w7
-  rw [ha7, bind_tc_ok]
+  rw [ha7, bind_ok]
   obtain ⟨c0, hc0, hd0⟩ := unpacklo_epi32_model a0 a2
-  rw [hc0, bind_tc_ok]
+  rw [hc0, bind_ok]
   obtain ⟨c1, hc1, hd1⟩ := unpackhi_epi32_model a0 a2
-  rw [hc1, bind_tc_ok]
+  rw [hc1, bind_ok]
   obtain ⟨c2, hc2, hd2⟩ := unpacklo_epi32_model a1 a3
-  rw [hc2, bind_tc_ok]
+  rw [hc2, bind_ok]
   obtain ⟨c3, hc3, hd3⟩ := unpackhi_epi32_model a1 a3
-  rw [hc3, bind_tc_ok]
+  rw [hc3, bind_ok]
   obtain ⟨c4, hc4, hd4⟩ := unpacklo_epi32_model a4 a6
-  rw [hc4, bind_tc_ok]
+  rw [hc4, bind_ok]
   obtain ⟨c5, hc5, hd5⟩ := unpackhi_epi32_model a4 a6
-  rw [hc5, bind_tc_ok]
+  rw [hc5, bind_ok]
   obtain ⟨c6, hc6, hd6⟩ := unpacklo_epi32_model a5 a7
-  rw [hc6, bind_tc_ok]
+  rw [hc6, bind_ok]
   obtain ⟨c7, hc7, hd7⟩ := unpackhi_epi32_model a5 a7
-  rw [hc7, bind_tc_ok]
+  rw [hc7, bind_ok]
   obtain ⟨e0, he0, hf0⟩ := unpacklo_epi64_model c0 c4
-  rw [he0, bind_tc_ok]
+  rw [he0, bind_ok]
   let* ⟨ u0, hu0 ⟩ ← Array.update_spec v 0#usize e0 (by simp)
   obtain ⟨e1, he1, hf1⟩ := unpackhi_epi64_model c0 c4
-  rw [he1, bind_tc_ok]
+  rw [he1, bind_ok]
   let* ⟨ u1, hu1 ⟩ ← Array.update_spec u0 1#usize e1 (by simp)
   obtain ⟨e2, he2, hf2⟩ := unpacklo_epi64_model c1 c5
-  rw [he2, bind_tc_ok]
+  rw [he2, bind_ok]
   let* ⟨ u2, hu2 ⟩ ← Array.update_spec u1 2#usize e2 (by simp)
   obtain ⟨e3, he3, hf3⟩ := unpackhi_epi64_model c1 c5
-  rw [he3, bind_tc_ok]
+  rw [he3, bind_ok]
   let* ⟨ u3, hu3 ⟩ ← Array.update_spec u2 3#usize e3 (by simp)
   obtain ⟨e4, he4, hf4⟩ := unpacklo_epi64_model c2 c6
-  rw [he4, bind_tc_ok]
+  rw [he4, bind_ok]
   let* ⟨ u4, hu4 ⟩ ← Array.update_spec u3 4#usize e4 (by simp)
   obtain ⟨e5, he5, hf5⟩ := unpackhi_epi64_model c2 c6
-  rw [he5, bind_tc_ok]
+  rw [he5, bind_ok]
   let* ⟨ u5, hu5 ⟩ ← Array.update_spec u4 5#usize e5 (by simp)
   obtain ⟨e6, he6, hf6⟩ := unpacklo_epi64_model c3 c7
-  rw [he6, bind_tc_ok]
+  rw [he6, bind_ok]
   let* ⟨ u6, hu6 ⟩ ← Array.update_spec u5 6#usize e6 (by simp)
   obtain ⟨e7, he7, hf7⟩ := unpackhi_epi64_model c3 c7
-  rw [he7, bind_tc_ok]
+  rw [he7, bind_ok]
   let* ⟨ u7, hu7 ⟩ ← Array.update_spec u6 7#usize e7 (by simp)
   rename_i p x hx
   have hV0 : V 0 = bits w0 := hV 0 w0 (by rw [hw0]; exact List.getElem?_eq_getElem _)
@@ -182,10 +182,10 @@ theorem transpose16_loop0_loop0_spec (iter : core.ops.range.Range Usize)
   unfold backend.avx2.ntt.transpose16_loop0_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     step*
     obtain ⟨s1, hs1, hs1b⟩ := store_i16_block scratch i1 v1 (by scalar_tac)
-    rw [hs1, bind_tc_ok]
+    rw [hs1, bind_ok]
     apply WP.spec_mono (transpose16_loop0_loop0_spec iter1 s1 half v V8 hhalf (by
       rw [hend']; exact hend) hV8)
     intro r hr k hk
@@ -222,72 +222,72 @@ theorem transpose16_loop0_spec (iter : core.ops.range.Range Usize)
   unfold backend.avx2.ntt.transpose16_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     step*
     obtain ⟨d0, hd0, he0⟩ := load_i16_block b i (by scalar_tac)
-    rw [hd0, bind_tc_ok]
+    rw [hd0, bind_ok]
     step*
     obtain ⟨d1, hd1, he1⟩ := load_i16_block b i1 (by scalar_tac)
-    rw [hd1, bind_tc_ok]
+    rw [hd1, bind_ok]
     step*
     obtain ⟨d2, hd2, he2⟩ := load_i16_block b i2 (by scalar_tac)
-    rw [hd2, bind_tc_ok]
+    rw [hd2, bind_ok]
     step*
     obtain ⟨d3, hd3, he3⟩ := load_i16_block b i3 (by scalar_tac)
-    rw [hd3, bind_tc_ok]
+    rw [hd3, bind_ok]
     step*
     obtain ⟨d4, hd4, he4⟩ := load_i16_block b i4 (by scalar_tac)
-    rw [hd4, bind_tc_ok]
+    rw [hd4, bind_ok]
     step*
     obtain ⟨d5, hd5, he5⟩ := load_i16_block b i5 (by scalar_tac)
-    rw [hd5, bind_tc_ok]
+    rw [hd5, bind_ok]
     step*
     obtain ⟨d6, hd6, he6⟩ := load_i16_block b i6 (by scalar_tac)
-    rw [hd6, bind_tc_ok]
+    rw [hd6, bind_ok]
     step*
     obtain ⟨d7, hd7, he7⟩ := load_i16_block b i7 (by scalar_tac)
-    rw [hd7, bind_tc_ok]
+    rw [hd7, bind_ok]
     have hVin : ∀ (j : ℕ) (x : Vec256),
         (Array.make 8#usize [d0, d1, d2, d3, d4, d5, d6, d7]).val[j]? = some x →
           blockVec b (8 * iter.start.val + j) = bits x := by
       intro j x hx
       rcases (show j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 ∨ j = 5 ∨ j = 6 ∨ j = 7 ∨ 8 ≤ j
         from by omega) with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|hj
-      · simp only [Array.make, List.getElem?_cons_zero, Option.some.injEq] at hx
+      · simp only [Array.make_val, List.getElem?_cons_zero, Option.some.injEq] at hx
         rw [← hx, he0]
         congr 1
         omega
-      · simp only [Array.make, List.getElem?_cons_zero, List.getElem?_cons_succ,
+      · simp only [Array.make_val, List.getElem?_cons_zero, List.getElem?_cons_succ,
           Option.some.injEq] at hx
         rw [← hx, he1]
         congr 1
         omega
-      · simp only [Array.make, List.getElem?_cons_zero, List.getElem?_cons_succ,
+      · simp only [Array.make_val, List.getElem?_cons_zero, List.getElem?_cons_succ,
           Option.some.injEq] at hx
         rw [← hx, he2]
         congr 1
         omega
-      · simp only [Array.make, List.getElem?_cons_zero, List.getElem?_cons_succ,
+      · simp only [Array.make_val, List.getElem?_cons_zero, List.getElem?_cons_succ,
           Option.some.injEq] at hx
         rw [← hx, he3]
         congr 1
         omega
-      · simp only [Array.make, List.getElem?_cons_zero, List.getElem?_cons_succ,
+      · simp only [Array.make_val, List.getElem?_cons_zero, List.getElem?_cons_succ,
           Option.some.injEq] at hx
         rw [← hx, he4]
         congr 1
         omega
-      · simp only [Array.make, List.getElem?_cons_zero, List.getElem?_cons_succ,
+      · simp only [Array.make_val, List.getElem?_cons_zero, List.getElem?_cons_succ,
           Option.some.injEq] at hx
         rw [← hx, he5]
         congr 1
         omega
-      · simp only [Array.make, List.getElem?_cons_zero, List.getElem?_cons_succ,
+      · simp only [Array.make_val, List.getElem?_cons_zero, List.getElem?_cons_succ,
           Option.some.injEq] at hx
         rw [← hx, he6]
         congr 1
         omega
-      · simp only [Array.make, List.getElem?_cons_zero, List.getElem?_cons_succ,
+      · simp only [Array.make_val, List.getElem?_cons_zero, List.getElem?_cons_succ,
           Option.some.injEq] at hx
         rw [← hx, he7]
         congr 1
@@ -339,20 +339,20 @@ theorem transpose16_loop1_spec (iter : core.ops.range.Range Usize)
   unfold backend.avx2.ntt.transpose16_loop1
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     obtain ⟨av, hav, havb⟩ := load_i16_block scratch iter.start (by scalar_tac)
-    rw [hav, bind_tc_ok]
+    rw [hav, bind_ok]
     step*
     obtain ⟨cv, hcv, hcvb⟩ := load_i16_block scratch i (by scalar_tac)
-    rw [hcv, bind_tc_ok]
+    rw [hcv, bind_ok]
     obtain ⟨w, hw, hwb⟩ := permute2x128_si256_model 32#i32 av cv
-    rw [hw, bind_tc_ok]
+    rw [hw, bind_ok]
     obtain ⟨b1, hb1, hb1b⟩ := store_i16_block b iter.start w (by scalar_tac)
-    rw [hb1, bind_tc_ok]
+    rw [hb1, bind_ok]
     obtain ⟨w1, hw1, hw1b⟩ := permute2x128_si256_model 49#i32 av cv
-    rw [hw1, bind_tc_ok]
+    rw [hw1, bind_ok]
     obtain ⟨b2, hb2, hb2b⟩ := store_i16_block b1 i w1 (by scalar_tac)
-    rw [hb2, bind_tc_ok]
+    rw [hb2, bind_ok]
     apply WP.spec_mono (transpose16_loop1_spec iter1 b2 scratch (by rw [hend']; exact hend))
     intro r hr k hk
     rw [hr k hk, hb2b k hk, hb1b k hk]

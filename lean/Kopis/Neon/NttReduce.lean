@@ -67,7 +67,7 @@ theorem mulhi_spec (a b : Vec128) (hb : ∀ i < 8, -32767 ≤ (lane16 b i).toInt
           (lane16 c i).toInt = (lane16 a i).toInt * (lane16 b i).toInt / 65536 ⦄ := by
   unfold backend.neon.ntt.mulhi
   obtain ⟨s, hs, hsb⟩ := sqdmulh_s16_model a b
-  rw [hs, bind_tc_ok]
+  rw [hs, bind_ok]
   obtain ⟨c, hc, hcb⟩ := sshr_n_s16_model 1#i32 s (by decide) (by decide)
   rw [hc]
   simp only [WP.spec_ok]
@@ -92,11 +92,11 @@ theorem mont_mul_lane_spec (a z zq qv : Vec128) (Q : ℤ)
             ≤ |(lane16 a i).toInt| * |(lane16 z i).toInt| + 2 ^ 15 * Q ⦄ := by
   unfold backend.neon.ntt.mont_mul
   obtain ⟨t, ht, htb⟩ := mul_16_model a zq
-  rw [ht, bind_tc_ok]
+  rw [ht, bind_ok]
   obtain ⟨s1, hs1, hs1b⟩ := sqdmulh_s16_model a z
-  rw [hs1, bind_tc_ok]
+  rw [hs1, bind_ok]
   obtain ⟨s2, hs2, hs2b⟩ := sqdmulh_s16_model t qv
-  rw [hs2, bind_tc_ok]
+  rw [hs2, bind_ok]
   obtain ⟨c, hc, hcb⟩ := shsub_s16_model s1 s2
   rw [hc]
   simp only [WP.spec_ok]
@@ -149,11 +149,11 @@ theorem barrett_lane_spec (x m round qv : Vec128) (Q M : ℤ)
   apply WP.spec_bind (mulhi_spec x m (fun i hi => by rw [hM i hi]; omega))
   intro v hVall
   obtain ⟨t0, ht0, ht0b⟩ := add_16_model v round
-  rw [ht0, bind_tc_ok]
+  rw [ht0, bind_ok]
   obtain ⟨t, ht, htb⟩ := sshr_n_s16_model 11#i32 t0 (by decide) (by decide)
-  rw [ht, bind_tc_ok]
+  rw [ht, bind_ok]
   obtain ⟨w, hw, hwb⟩ := mul_16_model t qv
-  rw [hw, bind_tc_ok]
+  rw [hw, bind_ok]
   obtain ⟨c, hc, hcb⟩ := sub_16_model x w
   rw [hc]
   simp only [WP.spec_ok]

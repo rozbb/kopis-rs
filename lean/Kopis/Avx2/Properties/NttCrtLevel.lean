@@ -141,7 +141,7 @@ theorem ct_inner_spec {q : ℕ} {st lenv : ℕ} (iter : core.ops.range.Range Usi
   unfold arithmetic.ntt_crt.ct_level_loop0_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hj_lt : iter.start.val < st + lenv := by omega
     have hjb : iter.start.val < 256 := by omega
     have hjl : iter.start.val + lenv < 256 := by omega
@@ -205,7 +205,7 @@ theorem ct_inner_spec {q : ℕ} {st lenv : ℕ} (iter : core.ops.range.Range Usi
       · rw [e_i3, abs_le]; constructor <;> omega
       · exact hBg c hc
     -- the postcondition: `step*` has already run the recursive call and named its results
-    refine ⟨?_, ?_, ?_, ?_, r_post5⟩
+    refine ⟨?_, ?_, ?_, ?_, r_post4⟩
     · intro j hj1 hj2
       rcases eq_or_lt_of_le hj1 with hje | hjgt
       · -- this butterfly
@@ -215,9 +215,9 @@ theorem ct_inner_spec {q : ℕ} {st lenv : ℕ} (iter : core.ops.range.Range Usi
           refine mont_val_ZMod hQq hRinv hzeta ?_
           rw [← hi1v]; exact htmod
         have ha_lo : bZ r iter.start.val = bZ b iter.start.val + (t.val : ℤ) := by
-          rw [r_post2 _ (by omega), hb2, if_pos rfl, e_i5, e_i2]
+          rw [r_post1 _ (by omega), hb2, if_pos rfl, e_i5, e_i2]
         have ha_hi : bZ r (iter.start.val + lenv) = bZ b iter.start.val - (t.val : ℤ) := by
-          rw [r_post3 _ (by omega) (by omega), hb2, if_neg (by omega), if_pos rfl, e_i3, e_i2]
+          rw [r_post2 _ (by omega) (by omega), hb2, if_neg (by omega), if_pos rfl, e_i3, e_i2]
         refine ⟨?_, ?_⟩
         · show ((bZ r iter.start.val : ℤ) : ZMod q)
               = ((bZ b iter.start.val : ℤ) : ZMod q)
@@ -228,18 +228,18 @@ theorem ct_inner_spec {q : ℕ} {st lenv : ℕ} (iter : core.ops.range.Range Usi
                 - ζv * ((bZ b (iter.start.val + lenv) : ℤ) : ZMod q)
           rw [ha_hi]; push_cast; rw [htz]
       · -- a later one: `a` still agrees with `b` there
-        have h := r_post1 j (by omega) hj2
+        have h := r_post j (by omega) hj2
         rw [bR_congr (show bZ a j = bZ b j from by
               rw [hb2 j, if_neg (by omega), if_neg (by omega)]),
           bR_congr (show bZ a (j + lenv) = bZ b (j + lenv) from by
               rw [hb2 (j + lenv), if_neg (by omega), if_neg (by omega)])] at h
         exact h
     · intro c hc
-      rw [r_post2 c (by omega), hb2 c, if_neg (by omega), if_neg (by omega)]
+      rw [r_post1 c (by omega), hb2 c, if_neg (by omega), if_neg (by omega)]
     · intro c hc1 hc2
-      rw [r_post3 c (by omega) (by omega), hb2 c, if_neg (by omega), if_neg (by omega)]
+      rw [r_post2 c (by omega) (by omega), hb2 c, if_neg (by omega), if_neg (by omega)]
     · intro c hc
-      rw [r_post4 c (by omega), hb2 c, if_neg (by omega), if_neg (by omega)]
+      rw [r_post3 c (by omega), hb2 c, if_neg (by omega), if_neg (by omega)]
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
     refine ⟨?_, ?_, ?_, ?_, hBg⟩
@@ -304,7 +304,7 @@ theorem ct_mid_spec {q : ℕ} {nb lenv b0 : ℕ}
       scalar_tac)
     have hk1v : k1.val = nb + b0 := by omega
     obtain ⟨zi, zqi, hzi, hzqi, hziB, hzqiP, hziZ⟩ := hzeta k1 (by omega)
-    rw [hzi, bind_tc_ok, hzqi, bind_tc_ok]
+    rw [hzi, bind_ok, hzqi, bind_ok]
     let* ⟨ i, hi ⟩ ← Std.Usize.add_spec (show start.val + LEN.val ≤ Usize.max from by
       scalar_tac)
     have hiv : i.val = start.val + lenv := by rw [hi, hlen]
@@ -397,7 +397,7 @@ theorem ct_level_spec {q : ℕ} {nb lenv : ℕ}
         ∧ (∀ c, c < 256 → |bZ rk.1 c| ≤ B + Bt)
         ∧ rk.2.val = 2 * nb - 1 ⦄ := by
   unfold arithmetic.ntt_crt.ct_level
-  rw [hqSel, bind_tc_ok]
+  rw [hqSel, bind_ok]
   apply WP.spec_mono (ct_mid_spec (nb := nb) (lenv := lenv) (b0 := 0) b SECOND LEN k 0#usize qv
     Q Zb B Bt Rinv ζ hlen hlpos hnb (by omega) (by simp) (by omega) hQq hqv hQpos hQlt hRinv
     hzeta hZb hB0 hBt0 hmont hBt hfit (fun c _ hc => hB c hc) (fun c hc => by
@@ -424,7 +424,7 @@ theorem barrett_block_loop_spec {q : ℕ} (iter : core.ops.range.Range Usize)
   unfold arithmetic.ntt_crt.barrett_block_loop
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hib : iter.start.val < 256 := by omega
     let* ⟨ i1, hi1 ⟩ ← Array.index_usize_spec b iter.start (by simp; omega)
     apply WP.spec_bind (barrett_spec i1 m qv Q M hqv hm hQpos hQlt hQodd hMpos hMlt hD)
@@ -474,7 +474,7 @@ theorem barrett_block_spec {q : ℕ} (SECOND : Bool) (b : Array I16 256#usize) (
           (∀ c, c < 256 → bR q r c = bR q b c) ∧
           (∀ c, c < 256 → 2 * |bZ r c| < Q) ⦄ := by
   unfold arithmetic.ntt_crt.barrett_block
-  rw [hqSel, bind_tc_ok, hmSel, bind_tc_ok]
+  rw [hqSel, bind_ok, hmSel, bind_ok]
   exact barrett_block_loop_spec _ b qv m Q M hQq hqv hm hQpos hQlt hQodd hMpos hMlt hD
     (by simp only [consts.RING_DEG]; rfl) (by simp) (by intro c hc; simp at hc)
 
@@ -546,7 +546,7 @@ theorem gs_inner_spec {q : ℕ} {st lenv : ℕ} (iter : core.ops.range.Range Usi
   unfold arithmetic.ntt_crt.gs_level_loop0_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hj_lt : iter.start.val < st + lenv := by omega
     have hjb : iter.start.val < 256 := by omega
     have hjl : iter.start.val + lenv < 256 := by omega
@@ -606,7 +606,7 @@ theorem gs_inner_spec {q : ℕ} {st lenv : ℕ} (iter : core.ops.range.Range Usi
       · rw [abs_le]; omega
       · rw [e_i1, abs_le]; omega
       · exact hBg c hc
-    refine ⟨?_, ?_, ?_, ?_, r_post5⟩
+    refine ⟨?_, ?_, ?_, ?_, r_post4⟩
     · intro j hj1 hj2
       rcases eq_or_lt_of_le hj1 with hje | hjgt
       · subst hje
@@ -618,9 +618,9 @@ theorem gs_inner_spec {q : ℕ} {st lenv : ℕ} (iter : core.ops.range.Range Usi
           rw [e_i2, hlov, hhiv]; push_cast; ring
         have ha_lo : bZ r iter.start.val
             = bZ b iter.start.val + bZ b (iter.start.val + lenv) := by
-          rw [r_post2 _ (by omega), hb2, if_neg (by omega), if_pos rfl, e_i1, hlov, hhiv]
+          rw [r_post1 _ (by omega), hb2, if_neg (by omega), if_pos rfl, e_i1, hlov, hhiv]
         have ha_hi : bZ r (iter.start.val + lenv) = (i3.val : ℤ) := by
-          rw [r_post3 _ (by omega) (by omega), hb2, if_pos rfl]
+          rw [r_post2 _ (by omega) (by omega), hb2, if_pos rfl]
         refine ⟨?_, ?_⟩
         · show ((bZ r iter.start.val : ℤ) : ZMod q)
               = ((bZ b iter.start.val : ℤ) : ZMod q)
@@ -630,18 +630,18 @@ theorem gs_inner_spec {q : ℕ} {st lenv : ℕ} (iter : core.ops.range.Range Usi
               = ζv * (((bZ b iter.start.val : ℤ) : ZMod q)
                 - ((bZ b (iter.start.val + lenv) : ℤ) : ZMod q))
           rw [ha_hi, htz, hi2z]
-      · have h := r_post1 j (by omega) hj2
+      · have h := r_post j (by omega) hj2
         rw [bR_congr (show bZ a j = bZ b j from by
               rw [hb2 j, if_neg (by omega), if_neg (by omega)]),
           bR_congr (show bZ a (j + lenv) = bZ b (j + lenv) from by
               rw [hb2 (j + lenv), if_neg (by omega), if_neg (by omega)])] at h
         exact h
     · intro c hc
-      rw [r_post2 c (by omega), hb2 c, if_neg (by omega), if_neg (by omega)]
+      rw [r_post1 c (by omega), hb2 c, if_neg (by omega), if_neg (by omega)]
     · intro c hc1 hc2
-      rw [r_post3 c (by omega) (by omega), hb2 c, if_neg (by omega), if_neg (by omega)]
+      rw [r_post2 c (by omega) (by omega), hb2 c, if_neg (by omega), if_neg (by omega)]
     · intro c hc
-      rw [r_post4 c (by omega), hb2 c, if_neg (by omega), if_neg (by omega)]
+      rw [r_post3 c (by omega), hb2 c, if_neg (by omega), if_neg (by omega)]
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
     refine ⟨?_, ?_, ?_, ?_, hBg⟩
@@ -696,7 +696,7 @@ theorem gs_mid_spec {q : ℕ} {nb lenv b0 : ℕ}
     let* ⟨ k1, hk1 ⟩ ← Std.Usize.sub_spec (show (1#usize).val ≤ k.val from by simpa using hkge)
     have hk1v : k1.val = 2 * nb - 1 - b0 := by omega
     obtain ⟨zi, hzi, hziB, hziZ⟩ := hzeta k1 (by omega)
-    rw [hzi, bind_tc_ok]
+    rw [hzi, bind_ok]
     -- `z = 0 − ζ`, exact because the table is centred
     have hzv : (core.num.I16.wrapping_sub 0#i16 zi).val = -(zi.val : ℤ) := by
       rw [core.num.I16.wrapping_sub, IScalar.wrapping_sub_val_eq,
@@ -718,7 +718,7 @@ theorem gs_mid_spec {q : ℕ} {nb lenv b0 : ℕ}
       rw [hzv, ← hk1v, ← hziZ]
       push_cast
       ring
-    simp only [lift, bind_tc_ok]
+    simp only [lift, bind_ok]
     let* ⟨ i1, hi1 ⟩ ← Std.Usize.add_spec (show start.val + LEN.val ≤ Usize.max from by
       scalar_tac)
     have hiv : i1.val = start.val + lenv := by rw [hi1, hlen]
@@ -809,7 +809,7 @@ theorem gs_level_spec {q : ℕ} {nb lenv : ℕ}
         ∧ (∀ c, c < 256 → |bZ rk.1 c| ≤ B2)
         ∧ rk.2.val = nb ⦄ := by
   unfold arithmetic.ntt_crt.gs_level
-  rw [hqSel, bind_tc_ok, hqiSel, bind_tc_ok]
+  rw [hqSel, bind_ok, hqiSel, bind_ok]
   apply WP.spec_mono (gs_mid_spec (nb := nb) (lenv := lenv) (b0 := 0) b SECOND LEN k 0#usize qv qiv
     Q Zb B Bt B2 Rinv ζ hlen hlpos hnb (by omega) (by simp) (by omega) hQq hqv hQpos hQlt hRinv
     hqiv hzeta hZb hZb32 hB0 hBt0 hmont hBt hdbl hBtB2 hfit (fun c _ hc => hB c hc)

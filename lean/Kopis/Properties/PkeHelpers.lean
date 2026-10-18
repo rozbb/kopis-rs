@@ -30,7 +30,7 @@ theorem compress_to_r10_spec {L : Usize} (v : Matrix L 1#usize) :
             toRingElem ((v1.val[i]!).val[j]!) = addC 4#u16 (toRingElem ((v.val[i]!).val[j]!))) ∧
           (∀ (i : Nat) (_hi : i < L.val) (j : Nat) (_hj : j < (1#usize : Usize).val),
             toRingElem ((r.val[i]!).val[j]!)
-              = Spec.Kopis.Poly.shiftRight (toRingElem ((v1.val[i]!).val[j]!)) 3) ∧
+              = Kopis.Poly.shiftRight (toRingElem ((v1.val[i]!).val[j]!)) 3) ∧
           UniformBounded r ⦄ := by
   unfold pke.compress_to_r10
   let* ⟨v1, hv1⟩ ← matrix_wrapping_add_to_all_spec v 4#u16
@@ -42,7 +42,7 @@ theorem compress_to_r10_spec {L : Usize} (v : Matrix L 1#usize) :
 theorem compress_to_rt_spec (T : Usize) (r : RingElem) (hT : T.val ≤ 10) :
     pke.compress_to_rt T r
       ⦃ (c : RingElem) =>
-          toPolyN T.val c = Spec.Kopis.Explicit.CompressToRt T.val ((toRingElem r).coerce (2 ^ 10)) ⦄ := by
+          toPolyN T.val c = Kopis.Explicit.CompressToRt T.val ((toRingElem r).coerce (2 ^ 10)) ⦄ := by
   unfold pke.compress_to_rt
   let* ⟨c1, hc1⟩ ← wrapping_add_to_all_spec r 4#u16
   let* ⟨e, he, _⟩ ← Std.Usize.sub_spec (x := 10#usize) (y := T) (by scalar_tac)
@@ -56,11 +56,11 @@ theorem compress_to_rt_spec (T : Usize) (r : RingElem) (hT : T.val ≤ 10) :
 theorem decode_msg_spec (T : Usize) (r : RingElem) (hT : 3 ≤ T.val ∧ T.val ≤ 6) :
     pke.decode_msg T r
       ⦃ (m : RingElem) =>
-          toPolyN 1 m = Spec.Kopis.Explicit.DecodeMsg T.val ((toRingElem r).coerce (2 ^ 10)) ⦄ := by
+          toPolyN 1 m = Kopis.Explicit.DecodeMsg T.val ((toRingElem r).coerce (2 ^ 10)) ⦄ := by
   unfold pke.decode_msg
   -- h2 = 2⁸ - 2⁹⁻ᵀ + 4.  The `2⁸` is a closed term, so evaluate it.
   have e8 : ((1#u16 : U16) <<< (8#i32 : I32) : Result U16) = ok 256#u16 := rfl
-  simp only [e8, bind_tc_ok]
+  simp only [e8, bind_ok]
   have h256 : (256#u16 : U16).val = 2 ^ 8 := by scalar_tac
   let* ⟨i1, hi1, _⟩ ← Std.Usize.sub_spec (x := 10#usize) (y := T) (by scalar_tac)
   let* ⟨i2, hi2, _⟩ ← Std.Usize.sub_spec (x := i1) (y := 1#usize) (by scalar_tac)

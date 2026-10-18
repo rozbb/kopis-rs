@@ -15,58 +15,57 @@ import Kopis.Neon.Properties.GenSecretTop
 import Kopis.Neon.Properties.ExpandSecretKey
 import Kopis.Neon.Properties.PkeHelpers
 open Aeneas Aeneas.Std Result RustKopisNeon
-open Spec (𝔹)
-open scoped Spec.Notations
+open scoped Wychelean.Notations
 namespace Kopis.Neon.Properties
 
 open Kopis.Properties (streamBit streamNat streamNat_zero streamNat_succ streamBit_le_one streamNat_lt streamNat_split lor_add_of_lt lor_mul_of_lt sum_testBit_eq_mod streamNat_byte streamByte streamByte_lt sum_base256 testBit_sum_bytes streamNat_of_byteWindow cbdX cbdX_le testBit_streamNat cbdX_eq_bitSum streamNat_mod streamNat_shiftRight cbdX_eq_bitSum_of_le cbdU16 popcount8 popcount8_eq)
 set_option maxHeartbeats 10000000
 set_option maxRecDepth 8000
 
-theorem compressR10_mvm_cast {ℓ ℓ' : ℕ} (h : ℓ = ℓ') (A : Spec.Kopis.PolyMatrix (2 ^ 13) ℓ)
-    (v : Spec.Kopis.PolyVector (2 ^ 13) ℓ) :
-    h ▸ Spec.Kopis.Explicit.CompressToR10 ℓ ((A * v))
-      = Spec.Kopis.Explicit.CompressToR10 ℓ' (((h ▸ A) * (h ▸ v))) := by cases h; rfl
+theorem compressR10_mvm_cast {ℓ ℓ' : ℕ} (h : ℓ = ℓ') (A : Kopis.PolyMatrix (2 ^ 13) ℓ)
+    (v : Kopis.PolyVector (2 ^ 13) ℓ) :
+    h ▸ Kopis.Explicit.CompressToR10 ℓ ((A * v))
+      = Kopis.Explicit.CompressToR10 ℓ' (((h ▸ A) * (h ▸ v))) := by cases h; rfl
 
-theorem genSecret_cast {ℓ ℓ' : ℕ} (h : ℓ = ℓ') (μ : ℕ) (ss : 𝔹 32) :
-    h ▸ Spec.Kopis.Explicit.GenSecret ℓ μ ss = Spec.Kopis.Explicit.GenSecret ℓ' μ ss := by cases h; rfl
+theorem genSecret_cast {ℓ ℓ' : ℕ} (h : ℓ = ℓ') (μ : ℕ) (ss : Bytes 32) :
+    h ▸ Kopis.Explicit.GenSecret ℓ μ ss = Kopis.Explicit.GenSecret ℓ' μ ss := by cases h; rfl
 
 /-- **Rust `encrypt_deterministic` matches the spec `PkeEncrypt`.** -/
 theorem encrypt_deterministic_spec {L : Usize} (MU T : Usize)
     (pk : pke.PkePublicKey L) (msg coins : Array U8 32#usize) (out_buf : Slice U8)
-    (p : Spec.Kopis.Explicit.ParameterSet)
-    (hℓ : Spec.Kopis.Explicit.ℓ p = L.val) (hμ : Spec.Kopis.Explicit.μ p = MU.val) (ht : Spec.Kopis.Explicit.t p = T.val)
+    (p : Kopis.Explicit.ParameterSet)
+    (hℓ : Kopis.Explicit.ℓ p = L.val) (hμ : Kopis.Explicit.μ p = MU.val) (ht : Kopis.Explicit.t p = T.val)
     (hMU : MU.val = 6 ∨ MU.val = 8 ∨ MU.val = 10)
     (hT : 1 ≤ T.val ∧ T.val ≤ 10) (hL0 : 0 < L.val) (hL4 : L.val ≤ 4)
     (hfit : L.val * 10 * 256 ≤ Usize.max)
-    (hlenout : out_buf.length = Spec.Kopis.Explicit.ctSize p)
-    (pk_bytes : 𝔹 (Spec.Kopis.Explicit.pkSize p))
+    (hlenout : out_buf.length = Kopis.Explicit.ctSize p)
+    (pk_bytes : Bytes (Kopis.Explicit.pkSize p))
     -- the coefficient matrices the stored NTT-domain public key denotes, named explicitly
     -- (every call site knows them, so no existential is needed here)
     (V : Mat L 1#usize) (Amat : Mat L L)
     (hpkvecfwd : pk.vec_ntt = nttFwdU V) (hpkmatfwd : pk.mat_a_ntt = nttFwdU Amat)
     (hpkvec : toVecN 10 V
-      = hℓ ▸ Spec.Kopis.Explicit.deserialize_vec 10 (Spec.slice pk_bytes 0 (32 * 10 * Spec.Kopis.Explicit.ℓ p) (by simp [Spec.Kopis.Explicit.pkSize])))
+      = hℓ ▸ Kopis.Explicit.deserialize_vec 10 (Wychelean.slice pk_bytes 0 (32 * 10 * Kopis.Explicit.ℓ p) (by simp [Kopis.Explicit.pkSize])))
     (hpkvecbnd : UniformBounded V)
     (hpkmat : toMatrix13 Amat
-      = hℓ ▸ Spec.Kopis.Explicit.GenMat (Spec.Kopis.Explicit.ℓ p) (Spec.slice pk_bytes (32 * 10 * Spec.Kopis.Explicit.ℓ p) 32 (by simp [Spec.Kopis.Explicit.pkSize])))
+      = hℓ ▸ Kopis.Explicit.GenMat (Kopis.Explicit.ℓ p) (Wychelean.slice pk_bytes (32 * 10 * Kopis.Explicit.ℓ p) 32 (by simp [Kopis.Explicit.pkSize])))
     (hpkmatbnd : UniformBounded Amat) :
     pke.encrypt_deterministic MU T coins pk msg out_buf
-      ⦃ (r : Slice U8) => ∃ h : r.length = Spec.Kopis.Explicit.ctSize p,
-          sliceToBytes r (Spec.Kopis.Explicit.ctSize p) h
-            = Spec.Kopis.Explicit.PkeEncrypt p (arrayToBytes coins) pk_bytes
+      ⦃ (r : Slice U8) => ∃ h : r.length = Kopis.Explicit.ctSize p,
+          sliceToBytes r (Kopis.Explicit.ctSize p) h
+            = Kopis.Explicit.PkeEncrypt p (arrayToBytes coins) pk_bytes
                 ((arrayToBytes msg).cast rfl) ⦄ := by
   unfold pke.encrypt_deterministic
-  have hct : Spec.Kopis.Explicit.ctSize p = L.val * 320 + T.val * 32 := by
-    simp only [Spec.Kopis.Explicit.ctSize, hℓ, ht]; ring
+  have hct : Kopis.Explicit.ctSize p = L.val * 320 + T.val * 32 := by
+    simp only [Kopis.Explicit.ctSize, hℓ, ht]; ring
   have hb2560 : L.val * 10 * 256 = L.val * 2560 := by ring
   have hlenmax : out_buf.length ≤ Usize.max := by have := out_buf.property; simpa [Slice.length] using this
-  simp only [pke.ciphertext_len, consts.RING_DEG]
+  simp only [pke.ciphertext_len]
   -- evaluate ciphertext_len = L*320 + T*32
-  let* ⟨n0, hn0⟩ ← Std.Usize.mul_spec (x := L) (y := 10#usize) (by scalar_tac)
-  let* ⟨n1, hn1⟩ ← Std.Usize.mul_spec (x := n0) (y := 256#usize) (by rw [hn0]; scalar_tac)
+  let* ⟨n0, hn0⟩ ← Std.Usize.mul_spec (x := 256#usize) (y := L) (by scalar_tac)
+  let* ⟨n1, hn1⟩ ← Std.Usize.mul_spec (x := n0) (y := 10#usize) (by rw [hn0]; scalar_tac)
   let* ⟨n2, hn2⟩ ← Std.Usize.div_spec
-  let* ⟨n3, hn3⟩ ← Std.Usize.mul_spec (x := T) (y := 256#usize) (by scalar_tac)
+  let* ⟨n3, hn3⟩ ← Std.Usize.mul_spec (x := 256#usize) (y := T) (by scalar_tac)
   let* ⟨n4, hn4⟩ ← Std.Usize.div_spec
   let* ⟨rv, hrv⟩ ← Std.Usize.add_spec (x := n2) (y := n4)
     (by rw [hn2, hn1, hn0, hn4, hn3]; rw [hct] at hlenout; scalar_tac)
@@ -77,10 +76,10 @@ theorem encrypt_deterministic_spec {L : Usize} (MU T : Usize)
       rw [hrv, hn2, hn1, hn0, hn4, hn3]
       show out_buf.length = _
       omega
-    simp only [massert, if_pos hlv], bind_tc_ok]
+    simp only [massert, if_pos hlv], bind_ok]
   -- message decode
-  rw [show (lift msg.to_slice : Result (Slice U8)) = ok msg.to_slice from rfl, bind_tc_ok]
-  have hmsgslen : msg.to_slice.length = 32 := by simp [Array.to_slice, Slice.length]
+  rw [show (lift msg.to_slice : Result (Slice U8)) = ok msg.to_slice from rfl, bind_ok]
+  have hmsgslen : msg.to_slice.length = 32 := by simp [Array.to_slice, Slice.length, Slice.from_val]
   let* ⟨a1, ha1⟩ ← deserialize_msg_spec msg.to_slice hmsgslen
   let* ⟨ msg_z, hmsg_z ⟩ ← zeroizing_new_spec
   let* ⟨vec_sprime, hvecs, hspbnd⟩ ←
@@ -109,7 +108,7 @@ theorem encrypt_deterministic_spec {L : Usize} (MU T : Usize)
         toRingElem ((Amat.val[i]!).val[jj]!)
           * toRingElem ((vec_sprime.val[jj]!).val[k]!) := by
     intro i hi k hk; exact hprod0 i hi k hk
-  let* ⟨prod1, prod2, hprod1, hprod2, _⟩ ← compress_to_r10_spec prod
+  let* ⟨prod2, prod1, hprod1, hprod2, _⟩ ← compress_to_r10_spec prod
   -- vprime = <pk.vec, vec_sprime>  (through the NTT bridge)
   have hmulT := ntt_mul_transpose_spec V vec_sprime ((MU.val / 2 : ℕ) : ℤ) hfitex hpkvecbnd hspbnd hL4 hsb
   rw [← hpkvecfwd, ← hspntt] at hmulT
@@ -131,8 +130,8 @@ theorem encrypt_deterministic_spec {L : Usize} (MU T : Usize)
   -- c2 = CompressToRt c
   let* ⟨c2, hccorr⟩ ← compress_to_rt_spec T c hT.2
   -- split point = L*320
-  let* ⟨m0, hm0⟩ ← Std.Usize.mul_spec (x := L) (y := 10#usize) (by scalar_tac)
-  let* ⟨m1, hm1⟩ ← Std.Usize.mul_spec (x := m0) (y := 256#usize) (by rw [hm0]; scalar_tac)
+  let* ⟨m0, hm0⟩ ← Std.Usize.mul_spec (x := 256#usize) (y := L) (by scalar_tac)
+  let* ⟨m1, hm1⟩ ← Std.Usize.mul_spec (x := m0) (y := 10#usize) (by rw [hm0]; scalar_tac)
   let* ⟨m2, hm2⟩ ← Std.Usize.div_spec
   have hm2v : m2.val = L.val * 320 := by rw [hm2, hm1, hm0]; omega
   have hsple : m2.val ≤ out_buf.length := by rw [hm2v, hlenout, hct]; omega
@@ -148,14 +147,14 @@ theorem encrypt_deterministic_spec {L : Usize} (MU T : Usize)
     rw [hvp1_pos]; exact hvprime 0 (by norm_num) 0 (by norm_num)
   -- cm's pre-rounding value equals the spec's `vprime - m·2⁹` (at R10)
   have hcv : (toRingElem c).coerce (2 ^ 10)
-      = Spec.Kopis.Poly.sub
-          ((Spec.Kopis.PolyVector.transpose (toVecN 10 V) * ((toVector13 vec_sprime).coerce (2 ^ 10))))
+      = Kopis.Poly.sub
+          ((Kopis.PolyVector.transpose (toVecN 10 V) * ((toVector13 vec_sprime).coerce (2 ^ 10))))
           (((toPolyN 1 a1).coerce (2 ^ 10)).shiftLeft 9) := by
     rw [hc, coerce_sub10, innerProduct_coerce_bridge V vec_sprime vprime1 hip]
     congr 1
     rw [hmp, msg_shift_bridge]
   -- b' correspondence: toVecN 10 prod2 = CompressToR10 (over L.val)
-  have hbcorr : toVecN 10 prod2 = Spec.Kopis.Explicit.CompressToR10 L.val
+  have hbcorr : toVecN 10 prod2 = Kopis.Explicit.CompressToR10 L.val
       (((toMatrix13 Amat) * (toVector13 vec_sprime))) := by
     apply Vector.ext
     intro idx hidx
@@ -163,32 +162,32 @@ theorem encrypt_deterministic_spec {L : Usize} (MU T : Usize)
     simp only [toVecN, Vector.getElem_ofFn]
     exact prod2_compressR10_bridge_nt Amat vec_sprime prod prod1 prod2 idx hidx
       (fun i₀ hi₀ => hprod i₀ hi₀ 0 (by norm_num)) (hprod1 idx hidx 0 (by norm_num)) hs
-  have hbprime : toVecN 10 prod2 = hℓ ▸ Spec.Kopis.Explicit.CompressToR10 (Spec.Kopis.Explicit.ℓ p)
-      (((Spec.Kopis.Explicit.GenMat (Spec.Kopis.Explicit.ℓ p)
-          (Spec.slice pk_bytes (32 * 10 * Spec.Kopis.Explicit.ℓ p) 32 (by simp [Spec.Kopis.Explicit.pkSize]))) * (Spec.Kopis.Explicit.GenSecret (Spec.Kopis.Explicit.ℓ p) (Spec.Kopis.Explicit.μ p) (arrayToBytes coins)))) := by
+  have hbprime : toVecN 10 prod2 = hℓ ▸ Kopis.Explicit.CompressToR10 (Kopis.Explicit.ℓ p)
+      (((Kopis.Explicit.GenMat (Kopis.Explicit.ℓ p)
+          (Wychelean.slice pk_bytes (32 * 10 * Kopis.Explicit.ℓ p) 32 (by simp [Kopis.Explicit.pkSize]))) * (Kopis.Explicit.GenSecret (Kopis.Explicit.ℓ p) (Kopis.Explicit.μ p) (arrayToBytes coins)))) := by
     rw [hbcorr, compressR10_mvm_cast, hpkmat, genSecret_cast, hvecs, ← hμ]
   have hvsc : toVector13 vec_sprime
-      = hℓ ▸ Spec.Kopis.Explicit.GenSecret (Spec.Kopis.Explicit.ℓ p) (Spec.Kopis.Explicit.μ p) (arrayToBytes coins) := by
+      = hℓ ▸ Kopis.Explicit.GenSecret (Kopis.Explicit.ℓ p) (Kopis.Explicit.μ p) (arrayToBytes coins) := by
     rw [hvecs, genSecret_cast, hμ]
-  have hcmfinal : toPolyN T.val c2 = Spec.Kopis.Explicit.CompressToRt T.val
-      (Spec.Kopis.Poly.sub
-        ((Spec.Kopis.PolyVector.transpose (Spec.Kopis.Explicit.deserialize_vec 10
-            (Spec.slice pk_bytes 0 (32 * 10 * Spec.Kopis.Explicit.ℓ p) (by simp [Spec.Kopis.Explicit.pkSize]))) * ((Spec.Kopis.Explicit.GenSecret (Spec.Kopis.Explicit.ℓ p) (Spec.Kopis.Explicit.μ p) (arrayToBytes coins)).coerce (2 ^ 10))))
-        (((Spec.Kopis.Explicit.deserialize_elem 1 ((arrayToBytes msg).cast rfl)).coerce (2 ^ 10)).shiftLeft 9)) := by
-    have hA : (Spec.Kopis.PolyVector.transpose (toVecN 10 V) * ((toVector13 vec_sprime).coerce (2 ^ 10)))
-        = (Spec.Kopis.PolyVector.transpose (Spec.Kopis.Explicit.deserialize_vec 10
-              (Spec.slice pk_bytes 0 (32 * 10 * Spec.Kopis.Explicit.ℓ p) (by simp [Spec.Kopis.Explicit.pkSize]))) * ((Spec.Kopis.Explicit.GenSecret (Spec.Kopis.Explicit.ℓ p) (Spec.Kopis.Explicit.μ p) (arrayToBytes coins)).coerce (2 ^ 10))) := by
+  have hcmfinal : toPolyN T.val c2 = Kopis.Explicit.CompressToRt T.val
+      (Kopis.Poly.sub
+        ((Kopis.PolyVector.transpose (Kopis.Explicit.deserialize_vec 10
+            (Wychelean.slice pk_bytes 0 (32 * 10 * Kopis.Explicit.ℓ p) (by simp [Kopis.Explicit.pkSize]))) * ((Kopis.Explicit.GenSecret (Kopis.Explicit.ℓ p) (Kopis.Explicit.μ p) (arrayToBytes coins)).coerce (2 ^ 10))))
+        (((Kopis.Explicit.deserialize_elem 1 ((arrayToBytes msg).cast rfl)).coerce (2 ^ 10)).shiftLeft 9)) := by
+    have hA : (Kopis.PolyVector.transpose (toVecN 10 V) * ((toVector13 vec_sprime).coerce (2 ^ 10)))
+        = (Kopis.PolyVector.transpose (Kopis.Explicit.deserialize_vec 10
+              (Wychelean.slice pk_bytes 0 (32 * 10 * Kopis.Explicit.ℓ p) (by simp [Kopis.Explicit.pkSize]))) * ((Kopis.Explicit.GenSecret (Kopis.Explicit.ℓ p) (Kopis.Explicit.μ p) (arrayToBytes coins)).coerce (2 ^ 10))) := by
       rw [hpkvec, hvsc, coerceVec_cast, innerProduct_cast]
-    have hmeq : toPolyN 1 a1 = Spec.Kopis.Explicit.deserialize_elem 1 ((arrayToBytes msg).cast rfl) := by
+    have hmeq : toPolyN 1 a1 = Kopis.Explicit.deserialize_elem 1 ((arrayToBytes msg).cast rfl) := by
       rw [ha1]
-      refine congrArg (Spec.Kopis.Explicit.deserialize_elem 1) ?_
+      refine congrArg (Kopis.Explicit.deserialize_elem 1) ?_
       apply Vector.toList_inj.mp
       refine Eq.trans ?_ (Vector.toList_cast ..).symm
       refine Eq.trans ?_ (arrayToBytes_toList msg).symm
       rw [sliceToBytes_toList]
-      simp [Array.to_slice]
+      simp [Array.to_slice, Slice.from_val]
     have hB : ((toPolyN 1 a1).coerce (2 ^ 10)).shiftLeft 9
-        = ((Spec.Kopis.Explicit.deserialize_elem 1 ((arrayToBytes msg).cast rfl)).coerce (2 ^ 10)).shiftLeft 9 := by
+        = ((Kopis.Explicit.deserialize_elem 1 ((arrayToBytes msg).cast rfl)).coerce (2 ^ 10)).shiftLeft 9 := by
       rw [hmeq]
     rw [hccorr, hcv, hA, hB]
   -- reconstruct the ciphertext bytes
@@ -198,14 +197,14 @@ theorem encrypt_deterministic_spec {L : Usize} (MU T : Usize)
   obtain ⟨hrval, hrlen⟩ := hbackfn bprime_buf1 c_buf1 hcond1 hcond2
   refine ⟨hrlen.trans hlenout, ?_⟩
   have hb1t : bprime_buf1.val.map (·.bv)
-      = (Spec.Kopis.Explicit.serialize_vec 10 (toVecN 10 prod2)).toList := by
+      = (Kopis.Explicit.serialize_vec 10 (toVecN 10 prod2)).toList := by
     rw [← sliceToBytes_toList hbp1len, hbp1eq]
-  have hc1t : c_buf1.val.map (·.bv) = (Spec.Kopis.Explicit.serialize_elem T.val (toPolyN T.val c2)).toList := by
+  have hc1t : c_buf1.val.map (·.bv) = (Kopis.Explicit.serialize_elem T.val (toPolyN T.val c2)).toList := by
     rw [← sliceToBytes_toList hcb1len, hcb1eq]
   apply Vector.toList_inj.mp
   rw [sliceToBytes_toList, hrval, List.map_append, hb1t, hc1t, hbprime, serialize_eqRec_toList,
     hcmfinal]
-  unfold Spec.Kopis.Explicit.PkeEncrypt
+  unfold Kopis.Explicit.PkeEncrypt
   refine Eq.trans ?_ (Vector.toList_cast ..).symm
   rw [bappend_toList, ht]
   rfl

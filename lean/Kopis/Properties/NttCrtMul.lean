@@ -67,7 +67,7 @@ theorem pointwise_loop_spec (iter : core.ops.range.Range Usize)
   unfold arithmetic.ntt_crt.pointwise_mul_acc_loop
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hib : iter.start.val < 512 := by omega
     step*
     all_goals
@@ -105,14 +105,14 @@ theorem pointwise_loop_spec (iter : core.ops.range.Range Usize)
       by_cases hte : t = iter.start.val
       · rw [if_pos hte, e_i7, abs_le]; omega
       · rw [if_neg hte]; exact hdone t (by omega)
-    refine ⟨?_, ?_, r_post3⟩
+    refine ⟨?_, ?_, r_post2⟩
     · intro t ht
-      rw [r_post1 t (by omega), hav t, if_neg (by omega)]
+      rw [r_post t (by omega), hav t, if_neg (by omega)]
     · intro t ht1 ht2
       rcases eq_or_lt_of_le ht1 with hte | htgt
       · subst hte
-        rw [r_post1 _ (by omega), hav, if_pos rfl, e_i7]
-      · rw [r_post2 t (by omega) ht2, hav t, if_neg (by omega)]
+        rw [r_post _ (by omega), hav, if_pos rfl, e_i7]
+      · rw [r_post1 t (by omega) ht2, hav t, if_neg (by omega)]
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
     exact ⟨fun t _ => trivial, fun t ht1 ht2 => by omega, fun t ht => hdone t (by omega)⟩
@@ -167,21 +167,21 @@ theorem reduce_block_loop_spec (iter : core.ops.range.Range Usize)
   unfold arithmetic.ntt_crt.reduce_block_loop
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hib : iter.start.val < 256 := by omega
     have hlenS : iter.start.val < acc.val.length := by rw [hlen]; omega
     let* ⟨ av, hav0 ⟩ ← Slice.index_usize_spec acc iter.start
       (by simp only [Slice.length]; exact hlenS)
     have haccv : (av.val : ℤ) = slZ acc iter.start.val := by
       rw [hav0, ← sZ_getElem acc iter.start hlenS]
-    simp only [lift, bind_tc_ok]
+    simp only [lift, bind_ok]
     -- the two shifts
     obtain ⟨y1, hy1, hy1v⟩ := I32_shr16 (core.num.I32.wrapping_mul
       (IScalar.cast .I32 (core.num.I16.wrapping_mul (IScalar.cast .I16 av) qiv))
       (IScalar.cast .I32 qv))
-    rw [hy1, bind_tc_ok]
+    rw [hy1, bind_ok]
     obtain ⟨y2, hy2, hy2v⟩ := I32_shr16 av
-    rw [hy2, bind_tc_ok]
+    rw [hy2, bind_ok]
     -- the Montgomery quotient, and its product with `q`, both exact
     have hLb := bmod16_bounds (av.val : ℤ)
     have hTb := bmod16_bounds (((av.val : ℤ).bmod (2 ^ 16)) * QINV)
@@ -251,7 +251,7 @@ theorem reduce_block_spec (SECOND : Bool) (acc : Slice I32) (b : Array I16 256#u
           Q ∣ (bZ r c * 2 ^ 16 - slZ acc c) ∧ 2 ^ 16 * |bZ r c| ≤ Bacc + 2 ^ 15 * Q ∧
           -Q < bZ r c ∧ bZ r c < Q ⦄ := by
   unfold arithmetic.ntt_crt.reduce_block
-  rw [hqSel, bind_tc_ok, hqiSel, bind_tc_ok]
+  rw [hqSel, bind_ok, hqiSel, bind_ok]
   exact reduce_block_loop_spec _ acc b qv qiv Q QINV Bacc hqv hqi hQpos hQlt hu hlen hB hBfit
     (by simp only [consts.RING_DEG]; rfl) (by simp) (by intro c hc; simp at hc)
 
@@ -369,7 +369,7 @@ theorem reduce_invntt_loop_spec (iter : core.ops.range.Range Usize)
   unfold arithmetic.ntt_crt.reduce_invntt_loop
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hib : iter.start.val < 256 := by omega
     have hQ1 : arithmetic.ntt_crt.Q1.val = 7681 := q1_val
     have hQ2 : arithmetic.ntt_crt.Q2.val = 10753 := q2_val
@@ -383,10 +383,10 @@ theorem reduce_invntt_loop_spec (iter : core.ops.range.Range Usize)
     have hb2 := hv2 iter.start.val hib
     -- canonicalise both residues into `[0, q)`
     obtain ⟨y1, hy1, hy1v⟩ := sign_mask_i16 r1 arithmetic.ntt_crt.Q1
-    rw [hy1, bind_tc_ok]
-    simp only [lift, bind_tc_ok]
+    rw [hy1, bind_ok]
+    simp only [lift, bind_ok]
     obtain ⟨y2, hy2, hy2v⟩ := sign_mask_i16 r2 arithmetic.ntt_crt.Q2
-    rw [hy2, bind_tc_ok]
+    rw [hy2, bind_ok]
     have ha1 : (core.num.I16.wrapping_add r1 (y1 &&& arithmetic.ntt_crt.Q1)).val
         = if (r1.val : ℤ) < 0 then (r1.val : ℤ) + 7681 else (r1.val : ℤ) := by
       rw [core.num.I16.wrapping_add, IScalar.wrapping_add_val_eq, hy1v, hQ1,
@@ -436,7 +436,7 @@ theorem reduce_invntt_loop_spec (iter : core.ops.range.Range Usize)
     obtain ⟨htmod, htlo, hthi, _⟩ := ht
     rw [hd, hmont3563] at htmod
     obtain ⟨y3, hy3, hy3v⟩ := sign_mask_i16 t arithmetic.ntt_crt.Q2
-    rw [hy3, bind_tc_ok]
+    rw [hy3, bind_ok]
     have ht1 : (core.num.I16.wrapping_add t (y3 &&& arithmetic.ntt_crt.Q2)).val
         = if (t.val : ℤ) < 0 then (t.val : ℤ) + 10753 else (t.val : ℤ) := by
       rw [core.num.I16.wrapping_add, IScalar.wrapping_add_val_eq, hy3v, hQ2,
@@ -504,7 +504,7 @@ theorem reduce_invntt_loop_spec (iter : core.ops.range.Range Usize)
       exact bmod32_eq_self (by norm_num; omega) (by norm_num; omega)
     obtain ⟨y4, hy4, hy4v⟩ :=
       sign_mask_i32 (core.num.I32.wrapping_sub arithmetic.ntt_crt.CRT_Q_HALF xw) arithmetic.ntt_crt.CRT_Q
-    rw [hy4, bind_tc_ok]
+    rw [hy4, bind_ok]
     rw [hdiff, hCQ] at hy4v
     have hfinal : (core.num.I32.wrapping_sub xw (arithmetic.ntt_crt.CRT_Q &&& y4)).val
         = if 41296896 < Xv then Xv - 82593793 else Xv := by
@@ -695,7 +695,7 @@ theorem reduce_invntt_spec (acc : Array I32 512#usize) (X : ℕ → ℤ)
     hv21b hst2')
   intro v22 hv22
   obtain ⟨hv22b, hv22s⟩ := hv22
-  simp only [lift, bind_tc_ok]
+  simp only [lift, bind_ok]
   -- the Garner loop
   refine reduce_invntt_loop_spec _ v12 v22 _ _ X ?_ ?_ ?_ ?_ ?_ hXb
     (by simp only [consts.RING_DEG]; rfl) (by simp) (by intro c hc; simp at hc)

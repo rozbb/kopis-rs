@@ -21,7 +21,6 @@ open Aeneas Aeneas.Std Result
 open RustKopisAvx2
 open RustKopisAvx2.backend.avx2.intrinsics
 open Kopis.Avx2
-open Spec.SHA3
 
 namespace Kopis.Avx2.Keccak
 
@@ -75,6 +74,7 @@ def inBlk {RATE : Std.Usize} (b0 b1 b2 b3 : Std.Array Std.U8 RATE) : ℕ → Std
   | 2 => b2
   | _ => b3
 
+set_option maxHeartbeats 8000000 in
 /-- **`xof4_loop0` absorbs four words at a time.**  It consumes `word` in steps of four while a
 whole group fits, and leaves every register it wrote holding the corresponding little-endian word
 of that lane's block. -/
@@ -99,7 +99,7 @@ theorem xof4_loop0_spec {RATE : Std.Usize} (b0 b1 b2 b3 : Std.Array Std.U8 RATE)
     let* ⟨ v2, hv2 ⟩ ← load_words_spec b2 word hwl
     let* ⟨ v3, hv3 ⟩ ← load_words_spec b3 word hwl
     obtain ⟨r0, r1, r2, r3, htr, htrl⟩ := transpose4x64_spec v v1 v2 v3
-    rw [htr, bind_tc_ok]
+    rw [htr, bind_ok]
     have hlane : ∀ k, k < 4 →
         lane64 (inReg v v1 v2 v3 l) k
           = leWord64 (inBlk b0 b1 b2 b3 l).val (8 * (word.val + k)) := by
@@ -168,6 +168,7 @@ packs the eight bytes of that word from each of the four blocks into a 32-byte b
 gets bytes `8l … 8l+7` — and loads the buffer in one go, which is the transpose done by hand for
 a single word. -/
 
+set_option maxHeartbeats 8000000 in
 /-- **The packing loop.**  Byte `8l + i` of the buffer is byte `8·word + i` of block `l`. -/
 theorem xof4_loop1_loop0_spec {RATE : Std.Usize} (iter : core.ops.range.Range Std.Usize)
     (b0 b1 b2 b3 : Std.Array Std.U8 RATE) (word : Std.Usize)
@@ -182,7 +183,7 @@ theorem xof4_loop1_loop0_spec {RATE : Std.Usize} (iter : core.ops.range.Range St
   unfold backend.avx2.keccak.xof4_loop1_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hi8 : iter.start.val < 8 := by scalar_tac
     have hrlen : ∀ (b : Std.Array Std.U8 RATE), (b.val : List Std.U8).length = RATE.val :=
       fun b => b.property
@@ -282,7 +283,7 @@ theorem xof4_loop1_spec {RATE : Std.Usize} (b0 b1 b2 b3 : Std.Array Std.U8 RATE)
       b0 b1 b2 b3 word (Std.Array.repeat 32#usize 0#u8) (by simp) rfl (by omega)
       (by intro l' hl' i hi; simp at hi)
     obtain ⟨v, hv, hvl⟩ := load_u8x32_spec packed1 0#usize (by simp)
-    rw [hv, bind_tc_ok]
+    rw [hv, bind_ok]
     have hvlane : lane64 v l = leWord64 (inBlk b0 b1 b2 b3 l).val (8 * word.val) := by
       refine lane64_of_bytes v _ _ l hl (fun m hm => ?_)
       rw [hvl (8 * l + m) (by omega), show ((0#usize : Std.Usize) : ℕ) + (8 * l + m)

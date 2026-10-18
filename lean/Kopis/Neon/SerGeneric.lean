@@ -61,7 +61,7 @@ theorem deserialize_refill_spec_gen (n : ℕ) (hn : 1 ≤ n ∧ n ≤ 12)
       rw [hsz]; exact hbound
     have hbyte : (bytes.val[bp.val]!).val = i1.val := by
       rw [getElem!_pos bytes.val bp.val hbp, hi1, hi]
-    simp only [lift, bind_tc_ok]
+    simp only [lift, bind_ok]
     let* ⟨ bp1, hbp1 ⟩ ← Std.Usize.add_spec
     let* ⟨ biw1, hbiw1 ⟩ ← Std.Usize.add_spec
     have hbiw1' : biw1.val = biw.val + 8 := by scalar_tac
@@ -105,7 +105,7 @@ theorem deserialize_outer_spec_gen (n : ℕ) (hn : 1 ≤ n ∧ n ≤ 12) {N : Us
   unfold ser.deserialize_generic_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hk_lt : iter.start.val < 256 := by scalar_tac
     have hbytes_step : n * iter.start.val + n ≤ 8 * bytes.length := by
       have h1 : n * iter.start.val + n = n * (iter.start.val + 1) := by ring
@@ -123,7 +123,7 @@ theorem deserialize_outer_spec_gen (n : ℕ) (hn : 1 ≤ n ∧ n ≤ 12) {N : Us
       conv_lhs => rw [show biw1.val = n + (biw1.val - n) from by omega]
       rw [streamNat_split]
     have helem_lt : streamNat bytes (n * iter.start.val) n < 2 ^ n := streamNat_lt _ _ _
-    rw [show (lift (window1 &&& bitmask) : Result U32) = ok (window1 &&& bitmask) from rfl, bind_tc_ok]
+    rw [show (lift (window1 &&& bitmask) : Result U32) = ok (window1 &&& bitmask) from rfl, bind_ok]
     have hi_val : (window1 &&& bitmask).val = streamNat bytes (n * iter.start.val) n := by
       rw [UScalar.val_and, hmask, Nat.and_two_pow_sub_one_eq_mod, hwin1, hsplit,
         Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt helem_lt]
@@ -203,7 +203,7 @@ theorem deserialize_refill_spec (bytes : Slice U8) (window : U32) (biw bp : Usiz
       rw [hsz]; exact hbound
     have hbyte : (bytes.val[bp.val]!).val = i1.val := by
       rw [getElem!_pos bytes.val bp.val hbp, hi1, hi]
-    simp only [lift, bind_tc_ok]
+    simp only [lift, bind_ok]
     let* ⟨ bp1, hbp1 ⟩ ← Std.Usize.add_spec
     let* ⟨ biw1, hbiw1 ⟩ ← Std.Usize.add_spec
     have hbiw1' : biw1.val = biw.val + 8 := by scalar_tac
@@ -243,7 +243,7 @@ theorem deserialize_outer_spec {N : Usize} (hN : N.val = 256)
   unfold ser.deserialize_generic_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hk_lt : iter.start.val < 256 := by scalar_tac
     -- refill
     let* ⟨ window1, biw1, bp1, hbiw1, hbiw1ub, hlo1, hwin1 ⟩ ←
@@ -255,7 +255,7 @@ theorem deserialize_outer_spec {N : Usize} (hN : N.val = 256)
       conv_lhs => rw [show biw1.val = 13 + (biw1.val - 13) from by omega]
       rw [streamNat_split]
     have helem_lt : streamNat bytes (13 * iter.start.val) 13 < 2 ^ 13 := streamNat_lt _ _ _
-    rw [show (lift (window1 &&& bitmask) : Result U32) = ok (window1 &&& bitmask) from rfl, bind_tc_ok]
+    rw [show (lift (window1 &&& bitmask) : Result U32) = ok (window1 &&& bitmask) from rfl, bind_ok]
     have hi_val : (window1 &&& bitmask).val = streamNat bytes (13 * iter.start.val) 13 := by
       rw [UScalar.val_and, hmask, Nat.and_two_pow_sub_one_eq_mod, hwin1, hsplit,
         Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt helem_lt]
@@ -315,30 +315,18 @@ theorem generic_streamNat (bytes : Slice U8) (n : ℕ) (hn1 : 1 ≤ n) (hn13 : n
           (r.val[j]!).val = streamNat bytes (n * j) n ⦄ := by
   have hnv : (n#usize).val = n := by simp
   unfold ser.deserialize_generic
-  -- `let _ ← BITS_PER_ELEM * N`: the overflow check whose value the body discards.  Since
-  -- `BITS_PER_ELEM` is a const generic the product is then *recomputed*, twice, as a wrapping
-  -- multiply; `mul_spec` succeeding is what says the wrap never happens.
   let* ⟨ chk, hchk ⟩ ← Std.Usize.mul_spec
-  have h256 : (256#usize).val = 256 := by simp
-  have hlt : (n#usize).val * (256#usize).val < UScalar.size UScalarTy.Usize := by
-    rw [hnv, h256, UScalar.size_def]
-    have := UScalar.hBounds chk
-    omega
-  have hiv : (Std.Usize.wrapping_mul n#usize 256#usize).val = n * 256 := by
-    rw [Std.Usize.wrapping_mul_val_eq, Nat.mod_eq_of_lt hlt, hnv, h256]
-  -- one `rw` covers both occurrences: the body recomputes the same wrapping product twice
-  rw [show lift (Std.Usize.wrapping_mul n#usize 256#usize)
-        = ok (Std.Usize.wrapping_mul n#usize 256#usize) from rfl, bind_tc_ok]
+  have hiv : chk.val = n * 256 := hchk
   let* ⟨ lv, hlv ⟩ ← Std.Usize.rem_spec
   have hlvv : lv.val = 0 := by rw [hlv, hiv]; omega
   rw [show massert (lv = 0#usize) = ok () from by
     have : lv = 0#usize := UScalar.eq_of_val_eq (by rw [hlvv]; rfl)
-    simp only [massert, if_pos this], bind_tc_ok]
+    simp only [massert, if_pos this], bind_ok]
   let* ⟨ rv, hrv ⟩ ← Std.Usize.div_spec
   have hrvv : rv.val = 32 * n := by rw [hrv, hiv]; omega
   have hmeq : Slice.len bytes = rv := UScalar.eq_of_val_eq (by rw [Slice.len_val, hrvv]; exact hlen)
   rw [show massert (Slice.len bytes = rv) = ok () from by
-    simp only [massert, if_pos hmeq], bind_tc_ok]
+    simp only [massert, if_pos hmeq], bind_ok]
   have hszU : Std.U32.size = 2 ^ 32 := by simp [Std.U32.size, Std.U32.numBits]
   have h2n : (2:ℕ) ^ n < 2 ^ 32 := by
     calc (2:ℕ) ^ n ≤ 2 ^ 13 := Nat.pow_le_pow_right (by norm_num) hn13

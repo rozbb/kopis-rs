@@ -7,11 +7,9 @@ import Kopis.Neon.SecretBridge
 import Kopis.Neon.Properties.ZeroizeModel
 open Aeneas Aeneas.Std Result RustKopisNeon
 open scoped BigOperators
-open Spec (𝔹)
-open Spec (bytesToBits)
-open scoped Spec.Notations
-open Spec.TurboSHAKE (turboSHAKE256)
-open Spec.Kopis (DOMSEP_GENSEC)
+open scoped Wychelean.Notations
+open Kopis.TurboSHAKE (turboSHAKE256)
+open Kopis (DOMSEP_GENSEC)
 namespace Kopis.Neon.Properties
 
 open Kopis.Properties (streamBit streamNat streamNat_zero streamNat_succ streamBit_le_one streamNat_lt streamNat_split lor_add_of_lt lor_mul_of_lt sum_testBit_eq_mod streamNat_byte streamByte streamByte_lt sum_base256 testBit_sum_bytes streamNat_of_byteWindow cbdX cbdX_le testBit_streamNat cbdX_eq_bitSum streamNat_mod streamNat_shiftRight cbdX_eq_bitSum_of_le cbdU16 popcount8 popcount8_eq)
@@ -29,9 +27,9 @@ private theorem getElem!_list_set {α : Type _} [Inhabited α] (l : List α) (j 
         List.getElem_set_of_ne (Ne.symm h), ← getElem!_pos _ k hk, if_neg h]
     · rw [getElem!_neg _ k (by rw [List.length_set]; exact hk), getElem!_neg _ k hk, if_neg h]
 
-theorem domsep_gensec_bv : (3#u8).bv = DOMSEP_GENSEC := by decide
+theorem domsep_gensec_bv : (3#u8).bv = DOMSEP_GENSEC.toBitVec := by decide
 
-theorem turboSHAKE256_cast {n m : ℕ} (h : n = m) (v : 𝔹 n) (D : Byte) (outLen : ℕ) :
+theorem turboSHAKE256_cast {n m : ℕ} (h : n = m) (v : Bytes n) (D : Byte) (outLen : ℕ) :
     turboSHAKE256 (v.cast h) D outLen = turboSHAKE256 v D outLen := by
   subst h; rw [Vector.cast_rfl]
 
@@ -58,7 +56,7 @@ theorem turboSHAKE256_u8concat (seed : Array U8 32#usize) (ci : U8) (outLen : �
 
 /-- Interpret the Rust column matrix `Matrix L 1` as a spec `PolyVector (2¹³) L`. -/
 def toVector13 {L : Usize} (secret : arithmetic.plain_arith.Matrix L 1#usize) :
-    Spec.Kopis.PolyVector (2 ^ 13) (L : ℕ) :=
+    Kopis.PolyVector (2 ^ 13) (L : ℕ) :=
   Vector.ofFn fun (a : Fin (L : ℕ)) => toRingElem13 ((secret.val[a.val]!).val[0]!)
 
 /-- **Outer loop spec.**  Fills rows `[iter.start, L)` of the secret column with their
@@ -74,37 +72,38 @@ theorem gen_secret_from_seed_loop_spec {L : Usize} (MU : Usize)
           ∀ (a : ℕ) (_ : a < L.val),
             toRingElem13 ((result.val[a]!).val[0]!)
               = if iter.start.val ≤ a
-                then (Spec.Kopis.Explicit.GenSecret L.val MU.val (arrayToBytes seed))[a]!
+                then (Kopis.Explicit.GenSecret L.val MU.val (arrayToBytes seed))[a]!
                 else toRingElem13 ((secret.val[a]!).val[0]!) ⦄ := by
   unfold sample.gen_secret_from_seed_loop
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hi_lt : iter.start.val < L.val := by scalar_tac
     step*
     have habs : hasherAbsorbed hasher2 = seed.val ++ [UScalar.cast .U8 iter.start] := by
-      rw [hasher2_post, hasher1_post, hasher_post, s_post, s1_post, i1_post]; rfl
+      rw [hasher2_post, hasher1_post, hasher_post, s_post, s1_post, i1_post]
+      simp [Array.val_to_slice, Array.make_val]
     have hbuf1_len : buf1.val.length = 32 * MU.val := by
-      rw [← Slice.length, __post1, Slice.length, hbuflen]
+      rw [← Slice.length, __post, Slice.length, hbuflen]
     have hbridge : sliceToBytes buf1 (32 * MU.val) hbuf1_len
         = turboSHAKE256 (arrayToBytes seed ‖ #v[((iter.start.val : ℕ) : Byte)])
-            DOMSEP_GENSEC (32 * MU.val) := by
+            DOMSEP_GENSEC.toBitVec (32 * MU.val) := by
       apply Vector.toList_inj.mp
-      rw [reader_post1] at __post2
-      dsimp only at __post2
-      rw [reader_post2, Nat.zero_add, List.drop_zero] at __post2
-      rw [habs] at __post2
+      rw [reader_post] at __post1
+      dsimp only at __post1
+      rw [reader_post1, Nat.zero_add, List.drop_zero] at __post1
+      rw [habs] at __post1
       have hbuflen' : buf.length = 32 * MU.val := by rw [Slice.length]; exact hbuflen
       have hsl : (sliceToBytes buf1 (32 * MU.val) hbuf1_len).toList = buf1.val.map (·.bv) := by
         apply List.ext_getElem
         · simp only [sliceToBytes, Vector.toList_length, List.length_map, hbuf1_len]
         · intro q h1 h2
           simp only [sliceToBytes, Vector.getElem_toList, Vector.getElem_ofFn, List.getElem_map]
-      rw [hsl, __post2, hbuflen', turboSHAKE256_u8concat]
+      rw [hsl, __post1, hbuflen', turboSHAKE256_u8concat]
       simp only [cast_u8_bv, domsep_gensec_bv]
     let* ⟨ re1, hre1 ⟩ ← cbd_spec MU buf1 re hMU hbuf1_len
     have hrow_eq : toRingElem13 re1
-        = (Spec.Kopis.Explicit.GenSecret L.val MU.val (arrayToBytes seed))[iter.start.val]'hi_lt :=
+        = (Kopis.Explicit.GenSecret L.val MU.val (arrayToBytes seed))[iter.start.val]'hi_lt :=
       cbd_row_eq_genSecret L MU.val (arrayToBytes seed) buf1 re1 iter.start.val hi_lt
         hbuf1_len hbridge hre1
     have h_start_new : iter1.start.val ≤ L.val := by rw [hstart']; scalar_tac
@@ -122,13 +121,13 @@ theorem gen_secret_from_seed_loop_spec {L : Usize} (MU : Usize)
     have hml : iter.start.val < secret.val.length := by have := secret.property; omega
     have hM : (index_mut_back (index_mut_back1 re1)).val[a]!
         = if a = iter.start.val then (index_mut_back1 re1) else secret.val[a]! := by
-      rw [a_post2, Std.Array.set_val_eq, getElem!_list_set _ _ _ _ hml]
+      rw [index_mut_back_post, Std.Array.set_val_eq, getElem!_list_set _ _ _ _ hml]
     by_cases h1 : iter.start.val + 1 ≤ a
     · rw [if_pos h1, if_pos (by omega)]
     · rw [if_neg h1]
       by_cases h2 : iter.start.val ≤ a
       · have ha_eq : a = iter.start.val := by omega
-        rw [if_pos h2, hM, if_pos ha_eq, re_post2, harr0, hrow_eq, ha_eq,
+        rw [if_pos h2, hM, if_pos ha_eq, index_mut_back1_post, harr0, hrow_eq, ha_eq,
           getElem!_pos _ iter.start.val hi_lt]
       · rw [if_neg h2, hM, if_neg (by omega : ¬ a = iter.start.val)]
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
@@ -142,25 +141,25 @@ theorem gen_secret_from_seed_spec (L MU : Usize) (seed : Array U8 32#usize)
     (hMU : MU.val = 6 ∨ MU.val = 8 ∨ MU.val = 10) (hL : 0 < L.val) (hL4 : L.val ≤ 4) :
     sample.gen_secret_from_seed L MU seed
       ⦃ (r : arithmetic.plain_arith.Matrix L 1#usize) =>
-          toVector13 r = Spec.Kopis.Explicit.GenSecret L.val MU.val (arrayToBytes seed) ⦄ := by
+          toVector13 r = Kopis.Explicit.GenSecret L.val MU.val (arrayToBytes seed) ⦄ := by
   unfold sample.gen_secret_from_seed
   obtain ⟨bAvx, hbAvx⟩ : ∃ b, backend.neon.cpu.available = ok b := ⟨true, rfl⟩
-  rw [hbAvx, bind_tc_ok]
+  rw [hbAvx, bind_ok]
   have havx : backend.neon.sample.gen_secret_from_seed L MU seed
       ⦃ (r : arithmetic.plain_arith.Matrix L 1#usize) =>
-          toVector13 r = Spec.Kopis.Explicit.GenSecret L.val MU.val (arrayToBytes seed) ⦄ := by
+          toVector13 r = Kopis.Explicit.GenSecret L.val MU.val (arrayToBytes seed) ⦄ := by
     apply WP.spec_mono
       (Kopis.Neon.Properties.neon_gen_secret_from_seed_spec L MU seed hMU (by scalar_tac))
     intro r hr
     apply Vector.ext
     intro a ha
     rw [toVector13, Vector.getElem_ofFn, hr a ha,
-      getElem!_pos (Spec.Kopis.Explicit.GenSecret L.val MU.val (arrayToBytes seed)) a (by simpa using ha)]
+      getElem!_pos (Kopis.Explicit.GenSecret L.val MU.val (arrayToBytes seed)) a (by simpa using ha)]
   cases bAvx
   case true => simpa only [reduceIte] using havx
   all_goals simp only [Bool.false_eq_true, reduceIte]
   simp only [arithmetic.plain_arith.Matrix.Insts.CoreDefaultDefault.default,
-    arithmetic.plain_arith.RingElem.Insts.CoreDefaultDefault.default, bind_tc_ok, consts.RING_DEG]
+    arithmetic.plain_arith.RingElem.Insts.CoreDefaultDefault.default, bind_ok, consts.RING_DEG]
   have hMUle : MU.val ≤ 10 := by omega
   let* ⟨ w, hw ⟩ ← zeroizing_new_spec
   let* ⟨ a1, _, ha1, _ ⟩ ← zeroizing_deref_mut_spec
@@ -173,19 +172,18 @@ theorem gen_secret_from_seed_spec (L MU : Usize) (seed : Array U8 32#usize)
   have hiv : i.val = 256 * MU.val := by rw [hi]
   have hi1v : i1.val = 32 * MU.val := by rw [hi1, hiv]; omega
   simp only [core.array.Array.index_mut, core.ops.index.IndexMutSlice,
-    core.slice.index.Slice.index_mut, core.slice.index.SliceIndexRangeToUsizeSlice.index_mut]
+    core.slice.index.Slice.index_mut]
   have h320 : (Array.repeat 320#usize 0#u8).to_slice.length = 320 := by
-    simp [Array.to_slice, Slice.length, Array.repeat]
-  rw [if_pos (show i1.val ≤ (Array.repeat 320#usize 0#u8).to_slice.length by rw [h320, hi1v]; omega)]
-  simp only [bind_tc_ok]
+    simp [Array.val_to_slice, Slice.length]
+  simp only [bind_tc_eq, Std.bind_assoc, bind_ok]
+  let* ⟨ s1, hs1v, hs1len, hback ⟩ ←
+    core.slice.index.SliceIndexRangeToUsizeSlice.index_mut.step_spec _ _ (by
+      show i1.val ≤ _; rw [h320, hi1v]; omega)
   apply WP.spec_mono
     (gen_secret_from_seed_loop_spec MU { start := 0#usize, «end» := L } seed _ _ hMU ?buflen
       (by simp) rfl)
   case buflen =>
-    show (List.slice 0 i1.val (Array.repeat 320#usize 0#u8).to_slice.val).length = 32 * MU.val
-    rw [List.slice_length]
-    have : (Array.repeat 320#usize 0#u8).to_slice.val.length = 320 := by rw [← Slice.length, h320]
-    rw [this, hi1v]; omega
+    rw [← Slice.length, hs1len, hi1v]
   intro r hr
   apply Vector.ext
   intro a ha
@@ -214,11 +212,11 @@ theorem gen_secret_from_seed_loop_bd {L : Usize} (MU : Usize)
   unfold sample.gen_secret_from_seed_loop
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only
+    rw [ho]; simp only [WP.spec_ok]
     have hi_lt : iter.start.val < L.val := by scalar_tac
     step*
     have hbuf1_len : buf1.val.length = 32 * MU.val := by
-      rw [← Slice.length, __post1, Slice.length, hbuflen]
+      rw [← Slice.length, __post, Slice.length, hbuflen]
     let* ⟨ re1, hre1 ⟩ ← cbd_bd MU buf1 re hMU hbuf1_len
     have h_end_new : iter1.«end».val = L.val := by rw [hend']; exact hend
     have harr0 : ∀ (arr : Std.Array arithmetic.plain_arith.RingElem 1#usize)
@@ -234,10 +232,10 @@ theorem gen_secret_from_seed_loop_bd {L : Usize} (MU : Usize)
     · intro a ha c hc
       have hM : (index_mut_back (index_mut_back1 re1)).val[a]!
           = if a = iter.start.val then (index_mut_back1 re1) else secret.val[a]! := by
-        rw [a_post2, Std.Array.set_val_eq, getElem!_list_set _ _ _ _ hml]
+        rw [index_mut_back_post, Std.Array.set_val_eq, getElem!_list_set _ _ _ _ hml]
       rw [hM]
       by_cases hai : a = iter.start.val
-      · rw [if_pos hai, re_post2, harr0]
+      · rw [if_pos hai, index_mut_back1_post, harr0]
         exact hre1 c hc
       · rw [if_neg hai]
         exact hsec a ha c hc
@@ -255,7 +253,7 @@ theorem gen_secret_from_seed_bd (L MU : Usize) (seed : Array U8 32#usize)
             smallSignedU16 (((r.val[a]!).val[0]!).val[c]!) (MU.val / 2) ⦄ := by
   unfold sample.gen_secret_from_seed
   obtain ⟨bNeon, hbNeon⟩ : ∃ b, backend.neon.cpu.available = ok b := ⟨true, rfl⟩
-  rw [hbNeon, bind_tc_ok]
+  rw [hbNeon, bind_ok]
   have havx : backend.neon.sample.gen_secret_from_seed L MU seed
       ⦃ (r : arithmetic.plain_arith.Matrix L 1#usize) =>
           ∀ a (_ha : a < L.val) c (_hc : c < 256),
@@ -268,7 +266,7 @@ theorem gen_secret_from_seed_bd (L MU : Usize) (seed : Array U8 32#usize)
   case true => simpa only [reduceIte] using havx
   all_goals simp only [Bool.false_eq_true, reduceIte]
   simp only [arithmetic.plain_arith.Matrix.Insts.CoreDefaultDefault.default,
-    arithmetic.plain_arith.RingElem.Insts.CoreDefaultDefault.default, bind_tc_ok, consts.RING_DEG]
+    arithmetic.plain_arith.RingElem.Insts.CoreDefaultDefault.default, bind_ok, consts.RING_DEG]
   have hMUle : MU.val ≤ 10 := by omega
   let* ⟨ w, hw ⟩ ← zeroizing_new_spec
   let* ⟨ a1, _, ha1, _ ⟩ ← zeroizing_deref_mut_spec
@@ -281,19 +279,18 @@ theorem gen_secret_from_seed_bd (L MU : Usize) (seed : Array U8 32#usize)
   have hiv : i.val = 256 * MU.val := by rw [hi]
   have hi1v : i1.val = 32 * MU.val := by rw [hi1, hiv]; omega
   simp only [core.array.Array.index_mut, core.ops.index.IndexMutSlice,
-    core.slice.index.Slice.index_mut, core.slice.index.SliceIndexRangeToUsizeSlice.index_mut]
+    core.slice.index.Slice.index_mut]
   have h320 : (Array.repeat 320#usize 0#u8).to_slice.length = 320 := by
-    simp [Array.to_slice, Slice.length, Array.repeat]
-  rw [if_pos (show i1.val ≤ (Array.repeat 320#usize 0#u8).to_slice.length by rw [h320, hi1v]; omega)]
-  simp only [bind_tc_ok]
+    simp [Array.val_to_slice, Slice.length]
+  simp only [bind_tc_eq, Std.bind_assoc, bind_ok]
+  let* ⟨ s1, hs1v, hs1len, hback ⟩ ←
+    core.slice.index.SliceIndexRangeToUsizeSlice.index_mut.step_spec _ _ (by
+      show i1.val ≤ _; rw [h320, hi1v]; omega)
   apply WP.spec_mono
     (gen_secret_from_seed_loop_bd MU { start := 0#usize, «end» := L } seed _ _ hMU ?buflen rfl ?sec)
   · intro r hr; exact hr
   case buflen =>
-    show (List.slice 0 i1.val (Array.repeat 320#usize 0#u8).to_slice.val).length = 32 * MU.val
-    rw [List.slice_length]
-    have : (Array.repeat 320#usize 0#u8).to_slice.val.length = 320 := by rw [← Slice.length, h320]
-    rw [this, hi1v]; omega
+    rw [← Slice.length, hs1len, hi1v]
   case sec =>
     intro a _ha c hc
     rw [Array.repeat_val, getElem!_pos _ a (by rw [List.length_replicate]; exact _ha),
