@@ -168,7 +168,7 @@ fn secret<const L: usize, const MU: usize, const N: usize>(seed: &[u8; 32]) -> M
         }
 
         let mut bufs = Zeroizing::new([[0u8; N]; WAYS]);
-        xof2::<RATE_256, DOMSEP_GENSEC, 1, N>(seed, &indices, &mut *bufs);
+        xof2::<RATE_256, DOMSEP_GENSEC, 1, N>(seed, &indices, &mut bufs);
 
         for lane in 0..WAYS {
             let i = first + lane;

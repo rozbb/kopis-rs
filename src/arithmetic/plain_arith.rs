@@ -245,6 +245,7 @@ impl<const X: usize, const Y: usize> Matrix<X, Y> {
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used)]
 mod test {
     use super::*;
     use crate::consts::RING_DEG;
@@ -267,8 +268,8 @@ mod test {
             let bytes = &mut backing_buf1[..bits_per_elem * RING_DEG / 8];
             rng.fill_bytes(bytes);
             assert_eq!(
-                saber_ref_from_bytes_mod8192(&bytes),
-                RingElem::deserialize::<13>(&bytes)
+                saber_ref_from_bytes_mod8192(bytes),
+                RingElem::deserialize::<13>(bytes)
             );
 
             // Now check it matches the reference to_bytes impl
@@ -283,16 +284,16 @@ mod test {
             let bytes = &mut backing_buf1[..bits_per_elem * RING_DEG / 8];
             rng.fill_bytes(bytes);
             assert_eq!(
-                saber_ref_from_bytes_mod1024(&bytes).0,
-                RingElem::deserialize::<10>(&bytes).0,
+                saber_ref_from_bytes_mod1024(bytes).0,
+                RingElem::deserialize::<10>(bytes).0,
             );
 
             let bits_per_elem = 1;
             let bytes = &mut backing_buf1[..bits_per_elem * RING_DEG / 8];
             rng.fill_bytes(bytes);
             assert_eq!(
-                saber_ref_from_bytes_mod2(&bytes).0,
-                RingElem::deserialize::<1>(&bytes).0,
+                saber_ref_from_bytes_mod2(bytes).0,
+                RingElem::deserialize::<1>(bytes).0,
             );
 
             // Now check it matches the reference to_bytes impl
@@ -319,12 +320,12 @@ mod test {
                 // Check that a round trip preserves the polynomial
                 let p_bytes = &mut backing_buf1[..bits_per_elem * RING_DEG / 8];
                 dynamic_serialize_elem(&p, p_bytes, bits_per_elem);
-                assert_eq!(p, dynamic_deserialize_elem(&p_bytes, bits_per_elem));
+                assert_eq!(p, dynamic_deserialize_elem(p_bytes, bits_per_elem));
 
                 // Now other way around
                 let p_bytes = &mut backing_buf1[..bits_per_elem * RING_DEG / 8];
                 rng.fill_bytes(p_bytes);
-                let p = dynamic_deserialize_elem(&p_bytes, bits_per_elem);
+                let p = dynamic_deserialize_elem(p_bytes, bits_per_elem);
                 let new_p_bytes = &mut backing_buf2[..bits_per_elem * RING_DEG / 8];
                 dynamic_serialize_elem(&p, new_p_bytes, bits_per_elem);
                 assert_eq!(p_bytes, new_p_bytes);
@@ -477,7 +478,7 @@ mod test {
         let mut poly = RingElem::default();
         let data = &mut poly.0;
 
-        let b_arr: [u8; 1 * RING_DEG / 8] = b.try_into().unwrap();
+        let b_arr: [u8; RING_DEG / 8] = b.try_into().unwrap();
         let bytes = b_arr.map(|x| x as u16);
 
         for j in 0..32 {

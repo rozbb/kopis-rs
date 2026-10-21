@@ -29,6 +29,7 @@
 mod cpu;
 mod intrinsics;
 #[cfg(test)]
+#[allow(clippy::unwrap_used)]
 mod intrinsics_vectors;
 pub(crate) mod keccak;
 pub(crate) mod ntt;

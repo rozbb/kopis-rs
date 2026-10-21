@@ -260,8 +260,7 @@ mod test {
             // Try to guess what the decapsulation would be. If we messed up the F-O transform
             // and returned k regardless of the equality check, the adversary (who knows
             // randomness and pk) could compute k.
-            let ss2 =
-                recompute_shared_secret_for_pertrubed_ciphertext::<L, MU, T>(&randomness, &pk);
+            let ss2 = recompute_shared_secret_for_pertrubed_ciphertext::<L, MU, T>(&randomness, pk);
             assert!(bool::from(ss1.ct_ne(&ss2)));
         }
     }

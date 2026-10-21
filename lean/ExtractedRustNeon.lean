@@ -3553,14 +3553,14 @@ def ser.deserialize_generic
   Result (Array Std.U16 N)
   := do
   let i ← BITS_PER_ELEM * N
-  let i1 ← i % 8#usize
-  massert (i1 = 0#usize)
-  let i2 := Slice.len bytes
-  let i3 ← i / 8#usize
-  massert (i2 = i3)
+  let b ← core.num.Usize.is_multiple_of i 8#usize
+  massert b
+  let i1 := Slice.len bytes
+  let i2 ← i / 8#usize
+  massert (i1 = i2)
   let out := Array.repeat N 0#u16
-  let i4 ← 1#u32 <<< BITS_PER_ELEM
-  let bitmask ← i4 - 1#u32
+  let i3 ← 1#u32 <<< BITS_PER_ELEM
+  let bitmask ← i3 - 1#u32
   ser.deserialize_generic_loop0 BITS_PER_ELEM
     { start := 0#usize, «end» := N } bytes out bitmask 0#u32 0#usize 0#usize
 

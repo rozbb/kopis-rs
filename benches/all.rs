@@ -4,9 +4,6 @@ use kopis::{
 
 use criterion::{Criterion, criterion_group, criterion_main};
 
-// Only the graviola benchmark needs batched iteration.
-use criterion::BatchSize;
-
 // We use `iter_with_large_drop` so that we do not count zeroization time
 
 macro_rules! bench_kopis_variant {

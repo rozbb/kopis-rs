@@ -46,7 +46,7 @@ pub(crate) fn deserialize_generic<const N: usize, const BITS_PER_ELEM: usize>(
     bytes: &[u8],
 ) -> [u16; N] {
     // Serialized bitlength must be a multiple of 8, and `bytes` must be the correct length
-    assert!((BITS_PER_ELEM * N) % 8 == 0);
+    assert!((BITS_PER_ELEM * N).is_multiple_of(8));
     assert!(bytes.len() == BITS_PER_ELEM * N / 8);
 
     let mut out = [0u16; N];

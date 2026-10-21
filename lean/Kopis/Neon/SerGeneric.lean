@@ -317,11 +317,9 @@ theorem generic_streamNat (bytes : Slice U8) (n : ℕ) (hn1 : 1 ≤ n) (hn13 : n
   unfold ser.deserialize_generic
   let* ⟨ chk, hchk ⟩ ← Std.Usize.mul_spec
   have hiv : chk.val = n * 256 := hchk
-  let* ⟨ lv, hlv ⟩ ← Std.Usize.rem_spec
-  have hlvv : lv.val = 0 := by rw [hlv, hiv]; omega
-  rw [show massert (lv = 0#usize) = ok () from by
-    have : lv = 0#usize := UScalar.eq_of_val_eq (by rw [hlvv]; rfl)
-    simp only [massert, ite_eq_left this], bind_ok]
+  let* ⟨ b, hb ⟩ ← core.num.Usize.is_multiple_of.spec
+  rw [show massert (b = true) = ok () from by
+    simp only [massert, ite_eq_left (show b = true by rw [hb, hiv]; omega)], bind_ok]
   let* ⟨ rv, hrv ⟩ ← Std.Usize.div_spec
   have hrvv : rv.val = 32 * n := by rw [hrv, hiv]; omega
   have hmeq : Slice.len bytes = rv := UScalar.eq_of_val_eq (by rw [Slice.len_val, hrvv]; exact hlen)
