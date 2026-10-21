@@ -132,7 +132,7 @@ theorem sub_loop_spec
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only [WP.spec_ok]
+    simp only
     have hi_lt : iter.start.val < 256 := by scalar_tac
     let* ⟨ i1, hi1 ⟩ ← Array.index_usize_spec
     let* ⟨ i2, hi2 ⟩ ← Array.index_usize_spec
@@ -150,10 +150,10 @@ theorem sub_loop_spec
     show (if ↑(⟨j, hj⟩ : Fin 256) < iter1.start.val then _ else _) = _
     rw [hstart']
     by_cases hj_lt_new : j < iter.start.val + 1
-    · rw [if_pos hj_lt_new]
+    · rw [ite_eq_left hj_lt_new]
       by_cases hj_eq : j = iter.start.val
       · subst hj_eq
-        rw [if_neg (Nat.lt_irrefl _)]
+        rw [ite_eq_right (Nat.lt_irrefl _)]
         unfold toRingElem
         simp only [Vector_get_ofFn_aux]
         rw [ha_eq]
@@ -162,15 +162,15 @@ theorem sub_loop_spec
         rw [hi1, hi2]
         exact wrapping_sub_toZMod _ _
       · have hj_lt : j < iter.start.val := by scalar_tac
-        rw [if_pos hj_lt]
+        rw [ite_eq_left hj_lt]
         unfold toRingElem
         simp only [Vector_get_ofFn_aux]
         rw [ha_eq]
         simp only [Array.set_val_eq]
         rw [List.getElem_set_ne (Ne.symm hj_eq)]
     · push Not at hj_lt_new
-      rw [if_neg (by scalar_tac : ¬ j < iter.start.val + 1)]
-      rw [if_neg (by scalar_tac : ¬ j < iter.start.val)]
+      rw [ite_eq_right (by scalar_tac : ¬ j < iter.start.val + 1)]
+      rw [ite_eq_right (by scalar_tac : ¬ j < iter.start.val)]
   · have h_start_eq : iter.start.val = 256 := by scalar_tac
     let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]
@@ -181,7 +181,7 @@ theorem sub_loop_spec
               if j.val < 256 then Vector.get (toRingElem ret) j
               else Vector.get (toRingElem self) j - Vector.get (toRingElem other) j) =
             (fun (j : Fin 256) => (toRingElem ret)[j.val]) from
-          funext (fun j => if_pos j.isLt)]
+          funext (fun j => ite_eq_left j.isLt)]
     exact Vector.ofFn_getElem.symm
 termination_by iter.«end».val - iter.start.val
 decreasing_by scalar_decr_tac
@@ -205,7 +205,7 @@ theorem sub_spec (self other : RingElem) :
   intro j hj
   rw [Vector.getElem_ofFn]
   show (if (⟨j, hj⟩ : Fin 256).val < (0#usize).val then _ else _) = _
-  rw [if_neg (by simp)]
+  rw [ite_eq_right (by simp)]
   unfold Kopis.Poly.sub
   rw [Vector.getElem_zipWith]
   rfl
@@ -282,7 +282,7 @@ theorem shift_right_loop_spec
     let* ⟨ o, iter1, next_back, h_all ⟩ ← iter_mut_next_spec
     obtain ⟨ho, hit2_slice, hit2_i, _, hsome_set⟩ := h_all
     rw [ho]
-    simp only [WP.spec_ok]
+    simp only
     have hi_pe : iter.slice.length = orig_slice.length := by rw [h_slice]
     have hi_lt : iter.i < orig_slice.length := by rw [← hi_pe]; scalar_tac
     let* ⟨ coeff1, hcoeff1_val, hcoeff1_bv ⟩ ← U16.ShiftRight_spec
@@ -421,7 +421,7 @@ theorem shift_left_loop_spec
     let* ⟨ o, iter1, next_back, h_all ⟩ ← iter_mut_next_spec
     obtain ⟨ho, hit2_slice, hit2_i, _, hsome_set⟩ := h_all
     rw [ho]
-    simp only [WP.spec_ok]
+    simp only
     have hi_pe : iter.slice.length = orig_slice.length := by rw [h_slice]
     have hi_lt : iter.i < orig_slice.length := by rw [← hi_pe]; scalar_tac
     let* ⟨ coeff1, hcoeff1_val, hcoeff1_bv ⟩ ← U16.ShiftLeft_spec
@@ -452,9 +452,7 @@ theorem shift_left_loop_spec
         have hlv : iter.slice.val = orig_slice.val := by rw [h_slice]
         have helem : iter.slice[iter.i]'(by have := hi_lt; have := hi_pe; scalar_tac)
             = orig_slice.val[iter.i]'(by have := hi_lt; scalar_tac) := List.getElem_of_eq hlv _
-        first
-          | exact congrArg (fun x => x.val >>> shift.val) helem
-          | exact congrArg (fun x => (x.val <<< shift.val) % U16.size) helem
+        exact congrArg (fun x => (x.val <<< shift.val) % U16.size) helem
       · have hjlt : j < iter.i := by omega
         exact hback_writes (next_back im (some coeff1)) him_set j hjlt
     case rest =>
@@ -565,7 +563,7 @@ theorem wrapping_add_to_all_loop_spec
   · let* ⟨ o, iter1, next_back, h_all ⟩ ← iter_mut_next_spec
     obtain ⟨ho, hit2_slice, hit2_i, _, hsome_set⟩ := h_all
     rw [ho]
-    simp only [WP.spec_ok]
+    simp only
     have hi_pe : iter.slice.length = orig_slice.length := by rw [h_slice]
     have hi_lt : iter.i < orig_slice.length := by rw [← hi_pe]; scalar_tac
     simp only [lift, bind_ok]

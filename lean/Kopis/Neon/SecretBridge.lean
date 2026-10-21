@@ -61,7 +61,7 @@ theorem secret_loop0_loop0_spec (L : Std.Usize) (iter : core.ops.range.Range Std
   unfold backend.neon.sample.secret_loop0_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hl2 : iter.start.val < 2 := by scalar_tac
     let* ⟨ i, hi ⟩ ← Std.Usize.add_spec (x := first) (y := iter.start) (by scalar_tac)
     let* ⟨ i1, hi1 ⟩ ← Std.Usize.sub_spec (x := L) (y := 1#usize) (by scalar_tac)
@@ -85,12 +85,12 @@ theorem secret_loop0_loop0_spec (L : Std.Usize) (iter : core.ops.range.Range Std
       rw [hback, Std.Array.set_val_eq,
         getElem!_list_set indices.val iter.start.val row1 lane (by rw [hilen]; exact hl2)]
       by_cases h : lane = iter.start.val
-      · rw [if_pos h, h, hrow1, Std.Array.set_val_eq, u0,
-          getElem!_list_set row.val 0 _ 0 (by rw [hlen1]; omega), if_pos rfl,
+      · rw [ite_eq_left h, h, hrow1, Std.Array.set_val_eq, u0,
+          getElem!_list_set row.val 0 _ 0 (by rw [hlen1]; omega), ite_eq_left rfl,
           show Std.U8.bv (Std.UScalar.cast .U8 (if i.val < i1.val then i else i1))
             = (((if i.val < i1.val then i else i1) : Std.Usize).val : Byte) from
             usize_cast_u8_bv _, hbv]
-      · rw [if_neg h]
+      · rw [ite_eq_right h]
         exact hpre lane (by omega)
     apply WP.spec_mono
       (secret_loop0_loop0_spec L iter1 first (back row1) hL
@@ -138,12 +138,12 @@ theorem secret_loop0_loop1_spec {L : Std.Usize} (MU : Std.Usize) {N : Std.Usize}
   unfold backend.neon.sample.secret_loop0_loop1
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hl2 : iter.start.val < 2 := by scalar_tac
     let* ⟨ i, hi ⟩ ← Std.Usize.add_spec (x := first) (y := iter.start) (by scalar_tac)
     have hiv : i.val = first.val + iter.start.val := hi
     by_cases hin : i < L
-    · rw [if_pos hin]
+    · rw [ite_eq_left hin]
       have hi_lt : i.val < L.val := by scalar_tac
       let* ⟨ a, ha ⟩ ← zeroizing_deref_spec
       rw [hw] at ha; subst a
@@ -159,7 +159,7 @@ theorem secret_loop0_loop1_spec {L : Std.Usize} (MU : Std.Usize) {N : Std.Usize}
           ({ «end» := i2 } : core.ops.range.RangeTo Std.Usize) (Std.Array.to_slice buf)
         ⦃ (sl : Slice Std.U8) => sl.val = buf.val ⦄ := by
         unfold core.slice.index.SliceIndexRangeToUsizeSlice.index
-        rw [if_pos (by simp only [Std.Array.to_slice, Slice.length, Slice.from_val]; scalar_tac)]
+        rw [ite_eq_left (by simp only [Std.Array.to_slice, Slice.length, Slice.from_val]; scalar_tac)]
         simp only [WP.spec_ok, Std.Array.to_slice, Slice.from_val]
         apply List.ext_getElem (by rw [List.slice_length]; omega)
         intro k hk1 hk2
@@ -205,18 +205,18 @@ theorem secret_loop0_loop1_spec {L : Std.Usize} (MU : Std.Usize) {N : Std.Usize}
         intro r hr a ha
         rw [hr a ha, hstart']
         by_cases h1 : first.val + (iter.start.val + 1) ≤ a ∧ a < first.val + 2
-        · rw [if_pos h1, if_pos ⟨by omega, h1.2⟩]
-        · rw [if_neg h1, hm a ha]
+        · rw [ite_eq_left h1, ite_eq_left ⟨by omega, h1.2⟩]
+        · rw [ite_eq_right h1, hm a ha]
           by_cases h2 : a = i.val
-          · rw [if_pos h2, if_pos ⟨by omega, by omega⟩, h2,
+          · rw [ite_eq_left h2, ite_eq_left ⟨by omega, by omega⟩, h2,
               getElem!_pos _ i.val (by simpa using hi_lt)]
-          · rw [if_neg h2, if_neg (by omega)]
+          · rw [ite_eq_right h2, ite_eq_right (by omega)]
       -- the `MU % 8` guard: byte-aligned takes the portable sampler, otherwise `cbd_lanes`,
       -- which `neon_cbd_eq` says *is* the portable sampler.  Only the write-back differs.
       rw [show core.num.Usize.is_multiple_of MU 8#usize
         = ok (MU.val % ((8#usize : Std.Usize) : ℕ) == 0) from rfl, bind_ok]
       by_cases hb8 : (MU.val % ((8#usize : Std.Usize) : ℕ) == 0) = true
-      · rw [if_pos hb8]
+      · rw [ite_eq_left hb8]
         let* ⟨ row, back, hrow2, hback ⟩ ← Array.index_mut_usize_spec secret i hia
         let* ⟨ re0, back1, hre0, hback1 ⟩ ← Array.index_mut_usize_spec row 0#usize (by
           show ((0#usize : Std.Usize) : ℕ) < (row.val : List RingElem).length
@@ -226,15 +226,15 @@ theorem secret_loop0_loop1_spec {L : Std.Usize} (MU : Std.Usize) {N : Std.Usize}
         rw [hback, Std.Array.set_val_eq,
           getElem!_list_set secret.val i.val (back1 re) a (by rw [hslen]; exact hi_lt)]
         by_cases h2 : a = i.val
-        · rw [if_pos h2, if_pos h2, hback1, Std.Array.set_val_eq,
+        · rw [ite_eq_left h2, ite_eq_left h2, hback1, Std.Array.set_val_eq,
             show ((row.val : List RingElem).set ((0#usize : Std.Usize) : ℕ) re)[0]! = re from by
               rw [getElem!_list_set row.val ((0#usize : Std.Usize) : ℕ) re 0
                 (by rw [row.property]; decide),
-                if_pos (show (0 : ℕ) = ((0#usize : Std.Usize) : ℕ) from rfl)]]
+                ite_eq_left (show (0 : ℕ) = ((0#usize : Std.Usize) : ℕ) from rfl)]]
           exact cbd_row_eq_genSecret L MU.val (arrayToBytes seed) sl re i.val hi_lt hsllen'
             hspec hre
-        · rw [if_neg h2, if_neg h2]
-      · rw [if_neg hb8, Kopis.Neon.neon_cbd_eq sl MU (Std.Array.repeat 256#usize 0#u16) hMU hsllen]
+        · rw [ite_eq_right h2, ite_eq_right h2]
+      · rw [ite_eq_right hb8, Kopis.Neon.neon_cbd_eq sl MU (Std.Array.repeat 256#usize 0#u16) hMU hsllen]
         let* ⟨ re, hre ⟩ ← cbd_spec MU sl (Std.Array.repeat 256#usize 0#u16) hMU hsllen
         let* ⟨ row, back, hrow2, hback ⟩ ← Array.index_mut_usize_spec secret i hia
         let* ⟨ row1, hrow1 ⟩ ← Array.update_spec
@@ -242,25 +242,25 @@ theorem secret_loop0_loop1_spec {L : Std.Usize} (MU : Std.Usize) {N : Std.Usize}
         rw [hback, Std.Array.set_val_eq,
           getElem!_list_set secret.val i.val row1 a (by rw [hslen]; exact hi_lt)]
         by_cases h2 : a = i.val
-        · rw [if_pos h2, if_pos h2, hrow1, Std.Array.set_val_eq,
+        · rw [ite_eq_left h2, ite_eq_left h2, hrow1, Std.Array.set_val_eq,
             show ((row.val : List RingElem).set ((0#usize : Std.Usize) : ℕ) re)[0]! = re from by
               rw [getElem!_list_set row.val ((0#usize : Std.Usize) : ℕ) re 0
                 (by rw [row.property]; decide),
-                if_pos (show (0 : ℕ) = ((0#usize : Std.Usize) : ℕ) from rfl)]]
+                ite_eq_left (show (0 : ℕ) = ((0#usize : Std.Usize) : ℕ) from rfl)]]
           exact cbd_row_eq_genSecret L MU.val (arrayToBytes seed) sl re i.val hi_lt hsllen'
             hspec hre
-        · rw [if_neg h2, if_neg h2]
-    · rw [if_neg hin]
+        · rw [ite_eq_right h2, ite_eq_right h2]
+    · rw [ite_eq_right hin]
       have hge : L.val ≤ first.val + iter.start.val := by scalar_tac
       apply WP.spec_mono
         (secret_loop0_loop1_spec MU iter1 secret first bufs w hw seed hMU
           (by rw [hend']; exact hend) (by rw [hstart']; omega) hN hmax hbridge)
       intro r hr a ha
-      rw [hr a ha, hstart', if_neg (by omega), if_neg (by omega)]
+      rw [hr a ha, hstart', ite_eq_right (by omega), ite_eq_right (by omega)]
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
     intro a ha
-    rw [if_neg (by scalar_tac)]
+    rw [ite_eq_right (by scalar_tac)]
   termination_by iter.«end».val - iter.start.val
   decreasing_by all_goals (simp only [hend']; omega)
 
@@ -275,9 +275,9 @@ theorem msgOf_eq1 (seed : Std.Array Std.U8 32#usize) (suf : Std.Array Std.U8 1#u
   rw [← getElem!_pos _ j hj, getElem!_msgOf seed suf j (by simpa using hj)]
   simp only [Vector.getElem_cast, vappend_eq, Vector.getElem_append]
   by_cases h32 : j < 32
-  · rw [if_pos h32, dif_pos (by omega),
+  · rw [ite_eq_left h32, dite_eq_left (by omega),
       ← getElem!_pos _ j (by simpa using h32), getElem!_seedBytes seed j h32]
-  · rw [if_neg h32, dif_neg (by omega)]
+  · rw [ite_eq_right h32, dite_eq_right (by omega)]
     simp only [show j - 32 = 0 from by omega]
     rw [ha]
     simp
@@ -323,7 +323,7 @@ theorem secret_loop0_spec {L : Std.Usize} (MU N : Std.Usize) (seed : Std.Array S
   unfold backend.neon.sample.secret_loop0
   simp only [show backend.neon.keccak.WAYS = 2#usize from by decide]
   by_cases hlt : first < L
-  · rw [if_pos hlt]
+  · rw [ite_eq_left hlt]
     have hfv : first.val < L.val := by scalar_tac
     have hL : 0 < L.val := by omega
     let* ⟨ indices1, hidx ⟩ ← secret_loop0_loop0_spec L { start := 0#usize, «end» := 2#usize }
@@ -358,16 +358,16 @@ theorem secret_loop0_spec {L : Std.Usize} (MU N : Std.Usize) (seed : Std.Array S
     intro r hr a ha
     rw [hr a ha, hf1]
     by_cases h2 : first.val + 2 ≤ a
-    · rw [if_pos h2, if_pos (by omega)]
-    · rw [if_neg h2, hs1 a ha]
+    · rw [ite_eq_left h2, ite_eq_left (by omega)]
+    · rw [ite_eq_right h2, hs1 a ha]
       simp only [Nat.add_zero]
       by_cases h0 : first.val ≤ a
-      · rw [if_pos ⟨h0, by omega⟩, if_pos h0]
-      · rw [if_neg (by omega), if_neg h0]
-  · rw [if_neg hlt]
+      · rw [ite_eq_left ⟨h0, by omega⟩, ite_eq_left h0]
+      · rw [ite_eq_right (by omega), ite_eq_right h0]
+  · rw [ite_eq_right hlt]
     simp only [WP.spec_ok]
     intro a ha
-    rw [if_neg (by scalar_tac)]
+    rw [ite_eq_right (by scalar_tac)]
   termination_by L.val - first.val
   decreasing_by scalar_decr_tac
 
@@ -387,7 +387,7 @@ theorem neon_secret_spec (L MU N : Std.Usize) (seed : Std.Array Std.U8 32#usize)
     arithmetic.plain_arith.RingElem.Insts.CoreDefaultDefault.default, bind_ok]
   apply WP.spec_mono (secret_loop0_spec MU N seed _ 0#usize hMU hN hmax)
   intro r hr a ha
-  rw [hr a ha, if_pos (by simp)]
+  rw [hr a ha, ite_eq_left (by simp)]
 
 /-- **`backend::neon::sample::gen_secret_from_seed` matches the spec.**  The `MU` match picks the
 buffer length; every arm is `secret` at `N = 32·MU`. -/
@@ -433,12 +433,12 @@ theorem secret_loop0_loop1_bd {L : Std.Usize} (MU : Std.Usize) {N : Std.Usize}
   unfold backend.neon.sample.secret_loop0_loop1
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hl2 : iter.start.val < 2 := by scalar_tac
     let* ⟨ i, hi ⟩ ← Std.Usize.add_spec (x := first) (y := iter.start) (by scalar_tac)
     have hiv : i.val = first.val + iter.start.val := hi
     by_cases hin : i < L
-    · rw [if_pos hin]
+    · rw [ite_eq_left hin]
       have hi_lt : i.val < L.val := by scalar_tac
       let* ⟨ a, ha ⟩ ← zeroizing_deref_spec
       rw [hw] at ha; subst a
@@ -452,7 +452,7 @@ theorem secret_loop0_loop1_bd {L : Std.Usize} (MU : Std.Usize) {N : Std.Usize}
           ({ «end» := i2 } : core.ops.range.RangeTo Std.Usize) (Std.Array.to_slice buf)
         ⦃ (sl : Slice Std.U8) => sl.val = buf.val ⦄ := by
         unfold core.slice.index.SliceIndexRangeToUsizeSlice.index
-        rw [if_pos (by simp only [Std.Array.to_slice, Slice.length, Slice.from_val]; scalar_tac)]
+        rw [ite_eq_left (by simp only [Std.Array.to_slice, Slice.length, Slice.from_val]; scalar_tac)]
         simp only [WP.spec_ok, Std.Array.to_slice, Slice.from_val]
         apply List.ext_getElem (by rw [List.slice_length]; omega)
         intro k hk1 hk2
@@ -491,17 +491,17 @@ theorem secret_loop0_loop1_bd {L : Std.Usize} (MU : Std.Usize) {N : Std.Usize}
         rw [hback, getElem!_list_set secret.val i.val (row.set 0#usize v) a
           (by rw [hslen]; exact hi_lt)]
         by_cases h2 : a = i.val
-        · rw [if_pos h2, Std.Array.set_val_eq,
+        · rw [ite_eq_left h2, Std.Array.set_val_eq,
             getElem!_list_set row.val ((0#usize : Std.Usize) : ℕ) v 0
               (by rw [row.property]; decide),
-            if_pos (show (0 : ℕ) = ((0#usize : Std.Usize) : ℕ) from rfl)]
+            ite_eq_left (show (0 : ℕ) = ((0#usize : Std.Usize) : ℕ) from rfl)]
           exact hv c hc
-        · rw [if_neg h2]
+        · rw [ite_eq_right h2]
           exact hpre a ha (by omega) c hc
       rw [show core.num.Usize.is_multiple_of MU 8#usize
         = ok (MU.val % ((8#usize : Std.Usize) : ℕ) == 0) from rfl, bind_ok]
       by_cases hb8 : (MU.val % ((8#usize : Std.Usize) : ℕ) == 0) = true
-      · rw [if_pos hb8]
+      · rw [ite_eq_left hb8]
         let* ⟨ row, back, hrow2, hback ⟩ ← Array.index_mut_usize_spec secret i hia
         let* ⟨ re0, back1, hre0, hback1 ⟩ ← Array.index_mut_usize_spec row 0#usize (by
           show ((0#usize : Std.Usize) : ℕ) < (row.val : List RingElem).length
@@ -510,14 +510,14 @@ theorem secret_loop0_loop1_bd {L : Std.Usize} (MU : Std.Usize) {N : Std.Usize}
         refine hcomb _ ?_
         rw [hback1]
         exact hstore re row back (fun s => by rw [hback, Std.Array.set_val_eq]) hre
-      · rw [if_neg hb8, Kopis.Neon.neon_cbd_eq sl MU (Std.Array.repeat 256#usize 0#u16) hMU hsllen]
+      · rw [ite_eq_right hb8, Kopis.Neon.neon_cbd_eq sl MU (Std.Array.repeat 256#usize 0#u16) hMU hsllen]
         let* ⟨ re, hre ⟩ ← CbdGeneric.cbd_bd MU sl (Std.Array.repeat 256#usize 0#u16) hMU hsllen
         let* ⟨ row, back, hrow2, hback ⟩ ← Array.index_mut_usize_spec secret i hia
         let* ⟨ row1, hrow1 ⟩ ← Array.update_spec
         refine hcomb _ ?_
         rw [hrow1]
         exact hstore re row back (fun s => by rw [hback, Std.Array.set_val_eq]) hre
-    · rw [if_neg hin]
+    · rw [ite_eq_right hin]
       have hge : L.val ≤ first.val + iter.start.val := by scalar_tac
       apply WP.spec_mono
         (secret_loop0_loop1_bd MU iter1 secret first bufs w hw hMU
@@ -546,7 +546,7 @@ theorem secret_loop0_bd {L : Std.Usize} (MU N : Std.Usize) (seed : Std.Array Std
   unfold backend.neon.sample.secret_loop0
   simp only [show backend.neon.keccak.WAYS = 2#usize from by decide]
   by_cases hlt : first < L
-  · rw [if_pos hlt]
+  · rw [ite_eq_left hlt]
     have hfv : first.val < L.val := by scalar_tac
     have hL : 0 < L.val := by omega
     let* ⟨ indices1, hidx ⟩ ← secret_loop0_loop0_spec L { start := 0#usize, «end» := 2#usize }
@@ -569,7 +569,7 @@ theorem secret_loop0_bd {L : Std.Usize} (MU N : Std.Usize) (seed : Std.Array Std
         (fun a ha ha2 c hc => hs1 a ha (by rw [hf1] at ha2; omega) c hc))
     intro r hr
     exact hr
-  · rw [if_neg hlt]
+  · rw [ite_eq_right hlt]
     simp only [WP.spec_ok]
     intro a ha c hc
     exact hpre a ha (by scalar_tac) c hc

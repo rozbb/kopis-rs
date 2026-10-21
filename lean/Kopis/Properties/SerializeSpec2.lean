@@ -21,7 +21,7 @@ theorem serialize_byteVal (n : ℕ) (r : Kopis.Poly (2 ^ n)) (p : ℕ)
     (hp : p < 32 * n) (hn : 0 < n) :
     ((Kopis.Explicit.serialize_elem n r)[p]'hp).toNat
       = (∑ i ∈ Finset.range 256, (r[i]!).val * 2 ^ (n * i)) / 256 ^ p % 256 := by
-  haveI : NeZero (2 ^ n) := ⟨by positivity⟩
+  have : NeZero (2 ^ n) := ⟨by positivity⟩
   apply byte_eq
   · exact ((Kopis.Explicit.serialize_elem n r)[p]'hp).isLt
   · exact Nat.mod_lt _ (by norm_num)

@@ -21,11 +21,11 @@ private theorem getElem!_list_set {α : Type _} [Inhabited α] (l : List α) (j 
     (v : α) (k : ℕ) (hj : j < l.length) : (l.set j v)[k]! = if k = j then v else l[k]! := by
   by_cases h : k = j
   · subst h
-    rw [getElem!_pos _ k (by rw [List.length_set]; exact hj), List.getElem_set_self, if_pos rfl]
+    rw [getElem!_pos _ k (by rw [List.length_set]; exact hj), List.getElem_set_self, ite_eq_left rfl]
   · by_cases hk : k < l.length
     · rw [getElem!_pos _ k (by rw [List.length_set]; exact hk),
-        List.getElem_set_of_ne (Ne.symm h), ← getElem!_pos _ k hk, if_neg h]
-    · rw [getElem!_neg _ k (by rw [List.length_set]; exact hk), getElem!_neg _ k hk, if_neg h]
+        List.getElem_set_of_ne (Ne.symm h), ← getElem!_pos _ k hk, ite_eq_right h]
+    · rw [getElem!_neg _ k (by rw [List.length_set]; exact hk), getElem!_neg _ k hk, ite_eq_right h]
 
 theorem domsep_gensec_bv : (3#u8).bv = DOMSEP_GENSEC.toBitVec := by decide
 
@@ -77,7 +77,7 @@ theorem gen_secret_from_seed_loop_spec {L : Usize} (MU : Usize)
   unfold sample.gen_secret_from_seed_loop
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hi_lt : iter.start.val < L.val := by scalar_tac
     step*
     have habs : hasherAbsorbed hasher2 = seed.val ++ [UScalar.cast .U8 iter.start] := by
@@ -117,23 +117,23 @@ theorem gen_secret_from_seed_loop_spec {L : Usize} (MU : Usize)
         (v : arithmetic.plain_arith.RingElem), (arr.set 0#usize v).val[0]! = v := fun arr v => by
       rw [Std.Array.set_val_eq]
       show (arr.val.set 0 v)[0]! = v
-      rw [getElem!_list_set _ 0 v 0 (by rw [arr.property]; decide), if_pos rfl]
+      rw [getElem!_list_set _ 0 v 0 (by rw [arr.property]; decide), ite_eq_left rfl]
     have hml : iter.start.val < secret.val.length := by have := secret.property; omega
     have hM : (index_mut_back (index_mut_back1 re1)).val[a]!
         = if a = iter.start.val then (index_mut_back1 re1) else secret.val[a]! := by
       rw [index_mut_back_post, Std.Array.set_val_eq, getElem!_list_set _ _ _ _ hml]
     by_cases h1 : iter.start.val + 1 ≤ a
-    · rw [if_pos h1, if_pos (by omega)]
-    · rw [if_neg h1]
+    · rw [ite_eq_left h1, ite_eq_left (by omega)]
+    · rw [ite_eq_right h1]
       by_cases h2 : iter.start.val ≤ a
       · have ha_eq : a = iter.start.val := by omega
-        rw [if_pos h2, hM, if_pos ha_eq, index_mut_back1_post, harr0, hrow_eq, ha_eq,
+        rw [ite_eq_left h2, hM, ite_eq_left ha_eq, index_mut_back1_post, harr0, hrow_eq, ha_eq,
           getElem!_pos _ iter.start.val hi_lt]
-      · rw [if_neg h2, hM, if_neg (by omega : ¬ a = iter.start.val)]
+      · rw [ite_eq_right h2, hM, ite_eq_right (by omega : ¬ a = iter.start.val)]
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
     intro a ha
-    rw [if_neg (by scalar_tac)]
+    rw [ite_eq_right (by scalar_tac)]
 
 /-- **`gen_secret_from_seed` correctness.**  The Rust secret-key sampler produces exactly
 the spec's `GenSecret` vector (mod `2¹³`). -/
@@ -190,7 +190,7 @@ theorem gen_secret_from_seed_spec (L MU : Usize) (seed : Array U8 32#usize)
   rw [toVector13, Vector.getElem_ofFn]
   have key := hr a ha
   rw [show (({ start := 0#usize, «end» := L } : core.ops.range.Range Usize).start.val) = 0 from rfl,
-    if_pos (Nat.zero_le _)] at key
+    ite_eq_left (Nat.zero_le _)] at key
   rw [key, getElem!_pos _ a ha]
 
 /-! ## Signed-magnitude bound (centered-binomial `|coeff| ≤ μ/2`) -/
@@ -212,7 +212,7 @@ theorem gen_secret_from_seed_loop_bd {L : Usize} (MU : Usize)
   unfold sample.gen_secret_from_seed_loop
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hi_lt : iter.start.val < L.val := by scalar_tac
     step*
     have hbuf1_len : buf1.val.length = 32 * MU.val := by
@@ -223,7 +223,7 @@ theorem gen_secret_from_seed_loop_bd {L : Usize} (MU : Usize)
         (v : arithmetic.plain_arith.RingElem), (arr.set 0#usize v).val[0]! = v := fun arr v => by
       rw [Std.Array.set_val_eq]
       show (arr.val.set 0 v)[0]! = v
-      rw [getElem!_list_set _ 0 v 0 (by rw [arr.property]; decide), if_pos rfl]
+      rw [getElem!_list_set _ 0 v 0 (by rw [arr.property]; decide), ite_eq_left rfl]
     have hml : iter.start.val < secret.val.length := by have := secret.property; omega
     apply WP.spec_mono
       (gen_secret_from_seed_loop_bd MU iter1 seed (index_mut_back (index_mut_back1 re1)) buf1
@@ -235,9 +235,9 @@ theorem gen_secret_from_seed_loop_bd {L : Usize} (MU : Usize)
         rw [index_mut_back_post, Std.Array.set_val_eq, getElem!_list_set _ _ _ _ hml]
       rw [hM]
       by_cases hai : a = iter.start.val
-      · rw [if_pos hai, index_mut_back1_post, harr0]
+      · rw [ite_eq_left hai, index_mut_back1_post, harr0]
         exact hre1 c hc
-      · rw [if_neg hai]
+      · rw [ite_eq_right hai]
         exact hsec a ha c hc
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]

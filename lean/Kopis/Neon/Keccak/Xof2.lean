@@ -97,7 +97,7 @@ theorem pad_block_spec (RATE : Std.Usize) (DS : Std.U8) {S : Std.Usize}
   have hi2zero : i2 = 0#u8 := by
     rw [hi2, ← getElem!_pos b3.val i1.val (by rw [hb3len, hi1v]; omega), hb3v,
       getElem!_list_set (imb1 s5).val i.val DS i1.val (by rw [hlenb2, hiv]; omega),
-      if_neg (by rw [hi1v, hiv]; omega), hb2,
+      ite_eq_right (by rw [hi1v, hiv]; omega), hb2,
       List.getElem!_setSlice!_suffix _ _ _ _ (by rw [hsuflen, hi1v]; omega), hb1,
       List.getElem!_setSlice!_suffix _ _ _ _ (by rw [hplen, hi1v]; omega)]
     exact hzero _ (by rw [hi1v]; omega)
@@ -108,14 +108,14 @@ theorem pad_block_spec (RATE : Std.Usize) (DS : Std.U8) {S : Std.Usize}
     rw [hb4]; simp only [Std.Array.set_val_eq]
   rw [hb4v', getElem!_list_set b3.val i1.val (i2 ||| 128#u8) j (by rw [hb3len, hi1v]; omega)]
   by_cases hlast : j = i1.val
-  · rw [if_pos hlast, hi2zero, hlast, hi1v, if_neg (by omega), if_neg (by omega),
-      if_neg (by omega), if_pos rfl]
+  · rw [ite_eq_left hlast, hi2zero, hlast, hi1v, ite_eq_right (by omega), ite_eq_right (by omega),
+      ite_eq_right (by omega), ite_eq_left rfl]
     decide
-  · rw [if_neg hlast, hb3v,
+  · rw [ite_eq_right hlast, hb3v,
       getElem!_list_set (imb1 s5).val i.val DS j (by rw [hlenb2, hiv]; omega)]
     by_cases hds : j = i.val
-    · rw [if_pos hds, hds, hiv, if_neg (by omega), if_neg (by omega), if_pos rfl]
-    · rw [if_neg hds, hb2]
+    · rw [ite_eq_left hds, hds, hiv, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left rfl]
+    · rw [ite_eq_right hds, hb2]
       have hlen1 : (back s2).val.length = RATE.val := hb1len
       have hlenrep : (Std.Array.repeat RATE 0#u8).val.length = RATE.val := by
         rw [Std.Array.repeat_val, List.length_replicate]
@@ -123,15 +123,15 @@ theorem pad_block_spec (RATE : Std.Usize) (DS : Std.U8) {S : Std.Usize}
       · rw [List.getElem!_setSlice!_prefix _ _ _ _ hpre, hb1,
           List.getElem!_setSlice!_middle _ _ _ _
             ⟨(by omega), (by rw [hplen]; omega), (by rw [hlenrep]; omega)⟩,
-          if_pos hpre, Nat.sub_zero]
+          ite_eq_left hpre, Nat.sub_zero]
       · by_cases hsuf : j < 32 + S.val
         · rw [List.getElem!_setSlice!_middle _ _ _ _
             ⟨(by omega), (by rw [hsuflen]; omega), (by rw [hlen1]; omega)⟩,
-            if_neg hpre, if_pos hsuf]
+            ite_eq_right hpre, ite_eq_left hsuf]
         · rw [List.getElem!_setSlice!_suffix _ _ _ _ (by rw [hsuflen]; omega), hb1,
             List.getElem!_setSlice!_suffix _ _ _ _ (by rw [hplen]; omega), hzero j hj,
-            if_neg hpre, if_neg hsuf, if_neg (by rw [hiv] at hds; omega),
-            if_neg (by rw [hi1v] at hlast; omega)]
+            ite_eq_right hpre, ite_eq_right hsuf, ite_eq_right (by rw [hiv] at hds; omega),
+            ite_eq_right (by rw [hi1v] at hlast; omega)]
 
 /-! ## The assembly -/
 
@@ -161,14 +161,14 @@ theorem xof2_spec (RATE : Std.Usize) (DS : Std.U8) {S N : Std.Usize}
         simp only [massert, hR', ↓reduceIte],
       bind_ok,
       show massert (DS ≥ 1#u8) = ok () from by
-        simp only [massert, if_pos (show DS ≥ 1#u8 by scalar_tac)],
+        simp only [massert, ite_eq_left (show DS ≥ 1#u8 by scalar_tac)],
       bind_ok,
       show massert (DS ≤ 127#u8) = ok () from by
-        simp only [massert, if_pos (show DS ≤ 127#u8 by scalar_tac)],
+        simp only [massert, ite_eq_left (show DS ≤ 127#u8 by scalar_tac)],
       bind_ok]
   let* ⟨ i, hi ⟩ ← Std.Usize.add_spec (x := 32#usize) (y := S) (by scalar_tac)
   rw [show massert (i < RATE) = ok () from by
-        simp only [massert, if_pos (show i < RATE by scalar_tac)], bind_ok]
+        simp only [massert, ite_eq_left (show i < RATE by scalar_tac)], bind_ok]
   let* ⟨ words, hwords ⟩ ← Std.Usize.div_spec
   have hwv : words.val = RATE.val / 8 := hwords
   have h8w : 8 * words.val = RATE.val := by omega
@@ -219,10 +219,10 @@ theorem xof2_spec (RATE : Std.Usize) (DS : Std.U8) {S N : Std.Usize}
     funext x y
     rw [stateWords_apply, absorbed]
     by_cases hk : 8 * idx x y < RATE.val
-    · rw [if_pos hk, hM1 (idx x y) (by omega)]
+    · rw [ite_eq_left hk, hM1 (idx x y) (by omega)]
       refine leWord64_eq_leWordOf _ _ _ (fun m hm => ?_)
       rw [hblk l hl (8 * idx x y + m) (by omega)]
-    · rw [if_neg hk, hzero (idx x y) (by omega) (idx_lt x y)]
+    · rw [ite_eq_right hk, hzero (idx x y) (by omega) (idx_lt x y)]
   step*
   let* ⟨ o0, o1, hrA, hrB ⟩ ← xof2_loop2_spec RATE st2 out0 out1 0#usize l hl (by omega)
     (by omega) (by simp) hNmax
@@ -291,17 +291,17 @@ theorem xof2_turboSHAKE (RATE : Std.Usize) (DS : Std.U8) {S N : Std.Usize}
   intro k hk
   rw [hpad k hk, padByte, hsuflen]
   by_cases h1 : k < 32
-  · rw [if_pos h1, if_pos (by omega), getElem!_msgOf _ _ k (by omega), if_pos h1]
-  · rw [if_neg h1]
+  · rw [ite_eq_left h1, ite_eq_left (by omega), getElem!_msgOf _ _ k (by omega), ite_eq_left h1]
+  · rw [ite_eq_right h1]
     by_cases h2 : k < 32 + S.val
-    · rw [if_pos h2, if_pos h2, getElem!_msgOf _ _ k (by omega), if_neg h1]
-    · rw [if_neg h2, if_neg h2]
+    · rw [ite_eq_left h2, ite_eq_left h2, getElem!_msgOf _ _ k (by omega), ite_eq_right h1]
+    · rw [ite_eq_right h2, ite_eq_right h2]
       by_cases h3 : k = 32 + S.val
-      · rw [if_pos h3, if_pos h3]
-      · rw [if_neg h3, if_neg h3]
+      · rw [ite_eq_left h3, ite_eq_left h3]
+      · rw [ite_eq_right h3, ite_eq_right h3]
         by_cases h4 : k = RATE.val - 1
-        · rw [if_pos h4, if_pos h4]; rfl
-        · rw [if_neg h4, if_neg h4]; rfl
+        · rw [ite_eq_left h4, ite_eq_left h4]; rfl
+        · rw [ite_eq_right h4, ite_eq_right h4]; rfl
 
 end
 

@@ -7,7 +7,6 @@
 -/
 import Kopis.Neon.Keccak.State
 import Kopis.Keccak.Const
-import Mathlib.Tactic.IntervalCases
 import Kopis.AeneasCompat
 
 open Aeneas Aeneas.Std Result
@@ -30,8 +29,9 @@ spec's `iᵣ` shifted by twelve — Keccak-p[1600, 12] is the *last* twelve roun
 unseal backend.neon.keccak.RC in
 /-- The NEON extraction's `RC` table agrees with the transcription in `Kopis/Keccak/Const.lean`. -/
 theorem neon_RC_eq (r : ℕ) (hr : r < 12) :
-    (backend.neon.keccak.RC.val[12 + r]!).bv = rustRC[r]'(by omega) := by
-  interval_cases r <;> decide +kernel +revert
+    (backend.neon.keccak.RC.val[12 + r]!).bv = rustRC[r]'(by omega) :=
+  (by decide +kernel +revert : ∀ k : Fin 12, (backend.neon.keccak.RC.val[12 + k.val]!).bv
+    = rustRC[k.val]'(by omega)) ⟨r, hr⟩
 
 unseal backend.neon.keccak.ROUNDS in
 theorem round_const_spec (r : Std.Usize) (hr : r.val < 12) :
@@ -40,7 +40,7 @@ theorem round_const_spec (r : Std.Usize) (hr : r.val < 12) :
   unfold backend.neon.keccak.round_const
   rw [show massert (r < backend.neon.keccak.ROUNDS) = ok () from by
       simp only [massert, show backend.neon.keccak.ROUNDS = 12#usize from by decide,
-        if_pos (show r < 12#usize by scalar_tac)], bind_ok,
+        ite_eq_left (show r < 12#usize by scalar_tac)], bind_ok,
     show backend.neon.keccak.ROUNDS = 12#usize from by decide]
   let* ⟨ i, hi ⟩ ← Std.Usize.sub_spec (x := 24#usize) (y := 12#usize) (by scalar_tac)
   let* ⟨ i1, hi1 ⟩ ← Std.Usize.add_spec (x := i) (y := r) (by scalar_tac)

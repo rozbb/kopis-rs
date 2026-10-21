@@ -70,7 +70,7 @@ theorem gen_matrix_from_seed_loop0_loop0_spec (L : Std.Usize)
   unfold backend.avx2.sample.gen_matrix_from_seed_loop0_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hl4 : iter.start.val < 4 := by scalar_tac
     let* ⟨ i, hi ⟩ ← Std.Usize.add_spec (x := first) (y := iter.start) (by scalar_tac)
     let* ⟨ i1, hi1 ⟩ ← Std.Usize.sub_spec (x := entries) (y := 1#usize) (by scalar_tac)
@@ -104,7 +104,7 @@ theorem gen_matrix_from_seed_loop0_loop0_spec (L : Std.Usize)
       have h := hrow2.trans (getElem!_pos (back row1).val iter.start.val (by scalar_tac)).symm
       rw [h, hback, Std.Array.set_val_eq,
         getElem!_list_set indices.val iter.start.val row1 iter.start.val
-          (by rw [hilen]; exact hl4), if_pos rfl]
+          (by rw [hilen]; exact hl4), ite_eq_left rfl]
     have hpre' : ∀ lane < iter1.start.val,
         (((back2 row3).val[lane]!).val[0]!).bv
           = ((batchEntry entries.val first.val lane / L.val : ℕ) : Byte) ∧
@@ -118,21 +118,21 @@ theorem gen_matrix_from_seed_loop0_loop0_spec (L : Std.Usize)
         getElem!_list_set (back row1).val iter.start.val row3 lane
           (by rw [(back row1).property]; exact hl4)]
       by_cases h : lane = iter.start.val
-      · rw [if_pos h, h, hrow3, hr2v, Std.Array.set_val_eq, u1,
+      · rw [ite_eq_left h, h, hrow3, hr2v, Std.Array.set_val_eq, u1,
           getElem!_list_set row1.val 1 (Std.UScalar.cast .U8 m) 0 (by rw [hlen2]; omega),
-          if_neg (by omega),
+          ite_eq_right (by omega),
           getElem!_list_set row1.val 1 (Std.UScalar.cast .U8 m) 1 (by rw [hlen2]; omega),
-          if_pos rfl, hrow1, Std.Array.set_val_eq, u0,
+          ite_eq_left rfl, hrow1, Std.Array.set_val_eq, u0,
           getElem!_list_set row.val 0 (Std.UScalar.cast .U8 q) 0 (by rw [hlen2]; omega),
-          if_pos rfl]
+          ite_eq_left rfl]
         refine ⟨?_, ?_⟩
         · rw [show Std.U8.bv (Std.UScalar.cast .U8 q) = ((q.val : ℕ) : Byte) from usize_cast_u8_bv q,
             hqv]
         · rw [show Std.U8.bv (Std.UScalar.cast .U8 m) = ((m.val : ℕ) : Byte) from usize_cast_u8_bv m,
             hmv]
-      · rw [if_neg h, hback, Std.Array.set_val_eq,
+      · rw [ite_eq_right h, hback, Std.Array.set_val_eq,
           getElem!_list_set indices.val iter.start.val row1 lane (by rw [hilen]; exact hl4),
-          if_neg h]
+          ite_eq_right h]
         exact hpre lane (by omega)
     apply WP.spec_mono
       (gen_matrix_from_seed_loop0_loop0_spec L iter1 entries first (back2 row3) hL hmaxe
@@ -174,11 +174,11 @@ theorem gen_matrix_from_seed_loop0_loop1_spec {L : Std.Usize}
   unfold backend.avx2.sample.gen_matrix_from_seed_loop0_loop1
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hl4 : iter.start.val < 4 := by scalar_tac
     let* ⟨ entry, hentry ⟩ ← Std.Usize.add_spec (x := first) (y := iter.start) (by scalar_tac)
     by_cases hin : entry < entries
-    · rw [if_pos hin]
+    · rw [ite_eq_left hin]
       let* ⟨ buf, hbuf ⟩ ← Array.index_usize_spec bufs iter.start (by scalar_tac)
       let* ⟨ meb, hmebv ⟩ ← hmeb
       have hblen : (buf.val : List Std.U8).length = 416 := buf.property
@@ -186,7 +186,7 @@ theorem gen_matrix_from_seed_loop0_loop1_spec {L : Std.Usize}
           ({ «end» := meb } : core.ops.range.RangeTo Std.Usize) (Std.Array.to_slice buf)
         ⦃ (sl : Slice Std.U8) => sl.val = buf.val ⦄ := by
         unfold core.slice.index.SliceIndexRangeToUsizeSlice.index
-        rw [if_pos (by simp only [Std.Array.to_slice, Slice.length, Slice.from_val]; scalar_tac)]
+        rw [ite_eq_left (by simp only [Std.Array.to_slice, Slice.length, Slice.from_val]; scalar_tac)]
         simp only [WP.spec_ok, Std.Array.to_slice, Slice.from_val]
         apply List.ext_getElem (by rw [List.slice_length]; omega)
         intro k hk1 hk2
@@ -221,12 +221,12 @@ theorem gen_matrix_from_seed_loop0_loop1_spec {L : Std.Usize}
         rw [hback, Std.Array.set_val_eq,
           getElem!_list_set mat.val q.val row1 a (by rw [hmatlen]; exact hqlt)]
         by_cases hqa : a = q.val
-        · rw [if_pos hqa, hrow1, Std.Array.set_val_eq,
+        · rw [ite_eq_left hqa, hrow1, Std.Array.set_val_eq,
             getElem!_list_set row.val m.val re b (by rw [hrowlen]; exact hmlt), hrowv, hqa]
           by_cases hmb : b = m.val
-          · rw [if_pos hmb, if_pos ⟨rfl, hmb⟩]
-          · rw [if_neg hmb, if_neg (by tauto)]
-        · rw [if_neg hqa, if_neg (by tauto)]
+          · rw [ite_eq_left hmb, ite_eq_left ⟨rfl, hmb⟩]
+          · rw [ite_eq_right hmb, ite_eq_right (by tauto)]
+        · rw [ite_eq_right hqa, ite_eq_right (by tauto)]
       have hbufv : bufs.val[iter.start.val]! = buf :=
         (getElem!_pos bufs.val iter.start.val (by scalar_tac)).trans hbuf.symm
       apply WP.spec_mono
@@ -241,11 +241,11 @@ theorem gen_matrix_from_seed_loop0_loop1_spec {L : Std.Usize}
       rw [hr a ha b hb j hj, hstart']
       by_cases h1 : first.val + (iter.start.val + 1) ≤ a * L.val + b
           ∧ a * L.val + b < first.val + 4 ∧ a * L.val + b < entries.val
-      · rw [if_pos h1, if_pos ⟨by omega, h1.2.1, h1.2.2⟩]
-      · rw [if_neg h1, hread a ha b hb]
+      · rw [ite_eq_left h1, ite_eq_left ⟨by omega, h1.2.1, h1.2.2⟩]
+      · rw [ite_eq_right h1, hread a ha b hb]
         by_cases h2 : a = q.val ∧ b = m.val
         · have habe : a * L.val + b = entry.val := by rw [h2.1, h2.2]; exact hqm
-          rw [if_pos h2, if_pos ⟨by omega, by omega, by omega⟩, hre j hj,
+          rw [ite_eq_left h2, ite_eq_left ⟨by omega, by omega, by omega⟩, hre j hj,
             show a * L.val + b - first.val = iter.start.val from by omega, hbufv]
           congr 1
           exact Slice.ext _ _ (by rw [hsl, Array.val_to_slice])
@@ -254,19 +254,19 @@ theorem gen_matrix_from_seed_loop0_loop1_spec {L : Std.Usize}
             rintro ⟨hc1, hc2, hc3⟩
             have habe : a * L.val + b = entry.val := by omega
             exact h2 ⟨by rw [← hadiv, habe, hq], by rw [← hamod, habe, hm]⟩
-          rw [if_neg h2, if_neg hne]
-    · rw [if_neg hin]
+          rw [ite_eq_right h2, ite_eq_right hne]
+    · rw [ite_eq_right hin]
       have hgeq : entries.val ≤ first.val + iter.start.val := by scalar_tac
       apply WP.spec_mono
         (gen_matrix_from_seed_loop0_loop1_spec iter1 mat entries first bufs hL
           (by rw [hend']; exact hend) (by rw [hstart']; omega) hentL hfirst hmax)
       intro r hr a ha b hb j hj
-      rw [hr a ha b hb j hj, hstart', if_neg (by omega), if_neg (by omega)]
+      rw [hr a ha b hb j hj, hstart', ite_eq_right (by omega), ite_eq_right (by omega)]
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
     intro a ha b hb j hj
     have hge : 4 ≤ iter.start.val := by omega
-    rw [if_neg (by omega)]
+    rw [ite_eq_right (by omega)]
   termination_by iter.«end».val - iter.start.val
   decreasing_by all_goals (simp only [hend']; omega)
 
@@ -309,15 +309,15 @@ theorem msgOf_eq (seed : Std.Array Std.U8 32#usize) (suf : Std.Array Std.U8 2#us
   rw [← getElem!_pos _ j hj, getElem!_msgOf seed suf j (by simpa using hj)]
   simp only [Vector.getElem_cast, vappend_eq, Vector.getElem_append]
   by_cases h32 : j < 32
-  · rw [if_pos h32, dif_pos (by omega), dif_pos (by omega),
+  · rw [ite_eq_left h32, dite_eq_left (by omega), dite_eq_left (by omega),
       ← getElem!_pos _ j (by simpa using h32), getElem!_seedBytes seed j h32]
-  · rw [if_neg h32]
+  · rw [ite_eq_right h32]
     by_cases h33 : j < 33
-    · rw [dif_pos (by omega), dif_neg (by omega)]
+    · rw [dite_eq_left (by omega), dite_eq_right (by omega)]
       simp only [show j - 32 = 0 from by omega]
       rw [ha]
       simp
-    · rw [dif_neg (by omega)]
+    · rw [dite_eq_right (by omega)]
       simp only [show j - (32 + 1) = 0 from by omega, show j - 32 = 1 from by omega]
       rw [hb]
       simp
@@ -371,7 +371,7 @@ theorem gen_matrix_from_seed_loop0_spec {L : Std.Usize} (seed : Std.Array Std.U8
             else toRingElem13 ((mat.val[a]!).val[b]!) ⦄ := by
   unfold backend.avx2.sample.gen_matrix_from_seed_loop0
   by_cases hlt : first < entries
-  · rw [if_pos hlt]
+  · rw [ite_eq_left hlt]
     have hfv : first.val < entries.val := by scalar_tac
     -- `L = 0` would make `entries = 0`, so this branch already witnesses `0 < L`
     have hL : 0 < L.val := by
@@ -411,10 +411,10 @@ theorem gen_matrix_from_seed_loop0_spec {L : Std.Usize} (seed : Std.Array Std.U8
             rw [Nat.mul_comm]; exact Nat.mul_le_mul_left _ (by omega)
     rw [hr a ha b hb, hf1]
     by_cases h4 : first.val + 4 ≤ a * L.val + b
-    · rw [if_pos h4, if_pos (by omega)]
-    · rw [if_neg h4]
+    · rw [ite_eq_left h4, ite_eq_left (by omega)]
+    · rw [ite_eq_right h4]
       by_cases h0 : first.val ≤ a * L.val + b
-      · rw [if_pos h0]
+      · rw [ite_eq_left h0]
         have hadiv : (a * L.val + b) / L.val = a := by
           rw [Nat.mul_comm, Nat.add_comm, Nat.add_mul_div_left _ _ hL, Nat.div_eq_of_lt hb]
           omega
@@ -433,13 +433,13 @@ theorem gen_matrix_from_seed_loop0_spec {L : Std.Usize} (seed : Std.Array Std.U8
             (bufs1.val[a * L.val + b - first.val]!).property, Slice.from_val]
           decide
         rw [toRingElem13_of_streamNat _ hslen _
-              (fun j hj => by rw [hm1 a ha b hb j hj, if_pos ⟨h0, by omega, habe⟩]),
+              (fun j hj => by rw [hm1 a ha b hb j hj, ite_eq_left ⟨h0, by omega, habe⟩]),
           bufBytes_eq seed _ _ a b hi0 hi1 (hlane _ hlane4) hslen]
         rfl
-      · rw [if_neg h0]
+      · rw [ite_eq_right h0]
         exact toRingElem13_congr _ _ (fun j hj => by
-          rw [hm1 a ha b hb j hj, if_neg (by omega)])
-  · rw [if_neg hlt]
+          rw [hm1 a ha b hb j hj, ite_eq_right (by omega)])
+  · rw [ite_eq_right hlt]
     simp only [WP.spec_ok]
     intro a ha b hb
     have habe : a * L.val + b < entries.val := by
@@ -447,7 +447,7 @@ theorem gen_matrix_from_seed_loop0_spec {L : Std.Usize} (seed : Std.Array Std.U8
         _ = (a + 1) * L.val := by ring
         _ ≤ L.val * L.val := by
             rw [Nat.mul_comm]; exact Nat.mul_le_mul_left _ (by omega)
-    rw [if_neg (by scalar_tac)]
+    rw [ite_eq_right (by scalar_tac)]
   termination_by entries.val - first.val
   decreasing_by scalar_decr_tac
 
@@ -467,7 +467,7 @@ theorem avx2_gen_matrix_from_seed_spec (L : Std.Usize) (seed : Std.Array Std.U8 
   apply WP.spec_mono (gen_matrix_from_seed_loop0_spec seed _ entries 0#usize
     (by rw [hent]) (by rw [hent]; omega))
   intro r hr a ha b hb
-  rw [hr a ha b hb, if_pos (by simp)]
+  rw [hr a ha b hb, ite_eq_left (by simp)]
 
 
 /-! ## The coefficient bound -/
@@ -484,7 +484,7 @@ theorem gen_matrix_from_seed_loop0_bd {L : Std.Usize} (seed : Std.Array Std.U8 3
           (((r.val[a]!).val[b]!).val[c]!).val < 2 ^ 13 ⦄ := by
   unfold backend.avx2.sample.gen_matrix_from_seed_loop0
   by_cases hlt : first < entries
-  · rw [if_pos hlt]
+  · rw [ite_eq_left hlt]
     have hfv : first.val < entries.val := by scalar_tac
     have hL : 0 < L.val := by
       rcases Nat.eq_zero_or_pos L.val with h | h
@@ -516,11 +516,11 @@ theorem gen_matrix_from_seed_loop0_bd {L : Std.Usize} (seed : Std.Array Std.U8 3
       rw [hm1 a ha b hb c hc]
       by_cases hw : first.val + 0 ≤ a * L.val + b ∧ a * L.val + b < first.val + 4
           ∧ a * L.val + b < entries.val
-      · rw [if_pos hw]
+      · rw [ite_eq_left hw]
         exact streamNat_lt _ _ _
-      · rw [if_neg hw]
+      · rw [ite_eq_right hw]
         exact hpre a b c ha hb hc (by rw [hf1] at hlt2; omega)
-  · rw [if_neg hlt]
+  · rw [ite_eq_right hlt]
     simp only [WP.spec_ok]
     intro a b c ha hb hc
     have habe : a * L.val + b < entries.val := by

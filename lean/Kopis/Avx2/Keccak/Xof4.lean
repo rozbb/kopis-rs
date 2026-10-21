@@ -54,14 +54,14 @@ theorem xof4_spec (RATE : Std.Usize) (DS : Std.U8) {S N : Std.Usize}
         simp only [massert, hR', ↓reduceIte],
       bind_ok,
       show massert (DS ≥ 1#u8) = ok () from by
-        simp only [massert, if_pos (show DS ≥ 1#u8 by scalar_tac)],
+        simp only [massert, ite_eq_left (show DS ≥ 1#u8 by scalar_tac)],
       bind_ok,
       show massert (DS ≤ 127#u8) = ok () from by
-        simp only [massert, if_pos (show DS ≤ 127#u8 by scalar_tac)],
+        simp only [massert, ite_eq_left (show DS ≤ 127#u8 by scalar_tac)],
       bind_ok]
   let* ⟨ i, hi ⟩ ← Std.Usize.add_spec (x := 32#usize) (y := S) (by scalar_tac)
   rw [show massert (i < RATE) = ok () from by
-        simp only [massert, if_pos (show i < RATE by scalar_tac)], bind_ok]
+        simp only [massert, ite_eq_left (show i < RATE by scalar_tac)], bind_ok]
   have hsl : (suffixes.val : List (Std.Array Std.U8 S)).length = 4 := suffixes.property
   let* ⟨ s0, hs0 ⟩ ← Array.index_usize_spec suffixes 0#usize (by scalar_tac)
   let* ⟨ s1, hs1 ⟩ ← Array.index_usize_spec suffixes 1#usize (by scalar_tac)
@@ -112,10 +112,10 @@ theorem xof4_spec (RATE : Std.Usize) (DS : Std.U8) {S N : Std.Usize}
     funext x y
     rw [stateWords_apply, absorbed]
     by_cases hk : 8 * idx x y < RATE.val
-    · rw [if_pos hk, hM1 (idx x y) (by omega)]
+    · rw [ite_eq_left hk, hM1 (idx x y) (by omega)]
       refine leWord64_eq_leWordOf _ _ _ (fun m hm => ?_)
       rw [hblk l hl (8 * idx x y + m) (by omega)]
-    · rw [if_neg hk, hzero (idx x y) (by omega) (idx_lt x y)]
+    · rw [ite_eq_right hk, hzero (idx x y) (by omega) (idx_lt x y)]
   apply WP.spec_mono (xof4_loop2_spec RATE out st2 0#usize l hl (by omega) (by omega)
     (by simp) hNmax)
   rintro r ⟨hrA, hrB⟩ j hj

@@ -52,7 +52,7 @@ theorem serialize_loop_val_spec {L : Usize} (self : pke.PkePublicKey L)
     exact le_trans this (hlen ▸ out_buf.property)
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hi_lt : iter.start.val < L.val := by scalar_tac
     let* ⟨ eb, hebv ⟩ ← pk_vec_elem_bytes_spec
     -- start = i * 320
@@ -107,28 +107,28 @@ theorem serialize_loop_val_spec {L : Usize} (self : pke.PkePublicKey L)
     by_cases hcase1 : (iter.start.val + 1) * 320 ≤ pos ∧ pos < L.val * 320
     · have hmono : iter.start.val * 320 ≤ (iter.start.val + 1) * 320 :=
         Nat.mul_le_mul_right 320 (Nat.le_succ _)
-      rw [if_pos hcase1, if_pos ⟨by omega, hcase1.2⟩]
-    · rw [if_neg hcase1]
+      rw [ite_eq_left hcase1, ite_eq_left ⟨by omega, hcase1.2⟩]
+    · rw [ite_eq_right hcase1]
       by_cases hpc : pos < iter.start.val * 320
       · rw [List.getElem!_setSlice!_prefix _ _ _ _ hpc,
-          if_neg (by omega : ¬(iter.start.val * 320 ≤ pos ∧ pos < L.val * 320))]
+          ite_eq_right (by omega : ¬(iter.start.val * 320 ≤ pos ∧ pos < L.val * 320))]
       · by_cases hpc2 : pos < iter.start.val * 320 + 320
         · rw [List.getElem!_setSlice!_middle _ _ _ _
             ⟨by omega, by rw [hvblen]; omega, by rw [hlen]; omega⟩, hvbeq]
           have hdiv : pos / 320 = iter.start.val := by omega
           have hmod : pos % 320 = pos - iter.start.val * 320 := by omega
-          rw [if_pos ⟨by omega, by omega⟩, hdiv, hmod]
+          rw [ite_eq_left ⟨by omega, by omega⟩, hdiv, hmod]
         · -- pos ≥ start·320+320; not in case1 forces pos ≥ L·320
           have hnotcase : ¬((iter.start.val + 1) * 320 ≤ pos ∧ pos < L.val * 320) := hcase1
           have he : (iter.start.val + 1) * 320 = iter.start.val * 320 + 320 := by ring
           rw [List.getElem!_setSlice!_suffix _ _ _ _ (by rw [hvblen]; omega),
-            if_neg (by omega : ¬(iter.start.val * 320 ≤ pos ∧ pos < L.val * 320))]
+            ite_eq_right (by omega : ¬(iter.start.val * 320 ≤ pos ∧ pos < L.val * 320))]
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
     have hge : iter.start.val = L.val := by scalar_tac
     refine ⟨rfl, by rw [hlen], ?_⟩
     intro pos hpos
-    rw [if_neg (by rw [hge]; omega : ¬(iter.start.val * 320 ≤ pos ∧ pos < L.val * 320))]
+    rw [ite_eq_right (by rw [hge]; omega : ¬(iter.start.val * 320 ≤ pos ∧ pos < L.val * 320))]
   termination_by iter.«end».val - iter.start.val
   decreasing_by scalar_decr_tac
 
@@ -151,7 +151,7 @@ theorem pke_serialize_spec {L : Usize} (self : pke.PkePublicKey L) (out_buf : Sl
   rw [show massert (Slice.len out_buf = out_size) = ok () from by
     have : Slice.len out_buf = out_size := by
       apply Std.UScalar.eq_of_val_eq; rw [Slice.len_val, hoblen, hosv]
-    simp only [massert, if_pos this], bind_ok]
+    simp only [massert, ite_eq_left this], bind_ok]
   -- the vec_bytes-copy loop
   let* ⟨ self1, out_buf1, hself1, hlr_len, hlr_val ⟩ ←
     serialize_loop_val_spec self { start := 0#usize, «end» := L } out_buf hlen (by simp) rfl
@@ -195,7 +195,7 @@ theorem pke_serialize_spec {L : Usize} (self : pke.PkePublicKey L) (out_buf : Sl
     rw [List.getElem!_map_eq _ pos (fun (x : U8) => x.bv) (by rw [← Slice.length, hreslen]; omega),
       hres]
     by_cases hpc : pos < L.val * 320
-    · rw [List.getElem!_setSlice!_prefix _ _ _ _ hpc, hlr_val pos hposlt, if_pos ⟨by omega, hpc⟩,
+    · rw [List.getElem!_setSlice!_prefix _ _ _ _ hpc, hlr_val pos hposlt, ite_eq_left ⟨by omega, hpc⟩,
         List.getElem!_append_left _ _ _ (by rw [Vector.toList_length]; exact hpc),
         vecBytesFlat_getElem! self pos hpc]
     · push Not at hpc

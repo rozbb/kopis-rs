@@ -142,7 +142,7 @@ theorem popcount_small_spec (v lut : Vec256)
       show laneOf 8 (bits low) i = _
       rw [hlowb]
       simp only [Model.shuffleEpi8]
-      rw [laneOf_ofLanes8 _ hi, if_neg (by simpa using hbit7), hand]
+      rw [laneOf_ofLanes8 _ hi, ite_eq_right (by simpa using hbit7), hand]
     rw [hl, hlut _ (by omega)]
     unfold nibblePop
     rw [show (16 * (i / 16) + (lane8 v2 i).toNat) % 16 = (lane8 v2 i).toNat % 16 from by omega]
@@ -242,7 +242,7 @@ theorem cbd_loop_spec (buf : Slice U8) (mu half : ℕ) (hmu : mu = 2 * half) (hh
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only [WP.spec_ok]
+    simp only
     have hi16 : iter.start.val < 16 := by omega
     -- the sixteen fields of this block
     obtain ⟨field, hfield, hfieldl⟩ := load_u16_spec fields iter.start (by scalar_tac)
@@ -324,23 +324,23 @@ theorem cbd_loop_spec (buf : Slice U8) (mu half : ℕ) (hmu : mu = 2 * half) (hh
     intro r hr j hj
     rw [hr j hj]
     by_cases hlow' : j < 16 * iter1.start.val
-    · rw [if_pos hlow']
+    · rw [ite_eq_left hlow']
       have hbv : (out1.val[j]!).val = ((out1.val[j]!).bv).toNat := rfl
       rw [hbv, hout1v j hj]
       by_cases hin : 16 * iter.start.val ≤ j ∧ j < 16 * iter.start.val + 16
-      · rw [if_pos hin, if_neg (by omega)]
+      · rw [ite_eq_left hin, ite_eq_right (by omega)]
         have hk : j - 16 * iter.start.val < 16 := by omega
         show (lane16 coeff (j - 16 * iter.start.val)).toNat = _
         rw [hcv _ hk]
         congr 2
         omega
-      · rw [if_neg hin, if_pos (by omega)]
+      · rw [ite_eq_right hin, ite_eq_left (by omega)]
         rfl
-    · rw [if_neg hlow', if_neg (by omega)]
+    · rw [ite_eq_right hlow', ite_eq_right (by omega)]
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]
     refine (WP.spec_ok _).mpr (fun j hj => ?_)
-    rw [if_pos (by omega)]
+    rw [ite_eq_left (by omega)]
 termination_by iter.«end».val - iter.start.val
 decreasing_by scalar_decr_tac
 
@@ -365,9 +365,9 @@ theorem cbd_streamNat (buf : Slice U8) (mu half : ℕ) (hmu : mu = 2 * half) (hh
         simp only [core.num.Usize.is_multiple_of, UScalar.is_multiple_of]; simp [hMU, hmu],
       bind_ok, show massert true = ok () from rfl, bind_ok]
   rw [show massert (2#usize <= MU) = ok () from by
-        simp only [massert, if_pos (show 2#usize <= MU by scalar_tac)], bind_ok]
+        simp only [massert, ite_eq_left (show 2#usize <= MU by scalar_tac)], bind_ok]
   rw [show massert (MU <= 10#usize) = ok () from by
-        simp only [massert, if_pos (show MU <= 10#usize by scalar_tac)], bind_ok]
+        simp only [massert, ite_eq_left (show MU <= 10#usize by scalar_tac)], bind_ok]
   -- the fields: Phase C
   apply WP.spec_bind (deserialize_streamNat buf mu (by omega) hmu13 hlen MU hMU)
   intro fields hfields
@@ -416,6 +416,6 @@ theorem cbd_streamNat (buf : Slice U8) (mu half : ℕ) (hmu : mu = 2 * half) (hh
   apply WP.spec_mono (cbd_loop_spec buf mu half hmu hhalf hhalf5 halfU hhalfUv fields hfields
     lut half_mask hlutv hmaskv ⟨0#usize, 16#usize⟩ rfl out)
   intro r hr j hj
-  rw [hr j hj, if_neg (by simp)]
+  rw [hr j hj, ite_eq_right (by simp)]
 
 end Kopis.Avx2

@@ -39,8 +39,8 @@ private theorem centred_bound {v : U16} {b : ℕ} (hb : b ≤ 8)
   unfold centred
   have hlt : v.val < 2 ^ 16 := by have := v.hBounds; simp at this ⊢; omega
   rcases h with h | h
-  · rw [if_pos (by omega)]; omega
-  · rw [if_neg (by omega)]
+  · rw [ite_eq_left (by omega)]; omega
+  · rw [ite_eq_right (by omega)]
     have : (2:ℕ) ^ 16 = 65536 := by norm_num
     omega
 

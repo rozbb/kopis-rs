@@ -49,11 +49,11 @@ theorem lvl_getElem!_list_set {α : Type _} [Inhabited α] (l : List α) (j : �
     (k : ℕ) (hj : j < l.length) : (l.set j v)[k]! = if k = j then v else l[k]! := by
   by_cases h : k = j
   · subst h
-    rw [getElem!_pos _ k (by rw [List.length_set]; exact hj), List.getElem_set_self, if_pos rfl]
+    rw [getElem!_pos _ k (by rw [List.length_set]; exact hj), List.getElem_set_self, ite_eq_left rfl]
   · by_cases hk : k < l.length
     · rw [getElem!_pos _ k (by rw [List.length_set]; exact hk),
-        List.getElem_set_of_ne (Ne.symm h), ← getElem!_pos _ k hk, if_neg h]
-    · rw [getElem!_neg _ k (by rw [List.length_set]; exact hk), getElem!_neg _ k hk, if_neg h]
+        List.getElem_set_of_ne (Ne.symm h), ← getElem!_pos _ k hk, ite_eq_right h]
+    · rw [getElem!_neg _ k (by rw [List.length_set]; exact hk), getElem!_neg _ k hk, ite_eq_right h]
 
 theorem bZ_set (b : Array I16 256#usize) (i : Usize) (v : I16) (hi : i.val < 256) (c : ℕ) :
     bZ (b.set i v) c = if c = i.val then (v.val : ℤ) else bZ b c := by
@@ -135,7 +135,7 @@ theorem ct_inner_spec {q : ℕ} {st lenv : ℕ} (iter : core.ops.range.Range Usi
   unfold arithmetic.ntt_crt.ct_level_loop0_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hj_lt : iter.start.val < st + lenv := by omega
     have hjb : iter.start.val < 256 := by omega
     have hjl : iter.start.val + lenv < 256 := by omega
@@ -178,18 +178,18 @@ theorem ct_inner_spec {q : ℕ} {st lenv : ℕ} (iter : core.ops.range.Range Usi
         exact bmod16_eq_self (by norm_num; omega) (by norm_num; omega)
       have e_i4 : (i4.val : ℤ) = (i2.val : ℤ) := by
         rw [i4_post, bZ_getElem b1 iter.start (by omega), b1_post,
-          bZ_set b i i3 (by omega) iter.start.val, if_neg (by omega), e_i2]
+          bZ_set b i i3 (by omega) iter.start.val, ite_eq_right (by omega), e_i2]
       have e_i5 : (i5.val : ℤ) = (i2.val : ℤ) + (t.val : ℤ) := by
         rw [i5_post, core.num.I16.wrapping_add, IScalar.wrapping_add_val_eq, e_i4,
           show (2 : ℕ) ^ IScalarTy.I16.numBits = 2 ^ 16 from rfl]
         exact bmod16_eq_self (by norm_num; omega) (by norm_num; omega)
     case hBu =>
       intro c hc1 hc2
-      rw [hb2 c, if_neg (by omega), if_neg (by omega)]
+      rw [hb2 c, ite_eq_right (by omega), ite_eq_right (by omega)]
       exact hBu c (by omega) hc2
     case hBu2 =>
       intro c hc1 hc2
-      rw [hb2 c, if_neg (by omega), if_neg (by omega)]
+      rw [hb2 c, ite_eq_right (by omega), ite_eq_right (by omega)]
       exact hBu2 c (by omega) hc2
     case hBg =>
       intro c hc
@@ -209,9 +209,9 @@ theorem ct_inner_spec {q : ℕ} {st lenv : ℕ} (iter : core.ops.range.Range Usi
           refine mont_val_ZMod hQq hRinv hzeta ?_
           rw [← hi1v]; exact htmod
         have ha_lo : bZ r iter.start.val = bZ b iter.start.val + (t.val : ℤ) := by
-          rw [r_post1 _ (by omega), hb2, if_pos rfl, e_i5, e_i2]
+          rw [r_post1 _ (by omega), hb2, ite_eq_left rfl, e_i5, e_i2]
         have ha_hi : bZ r (iter.start.val + lenv) = bZ b iter.start.val - (t.val : ℤ) := by
-          rw [r_post2 _ (by omega) (by omega), hb2, if_neg (by omega), if_pos rfl, e_i3, e_i2]
+          rw [r_post2 _ (by omega) (by omega), hb2, ite_eq_right (by omega), ite_eq_left rfl, e_i3, e_i2]
         refine ⟨?_, ?_⟩
         · show ((bZ r iter.start.val : ℤ) : ZMod q)
               = ((bZ b iter.start.val : ℤ) : ZMod q)
@@ -224,16 +224,16 @@ theorem ct_inner_spec {q : ℕ} {st lenv : ℕ} (iter : core.ops.range.Range Usi
       · -- a later one: `a` still agrees with `b` there
         have h := r_post j (by omega) hj2
         rw [bR_congr (show bZ a j = bZ b j from by
-              rw [hb2 j, if_neg (by omega), if_neg (by omega)]),
+              rw [hb2 j, ite_eq_right (by omega), ite_eq_right (by omega)]),
           bR_congr (show bZ a (j + lenv) = bZ b (j + lenv) from by
-              rw [hb2 (j + lenv), if_neg (by omega), if_neg (by omega)])] at h
+              rw [hb2 (j + lenv), ite_eq_right (by omega), ite_eq_right (by omega)])] at h
         exact h
     · intro c hc
-      rw [r_post1 c (by omega), hb2 c, if_neg (by omega), if_neg (by omega)]
+      rw [r_post1 c (by omega), hb2 c, ite_eq_right (by omega), ite_eq_right (by omega)]
     · intro c hc1 hc2
-      rw [r_post2 c (by omega) (by omega), hb2 c, if_neg (by omega), if_neg (by omega)]
+      rw [r_post2 c (by omega) (by omega), hb2 c, ite_eq_right (by omega), ite_eq_right (by omega)]
     · intro c hc
-      rw [r_post3 c (by omega), hb2 c, if_neg (by omega), if_neg (by omega)]
+      rw [r_post3 c (by omega), hb2 c, ite_eq_right (by omega), ite_eq_right (by omega)]
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
     refine ⟨?_, ?_, ?_, ?_, hBg⟩
@@ -293,7 +293,7 @@ theorem ct_mid_spec {q : ℕ} {nb lenv b0 : ℕ}
       have := Nat.mul_le_mul_left nb (show 2 ≤ 2 * lenv by omega); omega
     have hkb : nb + b0 < 256 := by omega
     have hlenb : lenv ≤ 128 := by have := Nat.mul_le_mul_right (2 * lenv) hnb1; omega
-    rw [if_pos hlt]
+    rw [ite_eq_left hlt]
     let* ⟨ k1, hk1 ⟩ ← Std.Usize.add_spec (show k.val + (1#usize).val ≤ Usize.max from by
       scalar_tac)
     have hk1v : k1.val = nb + b0 := by omega
@@ -356,7 +356,7 @@ theorem ct_mid_spec {q : ℕ} {nb lenv b0 : ℕ}
     have hb0eq : b0 = nb := by
       have := Nat.le_of_mul_le_mul_right (a := nb) (b := b0) (by omega) (show 0 < 2 * lenv by omega)
       omega
-    rw [if_neg hlt]
+    rw [ite_eq_right hlt]
     simp only [WP.spec_ok]
     refine ⟨?_, ?_, hBg, by omega⟩
     · intro bb hbb1 hbb2; omega
@@ -418,7 +418,7 @@ theorem barrett_block_loop_spec {q : ℕ} (iter : core.ops.range.Range Usize)
   unfold arithmetic.ntt_crt.barrett_block_loop
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hib : iter.start.val < 256 := by omega
     let* ⟨ i1, hi1 ⟩ ← Array.index_usize_spec b iter.start (by simp; omega)
     apply WP.spec_bind (barrett_spec i1 m qv Q M hqv hm hQpos hQlt hQodd hMpos hMlt hD)
@@ -435,14 +435,14 @@ theorem barrett_block_loop_spec {q : ℕ} (iter : core.ops.range.Range Usize)
         intro c hc
         rw [hav c]
         by_cases hce : c = iter.start.val
-        · rw [if_pos hce]; exact hi2bnd
-        · rw [if_neg hce]; exact hpre c (by omega)))
+        · rw [ite_eq_left hce]; exact hi2bnd
+        · rw [ite_eq_right hce]; exact hpre c (by omega)))
     rintro r ⟨hR1, hR2⟩
     refine ⟨?_, hR2⟩
     intro c hc
     rw [hR1 c hc, bR, bR, hav c]
     by_cases hce : c = iter.start.val
-    · rw [if_pos hce, hce]
+    · rw [ite_eq_left hce, hce]
       have : (i2.val : ℤ) - bZ b iter.start.val = (i2.val : ℤ) - (i1.val : ℤ) := by rw [hi1v]
       have hd : ((q : ℤ)) ∣ ((i2.val : ℤ) - bZ b iter.start.val) := by
         rw [hQq, this]; exact hi2mod
@@ -450,7 +450,7 @@ theorem barrett_block_loop_spec {q : ℕ} (iter : core.ops.range.Range Usize)
         (by exact_mod_cast hd)
       push_cast at this
       linear_combination this
-    · rw [if_neg hce]
+    · rw [ite_eq_right hce]
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
     exact ⟨fun c _ => trivial, fun c hc => hpre c (by omega)⟩
@@ -540,7 +540,7 @@ theorem gs_inner_spec {q : ℕ} {st lenv : ℕ} (iter : core.ops.range.Range Usi
   unfold arithmetic.ntt_crt.gs_level_loop0_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hj_lt : iter.start.val < st + lenv := by omega
     have hjb : iter.start.val < 256 := by omega
     have hjl : iter.start.val + lenv < 256 := by omega
@@ -587,11 +587,11 @@ theorem gs_inner_spec {q : ℕ} {st lenv : ℕ} (iter : core.ops.range.Range Usi
         rw [a_post, b1_post, bZ_two_writes b iter.start i i1 i3 (by omega) (by omega) c, hiv]
     case hBu =>
       intro c hc1 hc2
-      rw [hb2 c, if_neg (by omega), if_neg (by omega)]
+      rw [hb2 c, ite_eq_right (by omega), ite_eq_right (by omega)]
       exact hBu c (by omega) hc2
     case hBu2 =>
       intro c hc1 hc2
-      rw [hb2 c, if_neg (by omega), if_neg (by omega)]
+      rw [hb2 c, ite_eq_right (by omega), ite_eq_right (by omega)]
       exact hBu2 c (by omega) hc2
     case hBg =>
       intro c hc
@@ -612,9 +612,9 @@ theorem gs_inner_spec {q : ℕ} {st lenv : ℕ} (iter : core.ops.range.Range Usi
           rw [e_i2, hlov, hhiv]; push_cast; ring
         have ha_lo : bZ r iter.start.val
             = bZ b iter.start.val + bZ b (iter.start.val + lenv) := by
-          rw [r_post1 _ (by omega), hb2, if_neg (by omega), if_pos rfl, e_i1, hlov, hhiv]
+          rw [r_post1 _ (by omega), hb2, ite_eq_right (by omega), ite_eq_left rfl, e_i1, hlov, hhiv]
         have ha_hi : bZ r (iter.start.val + lenv) = (i3.val : ℤ) := by
-          rw [r_post2 _ (by omega) (by omega), hb2, if_pos rfl]
+          rw [r_post2 _ (by omega) (by omega), hb2, ite_eq_left rfl]
         refine ⟨?_, ?_⟩
         · show ((bZ r iter.start.val : ℤ) : ZMod q)
               = ((bZ b iter.start.val : ℤ) : ZMod q)
@@ -626,16 +626,16 @@ theorem gs_inner_spec {q : ℕ} {st lenv : ℕ} (iter : core.ops.range.Range Usi
           rw [ha_hi, htz, hi2z]
       · have h := r_post j (by omega) hj2
         rw [bR_congr (show bZ a j = bZ b j from by
-              rw [hb2 j, if_neg (by omega), if_neg (by omega)]),
+              rw [hb2 j, ite_eq_right (by omega), ite_eq_right (by omega)]),
           bR_congr (show bZ a (j + lenv) = bZ b (j + lenv) from by
-              rw [hb2 (j + lenv), if_neg (by omega), if_neg (by omega)])] at h
+              rw [hb2 (j + lenv), ite_eq_right (by omega), ite_eq_right (by omega)])] at h
         exact h
     · intro c hc
-      rw [r_post1 c (by omega), hb2 c, if_neg (by omega), if_neg (by omega)]
+      rw [r_post1 c (by omega), hb2 c, ite_eq_right (by omega), ite_eq_right (by omega)]
     · intro c hc1 hc2
-      rw [r_post2 c (by omega) (by omega), hb2 c, if_neg (by omega), if_neg (by omega)]
+      rw [r_post2 c (by omega) (by omega), hb2 c, ite_eq_right (by omega), ite_eq_right (by omega)]
     · intro c hc
-      rw [r_post3 c (by omega), hb2 c, if_neg (by omega), if_neg (by omega)]
+      rw [r_post3 c (by omega), hb2 c, ite_eq_right (by omega), ite_eq_right (by omega)]
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
     refine ⟨?_, ?_, ?_, ?_, hBg⟩
@@ -685,7 +685,7 @@ theorem gs_mid_spec {q : ℕ} {nb lenv b0 : ℕ}
     have hnb128 : nb ≤ 128 := by
       have := Nat.mul_le_mul_left nb (show 2 ≤ 2 * lenv by omega); omega
     have hlenb : lenv ≤ 128 := by have := Nat.mul_le_mul_right (2 * lenv) hnb1; omega
-    rw [if_pos hlt]
+    rw [ite_eq_left hlt]
     have hkge : 1 ≤ k.val := by omega
     let* ⟨ k1, hk1 ⟩ ← Std.Usize.sub_spec (show (1#usize).val ≤ k.val from by simpa using hkge)
     have hk1v : k1.val = 2 * nb - 1 - b0 := by omega
@@ -770,7 +770,7 @@ theorem gs_mid_spec {q : ℕ} {nb lenv b0 : ℕ}
     have hb0eq : b0 = nb := by
       have := Nat.le_of_mul_le_mul_right (a := nb) (b := b0) (by omega) (show 0 < 2 * lenv by omega)
       omega
-    rw [if_neg hlt]
+    rw [ite_eq_right hlt]
     simp only [WP.spec_ok]
     refine ⟨?_, ?_, hBg, by omega⟩
     · intro bb hbb1 hbb2; omega

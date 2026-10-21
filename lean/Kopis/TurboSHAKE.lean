@@ -1,7 +1,11 @@
-import Mathlib.Logic.Function.Iterate
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Tactic.Ring
-import Wychelean.Hashes.TurboSHAKE
+module
+
+public import Mathlib.Logic.Function.Iterate
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Tactic.Ring
+public import Wychelean.Hashes.TurboSHAKE
+
+@[expose] public section
 
 /-! # TurboSHAKE on `BitVec 8` bytes
 
@@ -65,18 +69,18 @@ theorem squeeze_getLsbD (f : BitVec b → BitVec b) (r : ℕ) (hr : 0 < r ∧ r 
     intro S j hj
     rw [squeeze]
     by_cases h : d ≤ r
-    · rw [dif_pos h, BitVec.getLsbD_extractLsb', Nat.div_eq_of_lt (by omega),
+    · rw [dite_eq_left h, BitVec.getLsbD_extractLsb', Nat.div_eq_of_lt (by omega),
         Nat.mod_eq_of_lt (by omega), Function.iterate_zero_apply]
       simp [hj]
-    · rw [dif_neg h]
+    · rw [dite_eq_right h]
       simp only [BitVec.getLsbD_cast, BitVec.getLsbD_append]
       by_cases hjr : j < r
-      · rw [if_pos hjr, BitVec.getLsbD_extractLsb', Nat.div_eq_of_lt hjr,
+      · rw [ite_eq_left hjr, BitVec.getLsbD_extractLsb', Nat.div_eq_of_lt hjr,
           Nat.mod_eq_of_lt hjr, Function.iterate_zero_apply]
         simp [hjr]
       · have h1 : (j - r) / r + 1 = j / r := (Nat.div_eq_sub_div hr.1 (by omega)).symm
         have h2 : (j - r) % r = j % r := (Nat.mod_eq_sub_mod (by omega)).symm
-        rw [if_neg hjr, ih (d - r) (by omega) (f S) (j - r) (by omega),
+        rw [ite_eq_right hjr, ih (d - r) (by omega) (f S) (j - r) (by omega),
           ← Function.iterate_succ_apply, Nat.succ_eq_add_one, h1, h2]
 
 /-! ## Bytes and bits -/
@@ -166,9 +170,9 @@ theorem pad_getLsbD (r n q : ℕ) :
   by_cases h0 : q = 0
   · subst h0; simp
   · by_cases h1 : q < padLen.j r n + 1
-    · rw [if_neg (by omega), if_pos (by omega)]
+    · rw [ite_eq_right (by omega), ite_eq_left (by omega)]
       simp [BitVec.getLsbD_zero, h0]; omega
-    · rw [if_neg (by omega), if_neg (by omega)]
+    · rw [ite_eq_right (by omega), ite_eq_right (by omega)]
       by_cases h2 : q = padLen.j r n + 1
       · subst h2; simp
       · have h3 : q - 1 - padLen.j r n ≠ 0 := by omega
@@ -196,7 +200,7 @@ theorem absorbed_oneBlock (rate : ℕ) {m : ℕ} (msg : Bytes m) (D : BitVec 8)
   have hb : (b : ℕ) = 1600 := rfl
   have hpl := padLen_one_block (8 * rate) ((UInt8.ofBitVec D).toNat.log2 + 8 * m) (by omega)
   simp only [padLen] at hpl
-  simp only [BitVec.getLsbD_xor, BitVec.getLsbD_zero, Bool.false_xor, BitVec.getLsbD_setWidth,
+  simp only [BitVec.getLsbD_xor, BitVec.getLsbD_setWidth,
     BitVec.getLsbD_extractLsb', Fin.val_zero, Nat.zero_mul, Nat.zero_add, BitVec.getLsbD_append,
     pad_getLsbD, Hashes.TurboSHAKE.Internal.domainSuffix]
   rw [BitVec.getLsbD_ofBytesLE st.toU8 p (by omega)]
@@ -267,3 +271,5 @@ theorem turboSHAKE_oneBlock_getElem {mLen : ℕ} (rate : ℕ) (msg : Bytes mLen)
 
 end TurboSHAKE
 end Kopis
+
+end

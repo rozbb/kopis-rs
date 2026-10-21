@@ -41,14 +41,14 @@ theorem GenSecret_get (ℓ μ : ℕ) (seed : Bytes 32) (i₀ : Fin ℓ) (k : ℕ
     Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one, bind_pure]
   rw [show gsCoeff μ seed k hk i₀.val
       = (if i₀.val < ℓ then gsCoeff μ seed k hk i₀.val
-        else (0 : ZMod (2 ^ 13))) from (if_pos i₀.isLt).symm]
+        else (0 : ZMod (2 ^ 13))) from (ite_eq_left i₀.isLt).symm]
   refine forIn'_inv' (List.range' 0 ℓ) _ _
     (fun s (S : Kopis.PolyVector (2 ^ 13) ℓ) =>
       (S[i₀.val]'i₀.isLt)[k]'hk
         = if i₀.val < s then gsCoeff μ seed k hk i₀.val else (0 : ZMod (2 ^ 13)))
     ℓ (by simp) ?hInit ?hStep
   case hInit =>
-    simp only [Nat.not_lt_zero, if_false]
+    simp only [Nat.not_lt_zero, ite_false]
     simp [Kopis.Explicit.PolyVector.zero, Kopis.Poly.zero]
   case hStep =>
     intro cnt hcnt b hb x hx hx_eq
@@ -61,10 +61,10 @@ theorem GenSecret_get (ℓ μ : ℕ) (seed : Bytes 32) (i₀ : Fin ℓ) (k : ℕ
     · -- the row we care about is written this iteration
       have HR : ∀ (R : Kopis.Poly (2 ^ 13)),
           ((Vector.set b x R)[i₀.val]'i₀.isLt)[k]'hk = R[k]'hk := fun R => by
-        rw [Vector.getElem_set, if_pos hix.symm]
-      rw [HR, if_pos (show i₀.val < x + 1 by omega),
+        rw [Vector.getElem_set, ite_eq_left hix.symm]
+      rw [HR, ite_eq_left (show i₀.val < x + 1 by omega),
         show gsCoeff μ seed k hk i₀.val
-          = if k < 256 then gsCoeff μ seed k hk i₀.val else (0 : ZMod (2 ^ 13)) from (if_pos hk).symm]
+          = if k < 256 then gsCoeff μ seed k hk i₀.val else (0 : ZMod (2 ^ 13)) from (ite_eq_left hk).symm]
       refine forIn'_inv' (List.range' 0 256) _ _
         (fun cnt2 (r : Kopis.Poly (2 ^ 13)) =>
           r[k]'hk = if k < cnt2 then gsCoeff μ seed k hk i₀.val else (0 : ZMod (2 ^ 13)))
@@ -77,21 +77,21 @@ theorem GenSecret_get (ℓ μ : ℕ) (seed : Bytes 32) (i₀ : Fin ℓ) (k : ℕ
         refine ⟨_, rfl, ?_⟩
         rw [Vector.getElem_set]
         by_cases hkc : k = c
-        · rw [if_pos hkc.symm, if_pos (by omega : k < c + 1)]
+        · rw [ite_eq_left hkc.symm, ite_eq_left (by omega : k < c + 1)]
           subst hkc; rw [hix, Kopis.Explicit.hamming_bit_slices_even _ _ _ hk,
             Kopis.Explicit.hamming_bit_slices_odd _ _ _ hk]; rfl
-        · rw [if_neg (fun h => hkc h.symm), hr]
+        · rw [ite_eq_right (fun h => hkc h.symm), hr]
           by_cases hkc2 : k < c
-          · rw [if_pos hkc2, if_pos (by omega)]
-          · rw [if_neg hkc2, if_neg (by omega)]
+          · rw [ite_eq_left hkc2, ite_eq_left (by omega)]
+          · rw [ite_eq_right hkc2, ite_eq_right (by omega)]
     · -- a different row: value carried from `hb`
       have HR : ∀ (R : Kopis.Poly (2 ^ 13)),
           ((Vector.set b x R)[i₀.val]'i₀.isLt)[k]'hk = (b[i₀.val]'i₀.isLt)[k]'hk := fun R => by
-        rw [Vector.getElem_set, if_neg (fun h => hix h.symm)]
+        rw [Vector.getElem_set, ite_eq_right (fun h => hix h.symm)]
       rw [HR, hb]
       by_cases hlt : i₀.val < x
-      · rw [if_pos hlt, if_pos (by omega)]
-      · rw [if_neg hlt, if_neg (by omega)]
+      · rw [ite_eq_left hlt, ite_eq_left (by omega)]
+      · rw [ite_eq_right hlt, ite_eq_right (by omega)]
 
 /-- **Row correspondence.**  If the read buffer's bytes are the row's TurboSHAKE256
 stream and each Rust coefficient is `cbdVal`, then the decoded ring element equals the

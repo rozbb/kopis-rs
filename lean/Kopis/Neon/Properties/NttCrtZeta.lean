@@ -44,11 +44,11 @@ private theorem getElem!_list_set {α : Type _} [Inhabited α] (l : List α) (j 
     (l.set j v)[k]! = if k = j then v else l[k]! := by
   by_cases h : k = j
   · subst h
-    rw [getElem!_pos _ k (by rw [List.length_set]; exact hj), List.getElem_set_self, if_pos rfl]
+    rw [getElem!_pos _ k (by rw [List.length_set]; exact hj), List.getElem_set_self, ite_eq_left rfl]
   · by_cases hk : k < l.length
     · rw [getElem!_pos _ k (by rw [List.length_set]; exact hk),
-        List.getElem_set_of_ne (Ne.symm h), ← getElem!_pos _ k hk, if_neg h]
-    · rw [getElem!_neg _ k (by rw [List.length_set]; exact hk), getElem!_neg _ k hk, if_neg h]
+        List.getElem_set_of_ne (Ne.symm h), ← getElem!_pos _ k hk, ite_eq_right h]
+    · rw [getElem!_neg _ k (by rw [List.length_set]; exact hk), getElem!_neg _ k hk, ite_eq_right h]
 
 /-! ## The two ζ tables are centred
 
@@ -102,7 +102,7 @@ theorem zetas_qinv_loop_spec (zetas : Array I16 256#usize) (qinv : I16)
           (t.val[j]!).val = ((zetas.val[j]!).val * qinv.val).bmod (2 ^ 16) ⦄ := by
   unfold arithmetic.ntt_crt.zetas_qinv_loop
   by_cases hlt : k.val < 256
-  · rw [if_pos (by scalar_tac)]
+  · rw [ite_eq_left (by scalar_tac)]
     obtain ⟨zk, hzk, hzkv⟩ := WP.spec_imp_exists
       (Array.index_usize_spec zetas k (by simp [Array.length]; omega))
     rw [hzk, bind_ok]
@@ -117,12 +117,12 @@ theorem zetas_qinv_loop_spec (zetas : Array I16 256#usize) (qinv : I16)
          rw [hav, Std.Array.set_val_eq, getElem!_list_set _ _ _ _ (by
            rw [table.property]; simp; omega)]
          by_cases hje : j = k.val
-         · rw [if_pos hje, IScalar.wrapping_mul_val_eq, hzkv, hje,
+         · rw [ite_eq_left hje, IScalar.wrapping_mul_val_eq, hzkv, hje,
              getElem!_pos zetas.val k.val (by rw [zetas.property]; simp; omega)]
            rfl
-         · rw [if_neg hje]
+         · rw [ite_eq_right hje]
            exact hpre j (by omega))
-  · rw [if_neg (by scalar_tac)]
+  · rw [ite_eq_right (by scalar_tac)]
     simp only [WP.spec_ok]
     intro j hj
     exact hpre j (by omega)
@@ -189,10 +189,10 @@ theorem zeta_table_ok_q2 : ∀ kk : Usize, kk.val < 256 → ∃ zi zqi : I16,
     (Array.index_usize_spec t kk (by simp [Array.length]; omega))
   refine ⟨zi, zqi, ?_, ?_, ?_, ?_, ?_⟩
   · unfold arithmetic.ntt_crt.zeta
-    simp only [if_true]
+    simp only [ite_true]
     exact hzi
   · unfold arithmetic.ntt_crt.zeta_q
-    simp only [if_true, arithmetic.ntt_crt.ZETAS_Q2_QINV, ht, bind_ok]
+    simp only [ite_true, arithmetic.ntt_crt.ZETAS_Q2_QINV, ht, bind_ok]
     exact hzqi
   · rw [hziv]
     exact zetas_q2_centred _ (List.getElem_mem _)

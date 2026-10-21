@@ -70,15 +70,15 @@ theorem absorbed_eq (RATE : ℕ) (DS : Std.U8) (pre suf : List Std.U8) (st : Byt
   have hlt := idx_lt x y
   rw [absorbed]
   by_cases hk : 8 * idx x y < RATE
-  · rw [if_pos hk]
+  · rw [ite_eq_left hk]
     apply BitVec.eq_of_getLsbD_eq
     intro z hz
     rw [getLsbD_leWordOf _ _ _ hz, getLsbD_leWordB _ _ _ hz, hst _ (by omega)]
-  · rw [if_neg hk]
+  · rw [ite_eq_right hk]
     apply BitVec.eq_of_getLsbD_eq
     intro z hz
     rw [getLsbD_leWordB _ _ _ hz, hst _ (by omega), padByte]
-    rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+    rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
     simp
 
 /-! ## The conformance statement -/
@@ -104,9 +104,9 @@ theorem getElem!_msgOf {S : Std.Usize} (pre : Std.Array Std.U8 32#usize)
   rw [getElem!_pos _ j (by simpa using hj), msgOf]
   simp only [Vector.getElem_cast, Vector.getElem_append]
   by_cases h : j < 32
-  · rw [dif_pos (by simpa using h), if_pos h, ← getElem!_pos _ j (by simpa using h),
+  · rw [dite_eq_left (by simpa using h), ite_eq_left h, ← getElem!_pos _ j (by simpa using h),
       getElem!_bytesOf pre j (by simpa using h)]
-  · rw [dif_neg (by simpa using h), if_neg h,
+  · rw [dite_eq_right (by simpa using h), ite_eq_right h,
       ← getElem!_pos (bytesOf suf) _ (show j - ((32#usize : Std.Usize) : ℕ) < _ by simp; omega)]
     exact getElem!_bytesOf suf (j - 32) (by omega)
 
@@ -152,17 +152,17 @@ theorem xof4_turboSHAKE (RATE : Std.Usize) (DS : Std.U8) {S N : Std.Usize}
   intro k hk
   rw [hpad k hk, padByte, hsuflen]
   by_cases h1 : k < 32
-  · rw [if_pos h1, if_pos (by omega), getElem!_msgOf _ _ k (by omega), if_pos h1]
-  · rw [if_neg h1]
+  · rw [ite_eq_left h1, ite_eq_left (by omega), getElem!_msgOf _ _ k (by omega), ite_eq_left h1]
+  · rw [ite_eq_right h1]
     by_cases h2 : k < 32 + S.val
-    · rw [if_pos h2, if_pos h2, getElem!_msgOf _ _ k (by omega), if_neg h1]
-    · rw [if_neg h2, if_neg h2]
+    · rw [ite_eq_left h2, ite_eq_left h2, getElem!_msgOf _ _ k (by omega), ite_eq_right h1]
+    · rw [ite_eq_right h2, ite_eq_right h2]
       by_cases h3 : k = 32 + S.val
-      · rw [if_pos h3, if_pos h3]
-      · rw [if_neg h3, if_neg h3]
+      · rw [ite_eq_left h3, ite_eq_left h3]
+      · rw [ite_eq_right h3, ite_eq_right h3]
         by_cases h4 : k = RATE.val - 1
-        · rw [if_pos h4, if_pos h4]; rfl
-        · rw [if_neg h4, if_neg h4]; rfl
+        · rw [ite_eq_left h4, ite_eq_left h4]; rfl
+        · rw [ite_eq_right h4, ite_eq_right h4]; rfl
 
 end
 end Kopis.Avx2.Keccak

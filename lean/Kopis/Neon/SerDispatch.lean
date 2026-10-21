@@ -78,16 +78,16 @@ theorem ringElem_deserialize_dispatch (bytes : Slice U8) (bits : Usize)
   -- The two `debug_assert!` width comparisons now front the body as `massert`s; both are
   -- discharged from `1 ≤ bits ≤ 13`, so neither costs an assumption.
   rw [show massert (bits >= 1#usize) = ok () from by
-        simp only [massert, if_pos (show bits >= 1#usize by scalar_tac)], bind_ok]
+        simp only [massert, ite_eq_left (show bits >= 1#usize by scalar_tac)], bind_ok]
   rw [show massert (bits <= 13#usize) = ok () from by
-        simp only [massert, if_pos (show bits <= 13#usize by scalar_tac)], bind_ok]
+        simp only [massert, ite_eq_left (show bits <= 13#usize by scalar_tac)], bind_ok]
   let* ⟨ chk, hchk ⟩ ← Std.Usize.mul_spec
   have hiv : chk.val = bits.val * 256 := by simp [hchk]
   let* ⟨ rv, hrv ⟩ ← Std.Usize.div_spec
   have hmeq : Slice.len bytes = rv :=
     UScalar.eq_of_val_eq (by rw [Slice.len_val, hrv, hiv]; try omega)
   rw [show massert (Slice.len bytes = rv) = ok () from by
-    simp only [massert, if_pos hmeq], bind_ok]
+    simp only [massert, ite_eq_left hmeq], bind_ok]
   simp only [backend.neon.cpu.available, bind_ok, reduceIte]
   apply WP.spec_bind hneon
   intro r hr
@@ -113,7 +113,7 @@ theorem ringElem_deserialize_13_streamNat (bytes : Slice U8) (hlen : bytes.lengt
               let a ← ser.deserialize_13 arr
               ok a) from rfl]
     have hb : bytes.len = 416#usize := by scalar_tac
-    simp only [core.array.TryFromSharedArraySlice.try_from, dif_pos hb, bind_ok,
+    simp only [core.array.TryFromSharedArraySlice.try_from, dite_eq_left hb, bind_ok,
       core.result.Result.unwrap]
     apply WP.spec_bind (h13 _ (Array.from_val _ _))
     intro r hr
@@ -139,7 +139,7 @@ theorem ringElem_deserialize_10_streamNat (bytes : Slice U8) (hlen : bytes.lengt
               let a ← ser.deserialize_10 arr
               ok a) from rfl]
     have hb : bytes.len = 320#usize := by scalar_tac
-    simp only [core.array.TryFromSharedArraySlice.try_from, dif_pos hb, bind_ok,
+    simp only [core.array.TryFromSharedArraySlice.try_from, dite_eq_left hb, bind_ok,
       core.result.Result.unwrap]
     apply WP.spec_bind (h10 _ (Array.from_val _ _))
     intro r hr

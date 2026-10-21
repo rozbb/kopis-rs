@@ -87,7 +87,7 @@ theorem xof2_loop0_spec {RATE : Std.Usize} (b0 b1 : Std.Array Std.U8 RATE)
   let* ⟨ i, hi ⟩ ← Std.Usize.add_spec (x := word) (y := 2#usize) (by scalar_tac)
   have hiv : i.val = word.val + 2 := by scalar_tac
   by_cases hle : i ≤ words
-  · rw [if_pos hle]
+  · rw [ite_eq_left hle]
     have hiw : word.val + 2 ≤ words.val := by scalar_tac
     obtain ⟨v0, hv0, hv0l⟩ := lane64_of_load_words b0 word (by omega)
     rw [hv0, bind_ok]
@@ -132,11 +132,11 @@ theorem xof2_loop0_spec {RATE : Std.Usize} (b0 b1 : Std.Array Std.U8 RATE)
       · exact h4 k (by omega) hk2
       · rw [h5 k (by omega) (Or.inl (by omega)), hval k (by omega)]
         by_cases he : k = word.val + 1
-        · subst he; rw [if_pos rfl]; exact hw1
+        · subst he; rw [ite_eq_left rfl]; exact hw1
         · have hk0 : k = word.val := by omega
-          subst hk0; rw [if_neg he, if_pos rfl]; exact hw0
-    · rw [h5 k hk (by omega), hval k hk, if_neg (by omega), if_neg (by omega)]
-  · rw [if_neg hle]
+          subst hk0; rw [ite_eq_right he, ite_eq_left rfl]; exact hw0
+    · rw [h5 k hk (by omega), hval k hk, ite_eq_right (by omega), ite_eq_right (by omega)]
+  · rw [ite_eq_right hle]
     have hgt : words.val < word.val + 2 := by scalar_tac
     refine (WP.spec_ok _).mpr ⟨le_refl _, hword, ?_, ?_, fun k hk hout => rfl⟩
     · show words.val < word.val + 2
@@ -197,7 +197,7 @@ theorem xof2_loop1_spec {RATE : Std.Usize} (b0 b1 : Std.Array Std.U8 RATE)
   unfold backend.neon.keccak.xof2_loop1
   have hslen : (state.val : List Vec128).length = 25 := state.property
   by_cases hlt : word < words
-  · rw [if_pos hlt]
+  · rw [ite_eq_left hlt]
     have hwv : word.val < words.val := by scalar_tac
     let* ⟨ i, hi ⟩ ← Std.Usize.mul_spec (x := 8#usize) (y := word) (by scalar_tac)
     have hiv : i.val = 8 * word.val := by scalar_tac
@@ -228,14 +228,14 @@ theorem xof2_loop1_spec {RATE : Std.Usize} (b0 b1 : Std.Array Std.U8 RATE)
       have hk' : k < word.val + 1 := by scalar_tac
       rw [hval k (by omega)]
       rcases (show k < word.val ∨ k = word.val from by omega) with hk2 | rfl
-      · rw [if_neg (by omega)]; exact hinv k hk2
-      · rw [if_pos rfl]; exact hvlane
+      · rw [ite_eq_right (by omega)]; exact hinv k hk2
+      · rw [ite_eq_left rfl]; exact hvlane
     apply WP.spec_mono
       (xof2_loop1_spec b0 b1 st1 words word1 l hl hw25 hrate (by scalar_tac) hinv')
     rintro r ⟨hr1, hr2⟩
     refine ⟨hr1, fun k hk hk25 => ?_⟩
-    rw [hr2 k hk hk25, hval k hk25, if_neg (by omega)]
-  · rw [if_neg hlt]
+    rw [hr2 k hk hk25, hval k hk25, ite_eq_right (by omega)]
+  · rw [ite_eq_right hlt]
     exact (WP.spec_ok _).mpr ⟨fun k hk => hinv k (by scalar_tac), fun k _ _ => rfl⟩
 termination_by words.val - word.val
 decreasing_by scalar_decr_tac

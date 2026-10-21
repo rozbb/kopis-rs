@@ -167,8 +167,8 @@ theorem testBit_sum_bytes :
       · simp
     rw [hre, Nat.testBit_two_pow_mul_add _ (by simpa using hf 0) j]
     by_cases hj8 : j < 8
-    · rw [if_pos hj8, show j / 8 = 0 from by omega, show j % 8 = j from by omega]
-    · rw [if_neg hj8, ih (fun b => f (b + 1)) (fun i => hf (i + 1)) (j - 8) (by omega),
+    · rw [ite_eq_left hj8, show j / 8 = 0 from by omega, show j % 8 = j from by omega]
+    · rw [ite_eq_right hj8, ih (fun b => f (b + 1)) (fun i => hf (i + 1)) (j - 8) (by omega),
         show (j - 8) / 8 + 1 = j / 8 from by omega,
         show (j - 8) % 8 = j % 8 from by omega]
 
@@ -225,7 +225,7 @@ theorem testBit_streamNat (bytes : Slice U8) (lo len i : ℕ) (hi : i < len) :
   have hlt : streamNat bytes lo i < 2 ^ i := streamNat_lt _ _ _
   have hcomm : streamNat bytes lo i + 2 ^ i * streamNat bytes (lo + i) (len - i)
       = 2 ^ i * streamNat bytes (lo + i) (len - i) + streamNat bytes lo i := by ring
-  rw [hsplit, hcomm, Nat.testBit_two_pow_mul_add _ hlt, if_neg (by omega), Nat.sub_self]
+  rw [hsplit, hcomm, Nat.testBit_two_pow_mul_add _ hlt, ite_eq_right (by omega), Nat.sub_self]
   -- bit 0 of the remaining window is its first stream bit
   have htail : streamNat bytes (lo + i) (len - i)
       = streamNat bytes (lo + i) 1 + 2 * streamNat bytes (lo + i + 1) (len - i - 1) := by

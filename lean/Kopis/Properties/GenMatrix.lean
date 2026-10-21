@@ -257,7 +257,7 @@ theorem GenMat_get (ℓ : ℕ) (seed : Bytes 32) (i₀ j₀ : Fin ℓ) :
       = (if i₀.val < ℓ then Kopis.Explicit.deserialize_elem 13
           (turboSHAKE128 (seed ‖ #v[(i₀.val : Byte)] ‖ #v[(j₀.val : Byte)])
             Kopis.DOMSEP_GENMAT.toBitVec (32 * 13))
-        else Kopis.Poly.zero (2 ^ 13)) from (if_pos i₀.isLt).symm]
+        else Kopis.Poly.zero (2 ^ 13)) from (ite_eq_left i₀.isLt).symm]
   refine forIn'_inv' (List.range' 0 ℓ) _ _
     (fun s (A : Kopis.PolyMatrix (2 ^ 13) ℓ) => A i₀ j₀
       = if i₀.val < s then Kopis.Explicit.deserialize_elem 13
@@ -291,14 +291,14 @@ theorem GenMat_get (ℓ : ℕ) (seed : Bytes 32) (i₀ j₀ : Fin ℓ) :
         rw [polyMatrix_update_entry, hA]
         by_cases hc : i₀.val = a ∧ j₀.val = a_2
         · obtain ⟨e1, e2⟩ := hc
-          rw [if_pos ⟨e1, e2⟩, if_pos (show a = i₀.val ∧ j₀.val < a_2 + 1 from ⟨e1.symm, by omega⟩),
+          rw [ite_eq_left ⟨e1, e2⟩, ite_eq_left (show a = i₀.val ∧ j₀.val < a_2 + 1 from ⟨e1.symm, by omega⟩),
             ← e1, ← e2]
-        · rw [if_neg hc]
+        · rw [ite_eq_right hc]
           by_cases hai : a = i₀.val
           · by_cases hjt : j₀.val < a_2
-            · rw [if_pos ⟨hai, hjt⟩, if_pos ⟨hai, by omega⟩]
-            · rw [if_neg (fun h => hjt h.2), if_neg (fun h => hc ⟨hai.symm, by omega⟩)]
-          · rw [if_neg (fun h => hai h.1), if_neg (fun h => hai h.1)]
+            · rw [ite_eq_left ⟨hai, hjt⟩, ite_eq_left ⟨hai, by omega⟩]
+            · rw [ite_eq_right (fun h => hjt h.2), ite_eq_right (fun h => hc ⟨hai.symm, by omega⟩)]
+          · rw [ite_eq_right (fun h => hai h.1), ite_eq_right (fun h => hai h.1)]
     · -- the if-shape equality
       rw [hb]
       simp only [j₀.isLt, and_true]
@@ -327,11 +327,11 @@ private theorem getElem!_list_set {α : Type _} [Inhabited α] (l : List α) (j 
     (l.set j v)[k]! = if k = j then v else l[k]! := by
   by_cases h : k = j
   · subst h
-    rw [getElem!_pos _ k (by rw [List.length_set]; exact hj), List.getElem_set_self, if_pos rfl]
+    rw [getElem!_pos _ k (by rw [List.length_set]; exact hj), List.getElem_set_self, ite_eq_left rfl]
   · by_cases hk : k < l.length
     · rw [getElem!_pos _ k (by rw [List.length_set]; exact hk),
-        List.getElem_set_of_ne (Ne.symm h), ← getElem!_pos _ k hk, if_neg h]
-    · rw [getElem!_neg _ k (by rw [List.length_set]; exact hk), getElem!_neg _ k hk, if_neg h]
+        List.getElem_set_of_ne (Ne.symm h), ← getElem!_pos _ k hk, ite_eq_right h]
+    · rw [getElem!_neg _ k (by rw [List.length_set]; exact hk), getElem!_neg _ k hk, ite_eq_right h]
 
 /-- **Inner loop spec.**  Fills row `i`, columns `[iter.start, L)`, of the matrix. -/
 theorem gen_matrix_loop0_loop0_spec {L : Usize} (iter : core.ops.range.Range Usize)
@@ -347,7 +347,7 @@ theorem gen_matrix_loop0_loop0_spec {L : Usize} (iter : core.ops.range.Range Usi
   unfold sample.gen_matrix_from_seed_loop0_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hj_lt : iter.start.val < L.val := by scalar_tac
     step*
     have habs : hasherAbsorbed hasher3
@@ -389,20 +389,20 @@ theorem gen_matrix_loop0_loop0_spec {L : Usize} (iter : core.ops.range.Range Usi
     · subst hai
       have hrl2 : iter.start.val < ((mat.val[i.val]'hml).val).length := by
         rw [(mat.val[i.val]'hml).property]; exact hj_lt
-      rw [getElem!_list_set _ _ _ _ hml, if_pos rfl, Std.Array.set_val_eq,
+      rw [getElem!_list_set _ _ _ _ hml, ite_eq_left rfl, Std.Array.set_val_eq,
         getElem!_list_set _ _ _ _ hrl2]
       by_cases hb1 : iter.start.val < b
-      · rw [if_pos ⟨rfl, by omega⟩, if_pos ⟨rfl, by omega⟩]
+      · rw [ite_eq_left ⟨rfl, by omega⟩, ite_eq_left ⟨rfl, by omega⟩]
       · by_cases hbs : b = iter.start.val
         · subst hbs
-          rw [if_neg (by omega), if_pos rfl, if_pos ⟨rfl, le_refl _⟩, hre']
-        · rw [if_neg hbs, if_neg (by omega), if_neg (by omega), getElem!_pos _ i.val hml]
-    · rw [if_neg (fun h => hai h.1), if_neg (fun h => hai h.1),
-        getElem!_list_set _ _ _ _ hml, if_neg hai]
+          rw [ite_eq_right (by omega), ite_eq_left rfl, ite_eq_left ⟨rfl, le_refl _⟩, hre']
+        · rw [ite_eq_right hbs, ite_eq_right (by omega), ite_eq_right (by omega), getElem!_pos _ i.val hml]
+    · rw [ite_eq_right (fun h => hai h.1), ite_eq_right (fun h => hai h.1),
+        getElem!_list_set _ _ _ _ hml, ite_eq_right hai]
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
     intro a b ha hb
-    rw [if_neg (by scalar_tac)]
+    rw [ite_eq_right (by scalar_tac)]
 
 /-- **Outer loop spec.**  Fills rows `[iter.start, L)` (all columns) of the matrix. -/
 theorem gen_matrix_loop0_spec {L : Usize} (iter : core.ops.range.Range Usize)
@@ -418,7 +418,7 @@ theorem gen_matrix_loop0_spec {L : Usize} (iter : core.ops.range.Range Usize)
   unfold sample.gen_matrix_from_seed_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hj_lt : iter.start.val < L.val := by scalar_tac
     let* ⟨ mat1, buf1, hpr ⟩ ← gen_matrix_loop0_loop0_spec { start := 0#usize, «end» := L } seed mat buf
       iter.start hj_lt (by simp) rfl
@@ -430,16 +430,16 @@ theorem gen_matrix_loop0_spec {L : Usize} (iter : core.ops.range.Range Usize)
     have hib := hpr a b ha hb
     simp only [Nat.zero_le, and_true] at hib
     by_cases hca : iter.start.val + 1 ≤ a
-    · rw [if_pos (by omega), if_pos (by omega)]
-    · rw [if_neg (by omega), hib]
+    · rw [ite_eq_left (by omega), ite_eq_left (by omega)]
+    · rw [ite_eq_right (by omega), hib]
       by_cases hca2 : a = iter.start.val
       · subst hca2
-        rw [if_pos rfl, if_pos (le_refl _)]
-      · rw [if_neg hca2, if_neg (by omega)]
+        rw [ite_eq_left rfl, ite_eq_left (le_refl _)]
+      · rw [ite_eq_right hca2, ite_eq_right (by omega)]
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
     intro a b ha hb
-    rw [if_neg (by scalar_tac)]
+    rw [ite_eq_right (by scalar_tac)]
 
 /-- **`gen_matrix_from_seed` correctness.**  The Rust matrix generator produces exactly the
 spec's `GenMat` matrix (interpreted mod `2¹³`). -/
@@ -457,7 +457,7 @@ theorem gen_matrix_from_seed_spec (L : Usize) (seed : Array U8 32#usize) :
   intro a b
   have key := hr a.val b.val a.isLt b.isLt
   rw [show (({ start := 0#usize, «end» := L } : core.ops.range.Range Usize).start : ℕ) = 0 from rfl,
-    if_pos (Nat.zero_le _)] at key
+    ite_eq_left (Nat.zero_le _)] at key
   rw [toMatrix13, Matrix.of_apply, key, GenMat_get]
   rfl
 end Kopis.Properties

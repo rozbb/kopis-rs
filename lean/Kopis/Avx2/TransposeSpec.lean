@@ -24,11 +24,11 @@ private theorem getElem!_list_set {α : Type _} [Inhabited α] (l : List α) (j 
     (l.set j v)[k]! = if k = j then v else l[k]! := by
   by_cases h : k = j
   · subst h
-    rw [getElem!_pos _ k (by rw [List.length_set]; exact hj), List.getElem_set_self, if_pos rfl]
+    rw [getElem!_pos _ k (by rw [List.length_set]; exact hj), List.getElem_set_self, ite_eq_left rfl]
   · by_cases hk : k < l.length
     · rw [getElem!_pos _ k (by rw [List.length_set]; exact hk),
-        List.getElem_set_of_ne (Ne.symm h), ← getElem!_pos _ k hk, if_neg h]
-    · rw [getElem!_neg _ k (by rw [List.length_set]; exact hk), getElem!_neg _ k hk, if_neg h]
+        List.getElem_set_of_ne (Ne.symm h), ← getElem!_pos _ k hk, ite_eq_right h]
+    · rw [getElem!_neg _ k (by rw [List.length_set]; exact hk), getElem!_neg _ k hk, ite_eq_right h]
 
 /-- **`inlane_transpose8` computes `inlane8`.**  `Vec256` is an opaque type with no `Inhabited`
 instance, so the input is described by an abstract lane function `V` rather than by `[·]!`. -/
@@ -150,16 +150,16 @@ theorem store_i16_block (dst : Array I16 256#usize) (k : Usize) (v : Vec256) (hk
   refine ⟨d, hd, fun k' hk' => ?_⟩
   by_cases he : k' = k.val
   · subst he
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     refine eq_of_lane16_bv fun i hi => ?_
     rw [blockVec, laneOf_ofLanes16 _ hi, h (16 * k.val + i) (by scalar_tac),
-      if_pos (⟨by omega, by omega⟩ :
+      ite_eq_left (⟨by omega, by omega⟩ :
         16 * k.val ≤ 16 * k.val + i ∧ 16 * k.val + i < 16 * k.val + 16)]
     congr 1
     omega
-  · rw [if_neg he]
+  · rw [ite_eq_right he]
     refine eq_of_lane16_bv fun i hi => ?_
-    rw [blockVec, laneOf_ofLanes16 _ hi, h (16 * k' + i) (by scalar_tac), if_neg (by omega),
+    rw [blockVec, laneOf_ofLanes16 _ hi, h (16 * k' + i) (by scalar_tac), ite_eq_right (by omega),
       blockVec, laneOf_ofLanes16 _ hi]
 
 /-! ## `transpose16`
@@ -182,7 +182,7 @@ theorem transpose16_loop0_loop0_spec (iter : core.ops.range.Range Usize)
   unfold backend.avx2.ntt.transpose16_loop0_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     step*
     obtain ⟨s1, hs1, hs1b⟩ := store_i16_block scratch i1 v1 (by scalar_tac)
     rw [hs1, bind_ok]
@@ -193,20 +193,20 @@ theorem transpose16_loop0_loop0_spec (iter : core.ops.range.Range Usize)
     have hv1 : V8 iter.start.val = bits v1 :=
       hV8 iter.start.val v1 (by rw [v1_post]; exact List.getElem?_eq_getElem _)
     by_cases h1 : 8 * half.val + iter1.start.val ≤ k ∧ k < 8 * half.val + 8
-    · rw [if_pos h1, if_pos (show 8 * half.val + iter.start.val ≤ k ∧ k < 8 * half.val + 8
+    · rw [ite_eq_left h1, ite_eq_left (show 8 * half.val + iter.start.val ≤ k ∧ k < 8 * half.val + 8
         from by omega)]
-    · rw [if_neg h1]
+    · rw [ite_eq_right h1]
       by_cases h2 : k = i1.val
-      · rw [if_pos h2, if_pos (show 8 * half.val + iter.start.val ≤ k ∧ k < 8 * half.val + 8
+      · rw [ite_eq_left h2, ite_eq_left (show 8 * half.val + iter.start.val ≤ k ∧ k < 8 * half.val + 8
           from by omega), ← hv1]
         congr 1
         omega
-      · rw [if_neg h2, if_neg (show ¬(8 * half.val + iter.start.val ≤ k ∧ k < 8 * half.val + 8)
+      · rw [ite_eq_right h2, ite_eq_right (show ¬(8 * half.val + iter.start.val ≤ k ∧ k < 8 * half.val + 8)
           from by omega)]
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
     intro k hk
-    rw [if_neg (by omega)]
+    rw [ite_eq_right (by omega)]
 termination_by iter.«end».val - iter.start.val
 decreasing_by scalar_decr_tac
 
@@ -222,7 +222,7 @@ theorem transpose16_loop0_spec (iter : core.ops.range.Range Usize)
   unfold backend.avx2.ntt.transpose16_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     step*
     obtain ⟨d0, hd0, he0⟩ := load_i16_block b i (by scalar_tac)
     rw [hd0, bind_ok]
@@ -307,21 +307,21 @@ theorem transpose16_loop0_spec (iter : core.ops.range.Range Usize)
       show ({ start := 0#usize, «end» := 8#usize } : core.ops.range.Range Usize).start.val = 0
         from rfl, Nat.add_zero]
     by_cases h1 : 8 * iter1.start.val ≤ k
-    · rw [if_pos h1, if_pos (by omega)]
-    · rw [if_neg h1]
+    · rw [ite_eq_left h1, ite_eq_left (by omega)]
+    · rw [ite_eq_right h1]
       by_cases h2 : 8 * iter.start.val ≤ k ∧ k < 8 * iter.start.val + 8
-      · rw [if_pos h2, if_pos (by omega : 8 * iter.start.val ≤ k)]
+      · rw [ite_eq_left h2, ite_eq_left (by omega : 8 * iter.start.val ≤ k)]
         have hfun : (fun t => blockVec b (8 * (k / 8) + t))
             = fun u => blockVec b (8 * iter.start.val + u) := by
           funext t
           congr 1
           omega
         rw [hfun, show k % 8 = k - 8 * iter.start.val from by omega]
-      · rw [if_neg h2, if_neg (by omega : ¬ 8 * iter.start.val ≤ k)]
+      · rw [ite_eq_right h2, ite_eq_right (by omega : ¬ 8 * iter.start.val ≤ k)]
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
     intro k hk
-    rw [if_neg (by omega)]
+    rw [ite_eq_right (by omega)]
 termination_by iter.«end».val - iter.start.val
 decreasing_by scalar_decr_tac
 
@@ -339,7 +339,7 @@ theorem transpose16_loop1_spec (iter : core.ops.range.Range Usize)
   unfold backend.avx2.ntt.transpose16_loop1
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     obtain ⟨av, hav, havb⟩ := load_i16_block scratch iter.start (by scalar_tac)
     rw [hav, bind_ok]
     step*
@@ -359,24 +359,24 @@ theorem transpose16_loop1_spec (iter : core.ops.range.Range Usize)
     rw [show I32.bv 32#i32 = 0x20#32 from by decide] at hwb
     rw [show I32.bv 49#i32 = 0x31#32 from by decide] at hw1b
     by_cases h1 : iter1.start.val ≤ k % 8
-    · rw [if_pos h1, if_pos (show iter.start.val ≤ k % 8 from by omega)]
-    · rw [if_neg h1]
+    · rw [ite_eq_left h1, ite_eq_left (show iter.start.val ≤ k % 8 from by omega)]
+    · rw [ite_eq_right h1]
       by_cases h2 : k % 8 = iter.start.val
-      · rw [if_pos (by omega : iter.start.val ≤ k % 8)]
+      · rw [ite_eq_left (by omega : iter.start.val ≤ k % 8)]
         by_cases h3 : k < 8
-        · rw [if_neg (show ¬ k = i.val from by rw [i_post]; omega),
-            if_pos (by omega : k = iter.start.val),
-            if_pos h3, hwb, havb, hcvb]
+        · rw [ite_eq_right (show ¬ k = i.val from by rw [i_post]; omega),
+            ite_eq_left (by omega : k = iter.start.val),
+            ite_eq_left h3, hwb, havb, hcvb]
           congr 2 <;> omega
-        · rw [if_pos (show k = i.val from by rw [i_post]; omega), if_neg h3, hw1b, havb, hcvb]
+        · rw [ite_eq_left (show k = i.val from by rw [i_post]; omega), ite_eq_right h3, hw1b, havb, hcvb]
           congr 2 <;> omega
-      · rw [if_neg (show ¬ k = i.val from by rw [i_post]; omega),
-          if_neg (by omega : ¬ k = iter.start.val),
-          if_neg (by omega : ¬ iter.start.val ≤ k % 8)]
+      · rw [ite_eq_right (show ¬ k = i.val from by rw [i_post]; omega),
+          ite_eq_right (by omega : ¬ k = iter.start.val),
+          ite_eq_right (by omega : ¬ iter.start.val ≤ k % 8)]
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
     intro k hk
-    rw [if_neg (by omega)]
+    rw [ite_eq_right (by omega)]
 termination_by iter.«end».val - iter.start.val
 decreasing_by scalar_decr_tac
 
@@ -394,16 +394,16 @@ theorem transpose16_spec (b : Array I16 256#usize) :
   have hz2 : ({ start := 0#usize, «end» := 2#usize } : core.ops.range.Range Usize).start.val = 0 :=
     rfl
   have hs0 : ∀ k' < 16, blockVec s k' = inlane8 (fun t => blockVec b (8 * (k' / 8) + t)) (k' % 8) :=
-    fun k' hk' => by rw [hs k' hk', hz2, if_pos (by omega)]
+    fun k' hk' => by rw [hs k' hk', hz2, ite_eq_left (by omega)]
   have hz8 : ({ start := 0#usize, «end» := 8#usize } : core.ops.range.Range Usize).start.val = 0 :=
     rfl
-  rw [hr k hk, hz8, if_pos (show 0 ≤ k % 8 from by omega), transpose16Model]
+  rw [hr k hk, hz8, ite_eq_left (show 0 ≤ k % 8 from by omega), transpose16Model]
   by_cases h3 : k < 8
-  · rw [if_pos h3, if_pos h3, hs0 k hk, hs0 (8 + k) (by omega),
+  · rw [ite_eq_left h3, ite_eq_left h3, hs0 k hk, hs0 (8 + k) (by omega),
       show k / 8 = 0 from by omega, show k % 8 = k from by omega,
       show (8 + k) / 8 = 1 from by omega, show (8 + k) % 8 = k from by omega]
     simp only [Nat.mul_zero, Nat.zero_add, Nat.mul_one]
-  · rw [if_neg h3, if_neg h3, hs0 (k - 8) (by omega), hs0 k hk,
+  · rw [ite_eq_right h3, ite_eq_right h3, hs0 (k - 8) (by omega), hs0 k hk,
       show (k - 8) / 8 = 0 from by omega, show (k - 8) % 8 = k - 8 from by omega,
       show k / 8 = 1 from by omega, show k % 8 = k - 8 from by omega]
     simp only [Nat.mul_zero, Nat.zero_add, Nat.mul_one]

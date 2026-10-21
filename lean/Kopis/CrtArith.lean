@@ -1,3 +1,5 @@
+module
+
 /-
   # Kopis/CrtArith.lean — the integer arithmetic the two-prime NTT is built from.
 
@@ -13,14 +15,16 @@
   portable `>> 16`) as unsigned would give a wrong answer with no bit-level disagreement to show
   for it.
 -/
-import Mathlib.Data.Int.GCD
-import Mathlib.Data.Int.ModEq
-import Mathlib.Algebra.Order.Ring.Abs
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Zify
-import Mathlib.Tactic.Push
+public import Mathlib.Data.Int.GCD
+public import Mathlib.Data.Int.ModEq
+public import Mathlib.Algebra.Order.Ring.Abs
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Zify
+public import Mathlib.Tactic.Push
+
+@[expose] public section
 
 namespace Kopis.CrtArith
 
@@ -229,3 +233,5 @@ theorem barrett_core {X M Q V T : ℤ}
   rcases abs_cases (X - T * Q) with ⟨h, _⟩ | ⟨h, _⟩ <;> rw [h] <;> omega
 
 end Kopis.CrtArith
+
+end

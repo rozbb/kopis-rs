@@ -123,7 +123,7 @@ theorem serialize_10_loop_spec (iter : core.ops.range.Range Usize)
   have hob_len : out_buf.val.length = 320 := out_buf.property
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ g, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hg : iter.start.val < 64 := by omega
     let* ⟨ o1, ho1 ⟩ ← Std.Usize.mul_spec (x := 4#usize) (y := iter.start) (by scalar_tac)
     have ho1v : o1.val = 4 * iter.start.val := by rw [ho1]
@@ -229,15 +229,15 @@ theorem serialize_10_loop_spec (iter : core.ops.range.Range Usize)
       simp only [List.getElem_set]
       have hq5 : q = 0 ∨ q = 1 ∨ q = 2 ∨ q = 3 ∨ q = 4 := by omega
       rcases hq5 with rfl | rfl | rfl | rfl | rfl
-      · rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega),
-          if_pos (by omega), hu8, hV, pow_zero, Nat.div_one, groupVal_byte0]
-      · rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_pos (by omega),
+      · rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
+          ite_eq_left (by omega), hu8, hV, pow_zero, Nat.div_one, groupVal_byte0]
+      · rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega),
           hu8, hor1, hV, pow_one, groupVal_byte1 hc0lt]
-      · rw [if_neg (by omega), if_neg (by omega), if_pos (by omega), hu8, hor2, hV,
+      · rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega), hu8, hor2, hV,
           groupVal_byte2 hc0lt hc1lt]
-      · rw [if_neg (by omega), if_pos (by omega), hu8, hor3, hV,
+      · rw [ite_eq_right (by omega), ite_eq_left (by omega), hu8, hor3, hV,
           groupVal_byte3 hc0lt hc1lt hc2lt]
-      · rw [if_pos (by omega), hu8, hs3, Nat.shiftRight_eq_div_pow, hV,
+      · rw [ite_eq_left (by omega), hu8, hs3, Nat.shiftRight_eq_div_pow, hV,
           groupVal_byte4 hc0lt hc1lt hc2lt hc3lt, Nat.mod_eq_of_lt (by omega)]
     -- the prefix below 5g is untouched
     have hpref : byteVal (Array.to_slice a) (5 * iter.start.val)
@@ -247,8 +247,8 @@ theorem serialize_10_loop_spec (iter : core.ops.range.Range Usize)
       rw [getElem!_pos _ _ (by simp only [List.length_set]; rw [hob_len]; omega),
         getElem!_pos _ _ (by rw [hob_len]; omega)]
       simp only [List.getElem_set]
-      rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega),
-        if_neg (by omega)]
+      rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
+        ite_eq_right (by omega)]
     -- accumulate
     apply WP.spec_mono (serialize_10_loop_spec iter1 data a (by rw [hend']; exact hend)
       (by rw [hstart']; omega) ?inv)

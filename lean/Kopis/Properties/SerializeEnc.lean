@@ -24,7 +24,7 @@ theorem serialize_loop0_loop0_spec (out_buf : Slice U8) (window : U32)
              r.1.val[q]! = out_buf.val[q]!) ⦄ := by
   unfold ser.serialize_generic_loop0_loop0
   by_cases h8 : bits_in_window.val ≥ 8
-  · rw [if_pos (by scalar_tac)]
+  · rw [ite_eq_left (by scalar_tac)]
     have hlen : out_buf.length = out_buf.val.length := by simp [Slice.length]
     have hf1 : 1 ≤ bits_in_window.val / 8 := by omega
     have hbp_lt : byte_pos.val < out_buf.length := by omega
@@ -74,13 +74,13 @@ theorem serialize_loop0_loop0_spec (out_buf : Slice U8) (window : U32)
       · rw [hunch' q (Or.inl hqcase), hsget_ne q hqne]
       · have hq' : bp1.val + biw1.val / 8 ≤ q := by rcases hq with h | h <;> omega
         rw [hunch' q (Or.inr hq'), hsget_ne q hqne]
-  · rw [if_neg (by scalar_tac)]
+  · rw [ite_eq_right (by scalar_tac)]
     simp only [WP.spec_ok]
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
     · omega
     · omega
     · rw [show bits_in_window.val / 8 = 0 from by omega]; simp
-    · first | rfl | trivial
+    · trivial
     · intro t ht; rw [show bits_in_window.val / 8 = 0 from by omega] at ht; omega
     · intro q _; trivial
 

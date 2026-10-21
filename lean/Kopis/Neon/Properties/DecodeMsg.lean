@@ -18,7 +18,7 @@ theorem decodeMsg_coeff (t : ℕ) (ht : 1 ≤ t ∧ t ≤ 10) (r : Kopis.Poly (2
     (k : ℕ) (hk : k < 256) :
     (((Kopis.Explicit.DecodeMsg t r)[k]'hk).val)
       = (((r[k]'hk).val + (2 ^ 8 - 2 ^ (9 - t) + 4)) % 2 ^ 10) >>> 9 := by
-  haveI : NeZero ((2:ℕ)^1) := ⟨by positivity⟩
+  have : NeZero ((2:ℕ)^1) := ⟨by positivity⟩
   set C : ℕ := 2 ^ 8 - 2 ^ (9 - t) + 4 with hC
   have hClt : C < 2 ^ 10 := by
     rw [hC]
@@ -74,7 +74,7 @@ theorem decodeMsg_ring_bridge (mp mp1 mp2 : RingElem) (t : ℕ) (ht : 1 ≤ t �
       (Kopis.Poly.const (2 ^ 16) (((2 ^ 8 - 2 ^ (9 - t) + 4 : ℕ) : ZMod (2 ^ 16)))))
     (hs : toRingElem mp2 = Kopis.Poly.shiftRight (toRingElem mp1) 9) :
     toPolyN 1 mp2 = Kopis.Explicit.DecodeMsg t ((toRingElem mp).coerce (2 ^ 10)) := by
-  haveI : NeZero ((2:ℕ)^1) := ⟨by positivity⟩
+  have : NeZero ((2:ℕ)^1) := ⟨by positivity⟩
   set C : ℕ := 2 ^ 8 - 2 ^ (9 - t) + 4 with hC
   have hClt16 : C < 2 ^ 16 := by
     rw [hC]; have h1 : 2 ^ (9 - t) ≤ 2 ^ 8 := Nat.pow_le_pow_right (by norm_num) (by omega)

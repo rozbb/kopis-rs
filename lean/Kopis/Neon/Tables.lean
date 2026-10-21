@@ -91,11 +91,11 @@ private theorem getElem!_set {α : Type _} [Inhabited α] (l : List α) (j : ℕ
     (l.set j v)[k]! = if k = j then v else l[k]! := by
   by_cases h : k = j
   · subst h
-    rw [getElem!_pos _ k (by rw [List.length_set]; exact hj), List.getElem_set_self, if_pos rfl]
+    rw [getElem!_pos _ k (by rw [List.length_set]; exact hj), List.getElem_set_self, ite_eq_left rfl]
   · by_cases hk : k < l.length
     · rw [getElem!_pos _ k (by rw [List.length_set]; exact hk),
-        List.getElem_set_of_ne (Ne.symm h), ← getElem!_pos _ k hk, if_neg h]
-    · rw [getElem!_neg _ k (by rw [List.length_set]; exact hk), getElem!_neg _ k hk, if_neg h]
+        List.getElem_set_of_ne (Ne.symm h), ← getElem!_pos _ k hk, ite_eq_right h]
+    · rw [getElem!_neg _ k (by rw [List.length_set]; exact hk), getElem!_neg _ k hk, ite_eq_right h]
 
 /-! ## The inner loop: the eight lanes of one group
 
@@ -133,7 +133,7 @@ theorem lane_tbl_inner_spec {N : Usize} (zetas : Array I16 256#usize) (qinv : I1
   have hUs : 8 ≤ Usize.max := by scalar_tac
   unfold backend.neon.ntt.lane_tbl_loop0_loop0
   by_cases hlt : m < 8#usize
-  · rw [if_pos hlt]
+  · rw [ite_eq_left hlt]
     have hm8 : m.val < 8 := by scalar_tac
     have hzlen : z.val.length = N.val := by have := z.property; scalar_tac
     have hzqlen : zq.val.length = N.val := by have := zq.property; scalar_tac
@@ -176,13 +176,13 @@ theorem lane_tbl_inner_spec {N : Usize} (zetas : Array I16 256#usize) (qinv : I1
         ∃ v1 : I16, (if neg = true then (-. value : Result I16) else ok value) = ok v1 ∧
           v1.val = tblZ zetas neg idx.val := by
       cases neg
-      · exact ⟨value, by simp, by simp only [tblZ, Bool.false_eq_true, if_false]; exact hvaluev⟩
+      · exact ⟨value, by simp, by simp only [tblZ, Bool.false_eq_true, ite_false]; exact hvaluev⟩
       · obtain ⟨v1, hv1, hv1v⟩ := WP.spec_imp_exists (Std.IScalar.neg_step value (by
           intro hcon
           refine hzne idx.val.toNat (by omega) ?_
           rw [← hvaluev, hcon]
           simp [Std.I16.min_eq]))
-        exact ⟨v1, hv1, by simp only [tblZ, if_true]; rw [hv1v, hvaluev]⟩
+        exact ⟨v1, hv1, by simp only [tblZ, ite_true]; rw [hv1v, hvaluev]⟩
     rw [hvalue1, bind_ok]
     let* ⟨ i7, hi7 ⟩ ← Std.Usize.mul_spec
     let* ⟨ i8, hi8 ⟩ ← Std.Usize.add_spec
@@ -222,26 +222,26 @@ theorem lane_tbl_inner_spec {N : Usize} (zetas : Array I16 256#usize) (qinv : I1
     constructor
     · rw [hr1, hset1]
       by_cases hin : 8 * g.val + m1.val ≤ j ∧ j < 8 * g.val + 8
-      · rw [if_pos hin, if_pos (show 8 * g.val + m.val ≤ j ∧ j < 8 * g.val + 8 by omega)]
-      · rw [if_neg hin]
+      · rw [ite_eq_left hin, ite_eq_left (show 8 * g.val + m.val ≤ j ∧ j < 8 * g.val + 8 by omega)]
+      · rw [ite_eq_right hin]
         by_cases heq : j = 8 * g.val + m.val
-        · rw [if_pos heq, if_pos (show 8 * g.val + m.val ≤ j ∧ j < 8 * g.val + 8 by omega),
+        · rw [ite_eq_left heq, ite_eq_left (show 8 * g.val + m.val ≤ j ∧ j < 8 * g.val + 8 by omega),
             hidxeq, heq, show 8 * g.val + m.val - 8 * g.val = m.val from by omega]
-        · rw [if_neg heq,
-            if_neg (show ¬(8 * g.val + m.val ≤ j ∧ j < 8 * g.val + 8) by omega)]
+        · rw [ite_eq_right heq,
+            ite_eq_right (show ¬(8 * g.val + m.val ≤ j ∧ j < 8 * g.val + 8) by omega)]
     · rw [hr2, hset2]
       by_cases hin : 8 * g.val + m1.val ≤ j ∧ j < 8 * g.val + 8
-      · rw [if_pos hin, if_pos (show 8 * g.val + m.val ≤ j ∧ j < 8 * g.val + 8 by omega)]
-      · rw [if_neg hin]
+      · rw [ite_eq_left hin, ite_eq_left (show 8 * g.val + m.val ≤ j ∧ j < 8 * g.val + 8 by omega)]
+      · rw [ite_eq_right hin]
         by_cases heq : j = 8 * g.val + m.val
-        · rw [if_pos heq, if_pos (show 8 * g.val + m.val ≤ j ∧ j < 8 * g.val + 8 by omega),
+        · rw [ite_eq_left heq, ite_eq_left (show 8 * g.val + m.val ≤ j ∧ j < 8 * g.val + 8 by omega),
             hidxeq, heq, show 8 * g.val + m.val - 8 * g.val = m.val from by omega]
-        · rw [if_neg heq,
-            if_neg (show ¬(8 * g.val + m.val ≤ j ∧ j < 8 * g.val + 8) by omega)]
-  · rw [if_neg hlt]
+        · rw [ite_eq_right heq,
+            ite_eq_right (show ¬(8 * g.val + m.val ≤ j ∧ j < 8 * g.val + 8) by omega)]
+  · rw [ite_eq_right hlt]
     simp only [WP.spec_ok]
     intro j hj
-    exact ⟨by rw [if_neg (by scalar_tac)], by rw [if_neg (by scalar_tac)]⟩
+    exact ⟨by rw [ite_eq_right (by scalar_tac)], by rw [ite_eq_right (by scalar_tac)]⟩
 termination_by 8 - m.val
 decreasing_by scalar_decr_tac
 
@@ -276,7 +276,7 @@ theorem lane_tbl_outer_spec {N : Usize} (zetas : Array I16 256#usize) (qinv : I1
   unfold backend.neon.ntt.lane_tbl_loop0
   let* ⟨ i, hi ⟩ ← Std.Usize.mul_spec (x := g) (y := 8#usize) (by scalar_tac)
   by_cases hlt : i < N
-  · rw [if_pos hlt]
+  · rw [ite_eq_left hlt]
     have hgN : 8 * g.val + 8 ≤ N.val := by scalar_tac
     have hg16 : g.val < 16 := by omega
     let* ⟨ i1, hi1 ⟩ ← Std.Usize.div_spec
@@ -316,26 +316,26 @@ theorem lane_tbl_outer_spec {N : Usize} (zetas : Array I16 256#usize) (qinv : I1
     obtain ⟨hz1, hzq1⟩ := hinner j hj
     rw [hC] at hz1 hzq1
     by_cases hlow : j < 8 * g.val
-    · rw [if_pos hlow]
-      rw [if_pos (by scalar_tac)] at hrj
-      rw [hrj.1, hrj.2, hz1, hzq1, if_neg (by scalar_tac), if_neg (by scalar_tac)]
+    · rw [ite_eq_left hlow]
+      rw [ite_eq_left (by scalar_tac)] at hrj
+      rw [hrj.1, hrj.2, hz1, hzq1, ite_eq_right (by scalar_tac), ite_eq_right (by scalar_tac)]
       exact ⟨rfl, rfl⟩
-    · rw [if_neg hlow]
+    · rw [ite_eq_right hlow]
       by_cases hin : j < 8 * g1.val
       · have hj1 : 8 * g.val ≤ j := by omega
         have hj2 : j < 8 * g.val + 8 := by scalar_tac
-        rw [if_pos (by scalar_tac)] at hrj
-        rw [hrj.1, hrj.2, hz1, hzq1, if_pos (by scalar_tac), if_pos (by scalar_tac),
+        rw [ite_eq_left (by scalar_tac)] at hrj
+        rw [hrj.1, hrj.2, hz1, hzq1, ite_eq_left (by scalar_tac), ite_eq_left (by scalar_tac),
           show j / 8 = g.val from
             Nat.div_eq_of_lt_le (by omega) (by omega),
           show j - 8 * g.val = j % 8 from by omega]
         exact ⟨rfl, rfl⟩
-      · rw [if_neg (by scalar_tac)] at hrj
+      · rw [ite_eq_right (by scalar_tac)] at hrj
         exact hrj
-  · rw [if_neg hlt]
+  · rw [ite_eq_right hlt]
     simp only [WP.spec_ok]
     intro j hj
-    rw [if_pos (by scalar_tac)]
+    rw [ite_eq_left (by scalar_tac)]
     exact ⟨trivial, trivial⟩
 termination_by N.val - 8 * g.val
 decreasing_by scalar_decr_tac
@@ -371,7 +371,7 @@ theorem lane_tbl_spec (N : Usize) (zetas : Array I16 256#usize) (qinv : I16)
   refine (WP.spec_ok _).mpr ?_
   intro j hj
   have := hr j hj
-  rw [if_neg (by simp)] at this
+  rw [ite_eq_right (by simp)] at this
   exact this
 
 /-! ## The two ζ tables are centred
@@ -447,7 +447,7 @@ theorem zetas_qinv_loop_spec (zetas : Array I16 256#usize) (qinv : I16)
           (t.val[j]!).val = ((zetas.val[j]!).val * qinv.val).bmod (2 ^ 16) ⦄ := by
   unfold arithmetic.ntt_crt.zetas_qinv_loop
   by_cases hlt : k.val < 256
-  · rw [if_pos (by scalar_tac)]
+  · rw [ite_eq_left (by scalar_tac)]
     obtain ⟨zk, hzk, hzkv⟩ := WP.spec_imp_exists
       (Array.index_usize_spec zetas k (by simp [Array.length]; omega))
     rw [hzk, bind_ok]
@@ -462,12 +462,12 @@ theorem zetas_qinv_loop_spec (zetas : Array I16 256#usize) (qinv : I16)
          rw [hav, Std.Array.set_val_eq, getElem!_set _ _ _ _ (by
            rw [table.property]; simp; omega)]
          by_cases hje : j = k.val
-         · rw [if_pos hje, IScalar.wrapping_mul_val_eq, hzkv, hje,
+         · rw [ite_eq_left hje, IScalar.wrapping_mul_val_eq, hzkv, hje,
              getElem!_pos zetas.val k.val (by rw [zetas.property]; simp; omega)]
            rfl
-         · rw [if_neg hje]
+         · rw [ite_eq_right hje]
            exact hpre j (by omega))
-  · rw [if_neg (by scalar_tac)]
+  · rw [ite_eq_right (by scalar_tac)]
     simp only [WP.spec_ok]
     intro j hj
     exact hpre j (by omega)
@@ -534,10 +534,10 @@ theorem zeta_table_ok_q2 : ∀ kk : Usize, kk.val < 256 → ∃ zi zqi : I16,
     (Array.index_usize_spec t kk (by simp [Array.length]; omega))
   refine ⟨zi, zqi, ?_, ?_, ?_, ?_, ?_⟩
   · unfold arithmetic.ntt_crt.zeta
-    simp only [if_true]
+    simp only [ite_true]
     exact hzi
   · unfold arithmetic.ntt_crt.zeta_q
-    simp only [if_true, arithmetic.ntt_crt.ZETAS_Q2_QINV, ht, bind_ok]
+    simp only [ite_true, arithmetic.ntt_crt.ZETAS_Q2_QINV, ht, bind_ok]
     exact hzqi
   · rw [hziv]
     exact zetas_q2_centred _ (List.getElem_mem _)

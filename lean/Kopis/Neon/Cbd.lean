@@ -136,7 +136,7 @@ theorem cbd_loop_spec (buf : Slice U8) (mu half : ℕ) (hmu : mu = 2 * half) (hh
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only [WP.spec_ok]
+    simp only
     have hi32 : iter.start.val < 32 := by omega
     -- the eight fields of this block
     obtain ⟨field, hfield, hfieldl⟩ := load_u16_spec fields iter.start (by scalar_tac)
@@ -222,23 +222,23 @@ theorem cbd_loop_spec (buf : Slice U8) (mu half : ℕ) (hmu : mu = 2 * half) (hh
     intro r hr j hj
     rw [hr j hj]
     by_cases hlow' : j < 8 * iter1.start.val
-    · rw [if_pos hlow']
+    · rw [ite_eq_left hlow']
       have hbv : (out1.val[j]!).val = ((out1.val[j]!).bv).toNat := rfl
       rw [hbv, hout1v j hj]
       by_cases hin : 8 * iter.start.val ≤ j ∧ j < 8 * iter.start.val + 8
-      · rw [if_pos hin, if_neg (by omega)]
+      · rw [ite_eq_left hin, ite_eq_right (by omega)]
         have hk : j - 8 * iter.start.val < 8 := by omega
         show (lane16 coeff (j - 8 * iter.start.val)).toNat = _
         rw [hcv _ hk]
         congr 2
         omega
-      · rw [if_neg hin, if_pos (by omega)]
+      · rw [ite_eq_right hin, ite_eq_left (by omega)]
         rfl
-    · rw [if_neg hlow', if_neg (by omega)]
+    · rw [ite_eq_right hlow', ite_eq_right (by omega)]
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]
     refine (WP.spec_ok _).mpr (fun j hj => ?_)
-    rw [if_pos (by omega)]
+    rw [ite_eq_left (by omega)]
 termination_by iter.«end».val - iter.start.val
 decreasing_by scalar_decr_tac
 
@@ -309,6 +309,6 @@ theorem cbd_streamNat (buf : Slice U8) (mu half : ℕ) (hmu : mu = 2 * half) (hh
   apply WP.spec_mono (cbd_loop_spec buf mu half hmu hhalf hhalf5 fields hfields half_mask
     half_shift hmaskv hshiftv ⟨0#usize, 32#usize⟩ rfl out)
   intro r hr j hj
-  rw [hr j hj, if_neg (by simp)]
+  rw [hr j hj, ite_eq_right (by simp)]
 
 end Kopis.Neon

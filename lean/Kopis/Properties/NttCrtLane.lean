@@ -40,7 +40,7 @@ theorem I32_shr16 (x : I32) :
   refine ⟨⟨x.bv.sshiftRight 16⟩, ?_, ?_⟩
   · show IScalar.shiftRight_IScalar x (16#i32) = _
     unfold IScalar.shiftRight_IScalar IScalar.shiftRight
-    rw [if_pos (by decide), if_pos (by decide)]
+    rw [ite_eq_left (by decide), ite_eq_left (by decide)]
     rfl
   · show (x.bv.sshiftRight 16).toInt = _
     rw [BitVec.toInt_sshiftRight]
@@ -56,7 +56,7 @@ theorem I16_shr11 (x : I16) :
   refine ⟨⟨x.bv.sshiftRight 11⟩, ?_, ?_⟩
   · show IScalar.shiftRight_IScalar x (11#i32) = _
     unfold IScalar.shiftRight_IScalar IScalar.shiftRight
-    rw [if_pos (by decide), if_pos (by decide)]
+    rw [ite_eq_left (by decide), ite_eq_left (by decide)]
     rfl
   · show (x.bv.sshiftRight 11).toInt = _
     rw [BitVec.toInt_sshiftRight]
@@ -178,7 +178,7 @@ theorem barrett_spec (x m q : I16) (Q M : ℤ)
   have hshl : ((1#i16) <<< (10#i32) : Result I16) = ok 1024#i16 := by
     show IScalar.shiftLeft_IScalar (1#i16) (10#i32) = _
     unfold IScalar.shiftLeft_IScalar IScalar.shiftLeft
-    rw [if_pos (by decide), if_pos (by decide)]
+    rw [ite_eq_left (by decide), ite_eq_left (by decide)]
     rfl
   rw [hshl, bind_ok]
   -- `t = V`, so `t + 1024` is exact

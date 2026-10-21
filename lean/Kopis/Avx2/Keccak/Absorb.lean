@@ -90,7 +90,7 @@ theorem xof4_loop0_spec {RATE : Std.Usize} (b0 b1 b2 b3 : Std.Array Std.U8 RATE)
   unfold backend.avx2.keccak.xof4_loop0
   let* ⟨ i, hi ⟩ ← Std.Usize.add_spec (x := word) (y := 4#usize) (by scalar_tac)
   by_cases hle : i ≤ words
-  · rw [if_pos hle]
+  · rw [ite_eq_left hle]
     have hiv : i.val = word.val + 4 := hi
     have hlev : word.val + 4 ≤ words.val := by scalar_tac
     have hwl : 8 * word.val + 32 ≤ RATE.val := by omega
@@ -134,30 +134,30 @@ theorem xof4_loop0_spec {RATE : Std.Usize} (b0 b1 b2 b3 : Std.Array Std.U8 RATE)
         getElem!_list_set state.val word.val r0 k (by rw [hslen]; omega)]
       rcases (show k < word.val ∨ k = word.val ∨ k = word.val + 1 ∨ k = word.val + 2
                 ∨ k = word.val + 3 by omega) with h | h | h | h | h
-      · rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+      · rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
         exact hinv k h
-      · rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_pos h, h,
+      · rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left h, h,
           (htrl l hl).1, hlane 0 (by norm_num), Nat.add_zero]
-      · rw [if_neg (by omega), if_neg (by omega), if_pos h, h,
+      · rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left h, h,
           (htrl l hl).2.1, hlane 1 (by norm_num)]
-      · rw [if_neg (by omega), if_pos h, h,
+      · rw [ite_eq_right (by omega), ite_eq_left h, h,
           (htrl l hl).2.2.1, hlane 2 (by norm_num)]
-      · rw [if_pos h, h, (htrl l hl).2.2.2, hlane 3 (by norm_num)]
+      · rw [ite_eq_left h, h, (htrl l hl).2.2.2, hlane 3 (by norm_num)]
     have hkeep : ∀ k, word.val + 4 ≤ k → k < 25 → a.val[k]! = state.val[k]! := by
       intro k hk hk25
       rw [hst4, Std.Array.set_val_eq,
-        getElem!_list_set state3.val i3.val r3 k (by rw [l3, hi3]; omega), hi3, if_neg (by omega),
+        getElem!_list_set state3.val i3.val r3 k (by rw [l3, hi3]; omega), hi3, ite_eq_right (by omega),
         hst3, Std.Array.set_val_eq,
-        getElem!_list_set state2.val i2.val r2 k (by rw [l2, hi2]; omega), hi2, if_neg (by omega),
+        getElem!_list_set state2.val i2.val r2 k (by rw [l2, hi2]; omega), hi2, ite_eq_right (by omega),
         hst2, Std.Array.set_val_eq,
-        getElem!_list_set state1.val i1.val r1 k (by rw [l1, hi1]; omega), hi1, if_neg (by omega),
+        getElem!_list_set state1.val i1.val r1 k (by rw [l1, hi1]; omega), hi1, ite_eq_right (by omega),
         hst1, Std.Array.set_val_eq,
-        getElem!_list_set state.val word.val r0 k (by rw [hslen]; omega), if_neg (by omega)]
+        getElem!_list_set state.val word.val r0 k (by rw [hslen]; omega), ite_eq_right (by omega)]
     apply WP.spec_mono
       (xof4_loop0_spec b0 b1 b2 b3 a words i l hl hw hrate (by omega) hinv')
     rintro ⟨s, w⟩ ⟨h1, h2, h3, h4, h5⟩
     exact ⟨by omega, h2, h3, h4, fun k hk hk25 => (h5 k hk hk25).trans (hkeep k (by omega) hk25)⟩
-  · rw [if_neg hle]
+  · rw [ite_eq_right hle]
     simp only [WP.spec_ok]
     exact ⟨le_refl _, by scalar_tac, by scalar_tac, hinv, fun k _ _ => rfl⟩
 
@@ -183,7 +183,7 @@ theorem xof4_loop1_loop0_spec {RATE : Std.Usize} (iter : core.ops.range.Range St
   unfold backend.avx2.keccak.xof4_loop1_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hi8 : iter.start.val < 8 := by scalar_tac
     have hrlen : ∀ (b : Std.Array Std.U8 RATE), (b.val : List Std.U8).length = RATE.val :=
       fun b => b.property
@@ -242,17 +242,17 @@ theorem xof4_loop1_loop0_spec {RATE : Std.Usize} (iter : core.ops.range.Range St
       rw [hstart'] at hm
       rw [hread (8 * l + m) (by omega)]
       rcases (show m < iter.start.val ∨ m = iter.start.val by omega) with h | h
-      · rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+      · rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
         exact hpre l hl m h
       · subst h
         rcases (show l = 0 ∨ l = 1 ∨ l = 2 ∨ l = 3 by omega) with rfl | rfl | rfl | rfl
-        · rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_pos (by omega),
+        · rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega),
             e0, inBlk]
-        · rw [if_neg (by omega), if_neg (by omega), if_pos (by omega),
+        · rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega),
             e1, inBlk]
-        · rw [if_neg (by omega), if_pos (by omega),
+        · rw [ite_eq_right (by omega), ite_eq_left (by omega),
             e2, inBlk]
-        · rw [if_pos (by omega), e3]
+        · rw [ite_eq_left (by omega), e3]
           rfl
     apply WP.spec_mono
       (xof4_loop1_loop0_spec iter1 b0 b1 b2 b3 word a
@@ -277,7 +277,7 @@ theorem xof4_loop1_spec {RATE : Std.Usize} (b0 b1 b2 b3 : Std.Array Std.U8 RATE)
           (∀ k, words.val ≤ k → k < 25 → s.val[k]! = state.val[k]!) ⦄ := by
   unfold backend.avx2.keccak.xof4_loop1
   by_cases hlt : word < words
-  · rw [if_pos hlt]
+  · rw [ite_eq_left hlt]
     have hwv : word.val < words.val := by scalar_tac
     let* ⟨ packed1, hpk ⟩ ← xof4_loop1_loop0_spec { start := 0#usize, «end» := 8#usize }
       b0 b1 b2 b3 word (Std.Array.repeat 32#usize 0#u8) (by simp) rfl (by omega)
@@ -298,17 +298,17 @@ theorem xof4_loop1_spec {RATE : Std.Usize} (b0 b1 b2 b3 : Std.Array Std.U8 RATE)
       rw [ha, Std.Array.set_val_eq,
         getElem!_list_set state.val word.val v k (by rw [hslen]; omega)]
       rcases (show k < word.val ∨ k = word.val by omega) with h | h
-      · rw [if_neg (by omega)]; exact hinv k h
-      · rw [if_pos h, h, hvlane]
+      · rw [ite_eq_right (by omega)]; exact hinv k h
+      · rw [ite_eq_left h, h, hvlane]
     have hkeep : ∀ k, words.val ≤ k → k < 25 → a.val[k]! = state.val[k]! := by
       intro k hk hk25
       rw [ha, Std.Array.set_val_eq,
-        getElem!_list_set state.val word.val v k (by rw [hslen]; omega), if_neg (by omega)]
+        getElem!_list_set state.val word.val v k (by rw [hslen]; omega), ite_eq_right (by omega)]
     apply WP.spec_mono
       (xof4_loop1_spec b0 b1 b2 b3 a words word1 l hl hw hrate (by scalar_tac) hinv')
     rintro r ⟨hr1, hr2⟩
     exact ⟨hr1, fun k hk hk25 => (hr2 k hk hk25).trans (hkeep k hk hk25)⟩
-  · rw [if_neg hlt]
+  · rw [ite_eq_right hlt]
     simp only [WP.spec_ok]
     exact ⟨fun k hk => hinv k (by scalar_tac), fun k _ _ => trivial⟩
   termination_by words.val - word.val

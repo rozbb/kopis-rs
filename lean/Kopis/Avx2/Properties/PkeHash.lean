@@ -67,7 +67,7 @@ theorem hash_loop_spec {L : Usize} (self : pke.PkePublicKey L)
   unfold pke.PkePublicKey.hash_loop
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hi_lt : iter.start.val < L.val := by scalar_tac
     have hib : iter.start.val < self.vec_bytes.length := by
       have := self.vec_bytes.property; scalar_tac

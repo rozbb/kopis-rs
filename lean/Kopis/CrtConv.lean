@@ -28,17 +28,17 @@ theorem nconv_eq_nconvR {K : Type*} [CommRing K] (f g : ℕ → K) (n : ℕ) (hn
   refine Finset.sum_congr rfl (fun i hi => ?_)
   have hi' : i < 256 := Finset.mem_range.mp hi
   by_cases hle : i ≤ n
-  · rw [if_pos hle, Finset.sum_eq_single (n - i)]
-    · rw [if_pos (by omega)]
+  · rw [ite_eq_left hle, Finset.sum_eq_single (n - i)]
+    · rw [ite_eq_left (by omega)]
     · intro j hj hne
       have hj' : j < 256 := Finset.mem_range.mp hj
-      rw [if_neg (by omega), if_neg (by omega)]
+      rw [ite_eq_right (by omega), ite_eq_right (by omega)]
     · intro h; exact absurd (Finset.mem_range.mpr (by omega : n - i < 256)) h
-  · rw [if_neg hle, Finset.sum_eq_single (n + 256 - i)]
-    · rw [if_neg (by omega), if_pos (by omega)]; ring
+  · rw [ite_eq_right hle, Finset.sum_eq_single (n + 256 - i)]
+    · rw [ite_eq_right (by omega), ite_eq_left (by omega)]; ring
     · intro j hj hne
       have hj' : j < 256 := Finset.mem_range.mp hj
-      rw [if_neg (by omega), if_neg (by omega)]
+      rw [ite_eq_right (by omega), ite_eq_right (by omega)]
     · intro h; exact absurd (Finset.mem_range.mpr (by omega : n + 256 - i < 256)) h
 
 /-- `nconvR` at `n < 256` reads its arguments only at indices below 256. -/

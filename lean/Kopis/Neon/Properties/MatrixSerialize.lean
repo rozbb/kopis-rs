@@ -67,7 +67,7 @@ theorem serialize_col_inner_spec {L : Usize}
   have hbufmax : L.val * (32 * n) ≤ Usize.max := hlen ▸ out_buf.property
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hstart0 : iter.start.val = 0 := by scalar_tac
     have hik : ∀ k, k ≤ L.val → k * (32 * n) ≤ Usize.max :=
       fun k hk => le_trans (Nat.mul_le_mul_right (32 * n) hk) hbufmax
@@ -101,7 +101,7 @@ theorem serialize_col_inner_spec {L : Usize}
             p.1.length = 32 * n ∧
             (∀ s' : Slice U8, (p.2 s').val = List.setSlice! out_buf.val i2.val s'.val) ⦄ := by
       simp only [core.slice.index.SliceIndexRangeUsizeSlice.index_mut, UScalar.le_equiv]
-      rw [if_pos ⟨h_i2i4, h_i4len⟩]
+      rw [ite_eq_left ⟨h_i2i4, h_i4len⟩]
       simp only [WP.spec_ok]
       refine ⟨?_, ?_⟩
       · simp only [Slice.length, Slice.from_val]
@@ -143,16 +143,16 @@ theorem serialize_col_inner_spec {L : Usize}
     by_cases hrange : i2.val ≤ q ∧ q < i2.val + 32 * n
     · rw [List.getElem!_setSlice!_middle out_buf.val out_chunk1.val i2.val q
           ⟨hrange.1, by rw [hoc_len']; omega, hqbuf⟩,
-        if_pos ⟨rfl, by rw [← hi2v]; exact hrange.1, by rw [← hi4v, hi4eq]; exact hrange.2⟩]
+        ite_eq_left ⟨rfl, by rw [← hi2v]; exact hrange.1, by rw [← hi4v, hi4eq]; exact hrange.2⟩]
       rw [hserbyte (q - i2.val) (by omega), hre_eq, hi2v]
     · rw [List.getElem!_setSlice!_same out_buf.val out_chunk1.val i2.val q (by rw [hoc_len']; omega),
-        if_neg (by rintro ⟨_, h1, h2⟩; exact hrange ⟨by rw [hi2v]; exact h1, by rw [← hi4eq, hi4v]; exact h2⟩)]
+        ite_eq_right (by rintro ⟨_, h1, h2⟩; exact hrange ⟨by rw [hi2v]; exact h1, by rw [← hi4eq, hi4v]; exact h2⟩)]
   · let* ⟨ o, iter1, hnone, hiter1 ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
     have hs1 : iter.start.val = 1 := by scalar_tac
     refine ⟨trivial, hlen, ?_⟩
     intro q hq
-    rw [if_neg (by rintro ⟨h0, _⟩; omega)]
+    rw [ite_eq_right (by rintro ⟨h0, _⟩; omega)]
 
 /-- Outer loop of `Matrix.serialize` for `Y = 1`: iterating over rows `i ∈ [start, L)`.
 Rows `≥ start` are freshly serialized; rows `< start` keep their old bytes. -/
@@ -174,7 +174,7 @@ theorem serialize_col_outer_spec {L : Usize}
   have hm : 0 < 32 * n := by omega
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hi_lt : iter.start.val < L.val := by scalar_tac
     let* ⟨ self1, out_buf1, hself1, hlen1, hob1 ⟩ ←
       serialize_col_inner_spec { start := 0#usize, «end» := 1#usize } self out_buf bits chunk_len
@@ -194,13 +194,13 @@ theorem serialize_col_outer_spec {L : Usize}
     have hmod : q % (32 * n) < 32 * n := Nat.mod_lt _ hm
     by_cases hAB : row0 ≤ R
     · by_cases hBC : row0 + 1 ≤ R
-      · rw [if_pos hBC, if_pos hAB]
+      · rw [ite_eq_left hBC, ite_eq_left hAB]
       · have hReq : R = row0 := by omega
-        rw [if_neg hBC, if_pos hAB]
+        rw [ite_eq_right hBC, ite_eq_left hAB]
         have hrange : row0 * (32 * n) ≤ q ∧ q < (row0 + 1) * (32 * n) := by
           rw [show (row0 + 1) * (32 * n) = row0 * (32 * n) + 32 * n from by ring]
           rw [← hReq]; omega
-        rw [if_pos ⟨trivial, hrange.1, hrange.2⟩]
+        rw [ite_eq_left ⟨trivial, hrange.1, hrange.2⟩]
         have hqm := (div_mod_of_range hm hrange.1 hrange.2).2
         rw [hReq, hqm]
     · have hRlt : R < row0 := by omega
@@ -208,13 +208,13 @@ theorem serialize_col_outer_spec {L : Usize}
         have h1 : q < (R + 1) * (32 * n) := by
           rw [show (R + 1) * (32 * n) = R * (32 * n) + 32 * n from by ring]; omega
         exact lt_of_lt_of_le h1 (Nat.mul_le_mul_right (32 * n) (by omega))
-      rw [if_neg (by omega), if_neg (by rintro ⟨_, h1, _⟩; omega), if_neg hAB]
+      rw [ite_eq_right (by omega), ite_eq_right (by rintro ⟨_, h1, _⟩; omega), ite_eq_right hAB]
   · let* ⟨ o, iter1, hnone, hiter1 ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
     have hge : iter.start.val = L.val := by scalar_tac
     refine ⟨hlen, ?_⟩
     intro q hq
-    rw [if_neg (by rw [hge]; rw [Nat.not_le, Nat.div_lt_iff_lt_mul hm]; exact hq)]
+    rw [ite_eq_right (by rw [hge]; rw [Nat.not_le, Nat.div_lt_iff_lt_mul hm]; exact hq)]
   termination_by iter.«end».val - iter.start.val
   decreasing_by scalar_decr_tac
 
@@ -251,7 +251,7 @@ theorem matrix_serialize_col_spec {L : Usize}
   have hmeq : Slice.len out = right_val :=
     UScalar.eq_of_val_eq (by rw [Slice.len_val, hrvv]; exact hlen)
   rw [show massert (Slice.len out = right_val) = ok () from by
-    simp only [massert, if_pos hmeq], bind_ok]
+    simp only [massert, ite_eq_left hmeq], bind_ok]
   let* ⟨ i3, hi3 ⟩ ← Std.Usize.mul_spec (show bits.val * (256#usize).val ≤ Usize.max from by
     rw [hn, show (256#usize).val = 256 from rfl]
     have h1 : n * 256 ≤ 13 * 256 := by omega
@@ -273,7 +273,7 @@ theorem matrix_serialize_col_spec {L : Usize}
     Nat.zero_le _
   have hmod2 : q % (32 * n) < 32 * n := Nat.mod_lt q hm
   rw [sliceToBytes_getElem! r (L.val * (32 * n)) hrlen q hq, hrbytes q hq,
-    if_pos hcond, getElem!_pos (Kopis.Explicit.serialize_elem n (toPolyN n ((self.val[q / (32 * n)]!).val[0]!)))
+    ite_eq_left hcond, getElem!_pos (Kopis.Explicit.serialize_elem n (toPolyN n ((self.val[q / (32 * n)]!).val[0]!)))
       (q % (32 * n)) hmod2]
   simp only [Kopis.Explicit.serialize_vec]
   rw [Vector.getElem_flatten hq, Vector.getElem_map]

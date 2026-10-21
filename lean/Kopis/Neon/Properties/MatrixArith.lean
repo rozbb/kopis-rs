@@ -64,7 +64,7 @@ theorem shift_right_loop0_loop0_spec
   · let* ⟨ o, iter1, next_back, h_all ⟩ ← iter_mut_next_spec
     obtain ⟨ho, hit2_slice, hit2_i, _, hsome_set⟩ := h_all
     rw [ho]
-    simp only [WP.spec_ok]
+    simp only
     have hi_pe : iter.slice.length = orig_slice.length := by rw [h_slice]
     have hi_lt : iter.i < orig_slice.length := by rw [← hi_pe]; scalar_tac
     let* ⟨ elem1, helem1 ⟩ ← shift_right_spec
@@ -159,7 +159,7 @@ theorem shift_right_loop0_spec {Y : Usize}
   · let* ⟨ o, iter1, next_back, h_all ⟩ ← iter_mut_next_spec
     obtain ⟨ho, hit2_slice, hit2_i, _, hsome_set⟩ := h_all
     rw [ho]
-    simp only [WP.spec_ok]
+    simp only
     have hi_pe : iter.slice.length = orig_slice.length := by rw [h_slice]
     have hi_lt : iter.i < orig_slice.length := by rw [← hi_pe]; scalar_tac
     let* ⟨ s, to_slice_mut_back, hs_val, hto_back ⟩ ← Array.to_slice_mut_spec
@@ -312,7 +312,7 @@ theorem wrapping_add_to_all_loop0_loop0_spec
   · let* ⟨ o, iter1, next_back, h_all ⟩ ← iter_mut_next_spec
     obtain ⟨ho, hit2_slice, hit2_i, _, hsome_set⟩ := h_all
     rw [ho]
-    simp only [WP.spec_ok]
+    simp only
     have hi_pe : iter.slice.length = orig_slice.length := by rw [h_slice]
     have hi_lt : iter.i < orig_slice.length := by rw [← hi_pe]; scalar_tac
     let* ⟨ elem1, helem1 ⟩ ← wrapping_add_to_all_spec
@@ -402,7 +402,7 @@ theorem wrapping_add_to_all_loop0_spec {Y : Usize}
   · let* ⟨ o, iter1, next_back, h_all ⟩ ← iter_mut_next_spec
     obtain ⟨ho, hit2_slice, hit2_i, _, hsome_set⟩ := h_all
     rw [ho]
-    simp only [WP.spec_ok]
+    simp only
     have hi_pe : iter.slice.length = orig_slice.length := by rw [h_slice]
     have hi_lt : iter.i < orig_slice.length := by rw [← hi_pe]; scalar_tac
     let* ⟨ s, to_slice_mut_back, hs_val, hto_back ⟩ ← Array.to_slice_mut_spec

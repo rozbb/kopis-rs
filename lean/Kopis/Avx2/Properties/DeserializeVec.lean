@@ -177,7 +177,7 @@ private theorem deserialize_10_loop_spec (bytes : Slice U8) (arr : Array U8 320#
   unfold ser.deserialize_10_loop
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ g, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hg64 : iter.start.val < 64 := by scalar_tac
     let* ⟨ i, hi ⟩ ← Std.Usize.mul_spec
     let* ⟨ i1, hi1 ⟩ ← Std.Usize.add_spec
@@ -261,14 +261,14 @@ private theorem deserialize_10_loop_spec (bytes : Slice U8) (arr : Array U8 320#
     have ihj := hr j hj
     rw [hstart'] at ihj
     by_cases hjA : j < 4 * iter.start.val
-    · rw [if_pos hjA, ihj, if_pos (by omega : j < 4 * (iter.start.val + 1))]
+    · rw [ite_eq_left hjA, ihj, ite_eq_left (by omega : j < 4 * (iter.start.val + 1))]
       simp only [ha, hout3, hout2, hout1, Array.set_val_eq, ho1, hi11, hi17, hi22]
       -- Plain `simp only`: `simp_lists` discharges via `scalar_tac` over this huge context.
       have hne : ∀ k, 4 * iter.start.val + k ≠ j :=
         fun k => (Nat.lt_of_lt_of_le hjA (Nat.le_add_right _ k)).ne'
       simp only [List.getElem_set, hne, Nat.ne_of_gt hjA, ↓reduceIte]
     · by_cases hjC : j < 4 * (iter.start.val + 1)
-      · rw [if_neg hjA, ihj, if_pos hjC]
+      · rw [ite_eq_right hjA, ihj, ite_eq_left hjC]
         obtain ⟨t, htlt, rfl⟩ : ∃ t, t < 4 ∧ j = 4 * iter.start.val + t :=
           ⟨j - 4 * iter.start.val, by omega, by omega⟩
         rcases (show t = 0 ∨ t = 1 ∨ t = 2 ∨ t = 3 by omega) with rfl | rfl | rfl | rfl
@@ -277,11 +277,11 @@ private theorem deserialize_10_loop_spec (bytes : Slice U8) (arr : Array U8 320#
            simp only [List.getElem_set, Nat.add_left_cancel_iff, Nat.add_zero, Nat.add_eq_left,
              Nat.reduceEqDiff, OfNat.ofNat_ne_zero, ↓reduceIte]
            first | exact hc0 | exact hc1 | exact hc2 | exact hc3)
-      · rw [if_neg hjA, ihj, if_neg hjC]
+      · rw [ite_eq_right hjA, ihj, ite_eq_right hjC]
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
     intro j hj
-    rw [if_pos (by scalar_tac)]
+    rw [ite_eq_left (by scalar_tac)]
 -- Explicit: the guessed measure runs `subst_vars` over the whole context.
 termination_by 64 - iter.start.val
 decreasing_by omega
@@ -299,7 +299,7 @@ theorem deserialize_10_spec (bytes : Slice U8) (arr : Array U8 320#usize)
     { start := 0#usize, «end» := 64#usize } (Array.repeat 256#usize 0#u16) (by simp) (by simp))
   intro r hr j hj
   have h := hr j hj
-  rwa [if_neg (by simp)] at h
+  rwa [ite_eq_right (by simp)] at h
 
 /-- **Correctness of `RingElem::deserialize` at 10 bits.**  Decoding a 320-byte
 buffer yields the spec ring element `deserialize_elem 10`. -/
@@ -335,11 +335,11 @@ private theorem getElem!_list_set {α : Type _} [Inhabited α] (l : List α) (j 
     (l.set j v)[k]! = if k = j then v else l[k]! := by
   by_cases h : k = j
   · subst h
-    rw [getElem!_pos _ k (by rw [List.length_set]; exact hj), List.getElem_set_self, if_pos rfl]
+    rw [getElem!_pos _ k (by rw [List.length_set]; exact hj), List.getElem_set_self, ite_eq_left rfl]
   · by_cases hk : k < l.length
     · rw [getElem!_pos _ k (by rw [List.length_set]; exact hk),
-        List.getElem_set_of_ne (Ne.symm h), ← getElem!_pos _ k hk, if_neg h]
-    · rw [getElem!_neg _ k (by rw [List.length_set]; exact hk), getElem!_neg _ k hk, if_neg h]
+        List.getElem_set_of_ne (Ne.symm h), ← getElem!_pos _ k hk, ite_eq_right h]
+    · rw [getElem!_neg _ k (by rw [List.length_set]; exact hk), getElem!_neg _ k hk, ite_eq_right h]
 
 set_option maxHeartbeats 8000000
 set_option maxRecDepth 20000
@@ -366,7 +366,7 @@ theorem matrix_deserialize_10_inner_spec {L : Usize}
   have hbufmax : L.val * (32 * 10) ≤ Usize.max := hlen ▸ bytes.property
   have hlt : iter.start.val < iter.«end».val := by omega
   let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-  rw [ho]; simp only [WP.spec_ok]
+  rw [ho]; simp only
   let* ⟨ i1, hi1 ⟩ ← Std.Usize.mul_spec (show i.val * (1#usize).val ≤ Usize.max from by
     simpa using le_trans (le_of_lt hi) (le_trans (Nat.le_mul_of_pos_right _ hm) hbufmax))
   have hi1v : i1.val = i.val := by rw [hi1]; simp
@@ -391,7 +391,7 @@ theorem matrix_deserialize_10_inner_spec {L : Usize}
         ({ start := i2, «end» := i4 } : core.ops.range.Range Usize) bytes
       ⦃ (s : Slice U8) => s.val = bytes.val.slice i2.val i4.val ∧ s.length = 32 * 10 ⦄ := by
     simp only [core.slice.index.SliceIndexRangeUsizeSlice.index, UScalar.le_equiv]
-    rw [if_pos ⟨hle, hbnd⟩]
+    rw [ite_eq_left ⟨hle, hbnd⟩]
     simp only [WP.spec_ok]
     refine ⟨Slice.from_val _ _, ?_⟩
     simp only [Slice.length, Slice.from_val]
@@ -421,10 +421,10 @@ theorem matrix_deserialize_10_inner_spec {L : Usize}
   simp only [Array.set_val_eq]
   by_cases hai : a = i.val
   · subst hai
-    rw [getElem!_list_set result.val i.val a1 i.val hib, if_pos rfl, if_pos rfl, ha1]
+    rw [getElem!_list_set result.val i.val a1 i.val hib, ite_eq_left rfl, ite_eq_left rfl, ha1]
     simp only [Array.set_val_eq]
-    rw [hs0, getElem!_list_set row.val 0 re 0 (by rw [hrowlen]; omega), if_pos rfl, hre, hXY]
-  · rw [getElem!_list_set result.val i.val a1 a hib, if_neg hai, if_neg hai]
+    rw [hs0, getElem!_list_set row.val 0 re 0 (by rw [hrowlen]; omega), ite_eq_left rfl, hre, hXY]
+  · rw [getElem!_list_set result.val i.val a1 a hib, ite_eq_right hai, ite_eq_right hai]
 
 /-- Outer loop of `Matrix.deserialize_10` for `Y = 1`: iterating over rows `i ∈ [start, L)`. -/
 theorem matrix_deserialize_10_outer_spec {L : Usize}
@@ -445,7 +445,7 @@ theorem matrix_deserialize_10_outer_spec {L : Usize}
   unfold arithmetic.plain_arith.Matrix.deserialize_10_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hi_lt : iter.start.val < L.val := by scalar_tac
     let* ⟨ result1, hres1 ⟩ ←
       matrix_deserialize_10_inner_spec { start := 0#usize, «end» := 1#usize } bytes result
@@ -456,18 +456,18 @@ theorem matrix_deserialize_10_outer_spec {L : Usize}
     intro r hr a ha
     rw [hr a ha, hstart']
     by_cases hlt2 : iter.start.val + 1 ≤ a
-    · rw [if_pos hlt2, if_pos (by omega : iter.start.val ≤ a)]
-    · rw [if_neg hlt2, hres1 a ha]
+    · rw [ite_eq_left hlt2, ite_eq_left (by omega : iter.start.val ≤ a)]
+    · rw [ite_eq_right hlt2, hres1 a ha]
       by_cases hle : iter.start.val ≤ a
       · have haeq : a = iter.start.val := by omega
         subst haeq
-        rw [if_pos (le_refl _), if_pos rfl]
-      · rw [if_neg hle, if_neg (by omega : ¬ a = iter.start.val)]
+        rw [ite_eq_left (le_refl _), ite_eq_left rfl]
+      · rw [ite_eq_right hle, ite_eq_right (by omega : ¬ a = iter.start.val)]
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
     have hge : iter.start.val = L.val := by scalar_tac
     intro a ha
-    rw [if_neg (by omega : ¬ iter.start.val ≤ a)]
+    rw [ite_eq_right (by omega : ¬ iter.start.val ≤ a)]
   termination_by iter.«end».val - iter.start.val
   decreasing_by scalar_decr_tac
 
@@ -535,7 +535,7 @@ theorem matrix_deserialize_10_spec {L : Usize} (bytes : Slice U8)
   have hmeq : Slice.len bytes = right_val :=
     UScalar.eq_of_val_eq (by rw [Slice.len_val, hrvv]; exact hlen)
   rw [show massert (Slice.len bytes = right_val) = ok () from by
-    simp only [massert, if_pos hmeq], bind_ok]
+    simp only [massert, ite_eq_left hmeq], bind_ok]
   -- default matrix (value irrelevant: the loop overwrites every row)
   have hdef : arithmetic.plain_arith.Matrix.Insts.CoreDefaultDefault.default L 1#usize
       = ok (Array.repeat L (Array.repeat 1#usize (Array.repeat 256#usize 0#u16))) := by
@@ -557,6 +557,6 @@ theorem matrix_deserialize_10_spec {L : Usize} (bytes : Slice U8)
   intro a ha
   simp only [toVecN, Vector.getElem_ofFn]
   have h0 : ({ start := 0#usize, «end» := L } : core.ops.range.Range Usize).start.val = 0 := rfl
-  rw [hr a ha, h0, if_pos (Nat.zero_le a), polyDeser_getElem bytes hlen a ha]
+  rw [hr a ha, h0, ite_eq_left (Nat.zero_le a), polyDeser_getElem bytes hlen a ha]
 
 end Kopis.Avx2.Properties

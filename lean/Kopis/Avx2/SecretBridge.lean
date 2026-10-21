@@ -51,7 +51,7 @@ theorem secret_loop0_spec (L : Std.Usize) (iter : core.ops.range.Range Std.Usize
   unfold backend.avx2.sample.secret_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hl4 : iter.start.val < 4 := by scalar_tac
     let* ⟨ i, hi ⟩ ← Std.Usize.sub_spec (x := L) (y := 1#usize) (by scalar_tac)
     rw [min_usize_eq, bind_ok]
@@ -76,13 +76,13 @@ theorem secret_loop0_spec (L : Std.Usize) (iter : core.ops.range.Range Std.Usize
       rw [hback, Std.Array.set_val_eq,
         getElem!_list_set indices.val iter.start.val row1 lane (by rw [hilen]; exact hl4)]
       by_cases h : lane = iter.start.val
-      · rw [if_pos h, h, hrow1, Std.Array.set_val_eq, u0,
-          getElem!_list_set row.val 0 _ 0 (by rw [hlen1]; omega), if_pos rfl,
+      · rw [ite_eq_left h, h, hrow1, Std.Array.set_val_eq, u0,
+          getElem!_list_set row.val 0 _ 0 (by rw [hlen1]; omega), ite_eq_left rfl,
           show Std.U8.bv (Std.UScalar.cast .U8
               (if iter.start.val < i.val then iter.start else i))
             = (((if iter.start.val < i.val then iter.start else i) : Std.Usize).val : Byte)
             from usize_cast_u8_bv _, hmv]
-      · rw [if_neg h]; exact hpre lane (by omega)
+      · rw [ite_eq_right h]; exact hpre lane (by omega)
     apply WP.spec_mono
       (secret_loop0_spec L iter1 (back row1) hL (by rw [hend']; exact hend)
         (by rw [hstart']; omega) hpre')
@@ -128,7 +128,7 @@ theorem secret_loop1_spec {L : Std.Usize} (MU : Std.Usize) {N : Std.Usize}
   unfold backend.avx2.sample.secret_loop1
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hi_lt : iter.start.val < L.val := by scalar_tac
     let* ⟨ a, ha ⟩ ← zeroizing_deref_spec
     rw [hw] at ha; subst a
@@ -144,7 +144,7 @@ theorem secret_loop1_spec {L : Std.Usize} (MU : Std.Usize) {N : Std.Usize}
         ({ «end» := i2 } : core.ops.range.RangeTo Std.Usize) (Std.Array.to_slice buf)
       ⦃ (sl : Slice Std.U8) => sl.val = buf.val ⦄ := by
       unfold core.slice.index.SliceIndexRangeToUsizeSlice.index
-      rw [if_pos (by simp only [Std.Array.to_slice, Slice.length, Slice.from_val]; scalar_tac)]
+      rw [ite_eq_left (by simp only [Std.Array.to_slice, Slice.length, Slice.from_val]; scalar_tac)]
       simp only [WP.spec_ok, Std.Array.to_slice, Slice.from_val]
       apply List.ext_getElem (by rw [List.slice_length]; omega)
       intro k hk1 hk2
@@ -171,7 +171,7 @@ theorem secret_loop1_spec {L : Std.Usize} (MU : Std.Usize) {N : Std.Usize}
         (arr.set 0#usize v).val[0]! = v := fun arr v => by
       rw [Std.Array.set_val_eq]
       show (arr.val.set 0 v)[0]! = v
-      rw [getElem!_list_set _ 0 v 0 (by rw [arr.property]; decide), if_pos rfl]
+      rw [getElem!_list_set _ 0 v 0 (by rw [arr.property]; decide), ite_eq_left rfl]
     let* ⟨ row, back, hrow2, hback ⟩ ← Array.index_mut_usize_spec secret iter.start (by scalar_tac)
     let* ⟨ row1, hrow1 ⟩ ← Array.update_spec
     apply WP.spec_mono
@@ -180,17 +180,17 @@ theorem secret_loop1_spec {L : Std.Usize} (MU : Std.Usize) {N : Std.Usize}
     intro r hr a ha
     rw [hr a ha, hstart']
     by_cases h1 : iter.start.val + 1 ≤ a
-    · rw [if_pos h1, if_pos (by omega)]
-    · rw [if_neg h1, hback, Std.Array.set_val_eq,
+    · rw [ite_eq_left h1, ite_eq_left (by omega)]
+    · rw [ite_eq_right h1, hback, Std.Array.set_val_eq,
         getElem!_list_set secret.val iter.start.val row1 a (by rw [hslen]; exact hi_lt)]
       by_cases h2 : a = iter.start.val
-      · rw [if_pos h2, hrow1, harr0, if_pos (by omega), h2, hrow,
+      · rw [ite_eq_left h2, hrow1, harr0, ite_eq_left (by omega), h2, hrow,
           getElem!_pos _ iter.start.val (by simpa using hi_lt)]
-      · rw [if_neg h2, if_neg (by omega)]
+      · rw [ite_eq_right h2, ite_eq_right (by omega)]
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
     intro a ha
-    rw [if_neg (by scalar_tac)]
+    rw [ite_eq_right (by scalar_tac)]
 
 /-- The one-byte-suffix message: `seed ‖ i`. -/
 theorem msgOf_eq1 (seed : Std.Array Std.U8 32#usize) (suf : Std.Array Std.U8 1#usize) (a : ℕ)
@@ -203,9 +203,9 @@ theorem msgOf_eq1 (seed : Std.Array Std.U8 32#usize) (suf : Std.Array Std.U8 1#u
   rw [← getElem!_pos _ j hj, getElem!_msgOf seed suf j (by simpa using hj)]
   simp only [Vector.getElem_cast, vappend_eq, Vector.getElem_append]
   by_cases h32 : j < 32
-  · rw [if_pos h32, dif_pos (by omega),
+  · rw [ite_eq_left h32, dite_eq_left (by omega),
       ← getElem!_pos _ j (by simpa using h32), getElem!_seedBytes seed j h32]
-  · rw [if_neg h32, dif_neg (by omega)]
+  · rw [ite_eq_right h32, dite_eq_right (by omega)]
     simp only [show j - 32 = 0 from by omega]
     rw [ha]
     simp
@@ -246,7 +246,7 @@ theorem avx2_secret_spec (L MU N : Std.Usize) (seed : Std.Array Std.U8 32#usize)
             = (Kopis.Explicit.GenSecret L.val MU.val (arrayToBytes seed))[a]! ⦄ := by
   unfold backend.avx2.sample.secret
   rw [show massert (L ≤ 4#usize) = ok () from by
-      simp only [massert, if_pos (show L ≤ 4#usize by scalar_tac)], bind_ok]
+      simp only [massert, ite_eq_left (show L ≤ 4#usize by scalar_tac)], bind_ok]
   let* ⟨ indices1, hidx ⟩ ← secret_loop0_spec L { start := 0#usize, «end» := 4#usize }
     (Std.Array.repeat 4#usize (Std.Array.repeat 1#usize 0#u8)) hL rfl (by simp)
     (by intro lane hlane; simp at hlane)
@@ -275,7 +275,7 @@ theorem avx2_secret_spec (L MU N : Std.Usize) (seed : Std.Array Std.U8 32#usize)
       (fun i hi hs => bufBytes_eq1 seed (indices1.val[i]!) (bufs1.val[i]!) i MU.val
         (by rw [hidx i (by omega)]; congr 1; omega) hN (hlane i (by omega)) hs))
   intro r hr a ha
-  rw [hr a ha, if_pos (by simp)]
+  rw [hr a ha, ite_eq_left (by simp)]
 
 /-- **`backend::avx2::sample::gen_secret_from_seed` matches the spec.**  The `MU` match picks the
 buffer length; every arm is `secret` at `N = 32·MU`. -/
@@ -321,7 +321,7 @@ theorem secret_loop1_bd {L : Std.Usize} (MU : Std.Usize) {N : Std.Usize}
   unfold backend.avx2.sample.secret_loop1
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hi_lt : iter.start.val < L.val := by scalar_tac
     let* ⟨ a, ha ⟩ ← zeroizing_deref_spec
     rw [hw] at ha; subst a
@@ -335,7 +335,7 @@ theorem secret_loop1_bd {L : Std.Usize} (MU : Std.Usize) {N : Std.Usize}
         ({ «end» := i2 } : core.ops.range.RangeTo Std.Usize) (Std.Array.to_slice buf)
       ⦃ (sl : Slice Std.U8) => sl.val = buf.val ⦄ := by
       unfold core.slice.index.SliceIndexRangeToUsizeSlice.index
-      rw [if_pos (by simp only [Std.Array.to_slice, Slice.length, Slice.from_val]; scalar_tac)]
+      rw [ite_eq_left (by simp only [Std.Array.to_slice, Slice.length, Slice.from_val]; scalar_tac)]
       simp only [WP.spec_ok, Std.Array.to_slice, Slice.from_val]
       apply List.ext_getElem (by rw [List.slice_length]; omega)
       intro k hk1 hk2
@@ -352,7 +352,7 @@ theorem secret_loop1_bd {L : Std.Usize} (MU : Std.Usize) {N : Std.Usize}
         (arr.set 0#usize v).val[0]! = v := fun arr v => by
       rw [Std.Array.set_val_eq]
       show (arr.val.set 0 v)[0]! = v
-      rw [getElem!_list_set _ 0 v 0 (by rw [arr.property]; decide), if_pos rfl]
+      rw [getElem!_list_set _ 0 v 0 (by rw [arr.property]; decide), ite_eq_left rfl]
     let* ⟨ row, back, hrow2, hback ⟩ ← Array.index_mut_usize_spec secret iter.start (by scalar_tac)
     let* ⟨ row1, hrow1 ⟩ ← Array.update_spec
     apply WP.spec_mono
@@ -365,9 +365,9 @@ theorem secret_loop1_bd {L : Std.Usize} (MU : Std.Usize) {N : Std.Usize}
       rw [hback, Std.Array.set_val_eq,
         getElem!_list_set secret.val iter.start.val row1 a (by rw [hslen]; exact hi_lt)]
       by_cases h2 : a = iter.start.val
-      · rw [if_pos h2, hrow1, harr0]
+      · rw [ite_eq_left h2, hrow1, harr0]
         exact hre c hc
-      · rw [if_neg h2]
+      · rw [ite_eq_right h2]
         exact hpre a ha (by omega) c hc
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
@@ -383,7 +383,7 @@ theorem avx2_secret_bd (L MU N : Std.Usize) (seed : Std.Array Std.U8 32#usize)
           smallSignedU16 (((r.val[a]!).val[0]!).val[c]!) (MU.val / 2) ⦄ := by
   unfold backend.avx2.sample.secret
   rw [show massert (L ≤ 4#usize) = ok () from by
-      simp only [massert, if_pos (show L ≤ 4#usize by scalar_tac)], bind_ok]
+      simp only [massert, ite_eq_left (show L ≤ 4#usize by scalar_tac)], bind_ok]
   let* ⟨ indices1, hidx ⟩ ← secret_loop0_spec L { start := 0#usize, «end» := 4#usize }
     (Std.Array.repeat 4#usize (Std.Array.repeat 1#usize 0#u8)) hL rfl (by simp)
     (by intro lane hlane; simp at hlane)

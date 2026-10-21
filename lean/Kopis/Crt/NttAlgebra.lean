@@ -1,3 +1,5 @@
+module
+
 /-
   # Kopis/Crt/NttAlgebra.lean — the transform algebra, over any modulus (plan phase F4).
 
@@ -15,16 +17,18 @@
   What is *not* here is anything about the code: `State_ct` says what one Cooley-Tukey layer does
   to the invariant, and it is the caller's job to show the layer's butterflies have that shape.
 -/
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Tactic.Zify
-import Mathlib.Tactic.Push
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Tactic.Zify
+public import Mathlib.Tactic.Push
+
+@[expose] public section
 
 namespace Kopis.CrtScheme.NttAlg
 
@@ -43,13 +47,13 @@ theorem cst_one (ζ : ℕ → K) : cst ζ 1 = -1 := rfl
 
 theorem cst_even (ζ : ℕ → K) {k : ℕ} (_hk : 1 ≤ k) : cst ζ (2 * k) = ζ k := by
   unfold cst
-  rw [if_neg (by omega), if_pos (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_left (by omega)]
   congr 1
   omega
 
 theorem cst_odd (ζ : ℕ → K) {k : ℕ} (hk : 1 ≤ k) : cst ζ (2 * k + 1) = -(ζ k) := by
   unfold cst
-  rw [if_neg (by omega), if_neg (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega)]
   congr 2
   omega
 
@@ -215,9 +219,9 @@ theorem Ev_nconv (f g : ℕ → K) {c : K} (hc : c ^ 256 = -1) :
     intro i j hi hj
     rcases lt_or_ge (i + j) 256 with hlt | hge
     · rw [Finset.sum_eq_single (i + j)]
-      · rw [if_pos rfl]
+      · rw [ite_eq_left rfl]
       · intro n _ hne
-        rw [if_neg (fun h => hne h.symm), if_neg (by omega), zero_mul]
+        rw [ite_eq_right (fun h => hne h.symm), ite_eq_right (by omega), zero_mul]
       · intro hmem; exact absurd (Finset.mem_range.mpr hlt) hmem
     · have hsub : i + j - 256 < 256 := by omega
       have he : i + j = (i + j - 256) + 256 := by omega
@@ -226,11 +230,11 @@ theorem Ev_nconv (f g : ℕ → K) {c : K} (hc : c ^ 256 = -1) :
         rw [pow_add, hc]
         ring
       rw [Finset.sum_eq_single (i + j - 256)]
-      · rw [if_neg (by omega), if_pos (by omega), hpow]
+      · rw [ite_eq_right (by omega), ite_eq_left (by omega), hpow]
         ring
       · intro n hn hne
         have hn' : n < 256 := Finset.mem_range.mp hn
-        rw [if_neg (by omega), if_neg (by omega), zero_mul]
+        rw [ite_eq_right (by omega), ite_eq_right (by omega), zero_mul]
       · intro hmem; exact absurd (Finset.mem_range.mpr hsub) hmem
   calc (∑ i ∈ Finset.range 256, f i * c ^ i) * (∑ j ∈ Finset.range 256, g j * c ^ j)
       = ∑ i ∈ Finset.range 256, ∑ j ∈ Finset.range 256, f i * g j * c ^ (i + j) := by
@@ -345,3 +349,5 @@ theorem State_gs {ζ : ℕ → K} (hsq : ∀ k, 1 ≤ k → k < 256 → ζ k ^ 2
     rw [hexp, hδ, one_mul]
 
 end Kopis.CrtScheme.NttAlg
+
+end

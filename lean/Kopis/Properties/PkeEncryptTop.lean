@@ -53,7 +53,7 @@ theorem encrypt_deterministic_spec {L : Usize} (MU T : Usize)
   have hct : Kopis.Explicit.ctSize p = L.val * 320 + T.val * 32 := by
     simp only [Kopis.Explicit.ctSize, hℓ, ht]; ring
   have hb2560 : L.val * 10 * 256 = L.val * 2560 := by ring
-  have hlenmax : out_buf.length ≤ Usize.max := by have := out_buf.property; simpa [Slice.length] using this
+  have hlenmax : out_buf.length ≤ Usize.max := by simp [Slice.length]
   simp only [pke.ciphertext_len]
   -- evaluate ciphertext_len = L*320 + T*32
   let* ⟨n0, hn0⟩ ← Std.Usize.mul_spec (x := 256#usize) (y := L) (by scalar_tac)
@@ -70,7 +70,7 @@ theorem encrypt_deterministic_spec {L : Usize} (MU T : Usize)
       rw [hrv, hn2, hn1, hn0, hn4, hn3]
       show out_buf.length = _
       omega
-    simp only [massert, if_pos hlv], bind_ok]
+    simp only [massert, ite_eq_left hlv], bind_ok]
   -- message decode
   rw [show (lift msg.to_slice : Result (Slice U8)) = ok msg.to_slice from rfl, bind_ok]
   have hmsgslen : msg.to_slice.length = 32 := by simp [Array.to_slice, Slice.length, Slice.from_val]

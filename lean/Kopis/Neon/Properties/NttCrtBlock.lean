@@ -259,7 +259,7 @@ theorem invntt_scale_loop_spec {q : ℕ} (iter : core.ops.range.Range Usize)
   unfold arithmetic.ntt_crt.invntt_block_loop
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hib : iter.start.val < 256 := by omega
     let* ⟨ i1, hi1 ⟩ ← Array.index_usize_spec b iter.start (by simp; omega)
     have hi1v : (i1.val : ℤ) = bZ b iter.start.val := by
@@ -278,26 +278,26 @@ theorem invntt_scale_loop_spec {q : ℕ} (iter : core.ops.range.Range Usize)
       intro c hc
       rw [hav c]
       by_cases hce : c = iter.start.val
-      · rw [if_pos hce, abs_le]; omega
-      · rw [if_neg hce]; exact hB c hc
+      · rw [ite_eq_left hce, abs_le]; omega
+      · rw [ite_eq_right hce]; exact hB c hc
     apply WP.spec_mono (invntt_scale_loop_spec iter1 a qv scale scale_q Q Sb Bin Rinv sc hQq hqv
       hQpos hQlt hRinv hsc hscB hSb hpair hBin hQBin hmont (by rw [hend']; exact hend) (by omega) haB)
     rintro r ⟨hR1, hR2⟩
     have hunch : ∀ c, c < iter.start.val → bZ r c = bZ b c := by
       intro c hc
-      rw [hR1 c (by omega), hav c, if_neg (by omega)]
+      rw [hR1 c (by omega), hav c, ite_eq_right (by omega)]
     refine ⟨hunch, ?_⟩
     intro c hc1 hc2
     rcases eq_or_lt_of_le hc1 with hce | hcgt
     · subst hce
       have hthis : bZ r iter.start.val = (i2.val : ℤ) := by
-        rw [hR1 iter.start.val (by omega), hav iter.start.val, if_pos rfl]
+        rw [hR1 iter.start.val (by omega), hav iter.start.val, ite_eq_left rfl]
       refine ⟨?_, by rw [hthis]; omega, by rw [hthis]; omega⟩
       show ((bZ r iter.start.val : ℤ) : ZMod q) = sc * ((bZ b iter.start.val : ℤ) : ZMod q)
       rw [hthis, ← hi1v]
       exact mont_val_ZMod hQq hRinv hsc h2mod
     · have h := hR2 c (by omega) hc2
-      rw [bR_congr (show bZ a c = bZ b c from by rw [hav c, if_neg (by omega)])] at h
+      rw [bR_congr (show bZ a c = bZ b c from by rw [hav c, ite_eq_right (by omega)])] at h
       exact ⟨h.1, h.2⟩
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]

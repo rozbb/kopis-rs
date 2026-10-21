@@ -124,8 +124,8 @@ theorem cbd_nibble_high (byte shifted : U8) (hsh : shifted.val = byte.val >>> 4)
     rw [show shifted.bv.getLsbD i = shifted.val.testBit i from by rw [UScalar.val, BitVec.getLsbD],
       hsh, Nat.testBit_shiftRight]
     by_cases hi : i < 4
-    · rw [if_pos hi]
-    · rw [if_neg hi]
+    · rw [ite_eq_left hi]
+    · rw [ite_eq_right hi]
       have : byte.val.testBit (4 + i) = false := by
         apply Nat.testBit_lt_two_pow
         calc byte.val < 2 ^ 8 := hbyte
@@ -226,7 +226,7 @@ theorem cbd_loop0_spec
     let* ⟨ o, iter1, ho, hslice1, hi1, hcount1 ⟩ ←
       enumSliceIter_next_some iter hlt (by rw [hcount]; have := hi_lt256; scalar_tac)
     rw [ho]
-    simp only [WP.spec_ok]
+    simp only
     generalize hbdef : iter.iter.slice[iter.iter.i] = byte
     show (do
         let i1 ← lift (byte &&& 15#u8)
@@ -335,7 +335,7 @@ theorem cbd_loop0_bd
     let* ⟨ o, iter1, ho, hslice1, hi1, hcount1 ⟩ ←
       enumSliceIter_next_some iter hlt (by rw [hcount]; have := hi_lt256; scalar_tac)
     rw [ho]
-    simp only [WP.spec_ok]
+    simp only
     generalize hbdef : iter.iter.slice[iter.iter.i] = byte
     show (do
         let i1 ← lift (byte &&& 15#u8)
@@ -447,8 +447,8 @@ theorem window2_testBit (buf : Slice U8) (bi b : ℕ) (hb : b < 16) :
         = 2 ^ 8 * (buf.val[bi+1]!).val + (buf.val[bi]!).val from by ring,
     Nat.testBit_two_pow_mul_add _ h0 b]
   by_cases hb8 : b < 8
-  · rw [if_pos hb8, show (8*bi+b)/8 = bi from by omega, show (8*bi+b)%8 = b from by omega]
-  · rw [if_neg hb8, show (8*bi+b)/8 = bi+1 from by omega, show (8*bi+b)%8 = b-8 from by omega]
+  · rw [ite_eq_left hb8, show (8*bi+b)/8 = bi from by omega, show (8*bi+b)%8 = b from by omega]
+  · rw [ite_eq_right hb8, show (8*bi+b)/8 = bi+1 from by omega, show (8*bi+b)%8 = b-8 from by omega]
 
 /-- Bit `b < 8` of a single byte is the corresponding stream bit. -/
 theorem window1_testBit (buf : Slice U8) (bi b : ℕ) (hb : b < 8) :
@@ -574,7 +574,7 @@ theorem cbd_loop2_spec (MU : Usize) (iter : core.ops.range.Range Usize) (buf : S
   have hout_len : out.val.length = 256 := out.property
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ g, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hg : iter.start.val < 64 := by omega
     -- the three bytes of the group
     let* ⟨ i, hi ⟩ ← Std.Usize.mul_spec (x := 3#usize) (y := iter.start)
@@ -716,17 +716,17 @@ theorem cbd_loop2_spec (MU : Usize) (iter : core.ops.range.Range Usize) (buf : S
         ha1v, hget a.val _ _ hlen_a hk256 (by omega),
         hav, hget out.val _ _ hout_len hk256 (by omega)]
       by_cases h3 : 4 * iter.start.val + 3 = k
-      · rw [if_pos h3, ← h3]; exact hi18
-      · rw [if_neg h3]
+      · rw [ite_eq_left h3, ← h3]; exact hi18
+      · rw [ite_eq_right h3]
         by_cases h2 : 4 * iter.start.val + 2 = k
-        · rw [if_pos h2, ← h2]; exact hi15
-        · rw [if_neg h2]
+        · rw [ite_eq_left h2, ← h2]; exact hi15
+        · rw [ite_eq_right h2]
           by_cases h1 : 4 * iter.start.val + 1 = k
-          · rw [if_pos h1, ← h1]; exact hi10
-          · rw [if_neg h1]
+          · rw [ite_eq_left h1, ← h1]; exact hi10
+          · rw [ite_eq_right h1]
             by_cases h0 : 4 * iter.start.val = k
-            · rw [if_pos h0, ← h0]; exact hi6
-            · rw [if_neg h0]; exact hinv k (by omega)
+            · rw [ite_eq_left h0, ← h0]; exact hi6
+            · rw [ite_eq_right h0]; exact hinv k (by omega)
     intro r hr; exact hr
   · let* ⟨ o, iter1, ho, hiter1 ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [ho]; simp only [WP.spec_ok]
@@ -750,7 +750,7 @@ theorem cbd_loop2_bd (MU : Usize) (iter : core.ops.range.Range Usize) (buf : Sli
   have hout_len : out.val.length = 256 := out.property
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ g, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hg : iter.start.val < 64 := by omega
     let* ⟨ i, hi ⟩ ← Std.Usize.mul_spec (x := 3#usize) (y := iter.start)
       (by have := usize_max_ge_1024; simp only [UScalar.ofNatCore_val_eq]; omega)
@@ -824,17 +824,17 @@ theorem cbd_loop2_bd (MU : Usize) (iter : core.ops.range.Range Usize) (buf : Sli
         ha1v, hget a.val _ _ hlen_a hk256 (by omega),
         hav, hget out.val _ _ hout_len hk256 (by omega)]
       by_cases h3 : 4 * iter.start.val + 3 = k
-      · rw [if_pos h3]; exact hi18
-      · rw [if_neg h3]
+      · rw [ite_eq_left h3]; exact hi18
+      · rw [ite_eq_right h3]
         by_cases h2 : 4 * iter.start.val + 2 = k
-        · rw [if_pos h2]; exact hi15
-        · rw [if_neg h2]
+        · rw [ite_eq_left h2]; exact hi15
+        · rw [ite_eq_right h2]
           by_cases h1 : 4 * iter.start.val + 1 = k
-          · rw [if_pos h1]; exact hi10
-          · rw [if_neg h1]
+          · rw [ite_eq_left h1]; exact hi10
+          · rw [ite_eq_right h1]
             by_cases h0 : 4 * iter.start.val = k
-            · rw [if_pos h0]; exact hi6
-            · rw [if_neg h0]; exact hinv k (by omega)
+            · rw [ite_eq_left h0]; exact hi6
+            · rw [ite_eq_right h0]; exact hinv k (by omega)
     intro r hr; exact hr
   · let* ⟨ o, iter1, ho, hiter1 ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [ho]; simp only [WP.spec_ok]
@@ -862,7 +862,7 @@ theorem cbd_loop1_spec (MU : Usize) (iter : core.ops.range.Range Usize) (buf : S
   have hout_len : out.val.length = 256 := out.property
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ g, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hg : iter.start.val < 64 := by omega
     have hsz : U16.size = 2 ^ 16 := by simp [Std.U16.size, Std.U16.numBits]
     -- the five bytes of the group
@@ -1045,17 +1045,17 @@ theorem cbd_loop1_spec (MU : Usize) (iter : core.ops.range.Range Usize) (buf : S
         ha1v, hget a.val _ _ hlen_a hk256 (by omega),
         hav, hget out.val _ _ hout_len hk256 (by omega)]
       by_cases h3 : 4 * iter.start.val + 3 = k
-      · rw [if_pos h3, ← h3]; exact hi26
-      · rw [if_neg h3]
+      · rw [ite_eq_left h3, ← h3]; exact hi26
+      · rw [ite_eq_right h3]
         by_cases h2 : 4 * iter.start.val + 2 = k
-        · rw [if_pos h2, ← h2]; exact hi21
-        · rw [if_neg h2]
+        · rw [ite_eq_left h2, ← h2]; exact hi21
+        · rw [ite_eq_right h2]
           by_cases h1 : 4 * iter.start.val + 1 = k
-          · rw [if_pos h1, ← h1]; exact hi16
-          · rw [if_neg h1]
+          · rw [ite_eq_left h1, ← h1]; exact hi16
+          · rw [ite_eq_right h1]
             by_cases h0 : 4 * iter.start.val = k
-            · rw [if_pos h0, ← h0]; exact hi12
-            · rw [if_neg h0]; exact hinv k (by omega)
+            · rw [ite_eq_left h0, ← h0]; exact hi12
+            · rw [ite_eq_right h0]; exact hinv k (by omega)
     intro r hr; exact hr
   · let* ⟨ o, iter1, ho, hiter1 ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [ho]; simp only [WP.spec_ok]
@@ -1076,7 +1076,7 @@ theorem cbd_loop1_bd (MU : Usize) (iter : core.ops.range.Range Usize) (buf : Sli
   have hout_len : out.val.length = 256 := out.property
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ g, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hg : iter.start.val < 64 := by omega
     let* ⟨ i, hi ⟩ ← Std.Usize.mul_spec (x := 5#usize) (y := iter.start)
       (by have := usize_max_ge_1024; simp only [UScalar.ofNatCore_val_eq]; omega)
@@ -1166,17 +1166,17 @@ theorem cbd_loop1_bd (MU : Usize) (iter : core.ops.range.Range Usize) (buf : Sli
         ha1v, hget a.val _ _ hlen_a hk256 (by omega),
         hav, hget out.val _ _ hout_len hk256 (by omega)]
       by_cases h3 : 4 * iter.start.val + 3 = k
-      · rw [if_pos h3]; exact hi26
-      · rw [if_neg h3]
+      · rw [ite_eq_left h3]; exact hi26
+      · rw [ite_eq_right h3]
         by_cases h2 : 4 * iter.start.val + 2 = k
-        · rw [if_pos h2]; exact hi21
-        · rw [if_neg h2]
+        · rw [ite_eq_left h2]; exact hi21
+        · rw [ite_eq_right h2]
           by_cases h1 : 4 * iter.start.val + 1 = k
-          · rw [if_pos h1]; exact hi16
-          · rw [if_neg h1]
+          · rw [ite_eq_left h1]; exact hi16
+          · rw [ite_eq_right h1]
             by_cases h0 : 4 * iter.start.val = k
-            · rw [if_pos h0]; exact hi12
-            · rw [if_neg h0]; exact hinv k (by omega)
+            · rw [ite_eq_left h0]; exact hi12
+            · rw [ite_eq_right h0]; exact hinv k (by omega)
     intro r hr; exact hr
   · let* ⟨ o, iter1, ho, hiter1 ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [ho]; simp only [WP.spec_ok]
@@ -1209,7 +1209,7 @@ theorem cbd_spec (MU : Usize) (buf : Slice U8) (out : RingElem)
   have hmeq : Slice.len buf = right_val :=
     UScalar.eq_of_val_eq (by rw [Slice.len_val, hrvv]; exact hlen)
   rw [show massert (Slice.len buf = right_val) = ok () from by
-    simp only [massert, if_pos hmeq], bind_ok]
+    simp only [massert, ite_eq_left hmeq], bind_ok]
   by_cases h8 : MU = 8#usize
   · -- MU = 8: nibble path via cbd_loop0
     simp only [h8, reduceIte]
@@ -1283,7 +1283,7 @@ theorem cbd_bd (MU : Usize) (buf : Slice U8) (out : RingElem)
   have hmeq : Slice.len buf = right_val :=
     UScalar.eq_of_val_eq (by rw [Slice.len_val, hrvv]; exact hlen)
   rw [show massert (Slice.len buf = right_val) = ok () from by
-    simp only [massert, if_pos hmeq], bind_ok]
+    simp only [massert, ite_eq_left hmeq], bind_ok]
   by_cases h8 : MU = 8#usize
   · simp only [h8, reduceIte]
     have hMU8 : MU.val = 8 := by scalar_tac

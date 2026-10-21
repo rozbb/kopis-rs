@@ -69,7 +69,7 @@ theorem gen_secret_avx_branch_eq {L : Usize} {β : Type} (MU : Usize) (buf1 : Sl
   · simp only [Bool.false_eq_true, reduceIte]
   · simp only [reduceIte]
     rw [Kopis.Avx2.avx2_cbd_eq buf1 MU re hMU hlen]
-    simp only [hidx, bind_tc_eq, bind_ok]
+    simp only [hidx, bind_ok]
     show (do let re' ← sample.cbd MU buf1 re
              let a1 ← Array.update a 0#usize re'
              k (back a1))
@@ -110,8 +110,8 @@ theorem gen_secret_body_eq {L : Usize} {β : Type} (MU : Usize) (buf1 : Slice U8
             k (index_mut_back (index_mut_back1 re1))) := by
   simp only [core.num.Usize.is_multiple_of, UScalar.is_multiple_of, bind_tc_eq, bind_ok]
   by_cases hb : (MU.val % (8#usize).val == 0) = true
-  · rw [if_pos hb]
-  · rw [if_neg hb]
+  · rw [ite_eq_left hb]
+  · rw [ite_eq_right hb]
     exact gen_secret_avx_branch_eq MU buf1 secret i hi hMU hlen k
 
 end Kopis.Avx2

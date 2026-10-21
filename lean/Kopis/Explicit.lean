@@ -1,7 +1,11 @@
-import Mathlib.LinearAlgebra.Matrix.RowCol
-import Aeneas
-import KopisSpec
-import Kopis.TurboSHAKE
+module
+
+public import Mathlib.LinearAlgebra.Matrix.RowCol
+public import Aeneas
+public import KopisSpec
+public import Kopis.TurboSHAKE
+
+@[expose] public section
 
 /-! # The Kopis spec, with explicit parameters
 
@@ -272,3 +276,5 @@ def ParameterSet.toSpec : ParameterSet → Kopis.ParameterSet
   | .Kopis_1024 => .Kopis_1024
 
 end Kopis.Explicit
+
+end

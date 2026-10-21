@@ -133,7 +133,7 @@ theorem serialize_loop0_spec (iter : core.slice.iter.Iter U16) (out_buf : Slice 
   by_cases hlt : iter.i < iter.slice.len
   · have hi_lt256 : iter.i < 256 := by have : iter.i < iter.slice.len.val := hlt; omega
     let* ⟨ o, iter1, ho, hslice1, hi1 ⟩ ← sliceIter_next_spec'
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     generalize hedef : iter.slice[iter.i] = elem
     -- element value
     have helemv : elem.val = (orig.val[iter.i]!).val := by
@@ -272,7 +272,7 @@ theorem ser_serialize_spec (data : Slice U16) (out_buf : Slice U8) (bits_per_ele
   have hrvv : right_val.val = 32 * n := by rw [hrv, hi1v]; omega
   rw [show massert (Slice.len out_buf = right_val) = ok () from by
     have : Slice.len out_buf = right_val := by scalar_tac
-    simp only [massert, if_pos this], bind_ok]
+    simp only [massert, ite_eq_left this], bind_ok]
   let* ⟨ i2, hi2, hi2bv ⟩ ← Std.U32.ShiftLeft_spec 1#u32 bits_per_elem (by omega)
   have hi2v : i2.val = 2 ^ n := by
     rw [hi2, hn, Nat.shiftLeft_eq, one_mul, Nat.mod_eq_of_lt]
@@ -287,7 +287,7 @@ theorem ser_serialize_spec (data : Slice U16) (out_buf : Slice U8) (bits_per_ele
     (by simp) (by rw [hit_i]; simp) (by rw [hit_i]; simp [byteVal, packedVal]) (by rw [hit_i]; omega)
   rw [show massert (biw = 0#usize) = ok () from by
     have : biw = 0#usize := by scalar_tac
-    simp only [massert, if_pos this], bind_ok, WP.spec_ok]
+    simp only [massert, ite_eq_left this], bind_ok, WP.spec_ok]
   exact ⟨hlen, hbv⟩
 
 end Kopis.Properties

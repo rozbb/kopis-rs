@@ -33,11 +33,11 @@ private theorem getElem!_list_set {α : Type _} [Inhabited α] (l : List α) (j 
     (l.set j v)[k]! = if k = j then v else l[k]! := by
   by_cases h : k = j
   · subst h
-    rw [getElem!_pos _ k (by rw [List.length_set]; exact hj), List.getElem_set_self, if_pos rfl]
+    rw [getElem!_pos _ k (by rw [List.length_set]; exact hj), List.getElem_set_self, ite_eq_left rfl]
   · by_cases hk : k < l.length
     · rw [getElem!_pos _ k (by rw [List.length_set]; exact hk),
-        List.getElem_set_of_ne (Ne.symm h), ← getElem!_pos _ k hk, if_neg h]
-    · rw [getElem!_neg _ k (by rw [List.length_set]; exact hk), getElem!_neg _ k hk, if_neg h]
+        List.getElem_set_of_ne (Ne.symm h), ← getElem!_pos _ k hk, ite_eq_right h]
+    · rw [getElem!_neg _ k (by rw [List.length_set]; exact hk), getElem!_neg _ k hk, ite_eq_right h]
 
 /-! ## The two ζ tables are centred
 
@@ -91,7 +91,7 @@ theorem zetas_qinv_loop_spec (zetas : Array I16 256#usize) (qinv : I16)
           (t.val[j]!).val = ((zetas.val[j]!).val * qinv.val).bmod (2 ^ 16) ⦄ := by
   unfold arithmetic.ntt_crt.zetas_qinv_loop
   by_cases hlt : k.val < 256
-  · rw [if_pos (by scalar_tac)]
+  · rw [ite_eq_left (by scalar_tac)]
     obtain ⟨zk, hzk, hzkv⟩ := WP.spec_imp_exists
       (Array.index_usize_spec zetas k (by simp [Array.length]; omega))
     rw [hzk, bind_ok]
@@ -106,12 +106,12 @@ theorem zetas_qinv_loop_spec (zetas : Array I16 256#usize) (qinv : I16)
          rw [hav, Std.Array.set_val_eq, getElem!_list_set _ _ _ _ (by
            rw [table.property]; simp; omega)]
          by_cases hje : j = k.val
-         · rw [if_pos hje, IScalar.wrapping_mul_val_eq, hzkv, hje,
+         · rw [ite_eq_left hje, IScalar.wrapping_mul_val_eq, hzkv, hje,
              getElem!_pos zetas.val k.val (by rw [zetas.property]; simp; omega)]
            rfl
-         · rw [if_neg hje]
+         · rw [ite_eq_right hje]
            exact hpre j (by omega))
-  · rw [if_neg (by scalar_tac)]
+  · rw [ite_eq_right (by scalar_tac)]
     simp only [WP.spec_ok]
     intro j hj
     exact hpre j (by omega)
@@ -178,10 +178,10 @@ theorem zeta_table_ok_q2 : ∀ kk : Usize, kk.val < 256 → ∃ zi zqi : I16,
     (Array.index_usize_spec t kk (by simp [Array.length]; omega))
   refine ⟨zi, zqi, ?_, ?_, ?_, ?_, ?_⟩
   · unfold arithmetic.ntt_crt.zeta
-    simp only [if_true]
+    simp only [ite_true]
     exact hzi
   · unfold arithmetic.ntt_crt.zeta_q
-    simp only [if_true, arithmetic.ntt_crt.ZETAS_Q2_QINV, ht, bind_ok]
+    simp only [ite_true, arithmetic.ntt_crt.ZETAS_Q2_QINV, ht, bind_ok]
     exact hzqi
   · rw [hziv]
     exact zetas_q2_centred _ (List.getElem_mem _)
@@ -269,7 +269,7 @@ theorem lane_tbl_loop0_loop0_spec {N : Usize} (zetas : Array I16 256#usize) (qin
           TblOk Zb qinv r.1 r.2 ∧ TblAt zetas base h_stride m_stride neg r.1 (h.val + 1) ⦄ := by
   unfold backend.avx2.ntt.lane_tbl_loop0_loop0
   by_cases hlt : m.val < 16
-  · rw [if_pos (by scalar_tac)]
+  · rw [ite_eq_left (by scalar_tac)]
     have hImin : (Isize.min : ℤ) ≤ -2147483648 := by scalar_tac
     have hImax : (2147483647 : ℤ) ≤ Isize.max := by scalar_tac
     have hImax' : (2147483647 : ℤ) ≤ IScalar.max IScalarTy.Isize := by scalar_tac
@@ -365,12 +365,11 @@ theorem lane_tbl_loop0_loop0_spec {N : Usize} (zetas : Array I16 256#usize) (qin
         | (intro mm hmm
            rw [hstore (16 * h.val + mm) (hbnd mm (by omega))]
            by_cases hme : mm = m.val
-           · rw [if_pos (by omega), hme, hvalv, hidxv]
-           · rw [if_neg (by omega)]
+           · rw [ite_eq_left (by omega), hme, hvalv, hidxv]
+           · rw [ite_eq_right (by omega)]
              exact hpre mm (by omega))
         | (intro h' hh' mm hmm hN'
-           try rw [← a_post]
-           rw [hstore (16 * h' + mm) (by omega), if_neg (by omega)]
+           rw [hstore (16 * h' + mm) (by omega), ite_eq_right (by omega)]
            exact hold h' (by omega) mm hmm (by omega))
         | omega
         | (intro w hw
@@ -379,12 +378,12 @@ theorem lane_tbl_loop0_loop0_spec {N : Usize} (zetas : Array I16 256#usize) (qin
              getElem!_list_set _ _ _ _ (by rw [z.property]; simpa using hidxlt),
              getElem!_list_set _ _ _ _ (by rw [zq.property]; simpa using hi9lt)]
            by_cases hwe : w = i7.val
-           · rw [if_pos hwe, if_pos (show w = i9.val by omega), i8_post,
+           · rw [ite_eq_left hwe, ite_eq_left (show w = i9.val by omega), i8_post,
                core.num.I16.wrapping_mul, IScalar.wrapping_mul_val_eq]
              exact ⟨hvz, rfl⟩
-           · rw [if_neg hwe, if_neg (show ¬ w = i9.val by omega)]
+           · rw [ite_eq_right hwe, ite_eq_right (show ¬ w = i9.val by omega)]
              exact hinv w hw))
-  · rw [if_neg (by scalar_tac)]
+  · rw [ite_eq_right (by scalar_tac)]
     simp only [WP.spec_ok]
     refine ⟨hinv, ?_⟩
     intro h' hh' mm hmm hN'

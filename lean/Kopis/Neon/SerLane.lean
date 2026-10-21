@@ -93,7 +93,7 @@ theorem ushlLane_neg {n : ℕ} (x : BitVec n) (p : ℕ) : ushlLane x (-(p : ℤ)
   unfold ushlLane
   rcases Nat.eq_zero_or_pos p with rfl | hp
   · simp
-  · rw [if_neg (by omega), neg_neg, Int.toNat_natCast]
+  · rw [ite_eq_right (by omega), neg_neg, Int.toNat_natCast]
 
 /-- **What `ushl` reads out of a 32-bit count lane.**  The count is the lane's low *byte*, as a
 signed 8-bit number, so an `i32` holding a small negative value delivers that value — the two's
@@ -218,7 +218,7 @@ theorem lane_chain_value
       show laneOf 8 (bits windows) _ = _
       rw [hwin]
       simp only [Model.tbl1U8]
-      rw [laneOf_ofLanes8 _ hi, hctrl, if_pos hp16]
+      rw [laneOf_ofLanes8 _ hi, hctrl, ite_eq_left hp16]
     rw [hl, hraw _ hp16]
   -- the four bytes assemble into the lane
   have h4 : (lane32 windows j).toNat

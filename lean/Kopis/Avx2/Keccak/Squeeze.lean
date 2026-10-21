@@ -65,7 +65,7 @@ theorem xof4_loop2_loop1_loop0_loop0_spec {N : Std.Usize}
   unfold backend.avx2.keccak.xof4_loop2_loop1_loop0_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     let* ⟨ k1, hk1 ⟩ ← Std.Usize.mul_spec (x := 8#usize) (y := lane) (by scalar_tac)
     let* ⟨ k2, hk2 ⟩ ← Std.Usize.add_spec (x := k1) (y := iter.start) (by scalar_tac)
     let* ⟨ byt, hbyt ⟩ ← Array.index_usize_spec packed k2 (by scalar_tac)
@@ -90,12 +90,12 @@ theorem xof4_loop2_loop1_loop0_loop0_spec {N : Std.Usize}
       rw [hback, Std.Array.set_val_eq,
         getElem!_list_set out.val lane.val row1 l' (by rw [holen]; omega)]
       by_cases hll : l' = lane.val
-      · rw [if_pos hll, hrow1, Std.Array.set_val_eq,
+      · rw [ite_eq_left hll, hrow1, Std.Array.set_val_eq,
           getElem!_list_set row.val k4.val byt j (by rw [hrlen]; scalar_tac), hk4, hrowv, hll]
         by_cases hjj : j = start.val + iter.start.val
-        · rw [if_pos hjj, if_pos ⟨rfl, hjj⟩]
-        · rw [if_neg hjj, if_neg (by tauto)]
-      · rw [if_neg hll, if_neg (by tauto)]
+        · rw [ite_eq_left hjj, ite_eq_left ⟨rfl, hjj⟩]
+        · rw [ite_eq_right hjj, ite_eq_right (by tauto)]
+      · rw [ite_eq_right hll, ite_eq_right (by tauto)]
     apply WP.spec_mono
       (xof4_loop2_loop1_loop0_loop0_spec iter1 (back row1) packed lane start hlane
         (by rw [hend']; exact hlen) (by rw [hstart', hend']; scalar_tac)
@@ -105,32 +105,32 @@ theorem xof4_loop2_loop1_loop0_loop0_spec {N : Std.Usize}
     by_cases hll : l' = lane.val
     · subst hll
       by_cases h1 : start.val + (iter.start.val + 1) ≤ j ∧ j < start.val + iter.«end».val
-      · rw [if_pos ⟨rfl, h1.1, h1.2⟩, if_pos ⟨rfl, by omega, h1.2⟩]
-      · rw [if_neg (by tauto)]
+      · rw [ite_eq_left ⟨rfl, h1.1, h1.2⟩, ite_eq_left ⟨rfl, by omega, h1.2⟩]
+      · rw [ite_eq_right (by tauto)]
         by_cases h2 : j = start.val + iter.start.val
-        · rw [if_pos ⟨rfl, h2⟩, if_pos ⟨rfl, by omega, by omega⟩, h2, hbytv]
+        · rw [ite_eq_left ⟨rfl, h2⟩, ite_eq_left ⟨rfl, by omega, by omega⟩, h2, hbytv]
           congr 2
           omega
-        · rw [if_neg (by tauto), if_neg (by omega)]
-    · rw [if_neg (by tauto), if_neg (by tauto), if_neg (by tauto)]
+        · rw [ite_eq_right (by tauto), ite_eq_right (by omega)]
+    · rw [ite_eq_right (by tauto), ite_eq_right (by tauto), ite_eq_right (by tauto)]
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
     intro l' hl' j hj
-    rw [if_neg (by scalar_tac)]
+    rw [ite_eq_right (by scalar_tac)]
   termination_by iter.«end».val - iter.start.val
   decreasing_by scalar_decr_tac
 
 /-- `core.cmp.min` at `Usize` is the plain conditional. -/
 theorem min_usize_eq (a b : Std.Usize) :
     core.cmp.min core.cmp.OrdUsize a b = ok (if a.val < b.val then a else b) := by
-  simp only [core.cmp.min, core.cmp.OrdUsize, liftFun2, core.cmp.impls.OrdUsize.min]
+  simp only [core.cmp.min, liftFun2, core.cmp.impls.OrdUsize.min]
   congr 1
   by_cases h : a.val < b.val
-  · rw [if_pos h, if_neg (by scalar_tac)]
-  · rw [if_neg h]
+  · rw [ite_eq_left h, ite_eq_right (by scalar_tac)]
+  · rw [ite_eq_right h]
     by_cases h' : b < a
-    · rw [if_pos h']
-    · rw [if_neg h']; apply UScalar.eq_of_val_eq; scalar_tac
+    · rw [ite_eq_left h']
+    · rw [ite_eq_right h']; apply UScalar.eq_of_val_eq; scalar_tac
 
 /-- **The per-lane tail store.**  For each lane still to do, copies the `min 8 (N - start)` bytes
 of that lane's word out of `packed` into that lane's output array at `start`. -/
@@ -149,7 +149,7 @@ theorem xof4_loop2_loop1_loop0_spec {N : Std.Usize}
   unfold backend.avx2.keccak.xof4_loop2_loop1_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     let* ⟨ i, hi ⟩ ← Std.Usize.mul_spec (x := 8#usize) (y := word) (by scalar_tac)
     let* ⟨ st, hstv ⟩ ← Std.Usize.add_spec (x := done1) (y := i) (by scalar_tac)
     let* ⟨ rem, hrem ⟩ ← Std.Usize.sub_spec (x := N) (y := st) (by scalar_tac)
@@ -173,15 +173,15 @@ theorem xof4_loop2_loop1_loop0_spec {N : Std.Usize}
         ∧ j < done1.val + 8 * word.val + min 8 (N.val - (done1.val + 8 * word.val))
     · rcases (show iter.start.val + 1 ≤ l' ∨ l' = iter.start.val ∨ l' < iter.start.val
                 by omega) with h | h | h
-      · rw [if_pos ⟨h, hwin.1, hwin.2⟩, if_pos ⟨by omega, hwin.1, hwin.2⟩]
-      · rw [if_neg (by omega), if_pos ⟨h, hwin.1, hwin.2⟩,
-          if_pos ⟨by omega, hwin.1, hwin.2⟩]
-      · rw [if_neg (by omega), if_neg (by omega), if_neg (by omega)]
-    · rw [if_neg (by tauto), if_neg (by tauto), if_neg (by tauto)]
+      · rw [ite_eq_left ⟨h, hwin.1, hwin.2⟩, ite_eq_left ⟨by omega, hwin.1, hwin.2⟩]
+      · rw [ite_eq_right (by omega), ite_eq_left ⟨h, hwin.1, hwin.2⟩,
+          ite_eq_left ⟨by omega, hwin.1, hwin.2⟩]
+      · rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    · rw [ite_eq_right (by tauto), ite_eq_right (by tauto), ite_eq_right (by tauto)]
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
     intro l' hl' j hj
-    rw [if_neg (by scalar_tac)]
+    rw [ite_eq_right (by scalar_tac)]
   termination_by iter.«end».val - iter.start.val
   decreasing_by scalar_decr_tac
 
@@ -200,7 +200,7 @@ theorem xof4_loop2_loop1_spec {N : Std.Usize} (out : Std.Array (Std.Array Std.U8
             else ((out.val[l']!).val[j]!).bv ⦄ := by
   unfold backend.avx2.keccak.xof4_loop2_loop1
   by_cases hlt : word < words
-  · rw [if_pos hlt]
+  · rw [ite_eq_left hlt]
     have hwv : word.val < words.val := by scalar_tac
     have hstN : done1.val + 8 * word.val < N.val := hfit word.val hwv
     let* ⟨ v, hv ⟩ ← Array.index_usize_spec state word (by scalar_tac)
@@ -216,7 +216,7 @@ theorem xof4_loop2_loop1_spec {N : Std.Usize} (out : Std.Array (Std.Array Std.U8
       intro l' hl' m hm
       rw [hpkl (8 * l' + m) (by simp; omega)]
       simp only [show ((0#usize : Std.Usize) : ℕ) = 0 from rfl, Nat.zero_add, Nat.sub_zero,
-        if_pos (show (0:ℕ) ≤ 8 * l' + m ∧ 8 * l' + m < 0 + 32 by omega)]
+        ite_eq_left (show (0:ℕ) ≤ 8 * l' + m ∧ 8 * l' + m < 0 + 32 by omega)]
       rw [lane8_eq_lane64_byte, stateByte,
         show (8 * l' + m) / 8 = l' from by omega, show (8 * l' + m) % 8 = m from by omega,
         show (8 * word.val + m) / 8 = word.val from by omega,
@@ -229,19 +229,19 @@ theorem xof4_loop2_loop1_spec {N : Std.Usize} (out : Std.Array (Std.Array Std.U8
     intro r hr l' hl' j hj
     rw [hr l' hl' j hj, hword1]
     by_cases h1 : done1.val + 8 * (word.val + 1) ≤ j ∧ j < done1.val + 8 * words.val
-    · rw [if_pos h1, if_pos ⟨by omega, h1.2⟩]
-    · rw [if_neg h1, hout1 l' hl' j hj]
+    · rw [ite_eq_left h1, ite_eq_left ⟨by omega, h1.2⟩]
+    · rw [ite_eq_right h1, hout1 l' hl' j hj]
       simp only [Nat.zero_le, true_and]
       by_cases h2 : done1.val + 8 * word.val ≤ j
           ∧ j < done1.val + 8 * word.val + min 8 (N.val - (done1.val + 8 * word.val))
-      · rw [if_pos h2, if_pos ⟨h2.1, by omega⟩,
+      · rw [ite_eq_left h2, ite_eq_left ⟨h2.1, by omega⟩,
           hpkb l' hl' (j - (done1.val + 8 * word.val)) (by omega),
           show 8 * word.val + (j - (done1.val + 8 * word.val)) = j - done1.val from by omega]
-      · rw [if_neg h2, if_neg (by omega)]
-  · rw [if_neg hlt]
+      · rw [ite_eq_right h2, ite_eq_right (by omega)]
+  · rw [ite_eq_right hlt]
     simp only [WP.spec_ok]
     intro l' hl' j hj
-    rw [if_neg (by scalar_tac)]
+    rw [ite_eq_right (by scalar_tac)]
   termination_by words.val - word.val
   decreasing_by scalar_decr_tac
 
@@ -264,7 +264,7 @@ theorem xof4_loop2_loop0_spec {N : Std.Usize} (out : Std.Array (Std.Array Std.U8
   unfold backend.avx2.keccak.xof4_loop2_loop0
   let* ⟨ i, hi ⟩ ← Std.Usize.add_spec (x := word) (y := 4#usize) (by scalar_tac)
   by_cases hle : i ≤ words
-  · rw [if_pos hle]
+  · rw [ite_eq_left hle]
     have hiv : i.val = word.val + 4 := hi
     have hlev : word.val + 4 ≤ words.val := by scalar_tac
     let* ⟨ i1, hi1 ⟩ ← Std.Usize.mul_spec (x := 8#usize) (y := word) (by scalar_tac)
@@ -274,7 +274,7 @@ theorem xof4_loop2_loop0_spec {N : Std.Usize} (out : Std.Array (Std.Array Std.U8
     have hi2v : i2.val = done1.val + 8 * word.val := by rw [hi2, hi1v]
     have hi3v : i3.val = done1.val + 8 * word.val + 32 := by rw [hi3, hi2v]
     by_cases hfit : i3 ≤ N
-    · rw [if_pos hfit]
+    · rw [ite_eq_left hfit]
       have hfitv : done1.val + 8 * word.val + 32 ≤ N.val := by scalar_tac
       let* ⟨ v, hv ⟩ ← Array.index_usize_spec state word (by scalar_tac)
       let* ⟨ m1, hm1 ⟩ ← Std.Usize.add_spec (x := word) (y := 1#usize) (by scalar_tac)
@@ -348,18 +348,18 @@ theorem xof4_loop2_loop0_spec {N : Std.Usize} (out : Std.Array (Std.Array Std.U8
       have eq1 : q1 = out.val[1]! := by
         rw [hq1.trans (getElem!_pos (back0 s0).val 1
               (by rw [(back0 s0).property]; decide)).symm,
-          hb0, hset out 0#usize s0 1 (by omega) (by simp), if_neg (by omega)]
+          hb0, hset out 0#usize s0 1 (by omega) (by simp), ite_eq_right (by omega)]
       have eq2 : q2 = out.val[2]! := by
         rw [hq2.trans (getElem!_pos (back1 s1).val 2
               (by rw [(back1 s1).property]; decide)).symm,
-          hb1, hset _ 1#usize s1 2 (by omega) (by simp), if_neg (by omega),
-          hb0, hset out 0#usize s0 2 (by omega) (by simp), if_neg (by omega)]
+          hb1, hset _ 1#usize s1 2 (by omega) (by simp), ite_eq_right (by omega),
+          hb0, hset out 0#usize s0 2 (by omega) (by simp), ite_eq_right (by omega)]
       have eq3 : q3 = out.val[3]! := by
         rw [hq3.trans (getElem!_pos (back2 s2).val 3
               (by rw [(back2 s2).property]; decide)).symm,
-          hb2, hset _ 2#usize s2 3 (by omega) (by simp), if_neg (by omega),
-          hb1, hset _ 1#usize s1 3 (by omega) (by simp), if_neg (by omega),
-          hb0, hset out 0#usize s0 3 (by omega) (by simp), if_neg (by omega)]
+          hb2, hset _ 2#usize s2 3 (by omega) (by simp), ite_eq_right (by omega),
+          hb1, hset _ 1#usize s1 3 (by omega) (by simp), ite_eq_right (by omega),
+          hb0, hset out 0#usize s0 3 (by omega) (by simp), ite_eq_right (by omega)]
       have hfinal : ∀ l' < 4, ∀ j < N.val,
           (((back3 s3).val[l']!).val[j]!).bv =
             if start.val ≤ j ∧ j < start.val + 32
@@ -368,55 +368,55 @@ theorem xof4_loop2_loop0_spec {N : Std.Usize} (out : Std.Array (Std.Array Std.U8
         intro l' hl' j hj
         rw [hrow l' hl']
         rcases (show l' = 0 ∨ l' = 1 ∨ l' = 2 ∨ l' = 3 by omega) with rfl | rfl | rfl | rfl
-        · rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_pos rfl, hs0l j hj, eq0]
+        · rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left rfl, hs0l j hj, eq0]
           by_cases hw : start.val ≤ j ∧ j < start.val + 32
-          · rw [if_pos hw, if_pos hw,
+          · rw [ite_eq_left hw, ite_eq_left hw,
               show lane8 r0 (j - start.val)
                 = lane8 (inReg r0 r1 r2 r3 0) (j - start.val) from rfl,
               hbyte 0 (by omega) (j - start.val) (by omega),
               show 8 * word.val + (j - start.val) = j - done1.val from by omega]
-          · rw [if_neg hw, if_neg hw]
-        · rw [if_neg (by omega), if_neg (by omega), if_pos rfl, hs1l j hj, eq1]
+          · rw [ite_eq_right hw, ite_eq_right hw]
+        · rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left rfl, hs1l j hj, eq1]
           by_cases hw : start.val ≤ j ∧ j < start.val + 32
-          · rw [if_pos hw, if_pos hw,
+          · rw [ite_eq_left hw, ite_eq_left hw,
               show lane8 r1 (j - start.val)
                 = lane8 (inReg r0 r1 r2 r3 1) (j - start.val) from rfl,
               hbyte 1 (by omega) (j - start.val) (by omega),
               show 8 * word.val + (j - start.val) = j - done1.val from by omega]
-          · rw [if_neg hw, if_neg hw]
-        · rw [if_neg (by omega), if_pos rfl, hs2l j hj, eq2]
+          · rw [ite_eq_right hw, ite_eq_right hw]
+        · rw [ite_eq_right (by omega), ite_eq_left rfl, hs2l j hj, eq2]
           by_cases hw : start.val ≤ j ∧ j < start.val + 32
-          · rw [if_pos hw, if_pos hw,
+          · rw [ite_eq_left hw, ite_eq_left hw,
               show lane8 r2 (j - start.val)
                 = lane8 (inReg r0 r1 r2 r3 2) (j - start.val) from rfl,
               hbyte 2 (by omega) (j - start.val) (by omega),
               show 8 * word.val + (j - start.val) = j - done1.val from by omega]
-          · rw [if_neg hw, if_neg hw]
-        · rw [if_pos rfl, hs3l j hj, eq3]
+          · rw [ite_eq_right hw, ite_eq_right hw]
+        · rw [ite_eq_left rfl, hs3l j hj, eq3]
           by_cases hw : start.val ≤ j ∧ j < start.val + 32
-          · rw [if_pos hw, if_pos hw,
+          · rw [ite_eq_left hw, ite_eq_left hw,
               show lane8 r3 (j - start.val)
                 = lane8 (inReg r0 r1 r2 r3 3) (j - start.val) from rfl,
               hbyte 3 (by omega) (j - start.val) (by omega),
               show 8 * word.val + (j - start.val) = j - done1.val from by omega]
-          · rw [if_neg hw, if_neg hw]
+          · rw [ite_eq_right hw, ite_eq_right hw]
       apply WP.spec_mono
         (xof4_loop2_loop0_spec (back3 s3) state done1 words i hwords (by omega) hmax)
       rintro ⟨o, w⟩ ⟨hw1, hw2, hw3⟩
       refine ⟨by omega, hw2, fun l' hl' j hj => ?_⟩
       rw [hw3 l' hl' j hj, hfinal l' hl' j hj, hiv, hstv]
       by_cases h1 : done1.val + 8 * (word.val + 4) ≤ j ∧ j < done1.val + 8 * w.val
-      · rw [if_pos h1, if_pos ⟨by omega, h1.2⟩]
-      · rw [if_neg h1]
+      · rw [ite_eq_left h1, ite_eq_left ⟨by omega, h1.2⟩]
+      · rw [ite_eq_right h1]
         by_cases h2 : done1.val + 8 * word.val ≤ j ∧ j < done1.val + 8 * word.val + 32
-        · rw [if_pos h2, if_pos ⟨h2.1, by omega⟩]
-        · rw [if_neg h2, if_neg (by omega)]
-    · rw [if_neg hfit]
+        · rw [ite_eq_left h2, ite_eq_left ⟨h2.1, by omega⟩]
+        · rw [ite_eq_right h2, ite_eq_right (by omega)]
+    · rw [ite_eq_right hfit]
       simp only [WP.spec_ok]
-      exact ⟨le_refl _, hword, fun l' hl' j hj => by rw [if_neg (by omega)]⟩
-  · rw [if_neg hle]
+      exact ⟨le_refl _, hword, fun l' hl' j hj => by rw [ite_eq_right (by omega)]⟩
+  · rw [ite_eq_right hle]
     simp only [WP.spec_ok]
-    exact ⟨le_refl _, hword, fun l' hl' j hj => by rw [if_neg (by omega)]⟩
+    exact ⟨le_refl _, hword, fun l' hl' j hj => by rw [ite_eq_right (by omega)]⟩
 
 /-! ## The squeeze stream
 
@@ -478,7 +478,7 @@ theorem xof4_loop2_spec (RATE : Std.Usize) {N : Std.Usize}
             ((o.val[l]!).val[j]!).bv = ((out.val[l]!).val[j]!).bv) ⦄ := by
   unfold backend.avx2.keccak.xof4_loop2
   by_cases hlt : done1 < N
-  · rw [if_pos hlt]
+  · rw [ite_eq_left hlt]
     have hdv : done1.val < N.val := by scalar_tac
     let* ⟨ state1, hst1 ⟩ ← permute_spec state l hl
     let* ⟨ i, hi ⟩ ← Std.Usize.sub_spec (x := N) (y := done1) (by scalar_tac)
@@ -505,14 +505,14 @@ theorem xof4_loop2_spec (RATE : Std.Usize) {N : Std.Usize}
       intro j hj hj1 hj2
       rw [hq l hl j hj]
       by_cases hc : done1.val + 8 * word.val ≤ j
-      · rw [if_pos ⟨hc, by omega⟩]
-      · rw [if_neg (by tauto), hp3 l hl j hj]
+      · rw [ite_eq_left ⟨hc, by omega⟩]
+      · rw [ite_eq_right (by tauto), hp3 l hl j hj]
         simp only [Nat.mul_zero, Nat.add_zero]
-        rw [if_pos ⟨by omega, by omega⟩]
+        rw [ite_eq_left ⟨by omega, by omega⟩]
     have hkeep : ∀ j < N.val, j < done1.val → ((q.val[l]!).val[j]!).bv
         = ((out.val[l]!).val[j]!).bv := by
       intro j hj hj1
-      rw [hq l hl j hj, if_neg (by omega), hp3 l hl j hj, if_neg (by omega)]
+      rw [hq l hl j hj, ite_eq_right (by omega), hp3 l hl j hj, ite_eq_right (by omega)]
     apply WP.spec_mono
       (xof4_loop2_spec RATE q state1 done2 l hl hR hR200 (by omega) hNmax)
     rintro r ⟨hrA, hrB⟩
@@ -534,7 +534,7 @@ theorem xof4_loop2_spec (RATE : Std.Usize) {N : Std.Usize}
             (Nat.div_eq_sub_div hR hmR).symm,
           ← sqState_succ']
     · rw [hrB j hj (by omega), hkeep j hj hj1]
-  · rw [if_neg hlt]
+  · rw [ite_eq_right hlt]
     simp only [WP.spec_ok]
     refine ⟨fun j hj hj1 => by exfalso; scalar_tac, fun j hj hj1 => trivial⟩
   termination_by N.val - done1.val

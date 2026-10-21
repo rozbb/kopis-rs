@@ -69,16 +69,16 @@ theorem loop_set {α : Type} {n k : ℕ} (init : Vector α n)
       simp only [Vector.getElem_set, List.getElem_range', Nat.zero_add, Nat.one_mul]
       by_cases hjc : c = j
       · subst hjc; simp [hck]
-      · rw [if_neg hjc, hb j hj]
+      · rw [ite_eq_right hjc, hb j hj]
         by_cases hlt : j < c
-        · rw [dif_pos ⟨hlt, by omega⟩, dif_pos ⟨by omega, by omega⟩]
-        · rw [dif_neg (by omega), dif_neg (by omega)]⟩)
+        · rw [dite_eq_left ⟨hlt, by omega⟩, dite_eq_left ⟨by omega, by omega⟩]
+        · rw [dite_eq_right (by omega), dite_eq_right (by omega)]⟩)
   simp only [List.length_range'] at this
   show Id.run _ = _
   congr 1; ext j hj; rw [this j hj]; simp only [Id.run_pure, Vector.getElem_ofFn]
   by_cases h : j < k
-  · rw [dif_pos ⟨h, h⟩, dif_pos h]
-  · rw [dif_neg (by omega), dif_neg h]; rfl
+  · rw [dite_eq_left ⟨h, h⟩, dite_eq_left h]
+  · rw [dite_eq_right (by omega), dite_eq_right h]; rfl
 
 private theorem div_mod_chunk {c a j : ℕ} (h1 : c * a ≤ j) (h2 : j < c * a + c) :
     j / c = a ∧ j % c = j - c * a := by
@@ -121,19 +121,19 @@ theorem loop_setSlice {α : Type} {n k c o : ℕ} (init : Vector α n)
         Vector.getElem_ofFn, Fin.getElem_fin]
       by_cases hin : o * cnt ≤ j ∧ j - o * cnt < o
       · obtain ⟨hd, hm⟩ := div_mod_chunk hin.1 (by omega)
-        rw [dif_pos hin, dif_pos ⟨by rw [Nat.mul_succ]; omega, by rw [Nat.mul_succ] at hck'; omega⟩]
+        rw [dite_eq_left hin, dite_eq_left ⟨by rw [Nat.mul_succ]; omega, by rw [Nat.mul_succ] at hck'; omega⟩]
         congr 1 <;> simp [hd, hm]
-      · rw [dif_neg hin, hb j hj]
+      · rw [dite_eq_right hin, hb j hj]
         by_cases hlt : j < o * cnt
-        · rw [dif_pos ⟨hlt, by rw [Nat.mul_succ] at hck'; omega⟩,
-            dif_pos ⟨by rw [Nat.mul_succ]; omega, by rw [Nat.mul_succ] at hck'; omega⟩]
-        · rw [dif_neg (by omega), dif_neg (by rw [Nat.mul_succ]; omega)]⟩)
+        · rw [dite_eq_left ⟨hlt, by rw [Nat.mul_succ] at hck'; omega⟩,
+            dite_eq_left ⟨by rw [Nat.mul_succ]; omega, by rw [Nat.mul_succ] at hck'; omega⟩]
+        · rw [dite_eq_right (by omega), dite_eq_right (by rw [Nat.mul_succ]; omega)]⟩)
   simp only [List.length_range'] at this
   show Id.run _ = _
   congr 1; ext j hj; rw [this j hj]; simp only [Id.run_pure, Vector.getElem_ofFn]
   by_cases h : j < o * k
-  · rw [dif_pos ⟨h, h⟩, dif_pos h]
-  · rw [dif_neg (by omega), dif_neg h]; rfl
+  · rw [dite_eq_left ⟨h, h⟩, dite_eq_left h]
+  · rw [dite_eq_right (by omega), dite_eq_right h]; rfl
 
 theorem slot_le {n a k : ℕ} (m : a ∈ List.range' 0 k) : n * a + n ≤ n * k := by
   simp at m; have := Nat.mul_le_mul_left n (show a + 1 ≤ k by omega); rwa [Nat.mul_succ] at this
@@ -232,11 +232,11 @@ theorem serialize_elem_eq (n : ℕ) (r : R n) :
   rw [e2]
   apply Vector.ext; intro p hp
   simp only [Id.run_pure, Vector.getElem_ofFn, Vector.getElem_cast, Bytes.toU8, Vector.getElem_map,
-    Explicit.serialize_elem, dif_pos (show p < 32 * n by omega)]
+    Explicit.serialize_elem, dite_eq_left (show p < 32 * n by omega)]
   refine congrArg (fun v : Vector Bool 8 => UInt8.ofBitVec ((from_bits_le 8 v : ℕ) : Byte)) ?_
   apply Vector.ext; intro q hq
   simp only [slice, Wychelean.slice, Vector.getElem_ofFn, Vector.getElem_flatten]
-  rw [dif_pos (by omega)]
+  rw [dite_eq_left (by omega)]
   rfl
 
 theorem deserialize_elem_eq (n : ℕ) (bytes : 𝔹 (n * 256 / 8)) :
@@ -253,13 +253,13 @@ theorem deserialize_elem_eq (n : ℕ) (bytes : 𝔹 (n * 256 / 8)) :
   rw [e2]
   apply Vector.ext; intro i hi
   simp only [pure_bind, Id.run_pure, make_rn, Explicit.make_rn, Explicit.deserialize_elem, Vector.getElem_map,
-    Vector.getElem_ofFn, dif_pos hi, Int.cast_natCast]
+    Vector.getElem_ofFn, dite_eq_left hi, Int.cast_natCast]
   refine congrArg (fun v : Vector Bool n => ((from_bits_le n v : ℕ) : ZMod (2 ^ n))) ?_
   apply Vector.ext; intro q hq
   have hb : n * i + q < n * 256 := by
     have := Explicit.chunk_bound (n := n) hi; omega
   simp only [slice, Wychelean.slice, Vector.getElem_ofFn, Vector.getElem_flatten]
-  rw [dif_pos (by omega)]
+  rw [dite_eq_left (by omega)]
   simp only [Bytes.ofU8, Fin.getElem_fin, Vector.getElem_cast, Vector.getElem_map]
   rfl
 
@@ -307,12 +307,12 @@ theorem GenMat_eq (P : ParameterSet) (seed : 𝔹 32) :
   simp only [make_matn, Explicit.PolyMatrix.update, Matrix.of_apply, Matrix.updateRow_apply]
   by_cases hi : i = ⟨a, ha⟩
   · subst hi
-    simp only [if_true, Fin.getElem_fin, Vector.getElem_set_self, Vector.getElem_set]
+    simp only [ite_true, Fin.getElem_fin, Vector.getElem_set_self, Vector.getElem_set]
     by_cases hj : j.val = b
-    · simp only [hj, if_true]
+    · simp only [hj, ite_true]
       rw [deserialize_elem_eq, TurboSHAKE128_eq, Bytes.ofU8_toU8, turboSHAKE128_cast]
       simp only [ofU8_vappend, ofU8_singleton, natCast_toBitVec]
-    · simp only [Ne.symm hj, hj, if_false]
+    · simp only [Ne.symm hj, hj, ite_false]
   · have hi' : a ≠ i.val := fun h => hi (Fin.ext h.symm)
     simp [hi, hi']
 
@@ -335,9 +335,9 @@ theorem bit_slices_eq (P : ParameterSet) (bytes : 𝔹 (P.μ * 256 / 8)) :
   apply Vector.ext; intro q hq
   have hb : i * P.μ / 2 + q < P.μ * 256 := by
     have := Nat.mul_le_mul_right P.μ (Nat.succ_le_of_lt hi); rw [Nat.succ_mul] at this; omega
-  simp only [Id.run_pure, Explicit.bit_slices, Vector.getElem_ofFn, dif_pos hi]
+  simp only [Id.run_pure, Explicit.bit_slices, Vector.getElem_ofFn, dite_eq_left hi]
   rw [slice_getElem _ _ _ _ _ hq]
-  simp only [Wychelean.slice, Vector.getElem_ofFn, Vector.getElem_flatten, dif_pos (show i * P.μ / 2 + q < 8 * (P.μ * 32) by omega)]
+  simp only [Wychelean.slice, Vector.getElem_ofFn, Vector.getElem_flatten, dite_eq_left (show i * P.μ / 2 + q < 8 * (P.μ * 32) by omega)]
   simp only [Bytes.ofU8, Fin.getElem_fin, Vector.getElem_cast, Vector.getElem_map]
   rfl
 
@@ -385,7 +385,7 @@ theorem serialize_vec_eq (P : ParameterSet) (n : ℕ) (v : VecR n P.ℓ) :
     rw [show 256 * P.ℓ * n = P.ℓ * (32 * n) * 8 by ring] at hj; rw [Nat.mul_comm]; omega
   simp only [Id.run_pure, Vector.getElem_ofFn, Vector.getElem_cast, Explicit.serialize_vec,
     Vector.getElem_flatten, Bytes.toU8, Vector.getElem_map, serialize_elem_eq]
-  simp only [hc, dif_pos hj']
+  simp only [hc, dite_eq_left hj']
 
 theorem deserialize_vec_eq (P : ParameterSet) (n : ℕ) (bytes : 𝔹 (256 * P.ℓ * n / 8)) :
     deserialize_vec P n bytes = Explicit.deserialize_vec (ℓ := P.ℓ) n ((Bytes.ofU8 bytes).cast (by
@@ -399,7 +399,7 @@ theorem deserialize_vec_eq (P : ParameterSet) (n : ℕ) (bytes : 𝔹 (256 * P.�
     (fun a m => by simp at m; omega)
   rw [e1]
   apply Vector.ext; intro i hi
-  simp only [pure_bind, Id.run_pure, make_vecn, Vector.getElem_ofFn, dif_pos hi,
+  simp only [pure_bind, Id.run_pure, make_vecn, Vector.getElem_ofFn, dite_eq_left hi,
     Explicit.deserialize_vec, deserialize_elem_eq]
   refine congrArg (Explicit.deserialize_elem n) ?_
   apply Vector.ext; intro q hq
@@ -468,7 +468,7 @@ theorem ExpandSecretKey_eq_512 (sk : 𝔹 32) :
   simp only [Id.run_pure, TurboSHAKE256_eq, GenMat_eq, GenSecret_eq, CompressToR10_eq,
     serialize_vec_eq]
   norm_params
-  simp (disch := decide) only [slice_toU8, ofU8_slice]
+  simp (disch := decide) only [slice_toU8]
   convert_bytes
   uncast
 
@@ -480,7 +480,7 @@ theorem PkeEncrypt_eq_512 (randomness : 𝔹 32) (pk : 𝔹 ParameterSet.Kopis_5
   unfold PkeEncrypt Explicit.PkeEncrypt
   simp only [Id.run_pure, deserialize_vec_eq, deserialize_elem_eq, GenMat_eq,
     GenSecret_eq, CompressToR10_eq, CompressToRt_eq, serialize_vec_eq, serialize_elem_eq]
-  simp (disch := decide) only [slice_toU8, ofU8_slice]
+  simp (disch := decide) only [ofU8_slice]
   norm_params
   convert_bytes
   uncast
@@ -493,7 +493,7 @@ theorem PkeDecrypt_eq_512 (sk : 𝔹 32) (ct : 𝔹 ParameterSet.Kopis_512.CT_SI
   simp only [Id.run_pure, ExpandSecretKey_eq_512, deserialize_vec_eq,
     deserialize_elem_eq, DecodeMsg_eq _ (by decide : 1 ≤ ParameterSet.Kopis_512.t),
     serialize_elem_eq]
-  simp (disch := decide) only [slice_toU8, ofU8_slice]
+  simp (disch := decide) only [ofU8_slice]
   norm_params
   convert_bytes
   uncast
@@ -505,7 +505,7 @@ theorem KemEncap_eq_512 (randomness : 𝔹 32) (pk : 𝔹 ParameterSet.Kopis_512
           Bytes.toU8 (Explicit.KemEncap .Kopis_512 (Bytes.ofU8 randomness) (Bytes.ofU8 pk)).2) := by
   unfold KemEncap Explicit.KemEncap
   simp only [Id.run_pure, TurboSHAKE256_eq, PkeEncrypt_eq_512]
-  simp (disch := decide) only [slice_toU8, ofU8_slice]
+  simp (disch := decide) only [slice_toU8]
   convert_bytes
   uncast
 
@@ -519,8 +519,8 @@ theorem KemDecap_eq_512 (sk : 𝔹 32) (ct : 𝔹 ParameterSet.Kopis_512.CT_SIZE
     KemDecap .Kopis_512 sk ct
       = Bytes.toU8 (Explicit.KemDecap .Kopis_512 (Bytes.ofU8 sk) (Bytes.ofU8 ct)) := by
   unfold KemDecap Explicit.KemDecap
-  simp only [TurboSHAKE256_eq, ExpandSecretKey_eq_512, PkeDecrypt_eq_512, PkeEncrypt_eq_512]
-  simp (disch := decide) only [slice_toU8, ofU8_slice]
+  simp only [TurboSHAKE256_eq, ExpandSecretKey_eq_512, PkeDecrypt_eq_512]
+  simp (disch := decide) only [slice_toU8]
   convert_bytes
   erw [PkeEncrypt_toU8_512]
   split_ifs with h1 h2 h2
@@ -546,7 +546,7 @@ theorem ExpandSecretKey_eq_768 (sk : 𝔹 32) :
   simp only [Id.run_pure, TurboSHAKE256_eq, GenMat_eq, GenSecret_eq, CompressToR10_eq,
     serialize_vec_eq]
   norm_params
-  simp (disch := decide) only [slice_toU8, ofU8_slice]
+  simp (disch := decide) only [slice_toU8]
   convert_bytes
   uncast
 
@@ -558,7 +558,7 @@ theorem PkeEncrypt_eq_768 (randomness : 𝔹 32) (pk : 𝔹 ParameterSet.Kopis_7
   unfold PkeEncrypt Explicit.PkeEncrypt
   simp only [Id.run_pure, deserialize_vec_eq, deserialize_elem_eq, GenMat_eq,
     GenSecret_eq, CompressToR10_eq, CompressToRt_eq, serialize_vec_eq, serialize_elem_eq]
-  simp (disch := decide) only [slice_toU8, ofU8_slice]
+  simp (disch := decide) only [ofU8_slice]
   norm_params
   convert_bytes
   uncast
@@ -571,7 +571,7 @@ theorem PkeDecrypt_eq_768 (sk : 𝔹 32) (ct : 𝔹 ParameterSet.Kopis_768.CT_SI
   simp only [Id.run_pure, ExpandSecretKey_eq_768, deserialize_vec_eq,
     deserialize_elem_eq, DecodeMsg_eq _ (by decide : 1 ≤ ParameterSet.Kopis_768.t),
     serialize_elem_eq]
-  simp (disch := decide) only [slice_toU8, ofU8_slice]
+  simp (disch := decide) only [ofU8_slice]
   norm_params
   convert_bytes
   uncast
@@ -583,7 +583,7 @@ theorem KemEncap_eq_768 (randomness : 𝔹 32) (pk : 𝔹 ParameterSet.Kopis_768
           Bytes.toU8 (Explicit.KemEncap .Kopis_768 (Bytes.ofU8 randomness) (Bytes.ofU8 pk)).2) := by
   unfold KemEncap Explicit.KemEncap
   simp only [Id.run_pure, TurboSHAKE256_eq, PkeEncrypt_eq_768]
-  simp (disch := decide) only [slice_toU8, ofU8_slice]
+  simp (disch := decide) only [slice_toU8]
   convert_bytes
   uncast
 
@@ -597,8 +597,8 @@ theorem KemDecap_eq_768 (sk : 𝔹 32) (ct : 𝔹 ParameterSet.Kopis_768.CT_SIZE
     KemDecap .Kopis_768 sk ct
       = Bytes.toU8 (Explicit.KemDecap .Kopis_768 (Bytes.ofU8 sk) (Bytes.ofU8 ct)) := by
   unfold KemDecap Explicit.KemDecap
-  simp only [TurboSHAKE256_eq, ExpandSecretKey_eq_768, PkeDecrypt_eq_768, PkeEncrypt_eq_768]
-  simp (disch := decide) only [slice_toU8, ofU8_slice]
+  simp only [TurboSHAKE256_eq, ExpandSecretKey_eq_768, PkeDecrypt_eq_768]
+  simp (disch := decide) only [slice_toU8]
   convert_bytes
   erw [PkeEncrypt_toU8_768]
   split_ifs with h1 h2 h2
@@ -624,7 +624,7 @@ theorem ExpandSecretKey_eq_1024 (sk : 𝔹 32) :
   simp only [Id.run_pure, TurboSHAKE256_eq, GenMat_eq, GenSecret_eq, CompressToR10_eq,
     serialize_vec_eq]
   norm_params
-  simp (disch := decide) only [slice_toU8, ofU8_slice]
+  simp (disch := decide) only [slice_toU8]
   convert_bytes
   uncast
 
@@ -636,7 +636,7 @@ theorem PkeEncrypt_eq_1024 (randomness : 𝔹 32) (pk : 𝔹 ParameterSet.Kopis_
   unfold PkeEncrypt Explicit.PkeEncrypt
   simp only [Id.run_pure, deserialize_vec_eq, deserialize_elem_eq, GenMat_eq,
     GenSecret_eq, CompressToR10_eq, CompressToRt_eq, serialize_vec_eq, serialize_elem_eq]
-  simp (disch := decide) only [slice_toU8, ofU8_slice]
+  simp (disch := decide) only [ofU8_slice]
   norm_params
   convert_bytes
   uncast
@@ -649,7 +649,7 @@ theorem PkeDecrypt_eq_1024 (sk : 𝔹 32) (ct : 𝔹 ParameterSet.Kopis_1024.CT_
   simp only [Id.run_pure, ExpandSecretKey_eq_1024, deserialize_vec_eq,
     deserialize_elem_eq, DecodeMsg_eq _ (by decide : 1 ≤ ParameterSet.Kopis_1024.t),
     serialize_elem_eq]
-  simp (disch := decide) only [slice_toU8, ofU8_slice]
+  simp (disch := decide) only [ofU8_slice]
   norm_params
   convert_bytes
   uncast
@@ -661,7 +661,7 @@ theorem KemEncap_eq_1024 (randomness : 𝔹 32) (pk : 𝔹 ParameterSet.Kopis_10
           Bytes.toU8 (Explicit.KemEncap .Kopis_1024 (Bytes.ofU8 randomness) (Bytes.ofU8 pk)).2) := by
   unfold KemEncap Explicit.KemEncap
   simp only [Id.run_pure, TurboSHAKE256_eq, PkeEncrypt_eq_1024]
-  simp (disch := decide) only [slice_toU8, ofU8_slice]
+  simp (disch := decide) only [slice_toU8]
   convert_bytes
   uncast
 
@@ -675,8 +675,8 @@ theorem KemDecap_eq_1024 (sk : 𝔹 32) (ct : 𝔹 ParameterSet.Kopis_1024.CT_SI
     KemDecap .Kopis_1024 sk ct
       = Bytes.toU8 (Explicit.KemDecap .Kopis_1024 (Bytes.ofU8 sk) (Bytes.ofU8 ct)) := by
   unfold KemDecap Explicit.KemDecap
-  simp only [TurboSHAKE256_eq, ExpandSecretKey_eq_1024, PkeDecrypt_eq_1024, PkeEncrypt_eq_1024]
-  simp (disch := decide) only [slice_toU8, ofU8_slice]
+  simp only [TurboSHAKE256_eq, ExpandSecretKey_eq_1024, PkeDecrypt_eq_1024]
+  simp (disch := decide) only [slice_toU8]
   convert_bytes
   erw [PkeEncrypt_toU8_1024]
   split_ifs with h1 h2 h2

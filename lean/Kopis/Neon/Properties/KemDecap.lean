@@ -76,7 +76,7 @@ theorem decap_spec {L : Usize} (MU T : Usize) (sk : kem.KemSecretKey L)
   rw [show massert (ciphertext.len = right_val) = ok () from by
     have hlv : ciphertext.len = right_val :=
       UScalar.eq_of_val_eq (by rw [Slice.len_val, hrvv]; exact hlenct)
-    simp only [massert, if_pos hlv], bind_ok]
+    simp only [massert, ite_eq_left hlv], bind_ok]
   -- PkeDecrypt
   have hfitex : fitsExactly L.val ((MU.val / 2 : ℕ) : ℤ) := by
     have h := fitsExactly_paramSet p; rw [hℓ, hμ] at h; exact h

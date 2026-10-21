@@ -208,11 +208,11 @@ private theorem ntt_getElem!_list_set {α : Type _} [Inhabited α] (l : List α)
     (l.set j v)[k]! = if k = j then v else l[k]! := by
   by_cases h : k = j
   · subst h
-    rw [getElem!_pos _ k (by rw [List.length_set]; exact hj), List.getElem_set_self, if_pos rfl]
+    rw [getElem!_pos _ k (by rw [List.length_set]; exact hj), List.getElem_set_self, ite_eq_left rfl]
   · by_cases hk : k < l.length
     · rw [getElem!_pos _ k (by rw [List.length_set]; exact hk),
-        List.getElem_set_of_ne (Ne.symm h), ← getElem!_pos _ k hk, if_neg h]
-    · rw [getElem!_neg _ k (by rw [List.length_set]; exact hk), getElem!_neg _ k hk, if_neg h]
+        List.getElem_set_of_ne (Ne.symm h), ← getElem!_pos _ k hk, ite_eq_right h]
+    · rw [getElem!_neg _ k (by rw [List.length_set]; exact hk), getElem!_neg _ k hk, ite_eq_right h]
 
 /-- A 13-bit `from_bytes` deserialization has every `u16` coefficient `< 2^13`. -/
 private theorem ntt_from_bytes_raw (bytes : Slice U8) (hlen : bytes.length = 32 * 13) :
@@ -225,18 +225,18 @@ private theorem ntt_from_bytes_raw (bytes : Slice U8) (hlen : bytes.length = 32 
   -- The preamble is stepped by hand rather than with `step*`.  `step*` walks into the width
   -- `match` and spends the whole heartbeat budget normalising `↑13#usize` down to `13`.
   rw [show massert (13#usize >= 1#usize) = ok () from by
-        simp only [massert, if_pos (show 13#usize >= 1#usize by scalar_tac)], bind_ok]
+        simp only [massert, ite_eq_left (show 13#usize >= 1#usize by scalar_tac)], bind_ok]
   rw [show massert (13#usize <= 13#usize) = ok () from by
-        simp only [massert, if_pos (show 13#usize <= 13#usize by scalar_tac)], bind_ok]
+        simp only [massert, ite_eq_left (show 13#usize <= 13#usize by scalar_tac)], bind_ok]
   let* ⟨ chk, hchk ⟩ ← Std.Usize.mul_spec
   have hiv : chk.val = 13 * 256 := by simp [hchk]
   let* ⟨ rv, hrv ⟩ ← Std.Usize.div_spec
   have hmeq : Slice.len bytes = rv :=
     UScalar.eq_of_val_eq (by rw [Slice.len_val, hrv, hiv]; try omega)
   rw [show massert (Slice.len bytes = rv) = ok () from by
-    simp only [massert, if_pos hmeq], bind_ok]
+    simp only [massert, ite_eq_left hmeq], bind_ok]
   have hb : bytes.len = 416#usize := by scalar_tac
-  simp only [core.array.TryFromSharedArraySlice.try_from, dif_pos hb, bind_ok,
+  simp only [core.array.TryFromSharedArraySlice.try_from, dite_eq_left hb, bind_ok,
     core.result.Result.unwrap]
   apply WP.spec_bind (deserialize_13_spec bytes (Array.from bytes.val (by scalar_tac)) (Array.from_val _ _) hlen416)
   intro r hr
@@ -263,7 +263,7 @@ private theorem ntt_gen_matrix_loop0_loop0_bd {L : Usize} (iter : core.ops.range
   unfold sample.gen_matrix_from_seed_loop0_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hj_lt : iter.start.val < L.val := by rw [← hend]; exact hlt
     step*
     have hs3 : s3.length = 416 := by rw [Slice.length, s3_post]; exact buf.property
@@ -284,18 +284,18 @@ private theorem ntt_gen_matrix_loop0_loop0_bd {L : Usize} (iter : core.ops.range
       rw [hback, Std.Array.set_val_eq]
       by_cases hai : a = i.val
       · subst hai
-        rw [ntt_getElem!_list_set mat.val i.val a1 i.val hml, if_pos rfl, ha1,
+        rw [ntt_getElem!_list_set mat.val i.val a1 i.val hml, ite_eq_left rfl, ha1,
           Std.Array.set_val_eq]
         have hrl : iter.start.val < row.val.length := by have := row.property; omega
         by_cases hbj : b = iter.start.val
         · subst hbj
-          rw [ntt_getElem!_list_set row.val iter.start.val re iter.start.val hrl, if_pos rfl]
+          rw [ntt_getElem!_list_set row.val iter.start.val re iter.start.val hrl, ite_eq_left rfl]
           exact hre c hc
-        · rw [ntt_getElem!_list_set row.val iter.start.val re b hrl, if_neg hbj]
+        · rw [ntt_getElem!_list_set row.val iter.start.val re b hrl, ite_eq_right hbj]
           have hbe : row.val[b]! = (mat.val[i.val]!).val[b]! := by
             rw [hrow, getElem!_pos mat.val i.val hml]
           rw [hbe]; exact hmat i.val b c hi hb hc
-      · rw [ntt_getElem!_list_set mat.val i.val a1 a hml, if_neg hai]
+      · rw [ntt_getElem!_list_set mat.val i.val a1 a hml, ite_eq_right hai]
         exact hmat a b c ha hb hc
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
@@ -314,7 +314,7 @@ private theorem ntt_gen_matrix_loop0_bd {L : Usize} (iter : core.ops.range.Range
   unfold sample.gen_matrix_from_seed_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hj_lt : iter.start.val < L.val := by rw [← hend]; exact hlt
     let* ⟨ mat1, buf1, hpr ⟩ ←
       ntt_gen_matrix_loop0_loop0_bd { start := 0#usize, «end» := L } seed mat buf iter.start hj_lt
@@ -384,18 +384,18 @@ private theorem ntt_ringElem_deser10_raw (bytes : Slice U8) (hlen : bytes.length
   -- The preamble is stepped by hand rather than with `step*`.  `step*` walks into the width
   -- `match` and spends the whole heartbeat budget normalising `↑10#usize` down to `10`.
   rw [show massert (10#usize >= 1#usize) = ok () from by
-        simp only [massert, if_pos (show 10#usize >= 1#usize by scalar_tac)], bind_ok]
+        simp only [massert, ite_eq_left (show 10#usize >= 1#usize by scalar_tac)], bind_ok]
   rw [show massert (10#usize <= 13#usize) = ok () from by
-        simp only [massert, if_pos (show 10#usize <= 13#usize by scalar_tac)], bind_ok]
+        simp only [massert, ite_eq_left (show 10#usize <= 13#usize by scalar_tac)], bind_ok]
   let* ⟨ chk, hchk ⟩ ← Std.Usize.mul_spec
   have hiv : chk.val = 10 * 256 := by simp [hchk]
   let* ⟨ rv, hrv ⟩ ← Std.Usize.div_spec
   have hmeq : Slice.len bytes = rv :=
     UScalar.eq_of_val_eq (by rw [Slice.len_val, hrv, hiv]; try omega)
   rw [show massert (Slice.len bytes = rv) = ok () from by
-    simp only [massert, if_pos hmeq], bind_ok]
+    simp only [massert, ite_eq_left hmeq], bind_ok]
   have hb : bytes.len = 320#usize := by scalar_tac
-  simp only [core.array.TryFromSharedArraySlice.try_from, dif_pos hb, bind_ok,
+  simp only [core.array.TryFromSharedArraySlice.try_from, dite_eq_left hb, bind_ok,
     core.result.Result.unwrap]
   apply WP.spec_bind (deserialize_10_spec bytes (Array.from bytes.val (by scalar_tac)) (Array.from_val _ _) hlen320)
   intro r hr
@@ -428,7 +428,7 @@ private theorem ntt_matrix_deser10_inner_bd {L : Usize}
   have hbufmax : L.val * (32 * 10) ≤ Usize.max := hlen ▸ bytes.property
   have hlt : iter.start.val < iter.«end».val := by omega
   let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-  rw [ho]; simp only [WP.spec_ok]
+  rw [ho]; simp only
   let* ⟨ i1, hi1 ⟩ ← Std.Usize.mul_spec (show i.val * (1#usize).val ≤ Usize.max from by
     simpa using le_trans (le_of_lt hi) (le_trans (Nat.le_mul_of_pos_right _ hm) hbufmax))
   have hi1v : i1.val = i.val := by rw [hi1]; simp
@@ -453,7 +453,7 @@ private theorem ntt_matrix_deser10_inner_bd {L : Usize}
         ({ start := i2, «end» := i4 } : core.ops.range.Range Usize) bytes
       ⦃ (s : Slice U8) => s.val = bytes.val.slice i2.val i4.val ∧ s.length = 32 * 10 ⦄ := by
     simp only [core.slice.index.SliceIndexRangeUsizeSlice.index, UScalar.le_equiv]
-    rw [if_pos ⟨hle, hbnd⟩]
+    rw [ite_eq_left ⟨hle, hbnd⟩]
     simp only [WP.spec_ok]
     refine ⟨Slice.from_val _ _, ?_⟩
     simp only [Slice.length, Slice.from_val]
@@ -475,11 +475,11 @@ private theorem ntt_matrix_deser10_inner_bd {L : Usize}
   simp only [Array.set_val_eq]
   by_cases hai : a = i.val
   · subst hai
-    rw [ntt_getElem!_list_set result.val i.val a1 i.val hib, if_pos rfl, ha1]
+    rw [ntt_getElem!_list_set result.val i.val a1 i.val hib, ite_eq_left rfl, ha1]
     simp only [Array.set_val_eq]
-    rw [hs0, ntt_getElem!_list_set row.val 0 re 0 (by rw [hrowlen]; omega), if_pos rfl]
+    rw [hs0, ntt_getElem!_list_set row.val 0 re 0 (by rw [hrowlen]; omega), ite_eq_left rfl]
     have := hre c hc; omega
-  · rw [ntt_getElem!_list_set result.val i.val a1 a hib, if_neg hai]
+  · rw [ntt_getElem!_list_set result.val i.val a1 a hib, ite_eq_right hai]
     exact hres a _ha c hc
 
 /-- **Outer loop, magnitude version** of `Matrix.deserialize_10` (`Y = 1`). -/
@@ -500,7 +500,7 @@ private theorem ntt_matrix_deser10_outer_bd {L : Usize}
   unfold arithmetic.plain_arith.Matrix.deserialize_10_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hi_lt : iter.start.val < L.val := by scalar_tac
     let* ⟨ result1, hres1 ⟩ ←
       ntt_matrix_deser10_inner_bd { start := 0#usize, «end» := 1#usize } bytes result
@@ -553,7 +553,7 @@ theorem deserialize_10_uniformBounded {L : Usize} (bytes : Slice U8)
   have hmeq : Slice.len bytes = right_val :=
     UScalar.eq_of_val_eq (by rw [Slice.len_val, hrvv]; exact hlen)
   rw [show massert (Slice.len bytes = right_val) = ok () from by
-    simp only [massert, if_pos hmeq], bind_ok]
+    simp only [massert, ite_eq_left hmeq], bind_ok]
   have hdef : arithmetic.plain_arith.Matrix.Insts.CoreDefaultDefault.default L 1#usize
       = ok (Array.repeat L (Array.repeat 1#usize (Array.repeat 256#usize 0#u16))) := by
     simp only [arithmetic.plain_arith.Matrix.Insts.CoreDefaultDefault.default,

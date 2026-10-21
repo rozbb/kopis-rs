@@ -1,3 +1,5 @@
+module
+
 /-
   # Kopis/Crt/NttLevelFn.lean — one transform layer, written as a function of the view.
 
@@ -14,9 +16,11 @@
   this file existed; they are character-for-character the same and should be replaced by an
   `export` the next time that file is touched.
 -/
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Tactic.Ring
-import Kopis.Crt.NttAlgebra
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Tactic.Ring
+public import Kopis.Crt.NttAlgebra
+
+@[expose] public section
 
 namespace Kopis.CrtScheme.LevelFn
 
@@ -45,10 +49,10 @@ theorem ctLvl_hbut (q : ℕ) (ψ : ℕ → ZMod q) (nb m' : ℕ) (a : ℕ → ZM
   obtain ⟨hm1, hd1⟩ := hre r (by omega)
   obtain ⟨hm2, hd2⟩ := hre (m' + r) (by omega)
   constructor
-  · rw [ctLvl, hm1, if_pos hr, hd1,
+  · rw [ctLvl, hm1, ite_eq_left hr, hd1,
       show b * (2 * m') + r + m' = b * (2 * m') + m' + r from by ring]
   · rw [ctLvl, show b * (2 * m') + m' + r = b * (2 * m') + (m' + r) from by ring, hm2,
-      if_neg (by omega), hd2,
+      ite_eq_right (by omega), hd2,
       show b * (2 * m') + (m' + r) - m' = b * (2 * m') + r from by omega]
 
 /-! ## One Gentleman-Sande layer
@@ -80,10 +84,10 @@ theorem gsLvl_hbut (q : ℕ) (ζ : ℕ → ZMod q) (nb m' : ℕ) (a : ℕ → ZM
   obtain ⟨hm1, hd1⟩ := hre r (by omega)
   obtain ⟨hm2, hd2⟩ := hre (m' + r) (by omega)
   constructor
-  · rw [gsLvl, hm1, if_pos hr,
+  · rw [gsLvl, hm1, ite_eq_left hr,
       show b * (2 * m') + r + m' = b * (2 * m') + m' + r from by ring]
   · rw [gsLvl, show b * (2 * m') + m' + r = b * (2 * m') + (m' + r) from by ring, hm2,
-      if_neg (by omega), hd2,
+      ite_eq_right (by omega), hd2,
       show b * (2 * m') + (m' + r) - m' = b * (2 * m') + r from by omega]
 
 /-! ## Leaf states compose
@@ -122,3 +126,5 @@ theorem State_sum {q : ℕ} {ζ : ℕ → ZMod q} {N : ℕ} {F A : ℕ → ℕ �
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun i _ => (Finset.sum_mul _ _ _).symm
 end Kopis.CrtScheme.LevelFn
+
+end

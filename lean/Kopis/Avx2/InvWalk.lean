@@ -67,7 +67,7 @@ theorem invntt_block_loop0_walk (SECOND : Bool) (iter : core.ops.range.Range Usi
   unfold backend.avx2.ntt.invntt_block_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     obtain ⟨z, zq, htz, ⟨hzb, hzqm⟩, hζ⟩ := htbl iter.start (by omega)
     rw [htz, bind_ok]
     show (do let i ← 2#usize * iter.start
@@ -141,33 +141,33 @@ theorem invntt_block_loop0_walk (SECOND : Bool) (iter : core.ops.range.Range Usi
       have hp : 16 * (c % 16) + c / 16 < 256 := by omega
       rw [tposZ, hb2v _ hp, hb1v _ hp]
       by_cases h1 : c % 16 = i2.val
-      · rw [if_pos (by omega), if_pos (by omega),
+      · rw [ite_eq_left (by omega), ite_eq_left (by omega),
           show 16 * (c % 16) + c / 16 - 16 * i2.val = c / 16 from by omega,
           (hrv (c / 16) hc16).2, hlov (c / 16) hc16, hhivv (c / 16) hc16]
         have e1 : posZ q b (16 * i.val + c / 16) = a0 (c - 1) := by
           rw [show 16 * i.val + c / 16 = 16 * ((c - 1) % 16) + (c - 1) / 16 from by omega,
-            ← tposZ, hval (c - 1) (by omega), if_neg (by omega)]
+            ← tposZ, hval (c - 1) (by omega), ite_eq_right (by omega)]
         have e2 : posZ q b (16 * i1.val + c / 16) = a0 c := by
           rw [show 16 * i1.val + c / 16 = 16 * (c % 16) + c / 16 from by omega, ← tposZ,
-            hval c hc, if_neg (by omega)]
-        rw [e1, e2, gsLvl, if_neg (by omega), hζ (c / 16) hc16,
+            hval c hc, ite_eq_right (by omega)]
+        rw [e1, e2, gsLvl, ite_eq_right (by omega), hζ (c / 16) hc16,
           show 255 - iter.start.val - 8 * (c / 16) = 2 * 128 - 1 - c / (2 * 1) from by omega]
-      · rw [if_neg (by omega)]
+      · rw [ite_eq_right (by omega)]
         by_cases h2 : c % 16 = i.val
-        · rw [if_pos (by omega), if_pos (by omega),
+        · rw [ite_eq_left (by omega), ite_eq_left (by omega),
             show 16 * (c % 16) + c / 16 - 16 * i.val = c / 16 from by omega,
             (hrv (c / 16) hc16).1, hlov (c / 16) hc16, hhivv (c / 16) hc16]
           have e1 : posZ q b (16 * i.val + c / 16) = a0 c := by
             rw [show 16 * i.val + c / 16 = 16 * (c % 16) + c / 16 from by omega, ← tposZ,
-              hval c hc, if_neg (by omega)]
+              hval c hc, ite_eq_right (by omega)]
           have e2 : posZ q b (16 * i1.val + c / 16) = a0 (c + 1) := by
             rw [show 16 * i1.val + c / 16 = 16 * ((c + 1) % 16) + (c + 1) / 16 from by omega,
-              ← tposZ, hval (c + 1) (by omega), if_neg (by omega)]
-          rw [e1, e2, gsLvl, if_pos (by omega)]
-        · rw [if_neg (by omega), ← tposZ, hval c hc]
+              ← tposZ, hval (c + 1) (by omega), ite_eq_right (by omega)]
+          rw [e1, e2, gsLvl, ite_eq_left (by omega)]
+        · rw [ite_eq_right (by omega), ← tposZ, hval c hc]
           by_cases hP : c % 16 < 2 * iter.start.val
-          · rw [if_pos hP, if_pos (by omega)]
-          · rw [if_neg hP, if_neg (by omega)]
+          · rw [ite_eq_left hP, ite_eq_left (by omega)]
+          · rw [ite_eq_right hP, ite_eq_right (by omega)]
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
     refine ⟨?_, ?_⟩
@@ -175,7 +175,7 @@ theorem invntt_block_loop0_walk (SECOND : Bool) (iter : core.ops.range.Range Usi
       intro v hv
       exact hbnd.1 v hv (by omega)
     · intro c hc
-      rw [hval c hc, if_pos (by omega)]
+      rw [hval c hc, ite_eq_left (by omega)]
 termination_by iter.«end».val - iter.start.val
 decreasing_by scalar_decr_tac
 
@@ -220,7 +220,7 @@ theorem invntt_block_loop1_loop0_walk (SECOND : Bool) (iter : core.ops.range.Ran
   obtain ⟨z, zq, htz, ⟨hzb, hzqm⟩, hζ⟩ := htbl
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     rw [htz, bind_ok]
     show (do let i ← 4#usize * h
              let i1 ← i + iter.start
@@ -306,7 +306,7 @@ theorem invntt_block_loop1_loop0_walk (SECOND : Bool) (iter : core.ops.range.Ran
       have hp : 16 * (c % 16) + c / 16 < 256 := by omega
       rw [tposZ, hb2v _ hp, hb1v _ hp]
       by_cases h1 : c % 16 = i6.val
-      · rw [if_pos (by omega), if_pos (by omega),
+      · rw [ite_eq_left (by omega), ite_eq_left (by omega),
           show 16 * (c % 16) + c / 16 - 16 * i6.val = c / 16 from by omega,
           (hrv (c / 16) hc16).2, hlov (c / 16) hc16, hhivv (c / 16) hc16]
         have hmL : (c - 2) % 16 = c % 16 - 2 := by omega
@@ -314,31 +314,31 @@ theorem invntt_block_loop1_loop0_walk (SECOND : Bool) (iter : core.ops.range.Ran
         have e1 : posZ q b (16 * i1.val + c / 16) = a0 (c - 2) := by
           rw [show 16 * i1.val + c / 16 = 16 * ((c - 2) % 16) + (c - 2) / 16 from by
               rw [hmL, hdL]; omega,
-            ← tposZ, hval (c - 2) (by omega), if_neg (by omega)]
+            ← tposZ, hval (c - 2) (by omega), ite_eq_right (by omega)]
         have e2 : posZ q b (16 * i3.val + c / 16) = a0 c := by
           rw [show 16 * i3.val + c / 16 = 16 * (c % 16) + c / 16 from by omega, ← tposZ,
-            hval c hc, if_neg (by omega)]
-        rw [e1, e2, gsLvl, if_neg (by omega), hζ (c / 16) hc16,
+            hval c hc, ite_eq_right (by omega)]
+        rw [e1, e2, gsLvl, ite_eq_right (by omega), hζ (c / 16) hc16,
           show 127 - h.val - 4 * (c / 16) = 2 * 64 - 1 - c / (2 * 2) from by omega]
-      · rw [if_neg (by omega)]
+      · rw [ite_eq_right (by omega)]
         by_cases h2 : c % 16 = i4.val
-        · rw [if_pos (by omega), if_pos (by omega),
+        · rw [ite_eq_left (by omega), ite_eq_left (by omega),
             show 16 * (c % 16) + c / 16 - 16 * i4.val = c / 16 from by omega,
             (hrv (c / 16) hc16).1, hlov (c / 16) hc16, hhivv (c / 16) hc16]
           have e1 : posZ q b (16 * i1.val + c / 16) = a0 c := by
             rw [show 16 * i1.val + c / 16 = 16 * (c % 16) + c / 16 from by omega, ← tposZ,
-              hval c hc, if_neg (by omega)]
+              hval c hc, ite_eq_right (by omega)]
           have e2 : posZ q b (16 * i3.val + c / 16) = a0 (c + 2) := by
             rw [show 16 * i3.val + c / 16
               = 16 * ((c + 2) % 16) + (c + 2) / 16 from by omega,
-              ← tposZ, hval (c + 2) (by omega), if_neg (by omega)]
-          rw [e1, e2, gsLvl, if_pos (by omega)]
-        · rw [if_neg (by omega), ← tposZ, hval c hc]
+              ← tposZ, hval (c + 2) (by omega), ite_eq_right (by omega)]
+          rw [e1, e2, gsLvl, ite_eq_left (by omega)]
+        · rw [ite_eq_right (by omega), ← tposZ, hval c hc]
           by_cases hP : c % 16 < 4 * h.val
               ∨ (4 * h.val ≤ c % 16 ∧ c % 16 < 4 * h.val + iter.start.val)
               ∨ (4 * h.val + 2 ≤ c % 16 ∧ c % 16 < 4 * h.val + 2 + iter.start.val)
-          · rw [if_pos hP, if_pos (by omega)]
-          · rw [if_neg hP, if_neg (by omega)]
+          · rw [ite_eq_left hP, ite_eq_left (by omega)]
+          · rw [ite_eq_right hP, ite_eq_right (by omega)]
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
     obtain ⟨hgrown, hplain⟩ := hbnd
@@ -353,8 +353,8 @@ theorem invntt_block_loop1_loop0_walk (SECOND : Bool) (iter : core.ops.range.Ran
       omega
     · rw [hval c hc]
       by_cases hP : c % 16 < 4 * h.val + 4
-      · rw [if_pos hP, if_pos (by omega)]
-      · rw [if_neg hP, if_neg (by omega)]
+      · rw [ite_eq_left hP, ite_eq_left (by omega)]
+      · rw [ite_eq_right hP, ite_eq_right (by omega)]
 termination_by iter.«end».val - iter.start.val
 decreasing_by scalar_decr_tac
 
@@ -384,7 +384,7 @@ theorem invntt_block_loop1_walk (SECOND : Bool) (iter : core.ops.range.Range Usi
   unfold backend.avx2.ntt.invntt_block_loop1
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     apply WP.spec_bind (invntt_block_loop1_loop0_walk SECOND
       { start := 0#usize, «end» := 2#usize } b qv iter.start q Zb A T B Rinv ζ a0 hq0 hqlt hR hQ
       hA0 hZ0 hsum hAZ hT hB1 hB2 (by omega) (htbl iter.start (by omega)) rfl (by decide) ?_ ?_)
@@ -402,8 +402,8 @@ theorem invntt_block_loop1_walk (SECOND : Bool) (iter : core.ops.range.Range Usi
       · intro c hc
         rw [hb1.2 c hc]
         by_cases hP : c % 16 < 4 * iter.start.val + 4
-        · rw [if_pos hP, if_pos (by omega)]
-        · rw [if_neg hP, if_neg (by omega)]
+        · rw [ite_eq_left hP, ite_eq_left (by omega)]
+        · rw [ite_eq_right hP, ite_eq_right (by omega)]
     · obtain ⟨hg, hp⟩ := hbnd
       refine ⟨fun v hv hP => hg v hv ?_, fun v hv hP => hp v hv ?_⟩
       · have hP' : v < 4 * iter.start.val
@@ -423,8 +423,8 @@ theorem invntt_block_loop1_walk (SECOND : Bool) (iter : core.ops.range.Range Usi
         then gsLvl q ζ 64 2 a0 c else a0 c
       rw [hval c hc]
       by_cases hP : c % 16 < 4 * iter.start.val
-      · rw [if_pos hP, if_pos (by omega)]
-      · rw [if_neg hP, if_neg (by omega)]
+      · rw [ite_eq_left hP, ite_eq_left (by omega)]
+      · rw [ite_eq_right hP, ite_eq_right (by omega)]
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
     refine ⟨?_, ?_⟩
@@ -434,7 +434,7 @@ theorem invntt_block_loop1_walk (SECOND : Bool) (iter : core.ops.range.Range Usi
       show v < 4 * iter.start.val
       omega
     · intro c hc
-      rw [hval c hc, if_pos (by omega)]
+      rw [hval c hc, ite_eq_left (by omega)]
 termination_by iter.«end».val - iter.start.val
 decreasing_by scalar_decr_tac
 
@@ -479,7 +479,7 @@ theorem invntt_block_loop2_loop0_walk (SECOND : Bool) (iter : core.ops.range.Ran
   obtain ⟨z, zq, htz, ⟨hzb, hzqm⟩, hζ⟩ := htbl
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     rw [htz, bind_ok]
     show (do let i ← 8#usize * h
              let i1 ← i + iter.start
@@ -565,7 +565,7 @@ theorem invntt_block_loop2_loop0_walk (SECOND : Bool) (iter : core.ops.range.Ran
       have hp : 16 * (c % 16) + c / 16 < 256 := by omega
       rw [tposZ, hb2v _ hp, hb1v _ hp]
       by_cases h1 : c % 16 = i6.val
-      · rw [if_pos (by omega), if_pos (by omega),
+      · rw [ite_eq_left (by omega), ite_eq_left (by omega),
           show 16 * (c % 16) + c / 16 - 16 * i6.val = c / 16 from by omega,
           (hrv (c / 16) hc16).2, hlov (c / 16) hc16, hhivv (c / 16) hc16]
         have hmL : (c - 4) % 16 = c % 16 - 4 := by omega
@@ -573,31 +573,31 @@ theorem invntt_block_loop2_loop0_walk (SECOND : Bool) (iter : core.ops.range.Ran
         have e1 : posZ q b (16 * i1.val + c / 16) = a0 (c - 4) := by
           rw [show 16 * i1.val + c / 16 = 16 * ((c - 4) % 16) + (c - 4) / 16 from by
               rw [hmL, hdL]; omega,
-            ← tposZ, hval (c - 4) (by omega), if_neg (by omega)]
+            ← tposZ, hval (c - 4) (by omega), ite_eq_right (by omega)]
         have e2 : posZ q b (16 * i3.val + c / 16) = a0 c := by
           rw [show 16 * i3.val + c / 16 = 16 * (c % 16) + c / 16 from by omega, ← tposZ,
-            hval c hc, if_neg (by omega)]
-        rw [e1, e2, gsLvl, if_neg (by omega), hζ (c / 16) hc16,
+            hval c hc, ite_eq_right (by omega)]
+        rw [e1, e2, gsLvl, ite_eq_right (by omega), hζ (c / 16) hc16,
           show 63 - h.val - 2 * (c / 16) = 2 * 32 - 1 - c / (2 * 4) from by omega]
-      · rw [if_neg (by omega)]
+      · rw [ite_eq_right (by omega)]
         by_cases h2 : c % 16 = i4.val
-        · rw [if_pos (by omega), if_pos (by omega),
+        · rw [ite_eq_left (by omega), ite_eq_left (by omega),
             show 16 * (c % 16) + c / 16 - 16 * i4.val = c / 16 from by omega,
             (hrv (c / 16) hc16).1, hlov (c / 16) hc16, hhivv (c / 16) hc16]
           have e1 : posZ q b (16 * i1.val + c / 16) = a0 c := by
             rw [show 16 * i1.val + c / 16 = 16 * (c % 16) + c / 16 from by omega, ← tposZ,
-              hval c hc, if_neg (by omega)]
+              hval c hc, ite_eq_right (by omega)]
           have e2 : posZ q b (16 * i3.val + c / 16) = a0 (c + 4) := by
             rw [show 16 * i3.val + c / 16
               = 16 * ((c + 4) % 16) + (c + 4) / 16 from by omega,
-              ← tposZ, hval (c + 4) (by omega), if_neg (by omega)]
-          rw [e1, e2, gsLvl, if_pos (by omega)]
-        · rw [if_neg (by omega), ← tposZ, hval c hc]
+              ← tposZ, hval (c + 4) (by omega), ite_eq_right (by omega)]
+          rw [e1, e2, gsLvl, ite_eq_left (by omega)]
+        · rw [ite_eq_right (by omega), ← tposZ, hval c hc]
           by_cases hP : c % 16 < 8 * h.val
               ∨ (8 * h.val ≤ c % 16 ∧ c % 16 < 8 * h.val + iter.start.val)
               ∨ (8 * h.val + 4 ≤ c % 16 ∧ c % 16 < 8 * h.val + 4 + iter.start.val)
-          · rw [if_pos hP, if_pos (by omega)]
-          · rw [if_neg hP, if_neg (by omega)]
+          · rw [ite_eq_left hP, ite_eq_left (by omega)]
+          · rw [ite_eq_right hP, ite_eq_right (by omega)]
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
     obtain ⟨hgrown, hplain⟩ := hbnd
@@ -612,8 +612,8 @@ theorem invntt_block_loop2_loop0_walk (SECOND : Bool) (iter : core.ops.range.Ran
       omega
     · rw [hval c hc]
       by_cases hP : c % 16 < 8 * h.val + 8
-      · rw [if_pos hP, if_pos (by omega)]
-      · rw [if_neg hP, if_neg (by omega)]
+      · rw [ite_eq_left hP, ite_eq_left (by omega)]
+      · rw [ite_eq_right hP, ite_eq_right (by omega)]
 termination_by iter.«end».val - iter.start.val
 decreasing_by scalar_decr_tac
 
@@ -643,7 +643,7 @@ theorem invntt_block_loop2_walk (SECOND : Bool) (iter : core.ops.range.Range Usi
   unfold backend.avx2.ntt.invntt_block_loop2
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     apply WP.spec_bind (invntt_block_loop2_loop0_walk SECOND
       { start := 0#usize, «end» := 4#usize } b qv iter.start q Zb A T B Rinv ζ a0 hq0 hqlt hR hQ
       hA0 hZ0 hsum hAZ hT hB1 hB2 (by omega) (htbl iter.start (by omega)) rfl (by decide) ?_ ?_)
@@ -661,8 +661,8 @@ theorem invntt_block_loop2_walk (SECOND : Bool) (iter : core.ops.range.Range Usi
       · intro c hc
         rw [hb1.2 c hc]
         by_cases hP : c % 16 < 8 * iter.start.val + 8
-        · rw [if_pos hP, if_pos (by omega)]
-        · rw [if_neg hP, if_neg (by omega)]
+        · rw [ite_eq_left hP, ite_eq_left (by omega)]
+        · rw [ite_eq_right hP, ite_eq_right (by omega)]
     · obtain ⟨hg, hp⟩ := hbnd
       refine ⟨fun v hv hP => hg v hv ?_, fun v hv hP => hp v hv ?_⟩
       · have hP' : v < 8 * iter.start.val
@@ -682,8 +682,8 @@ theorem invntt_block_loop2_walk (SECOND : Bool) (iter : core.ops.range.Range Usi
         then gsLvl q ζ 32 4 a0 c else a0 c
       rw [hval c hc]
       by_cases hP : c % 16 < 8 * iter.start.val
-      · rw [if_pos hP, if_pos (by omega)]
-      · rw [if_neg hP, if_neg (by omega)]
+      · rw [ite_eq_left hP, ite_eq_left (by omega)]
+      · rw [ite_eq_right hP, ite_eq_right (by omega)]
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
     refine ⟨?_, ?_⟩
@@ -693,7 +693,7 @@ theorem invntt_block_loop2_walk (SECOND : Bool) (iter : core.ops.range.Range Usi
       show v < 8 * iter.start.val
       omega
     · intro c hc
-      rw [hval c hc, if_pos (by omega)]
+      rw [hval c hc, ite_eq_left (by omega)]
 termination_by iter.«end».val - iter.start.val
 decreasing_by scalar_decr_tac
 
@@ -726,7 +726,7 @@ theorem invntt_block_loop3_walk (SECOND : Bool) (iter : core.ops.range.Range Usi
   obtain ⟨z, zq, htz, ⟨hzb, hzqm⟩, hζ⟩ := htbl
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     rw [htz, bind_ok]
     show (do let lo ← load_i16 b iter.start
              let i ← iter.start + 8#usize
@@ -796,34 +796,34 @@ theorem invntt_block_loop3_walk (SECOND : Bool) (iter : core.ops.range.Range Usi
       have hrec : c = 16 * (c / 16) + c % 16 := by omega
       rw [tposZ, hb2v _ hp, hb1v _ hp]
       by_cases h1 : c % 16 = i.val
-      · rw [if_pos (by omega), if_pos (by omega),
+      · rw [ite_eq_left (by omega), ite_eq_left (by omega),
           show 16 * (c % 16) + c / 16 - 16 * i.val = c / 16 from by omega,
           (hrv (c / 16) hc16).2, hlov (c / 16) hc16, hhivv (c / 16) hc16]
         have e1 : posZ q b (16 * iter.start.val + c / 16) = a0 (c - 8) := by
           rw [show 16 * iter.start.val + c / 16
             = 16 * ((c - 8) % 16) + (c - 8) / 16 from by omega, ← tposZ, hval (c - 8) (by omega),
-            if_neg (by omega)]
+            ite_eq_right (by omega)]
         have e2 : posZ q b (16 * i.val + c / 16) = a0 c := by
           rw [show 16 * i.val + c / 16 = 16 * (c % 16) + c / 16 from by omega, ← tposZ,
-            hval c hc, if_neg (by omega)]
-        rw [e1, e2, gsLvl, if_neg (by omega), hζ (c / 16) hc16,
+            hval c hc, ite_eq_right (by omega)]
+        rw [e1, e2, gsLvl, ite_eq_right (by omega), hζ (c / 16) hc16,
           show 31 - c / 16 = 2 * 16 - 1 - c / (2 * 8) from by omega]
-      · rw [if_neg (by omega)]
+      · rw [ite_eq_right (by omega)]
         by_cases h2 : c % 16 = iter.start.val
-        · rw [if_pos (by omega), if_pos (by omega),
+        · rw [ite_eq_left (by omega), ite_eq_left (by omega),
             show 16 * (c % 16) + c / 16 - 16 * iter.start.val = c / 16 from by omega,
             (hrv (c / 16) hc16).1, hlov (c / 16) hc16, hhivv (c / 16) hc16]
           have e1 : posZ q b (16 * iter.start.val + c / 16) = a0 c := by
             rw [show 16 * iter.start.val + c / 16 = 16 * (c % 16) + c / 16 from by omega,
-              ← tposZ, hval c hc, if_neg (by omega)]
+              ← tposZ, hval c hc, ite_eq_right (by omega)]
           have e2 : posZ q b (16 * i.val + c / 16) = a0 (c + 8) := by
             rw [show 16 * i.val + c / 16 = 16 * ((c + 8) % 16) + (c + 8) / 16 from by omega,
-              ← tposZ, hval (c + 8) (by omega), if_neg (by omega)]
-          rw [e1, e2, gsLvl, if_pos (by omega)]
-        · rw [if_neg (by omega), ← tposZ, hval c hc]
+              ← tposZ, hval (c + 8) (by omega), ite_eq_right (by omega)]
+          rw [e1, e2, gsLvl, ite_eq_left (by omega)]
+        · rw [ite_eq_right (by omega), ← tposZ, hval c hc]
           by_cases hP : c % 16 < iter.start.val ∨ (8 ≤ c % 16 ∧ c % 16 < 8 + iter.start.val)
-          · rw [if_pos hP, if_pos (by omega)]
-          · rw [if_neg hP, if_neg (by omega)]
+          · rw [ite_eq_left hP, ite_eq_left (by omega)]
+          · rw [ite_eq_right hP, ite_eq_right (by omega)]
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
     refine ⟨?_, ?_⟩
@@ -831,7 +831,7 @@ theorem invntt_block_loop3_walk (SECOND : Bool) (iter : core.ops.range.Range Usi
       intro v hv
       exact hbnd.1 v hv (by omega)
     · intro c hc
-      rw [hval c hc, if_pos (by omega)]
+      rw [hval c hc, ite_eq_left (by omega)]
 termination_by iter.«end».val - iter.start.val
 decreasing_by scalar_decr_tac
 
@@ -942,42 +942,42 @@ theorem invntt_block_loop4_loop0_loop0_walk (b : Array I16 256#usize) (qv : Vec2
       have hrec : c = 16 * (c / 16) + c % 16 := by omega
       rw [hb2v c hc, hb1v c hc]
       by_cases h1 : c / 16 = i2.val
-      · rw [if_pos (by omega), if_pos (by omega),
+      · rw [ite_eq_left (by omega), ite_eq_left (by omega),
           show c - 16 * i2.val = c % 16 from by omega, (hrv (c % 16) hcm).2,
           hlov (c % 16) hcm, hhivv (c % 16) hcm, hzk (c % 16) hcm]
         have e1 : posZ q b (16 * i.val + c % 16) = a0 (c - 16 * half.val) := by
-          rw [hval _ (by omega), if_neg (by omega)]
+          rw [hval _ (by omega), ite_eq_right (by omega)]
           congr 1
           omega
         have e2 : posZ q b (16 * i2.val + c % 16) = a0 c := by
-          rw [show 16 * i2.val + c % 16 = c from by omega, hval c hc, if_neg (by omega)]
+          rw [show 16 * i2.val + c % 16 = c from by omega, hval c hc, ite_eq_right (by omega)]
         have hzi : c / (2 * (16 * half.val)) = bIdx := by
           rcases hhalf with hh | hh | hh | hh <;>
             simp only [hh] at hgrp hstartb hi hlt h1 i2_post ⊢ <;> omega
         have hhi2 : ¬ (c % (2 * (16 * half.val)) < 16 * half.val) := by
           rcases hhalf with hh | hh | hh | hh <;>
             simp only [hh] at hgrp hstartb hi hlt h1 i2_post ⊢ <;> omega
-        rw [e1, e2, gsLvl, if_neg hhi2, hzi, hkk]
-      · rw [if_neg (by omega)]
+        rw [e1, e2, gsLvl, ite_eq_right hhi2, hzi, hkk]
+      · rw [ite_eq_right (by omega)]
         by_cases h2 : c / 16 = i.val
-        · rw [if_pos (by omega), if_pos (by omega),
+        · rw [ite_eq_left (by omega), ite_eq_left (by omega),
             show c - 16 * i.val = c % 16 from by omega, (hrv (c % 16) hcm).1,
             hlov (c % 16) hcm, hhivv (c % 16) hcm]
           have e1 : posZ q b (16 * i.val + c % 16) = a0 c := by
-            rw [show 16 * i.val + c % 16 = c from by omega, hval c hc, if_neg (by omega)]
+            rw [show 16 * i.val + c % 16 = c from by omega, hval c hc, ite_eq_right (by omega)]
           have e2 : posZ q b (16 * i2.val + c % 16) = a0 (c + 16 * half.val) := by
-            rw [hval _ (by omega), if_neg (by omega)]
+            rw [hval _ (by omega), ite_eq_right (by omega)]
             congr 1
             omega
           have hlo2 : c % (2 * (16 * half.val)) < 16 * half.val := by
             rcases hhalf with hh | hh | hh | hh <;>
               simp only [hh] at hgrp hstartb hi hlt h2 ⊢ <;> omega
-          rw [e1, e2, gsLvl, if_pos hlo2]
-        · rw [if_neg (by omega), hval c hc]
+          rw [e1, e2, gsLvl, ite_eq_left hlo2]
+        · rw [ite_eq_right (by omega), hval c hc]
           by_cases hP : c / 16 < start.val ∨ (start.val ≤ c / 16 ∧ c / 16 < i.val)
               ∨ (start.val + half.val ≤ c / 16 ∧ c / 16 < i.val + half.val)
-          · rw [if_pos hP, if_pos (by omega)]
-          · rw [if_neg hP, if_neg (by omega)]
+          · rw [ite_eq_left hP, ite_eq_left (by omega)]
+          · rw [ite_eq_right hP, ite_eq_right (by omega)]
   · step*
     refine ⟨⟨fun v hv hP => hgrown v hv ?_, fun v hv hP => hplain v hv ?_⟩, fun c hc => ?_⟩
     · have hP' : v < start.val + 2 * half.val := hP
@@ -990,8 +990,8 @@ theorem invntt_block_loop4_loop0_loop0_walk (b : Array I16 256#usize) (qv : Vec2
       omega
     · rw [hval c hc]
       by_cases hP : c / 16 < start.val + 2 * half.val
-      · rw [if_pos (by omega), if_pos hP]
-      · rw [if_neg (by omega), if_neg hP]
+      · rw [ite_eq_left (by omega), ite_eq_left hP]
+      · rw [ite_eq_right (by omega), ite_eq_right hP]
 termination_by start.val + half.val - i.val
 decreasing_by scalar_decr_tac
 
@@ -1031,7 +1031,7 @@ theorem invntt_block_loop4_loop0_walk (SECOND : Bool) (b : Array I16 256#usize) 
   unfold backend.avx2.ntt.invntt_block_loop4_loop0
   obtain ⟨qi, hqi, hqiu⟩ := hqinv
   by_cases hlt : start.val < 16
-  · rw [if_pos (by scalar_tac)]
+  · rw [ite_eq_left (by scalar_tac)]
     have hbIdx : bIdx < nbT := by
       rcases hhalf with h | h | h | h <;> simp only [h] at hstartb hnbT hlt ⊢ <;> omega
     have hnbTle : nbT ≤ 8 := by
@@ -1105,8 +1105,8 @@ theorem invntt_block_loop4_loop0_walk (SECOND : Bool) (b : Array I16 256#usize) 
       · intro c hc
         rw [hb1.2 c hc]
         by_cases hP : c / 16 < start.val + 2 * half.val
-        · rw [if_pos hP, if_pos (by omega)]
-        · rw [if_neg hP, if_neg (by omega)]
+        · rw [ite_eq_left hP, ite_eq_left (by omega)]
+        · rw [ite_eq_right hP, ite_eq_right (by omega)]
     · obtain ⟨hg, hp⟩ := hbnd
       refine ⟨fun v hv hP => hg v hv ?_, fun v hv hP => hp v hv ?_⟩
       · have hP' : v < start.val ∨ (start.val ≤ v ∧ v < start.val)
@@ -1120,16 +1120,16 @@ theorem invntt_block_loop4_loop0_walk (SECOND : Bool) (b : Array I16 256#usize) 
     · intro c hc
       rw [hval c hc]
       by_cases hP : c / 16 < start.val
-      · rw [if_pos hP, if_pos (by omega)]
-      · rw [if_neg hP, if_neg (by omega)]
-  · rw [if_neg (by scalar_tac)]
+      · rw [ite_eq_left hP, ite_eq_left (by omega)]
+      · rw [ite_eq_right hP, ite_eq_right (by omega)]
+  · rw [ite_eq_right (by scalar_tac)]
     simp only [WP.spec_ok]
     refine ⟨?_, ?_, ?_⟩
     · rw [blockBnd_iff]
       intro v hv
       exact hbnd.1 v hv (by omega)
     · intro c hc
-      rw [hval c hc, if_pos (by omega)]
+      rw [hval c hc, ite_eq_left (by omega)]
     · rcases hhalf with h | h | h | h <;>
         simp only [h] at hstartb hnbT ⊢ <;> omega
 termination_by 16 - start.val
@@ -1201,11 +1201,11 @@ theorem invntt_block_loop4_walk (SECOND : Bool) (b : Array I16 256#usize) (qv bm
   have e8 : (16 : ℕ) * (8#usize).val = 128 := by scalar_tac
   -- level 1, `half = 1`
   unfold backend.avx2.ntt.invntt_block_loop4
-  rw [if_pos (by scalar_tac)]
+  rw [ite_eq_left (by scalar_tac)]
   apply WP.spec_bind (invntt_block_loop4_loop0_walk SECOND b qv 16#usize 1#usize 0#usize q Zb A0
     T1 B1 Rinv ζ f 8 0 8 hq0 hqlt hR hQ hA0 hZ0 hZbfit hs1 hz1 ht1 hb11 hb12 hzeta hqinv
     (by norm_num) (by scalar_tac) (by scalar_tac) (by scalar_tac) (by norm_num) rfl
-    (by scalar_tac) (initSplitB (by simp) hb) (by intro c hc; rw [hv c hc, if_neg (by simp)]))
+    (by scalar_tac) (initSplitB (by simp) hb) (by intro c hc; rw [hv c hc, ite_eq_right (by simp)]))
   rintro ⟨b1, k1⟩ ⟨hb1, hv1, hk1⟩
   simp only at hb1 hv1 hk1
   rw [e1] at hv1
@@ -1218,16 +1218,16 @@ theorem invntt_block_loop4_walk (SECOND : Bool) (b : Array I16 256#usize) (qv bm
           BlockBnd r B2 ∧ ∀ c < 256, posZ q r c = invH q ζ f c ⦄
   rw [show (1#usize * 2#usize : Result Usize) = ok 2#usize from
       usize_mul_lit (by scalar_tac) (by scalar_tac), bind_ok,
-    if_neg (by decide)]
+    ite_eq_right (by decide)]
   have hk1v : k1.val = 8 := by omega
   -- level 2, `half = 2`, then the re-centring pass
   unfold backend.avx2.ntt.invntt_block_loop4
-  rw [if_pos (by scalar_tac)]
+  rw [ite_eq_left (by scalar_tac)]
   apply WP.spec_bind (invntt_block_loop4_loop0_walk SECOND b1 qv k1 2#usize 0#usize q Zb B1
     T2 B2 Rinv ζ (gsLvl q ζ 8 16 f) 4 0 4 hq0 hqlt hR hQ (by omega) hZ0 hZbfit hs2 hz2 ht2 hb21
     hb22 hzeta hqinv (by norm_num) (by scalar_tac) (by scalar_tac) (by scalar_tac) (by norm_num)
     rfl (by omega) (initSplitB (by simp) hb1)
-    (by intro c hc; rw [hv1 c hc, if_neg (by simp)]))
+    (by intro c hc; rw [hv1 c hc, ite_eq_right (by simp)]))
   rintro ⟨b2, k2⟩ ⟨hb2, hv2, hk2⟩
   simp only at hb2 hv2 hk2
   rw [e2] at hv2
@@ -1239,18 +1239,18 @@ theorem invntt_block_loop4_walk (SECOND : Bool) (b : Array I16 256#usize) (qv bm
       ⦃ (r : Array I16 256#usize) =>
           BlockBnd r B2 ∧ ∀ c < 256, posZ q r c = invH q ζ f c ⦄
   rw [show (2#usize * 2#usize : Result Usize) = ok 4#usize from
-      usize_mul_lit (by scalar_tac) (by scalar_tac), bind_ok, if_pos rfl]
+      usize_mul_lit (by scalar_tac) (by scalar_tac), bind_ok, ite_eq_left rfl]
   apply WP.spec_bind (hbar b2)
   rintro b3 ⟨hb3, hv3⟩
   have hk2v : k2.val = 4 := by omega
   -- level 3, `half = 4`, from a centred block again
   unfold backend.avx2.ntt.invntt_block_loop4
-  rw [if_pos (by scalar_tac)]
+  rw [ite_eq_left (by scalar_tac)]
   apply WP.spec_bind (invntt_block_loop4_loop0_walk SECOND b3 qv k2 4#usize 0#usize q Zb A0
     T1 B1 Rinv ζ (gsLvl q ζ 4 32 (gsLvl q ζ 8 16 f)) 2 0 2 hq0 hqlt hR hQ hA0 hZ0 hZbfit hs1 hz1
     ht1 hb11 hb12 hzeta hqinv (by norm_num) (by scalar_tac) (by scalar_tac) (by scalar_tac)
     (by norm_num) rfl (by omega) (initSplitB (by simp) hb3)
-    (by intro c hc; rw [hv3 c hc, hv2 c hc, if_neg (by simp)]))
+    (by intro c hc; rw [hv3 c hc, hv2 c hc, ite_eq_right (by simp)]))
   rintro ⟨b4, k3⟩ ⟨hb4, hv4, hk3⟩
   simp only at hb4 hv4 hk3
   rw [e4] at hv4
@@ -1263,16 +1263,16 @@ theorem invntt_block_loop4_walk (SECOND : Bool) (b : Array I16 256#usize) (qv bm
           BlockBnd r B2 ∧ ∀ c < 256, posZ q r c = invH q ζ f c ⦄
   rw [show (4#usize * 2#usize : Result Usize) = ok 8#usize from
       usize_mul_lit (by scalar_tac) (by scalar_tac), bind_ok,
-    if_neg (by decide)]
+    ite_eq_right (by decide)]
   have hk3v : k3.val = 2 := by omega
   -- level 4, `half = 8`
   unfold backend.avx2.ntt.invntt_block_loop4
-  rw [if_pos (by scalar_tac)]
+  rw [ite_eq_left (by scalar_tac)]
   apply WP.spec_bind (invntt_block_loop4_loop0_walk SECOND b4 qv k3 8#usize 0#usize q Zb B1
     T2 B2 Rinv ζ (gsLvl q ζ 2 64 (gsLvl q ζ 4 32 (gsLvl q ζ 8 16 f))) 1 0 1 hq0 hqlt hR hQ
     (by omega) hZ0 hZbfit hs2 hz2 ht2 hb21 hb22 hzeta hqinv (by norm_num) (by scalar_tac)
     (by scalar_tac) (by scalar_tac) (by norm_num) rfl (by omega) (initSplitB (by simp) hb4)
-    (by intro c hc; rw [hv4 c hc, if_neg (by simp)]))
+    (by intro c hc; rw [hv4 c hc, ite_eq_right (by simp)]))
   rintro ⟨b5, k4⟩ ⟨hb5, hv5, hk4⟩
   simp only at hb5 hv5 hk4
   rw [e8] at hv5
@@ -1285,10 +1285,10 @@ theorem invntt_block_loop4_walk (SECOND : Bool) (b : Array I16 256#usize) (qv bm
           BlockBnd r B2 ∧ ∀ c < 256, posZ q r c = invH q ζ f c ⦄
   rw [show (8#usize * 2#usize : Result Usize) = ok 16#usize from
       usize_mul_lit (by scalar_tac) (by scalar_tac), bind_ok,
-    if_neg (by decide)]
+    ite_eq_right (by decide)]
   -- `half = 16`: the loop is done
   unfold backend.avx2.ntt.invntt_block_loop4
-  rw [if_neg (by scalar_tac)]
+  rw [ite_eq_right (by scalar_tac)]
   simp only [WP.spec_ok]
   exact ⟨hb5, fun c hc => by rw [hv5 c hc, invH]⟩
 
@@ -1374,7 +1374,7 @@ theorem invntt_block_loop5_walk (iter : core.ops.range.Range Usize) (b : Array I
   obtain ⟨hgrown, hplain⟩ := hbnd
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     obtain ⟨v, hvl, hvb⟩ := load_i16_bndAt b iter.start (by omega)
       (hplain iter.start.val (by omega) (by omega))
     obtain ⟨v', hvl', hvv⟩ := load_posZ q b iter.start (by omega)
@@ -1406,14 +1406,14 @@ theorem invntt_block_loop5_walk (iter : core.ops.range.Range Usize) (b : Array I
       have hcm : c % 16 < 16 := by omega
       rw [hb1v c hc]
       by_cases h1 : c / 16 = iter.start.val
-      · rw [if_pos (by omega), if_pos (by omega),
+      · rw [ite_eq_left (by omega), ite_eq_left (by omega),
           show c - 16 * iter.start.val = c % 16 from by omega, hv1v (c % 16) hcm,
           hvv (c % 16) hcm, hσ (c % 16) hcm,
-          show 16 * iter.start.val + c % 16 = c from by omega, hval c hc, if_neg (by omega)]
-      · rw [if_neg (by omega), hval c hc]
+          show 16 * iter.start.val + c % 16 = c from by omega, hval c hc, ite_eq_right (by omega)]
+      · rw [ite_eq_right (by omega), hval c hc]
         by_cases hP : c / 16 < iter.start.val
-        · rw [if_pos hP, if_pos (by omega)]
-        · rw [if_neg hP, if_neg (by omega)]
+        · rw [ite_eq_left hP, ite_eq_left (by omega)]
+        · rw [ite_eq_right hP, ite_eq_right (by omega)]
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
     refine ⟨?_, ?_⟩
@@ -1421,7 +1421,7 @@ theorem invntt_block_loop5_walk (iter : core.ops.range.Range Usize) (b : Array I
       intro u hu
       exact hgrown u hu (by omega)
     · intro c hc
-      rw [hval c hc, if_pos (by omega)]
+      rw [hval c hc, ite_eq_left (by omega)]
 termination_by iter.«end».val - iter.start.val
 decreasing_by scalar_decr_tac
 
@@ -1535,12 +1535,12 @@ theorem invntt_block_walk (SECOND : Bool) (b : Array I16 256#usize)
   -- the four vertical levels, with a re-centring pass in the middle
   apply WP.spec_bind (invntt_block_loop0_walk SECOND { start := 0#usize, «end» := 8#usize } b1 qv
     q Zb Ain Ti1 Bi1 Rinv ζ f hq0 hqlt hR hQ hAin hZ0 hsi1 hzi1 hti1 hbi11 hbi12 htbl1 rfl
-    (initSplitB (by simp) hb1) (by intro c hc; rw [hv1 c hc, if_neg (by simp)]))
+    (initSplitB (by simp) hb1) (by intro c hc; rw [hv1 c hc, ite_eq_right (by simp)]))
   rintro b2 ⟨hb2, hv2⟩
   apply WP.spec_bind (invntt_block_loop1_walk SECOND { start := 0#usize, «end» := 4#usize } b2 qv
     q Zb Bi1 Ti2 Bi2 Rinv ζ (gsLvl q ζ 128 1 f) hq0 hqlt hR hQ (by omega) hZ0 hsi2 hzi2 hti2
     hbi21 hbi22 htbl2 rfl (by decide) (initSplitB (by simp) hb2)
-    (by intro c hc; rw [hv2 c hc, if_neg (by simp)]))
+    (by intro c hc; rw [hv2 c hc, ite_eq_right (by simp)]))
   rintro b3 ⟨hb3, hv3⟩
   apply WP.spec_bind (spec_and (WP.spec_mono (hbar b3) (fun r hr => hr.1))
     (WP.spec_mono (hbar b3) (fun r hr => hr.2)))
@@ -1551,12 +1551,12 @@ theorem invntt_block_walk (SECOND : Bool) (b : Array I16 256#usize)
     (by intro c hc
         rw [show tposZ q b4 c = posZ q b4 (16 * (c % 16) + c / 16) from rfl, hv4 _ (by omega),
           show posZ q b3 (16 * (c % 16) + c / 16) = tposZ q b3 c from rfl, hv3 c hc,
-          if_neg (by simp)]))
+          ite_eq_right (by simp)]))
   rintro b5 ⟨hb5, hv5⟩
   apply WP.spec_bind (invntt_block_loop3_walk SECOND { start := 0#usize, «end» := 8#usize } b5 qv
     q Zb B1 T2 B2 Rinv ζ (gsLvl q ζ 32 4 (gsLvl q ζ 64 2 (gsLvl q ζ 128 1 f))) hq0 hqlt hR hQ
     (by omega) hZ0 hs2 hz2 ht2 hb21 hb22 htbl8 rfl (initSplitB (by simp) hb5)
-    (by intro c hc; rw [hv5 c hc, if_neg (by simp)]))
+    (by intro c hc; rw [hv5 c hc, ite_eq_right (by simp)]))
   rintro b6 ⟨hb6, hv6⟩
   apply WP.spec_bind (spec_and (WP.spec_mono (hbar b6) (fun r hr => hr.1))
     (WP.spec_mono (hbar b6) (fun r hr => hr.2)))
@@ -1599,7 +1599,7 @@ theorem invntt_block_walk (SECOND : Bool) (b : Array I16 256#usize)
   apply WP.spec_mono (invntt_block_loop5_walk { start := 0#usize, «end» := 16#usize } b9 qv scv
     scqv q Zb B2 Tf Rinv σ (invAll q ζ f) hq0 hqlt hR hQ hsq hscb' hσ (by omega) hzf htf rfl
     (initSplitB (by simp) hb9)
-    (by intro c hc; simp only [invAll]; rw [hv9 c hc, if_neg (by simp)]))
+    (by intro c hc; simp only [invAll]; rw [hv9 c hc, ite_eq_right (by simp)]))
   exact fun r hr => hr
 
 /-! ## …and the eight layers are the inverse transform

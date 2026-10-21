@@ -69,7 +69,7 @@ private theorem card_vector {α : Type*} {m : ℕ} [Fintype α] :
 This is the whole content of "the `n`-bit packing wastes no space". -/
 private theorem card_bytes_eq_card_poly (n : ℕ) :
     Fintype.card (Bytes (32 * n)) = Fintype.card (Kopis.Poly (2 ^ n)) := by
-  haveI : NeZero (2 ^ n) := ⟨by positivity⟩
+  have : NeZero (2 ^ n) := ⟨by positivity⟩
   rw [card_vector, card_vector, card_bitVec, ZMod.card, ← pow_mul, ← pow_mul]
   congr 1
   ring

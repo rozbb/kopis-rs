@@ -68,12 +68,12 @@ theorem laneOf_concatLanes (w : Nat) (f : Nat → BitVec w) :
       have hlt : w * i + j < w * n := by
         have : w * (i + 1) ≤ w * n := Nat.mul_le_mul_left w (by omega)
         rw [Nat.mul_succ] at this; omega
-      rw [if_pos hlt]
+      rw [ite_eq_left hlt]
       rw [← getElem_laneOf w _ i j hj, ih i h]
     · -- the top lane: `i = n`, and the bit index lands in the appended `f n`
       have hi' : i = n := by omega
       subst hi'
-      rw [if_neg (by omega), show w * i + j - w * i = j by omega,
+      rw [ite_eq_right (by omega), show w * i + j - w * i = j by omega,
         BitVec.getLsbD_eq_getElem hj]
 
 /-! ## Lanes determine the word
@@ -111,11 +111,11 @@ theorem laneOf_split {n : Nat} (w : Nat) (x : BitVec n) (i : Nat) :
   ext j hj
   rw [getElem_laneOf _ _ _ _ hj, BitVec.getElem_cast, BitVec.getElem_append]
   by_cases h : j < w
-  · rw [dif_pos h, ← BitVec.getLsbD_eq_getElem, getLsbD_laneOf]
+  · rw [dite_eq_left h, ← BitVec.getLsbD_eq_getElem, getLsbD_laneOf]
     simp only [h, decide_true, Bool.true_and]
     congr 1
     ring
-  · rw [dif_neg h, ← BitVec.getLsbD_eq_getElem, getLsbD_laneOf]
+  · rw [dite_eq_right h, ← BitVec.getLsbD_eq_getElem, getLsbD_laneOf]
     have hjw : j - w < w := by omega
     have hlin : w * (2 * i + 1) = 2 * w * i + w := by ring
     simp only [hjw, decide_true, Bool.true_and]

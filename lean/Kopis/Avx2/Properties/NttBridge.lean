@@ -160,11 +160,11 @@ private theorem br_getElem!_list_set {α : Type _} [Inhabited α] (l : List α) 
     (k : ℕ) (hj : j < l.length) : (l.set j v)[k]! = if k = j then v else l[k]! := by
   by_cases h : k = j
   · subst h
-    rw [getElem!_pos _ k (by rw [List.length_set]; exact hj), List.getElem_set_self, if_pos rfl]
+    rw [getElem!_pos _ k (by rw [List.length_set]; exact hj), List.getElem_set_self, ite_eq_left rfl]
   · by_cases hk : k < l.length
     · rw [getElem!_pos _ k (by rw [List.length_set]; exact hk),
-        List.getElem_set_of_ne (Ne.symm h), ← getElem!_pos _ k hk, if_neg h]
-    · rw [getElem!_neg _ k (by rw [List.length_set]; exact hk), getElem!_neg _ k hk, if_neg h]
+        List.getElem_set_of_ne (Ne.symm h), ← getElem!_pos _ k hk, ite_eq_right h]
+    · rw [getElem!_neg _ k (by rw [List.length_set]; exact hk), getElem!_neg _ k hk, ite_eq_right h]
 
 /-- Reading back a single-entry update of a matrix of arrays. -/
 private theorem arr2_writeback {α : Type} [Inhabited α] {X Y : Usize}
@@ -176,11 +176,11 @@ private theorem arr2_writeback {α : Type} [Inhabited α] {X Y : Usize}
   have hrl : j.val < row.val.length := by have := row.property; scalar_tac
   rw [Std.Array.set_val_eq, br_getElem!_list_set ret.val i.val _ a hml]
   by_cases hai : a = i.val
-  · rw [if_pos hai, Std.Array.set_val_eq, br_getElem!_list_set row.val j.val ne b hrl]
+  · rw [ite_eq_left hai, Std.Array.set_val_eq, br_getElem!_list_set row.val j.val ne b hrl]
     by_cases hbj : b = j.val
-    · rw [if_pos hbj, if_pos (⟨hai, hbj⟩ : a = i.val ∧ b = j.val)]
-    · rw [if_neg hbj, if_neg (fun h : a = i.val ∧ b = j.val => hbj h.2), hai, hrow]
-  · rw [if_neg hai, if_neg (fun h : a = i.val ∧ b = j.val => hai h.1)]
+    · rw [ite_eq_left hbj, ite_eq_left (⟨hai, hbj⟩ : a = i.val ∧ b = j.val)]
+    · rw [ite_eq_right hbj, ite_eq_right (fun h : a = i.val ∧ b = j.val => hbj h.2), hai, hrow]
+  · rw [ite_eq_right hai, ite_eq_right (fun h : a = i.val ∧ b = j.val => hai h.1)]
 
 /-- The inner matrix loop, uniform variant: it fills row `i`'s columns from `iter.start` on. -/
 theorem from_uniform_matrix_inner_spec {X Y : Usize}
@@ -197,7 +197,7 @@ theorem from_uniform_matrix_inner_spec {X Y : Usize}
   unfold arithmetic.ntt_arith.NttMatrix.from_uniform_matrix_loop0_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨o, iter1, ho, hstart', hend'⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hj_lt : iter.start.val < Y.val := by omega
     have hmi : i.val < mat.val.length := by have := mat.property; scalar_tac
     let* ⟨a, ha⟩ ← Array.index_usize_spec mat i hmi
@@ -226,7 +226,7 @@ theorem from_uniform_matrix_inner_spec {X Y : Usize}
     refine ⟨hp1, ?_, ?_⟩
     · intro b hb1 hb2
       rcases Nat.eq_or_lt_of_le hb1 with hbe | hbgt
-      · rw [hp3 i.val b (Or.inr (by omega)), hnew i.val b, if_pos ⟨rfl, hbe.symm⟩, ← hbe, ← hre']
+      · rw [hp3 i.val b (Or.inr (by omega)), hnew i.val b, ite_eq_left ⟨rfl, hbe.symm⟩, ← hbe, ← hre']
         exact hne
       · exact hp2 b (by omega) hb2
     · intro x y hxy
@@ -238,7 +238,7 @@ theorem from_uniform_matrix_inner_spec {X Y : Usize}
         rcases hxy with h | h
         · exact fun hc => h hc.1
         · exact fun hc => absurd hc.2 (by omega)
-      rw [hp3 x y hxy', hnew x y, if_neg hne2]
+      rw [hp3 x y hxy', hnew x y, ite_eq_right hne2]
   · let* ⟨o, iter1, hnone, _⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
     exact ⟨trivial, fun b hb1 hb2 => absurd hb2 (by omega), fun _ _ _ => trivial⟩
@@ -258,7 +258,7 @@ theorem from_uniform_matrix_outer_spec {X Y : Usize}
   unfold arithmetic.ntt_arith.NttMatrix.from_uniform_matrix_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨o, iter1, ho, hstart', hend'⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hi_lt : iter.start.val < X.val := by omega
     let* ⟨mat1, ret1, hm1, hf1, hu1⟩ ←
       from_uniform_matrix_inner_spec { start := 0#usize, «end» := Y } mat ret iter.start hi_lt rfl
@@ -310,7 +310,7 @@ theorem from_secret_matrix_inner_spec {X Y : Usize}
   unfold arithmetic.ntt_arith.NttMatrix.from_secret_matrix_loop0_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨o, iter1, ho, hstart', hend'⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hj_lt : iter.start.val < Y.val := by omega
     have hmi : i.val < mat.val.length := by have := mat.property; scalar_tac
     let* ⟨a, ha⟩ ← Array.index_usize_spec mat i hmi
@@ -343,7 +343,7 @@ theorem from_secret_matrix_inner_spec {X Y : Usize}
     refine ⟨hp1, ?_, ?_⟩
     · intro b hb1 hb2
       rcases Nat.eq_or_lt_of_le hb1 with hbe | hbgt
-      · rw [hp3 i.val b (Or.inr (by omega)), hnew i.val b, if_pos ⟨rfl, hbe.symm⟩, ← hbe, ← hre']
+      · rw [hp3 i.val b (Or.inr (by omega)), hnew i.val b, ite_eq_left ⟨rfl, hbe.symm⟩, ← hbe, ← hre']
         exact hne
       · exact hp2 b (by omega) hb2
     · intro x y hxy
@@ -355,7 +355,7 @@ theorem from_secret_matrix_inner_spec {X Y : Usize}
         rcases hxy with h | h
         · exact fun hc => h hc.1
         · exact fun hc => absurd hc.2 (by omega)
-      rw [hp3 x y hxy', hnew x y, if_neg hne2]
+      rw [hp3 x y hxy', hnew x y, ite_eq_right hne2]
   · let* ⟨o, iter1, hnone, _⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
     exact ⟨trivial, fun b hb1 hb2 => absurd hb2 (by omega), fun _ _ _ => trivial⟩
@@ -375,7 +375,7 @@ theorem from_secret_matrix_outer_spec {X Y : Usize}
   unfold arithmetic.ntt_arith.NttMatrix.from_secret_matrix_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨o, iter1, ho, hstart', hend'⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hi_lt : iter.start.val < X.val := by omega
     let* ⟨mat1, ret1, hm1, hf1, hu1⟩ ←
       from_secret_matrix_inner_spec { start := 0#usize, «end» := Y } mat hsm ret iter.start hi_lt rfl
@@ -516,17 +516,17 @@ theorem convCoeff_eq_nconvR {m : ℕ} (a b : Kopis.Poly m) (n : ℕ) (hn : n < 2
   refine Finset.sum_congr rfl (fun i hi => ?_)
   have hi' : i < 256 := Finset.mem_range.mp hi
   by_cases hle : i ≤ n
-  · rw [if_pos hle, Finset.sum_eq_single (n - i)]
-    · rw [convContrib, if_pos (by omega), if_pos (by omega)]
+  · rw [ite_eq_left hle, Finset.sum_eq_single (n - i)]
+    · rw [convContrib, ite_eq_left (by omega), ite_eq_left (by omega)]
     · intro j hj hne
       have hj' : j < 256 := Finset.mem_range.mp hj
-      rw [convContrib, if_neg (by omega)]
+      rw [convContrib, ite_eq_right (by omega)]
     · intro hm; exact absurd (Finset.mem_range.mpr (by omega : n - i < 256)) hm
-  · rw [if_neg hle, Finset.sum_eq_single (n + 256 - i)]
-    · rw [convContrib, if_pos (by omega), if_neg (by omega)]; ring
+  · rw [ite_eq_right hle, Finset.sum_eq_single (n + 256 - i)]
+    · rw [convContrib, ite_eq_left (by omega), ite_eq_right (by omega)]; ring
     · intro j hj hne
       have hj' : j < 256 := Finset.mem_range.mp hj
-      rw [convContrib, if_neg (by omega)]
+      rw [convContrib, ite_eq_right (by omega)]
     · intro hm; exact absurd (Finset.mem_range.mpr (by omega : n + 256 - i < 256)) hm
 
 /-- The signed reading of a stored `u16` agrees with it in `ℤ/2¹⁶`. -/
@@ -622,7 +622,7 @@ theorem ntt_entry_spec (N : ℕ) (sBound : ℤ)
     cases bb
     · unfold arithmetic.ntt_arith.reduce_invntt_to_ring_elem
       rw [hbb, bind_ok]
-      simp only [Bool.false_eq_true, if_false]
+      simp only [Bool.false_eq_true, ite_false]
       apply WP.spec_bind (crt_entry_spec N hN acc nu nv (fun jj => uP (u jj))
         (fun jj => sP (v jj)) hu hv hacc (convZ u v N) hHb hres1 hres2)
       intro r hr
@@ -688,7 +688,7 @@ theorem ntt_mul_inner_spec {X Y Z : Usize} (iter : core.ops.range.Range Usize)
   unfold arithmetic.ntt_arith.NttMatrix.mul_loop0_loop0_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨o, iter1, ho, hstart', hend'⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hj_lt : iter.start.val < Y.val := by omega
     have hsi : i.val < self.val.length := by have := self.property; scalar_tac
     let* ⟨a, ha⟩ ← Array.index_usize_spec self i hsi
@@ -718,7 +718,7 @@ theorem ntt_mul_inner_spec {X Y Z : Usize} (iter : core.ops.range.Range Usize)
       cases bb
       · unfold arithmetic.ntt_arith.pointwise_mul_acc
         rw [hbb, bind_ok]
-        simp only [Bool.false_eq_true, if_false]
+        simp only [Bool.false_eq_true, ite_false]
         exact pointwise_mul_acc_spec acc ne ne1 B B
           ((iter.start.val : ℤ) * (B * B)) h0 h0 (mul_nonneg hstz hBB)
           (by rw [hne']; exact fun t ht => hself iter.start.val t hj_lt ht)
@@ -773,7 +773,7 @@ theorem ntt_mul_mid_spec {X Y Z : Usize} (A : Mat X Y) (s : Mat Y Z) (sBound : �
   unfold arithmetic.ntt_arith.NttMatrix.mul_loop0_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨o, iter1, ho, hstart', hend'⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hk_lt : iter.start.val < Z.val := by omega
     have hzero : ∀ t, t < 512 → accZ arithmetic.ntt_arith.ACC_ZERO t = 0 := by
       intro t ht
@@ -828,24 +828,24 @@ theorem ntt_mul_mid_spec {X Y Z : Usize} (A : Mat X Y) (s : Mat Y Z) (sBound : �
     rw [hp3 ii kk hii hkk, hstart', hnew ii kk]
     by_cases hc1 : ii = i.val
     · by_cases hkke : kk = iter.start.val
-      · rw [if_neg (show ¬ (ii = i.val ∧ iter.start.val + 1 ≤ kk) from by omega),
-          if_pos (show ii = i.val ∧ kk = iter.start.val from ⟨hc1, hkke⟩),
-          if_pos (show ii = i.val ∧ iter.start.val ≤ kk from ⟨hc1, by omega⟩)]
+      · rw [ite_eq_right (show ¬ (ii = i.val ∧ iter.start.val + 1 ≤ kk) from by omega),
+          ite_eq_left (show ii = i.val ∧ kk = iter.start.val from ⟨hc1, hkke⟩),
+          ite_eq_left (show ii = i.val ∧ iter.start.val ≤ kk from ⟨hc1, by omega⟩)]
         subst hc1; subst hkke
         exact hre
       · by_cases hle : iter.start.val ≤ kk
-        · rw [if_pos (show ii = i.val ∧ iter.start.val + 1 ≤ kk from ⟨hc1, by omega⟩),
-            if_pos (show ii = i.val ∧ iter.start.val ≤ kk from ⟨hc1, hle⟩)]
-        · rw [if_neg (show ¬ (ii = i.val ∧ iter.start.val + 1 ≤ kk) from by omega),
-            if_neg (show ¬ (ii = i.val ∧ kk = iter.start.val) from by omega),
-            if_neg (show ¬ (ii = i.val ∧ iter.start.val ≤ kk) from by omega)]
-    · rw [if_neg (show ¬ (ii = i.val ∧ iter.start.val + 1 ≤ kk) from fun h => hc1 h.1),
-        if_neg (show ¬ (ii = i.val ∧ kk = iter.start.val) from fun h => hc1 h.1),
-        if_neg (show ¬ (ii = i.val ∧ iter.start.val ≤ kk) from fun h => hc1 h.1)]
+        · rw [ite_eq_left (show ii = i.val ∧ iter.start.val + 1 ≤ kk from ⟨hc1, by omega⟩),
+            ite_eq_left (show ii = i.val ∧ iter.start.val ≤ kk from ⟨hc1, hle⟩)]
+        · rw [ite_eq_right (show ¬ (ii = i.val ∧ iter.start.val + 1 ≤ kk) from by omega),
+            ite_eq_right (show ¬ (ii = i.val ∧ kk = iter.start.val) from by omega),
+            ite_eq_right (show ¬ (ii = i.val ∧ iter.start.val ≤ kk) from by omega)]
+    · rw [ite_eq_right (show ¬ (ii = i.val ∧ iter.start.val + 1 ≤ kk) from fun h => hc1 h.1),
+        ite_eq_right (show ¬ (ii = i.val ∧ kk = iter.start.val) from fun h => hc1 h.1),
+        ite_eq_right (show ¬ (ii = i.val ∧ iter.start.val ≤ kk) from fun h => hc1 h.1)]
   · let* ⟨o, iter1, hnone, _⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
     refine ⟨trivial, trivial, fun ii kk hii hkk => ?_⟩
-    rw [if_neg (by omega : ¬ (ii = i.val ∧ iter.start.val ≤ kk))]
+    rw [ite_eq_right (by omega : ¬ (ii = i.val ∧ iter.start.val ≤ kk))]
   termination_by iter.«end».val - iter.start.val
   decreasing_by scalar_decr_tac
 
@@ -866,7 +866,7 @@ theorem ntt_mul_outer_spec {X Y Z : Usize} (A : Mat X Y) (s : Mat Y Z) (sBound :
   unfold arithmetic.ntt_arith.NttMatrix.mul_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨o, iter1, ho, hstart', hend'⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hi_lt : iter.start.val < X.val := by omega
     let* ⟨self1, other1, ret1, hs1, ho1, hmid⟩ ←
       ntt_mul_mid_spec A s sBound hfit hA hs hsb hY { start := 0#usize, «end» := Z } result
@@ -881,23 +881,23 @@ theorem ntt_mul_outer_spec {X Y Z : Usize} (A : Mat X Y) (s : Mat Y Z) (sBound :
       intro ii kk hii hkk
       rw [hmid ii kk hii hkk]
       by_cases h : ii = iter.start.val
-      · rw [if_pos h, if_pos (show ii = iter.start.val ∧ _ ≤ kk from ⟨h, Nat.zero_le kk⟩)]
-      · rw [if_neg h, if_neg (fun hc : ii = iter.start.val ∧ _ => h hc.1)]
+      · rw [ite_eq_left h, ite_eq_left (show ii = iter.start.val ∧ _ ≤ kk from ⟨h, Nat.zero_le kk⟩)]
+      · rw [ite_eq_right h, ite_eq_right (fun hc : ii = iter.start.val ∧ _ => h hc.1)]
     apply WP.spec_mono (ntt_mul_outer_spec A s sBound hfit hA hs hsb hY iter1 ret1
       (by rw [hend']; exact hend))
     intro r hr ii kk hii hkk
     rw [hr ii kk hii hkk, hstart', hmid' ii kk hii hkk]
     by_cases hle : iter.start.val ≤ ii
-    · rw [if_pos hle]
+    · rw [ite_eq_left hle]
       by_cases he : ii = iter.start.val
-      · rw [if_neg (by omega : ¬ iter.start.val + 1 ≤ ii), if_pos he]
-      · rw [if_pos (by omega : iter.start.val + 1 ≤ ii)]
-    · rw [if_neg hle, if_neg (by omega : ¬ iter.start.val + 1 ≤ ii),
-        if_neg (by omega : ¬ ii = iter.start.val)]
+      · rw [ite_eq_right (by omega : ¬ iter.start.val + 1 ≤ ii), ite_eq_left he]
+      · rw [ite_eq_left (by omega : iter.start.val + 1 ≤ ii)]
+    · rw [ite_eq_right hle, ite_eq_right (by omega : ¬ iter.start.val + 1 ≤ ii),
+        ite_eq_right (by omega : ¬ ii = iter.start.val)]
   · let* ⟨o, iter1, hnone, _⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
     intro ii kk hii hkk
-    rw [if_neg (by omega : ¬ iter.start.val ≤ ii)]
+    rw [ite_eq_right (by omega : ¬ iter.start.val ≤ ii)]
   termination_by iter.«end».val - iter.start.val
   decreasing_by scalar_decr_tac
 
@@ -920,7 +920,7 @@ theorem ntt_mul_spec {X Y Z : Usize}
                     * toRingElem ((s.val[jj]!).val[k]!) ⦄ := by
   unfold arithmetic.ntt_arith.NttMatrix.mul
   have hle : Y ≤ consts.MAX_L := by simp only [consts.MAX_L]; scalar_tac
-  rw [show massert (Y ≤ consts.MAX_L) = ok () from by simp only [massert, if_pos hle], bind_ok]
+  rw [show massert (Y ≤ consts.MAX_L) = ok () from by simp only [massert, ite_eq_left hle], bind_ok]
   have hdef : arithmetic.plain_arith.Matrix.Insts.CoreDefaultDefault.default X Z
       = ok (Array.repeat X (Array.repeat Z (Array.repeat 256#usize 0#u16))) := by
     simp only [arithmetic.plain_arith.Matrix.Insts.CoreDefaultDefault.default,
@@ -930,7 +930,7 @@ theorem ntt_mul_spec {X Y Z : Usize}
     { start := 0#usize, «end» := X } _ rfl)
   intro r hr i hi k hk
   rw [hr i k hi hk,
-    if_pos (show ({ start := 0#usize, «end» := X } : core.ops.range.Range Usize).start.val ≤ i
+    ite_eq_left (show ({ start := 0#usize, «end» := X } : core.ops.range.Range Usize).start.val ≤ i
       from Nat.zero_le i)]
 
 /-! ### The three nested loops of `mul_transpose`
@@ -961,7 +961,7 @@ theorem ntt_mulT_inner_spec {X Y Z : Usize} (iter : core.ops.range.Range Usize)
   unfold arithmetic.ntt_arith.NttMatrix.mul_transpose_loop0_loop0_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨o, iter1, ho, hstart', hend'⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hi_lt : iter.start.val < X.val := by omega
     have hsi : iter.start.val < self.val.length := by have := self.property; scalar_tac
     let* ⟨a, ha⟩ ← Array.index_usize_spec self iter.start hsi
@@ -992,7 +992,7 @@ theorem ntt_mulT_inner_spec {X Y Z : Usize} (iter : core.ops.range.Range Usize)
       cases bb
       · unfold arithmetic.ntt_arith.pointwise_mul_acc
         rw [hbb, bind_ok]
-        simp only [Bool.false_eq_true, if_false]
+        simp only [Bool.false_eq_true, ite_false]
         exact pointwise_mul_acc_spec acc ne ne1 B B
           ((iter.start.val : ℤ) * (B * B)) h0 h0 (mul_nonneg hstz hBB)
           (by rw [hne']; exact fun t ht => hself iter.start.val t hi_lt ht)
@@ -1048,7 +1048,7 @@ theorem ntt_mulT_mid_spec {X Y Z : Usize} (A : Mat X Y) (s : Mat X Z) (sBound : 
   unfold arithmetic.ntt_arith.NttMatrix.mul_transpose_loop0_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨o, iter1, ho, hstart', hend'⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hk_lt : iter.start.val < Z.val := by omega
     have hzero : ∀ t, t < 512 → accZ arithmetic.ntt_arith.ACC_ZERO t = 0 := by
       intro t ht
@@ -1103,24 +1103,24 @@ theorem ntt_mulT_mid_spec {X Y Z : Usize} (A : Mat X Y) (s : Mat X Z) (sBound : 
     rw [hp3 jj kk hjj hkk, hstart', hnew jj kk]
     by_cases hc1 : jj = j.val
     · by_cases hkke : kk = iter.start.val
-      · rw [if_neg (show ¬ (jj = j.val ∧ iter.start.val + 1 ≤ kk) from by omega),
-          if_pos (show jj = j.val ∧ kk = iter.start.val from ⟨hc1, hkke⟩),
-          if_pos (show jj = j.val ∧ iter.start.val ≤ kk from ⟨hc1, by omega⟩)]
+      · rw [ite_eq_right (show ¬ (jj = j.val ∧ iter.start.val + 1 ≤ kk) from by omega),
+          ite_eq_left (show jj = j.val ∧ kk = iter.start.val from ⟨hc1, hkke⟩),
+          ite_eq_left (show jj = j.val ∧ iter.start.val ≤ kk from ⟨hc1, by omega⟩)]
         subst hc1; subst hkke
         exact hre
       · by_cases hle : iter.start.val ≤ kk
-        · rw [if_pos (show jj = j.val ∧ iter.start.val + 1 ≤ kk from ⟨hc1, by omega⟩),
-            if_pos (show jj = j.val ∧ iter.start.val ≤ kk from ⟨hc1, hle⟩)]
-        · rw [if_neg (show ¬ (jj = j.val ∧ iter.start.val + 1 ≤ kk) from by omega),
-            if_neg (show ¬ (jj = j.val ∧ kk = iter.start.val) from by omega),
-            if_neg (show ¬ (jj = j.val ∧ iter.start.val ≤ kk) from by omega)]
-    · rw [if_neg (show ¬ (jj = j.val ∧ iter.start.val + 1 ≤ kk) from fun h => hc1 h.1),
-        if_neg (show ¬ (jj = j.val ∧ kk = iter.start.val) from fun h => hc1 h.1),
-        if_neg (show ¬ (jj = j.val ∧ iter.start.val ≤ kk) from fun h => hc1 h.1)]
+        · rw [ite_eq_left (show jj = j.val ∧ iter.start.val + 1 ≤ kk from ⟨hc1, by omega⟩),
+            ite_eq_left (show jj = j.val ∧ iter.start.val ≤ kk from ⟨hc1, hle⟩)]
+        · rw [ite_eq_right (show ¬ (jj = j.val ∧ iter.start.val + 1 ≤ kk) from by omega),
+            ite_eq_right (show ¬ (jj = j.val ∧ kk = iter.start.val) from by omega),
+            ite_eq_right (show ¬ (jj = j.val ∧ iter.start.val ≤ kk) from by omega)]
+    · rw [ite_eq_right (show ¬ (jj = j.val ∧ iter.start.val + 1 ≤ kk) from fun h => hc1 h.1),
+        ite_eq_right (show ¬ (jj = j.val ∧ kk = iter.start.val) from fun h => hc1 h.1),
+        ite_eq_right (show ¬ (jj = j.val ∧ iter.start.val ≤ kk) from fun h => hc1 h.1)]
   · let* ⟨o, iter1, hnone, _⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
     refine ⟨trivial, trivial, fun jj kk hjj hkk => ?_⟩
-    rw [if_neg (by omega : ¬ (jj = j.val ∧ iter.start.val ≤ kk))]
+    rw [ite_eq_right (by omega : ¬ (jj = j.val ∧ iter.start.val ≤ kk))]
   termination_by iter.«end».val - iter.start.val
   decreasing_by scalar_decr_tac
 
@@ -1141,7 +1141,7 @@ theorem ntt_mulT_outer_spec {X Y Z : Usize} (A : Mat X Y) (s : Mat X Z) (sBound 
   unfold arithmetic.ntt_arith.NttMatrix.mul_transpose_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨o, iter1, ho, hstart', hend'⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hj_lt : iter.start.val < Y.val := by omega
     let* ⟨self1, other1, ret1, hs1, ho1, hmid⟩ ←
       ntt_mulT_mid_spec A s sBound hfit hA hs hsb hX { start := 0#usize, «end» := Z } result
@@ -1156,23 +1156,23 @@ theorem ntt_mulT_outer_spec {X Y Z : Usize} (A : Mat X Y) (s : Mat X Z) (sBound 
       intro jj kk hjj hkk
       rw [hmid jj kk hjj hkk]
       by_cases h : jj = iter.start.val
-      · rw [if_pos h, if_pos (show jj = iter.start.val ∧ _ ≤ kk from ⟨h, Nat.zero_le kk⟩)]
-      · rw [if_neg h, if_neg (fun hc : jj = iter.start.val ∧ _ => h hc.1)]
+      · rw [ite_eq_left h, ite_eq_left (show jj = iter.start.val ∧ _ ≤ kk from ⟨h, Nat.zero_le kk⟩)]
+      · rw [ite_eq_right h, ite_eq_right (fun hc : jj = iter.start.val ∧ _ => h hc.1)]
     apply WP.spec_mono (ntt_mulT_outer_spec A s sBound hfit hA hs hsb hX iter1 ret1
       (by rw [hend']; exact hend))
     intro r hr jj kk hjj hkk
     rw [hr jj kk hjj hkk, hstart', hmid' jj kk hjj hkk]
     by_cases hle : iter.start.val ≤ jj
-    · rw [if_pos hle]
+    · rw [ite_eq_left hle]
       by_cases he : jj = iter.start.val
-      · rw [if_neg (by omega : ¬ iter.start.val + 1 ≤ jj), if_pos he]
-      · rw [if_pos (by omega : iter.start.val + 1 ≤ jj)]
-    · rw [if_neg hle, if_neg (by omega : ¬ iter.start.val + 1 ≤ jj),
-        if_neg (by omega : ¬ jj = iter.start.val)]
+      · rw [ite_eq_right (by omega : ¬ iter.start.val + 1 ≤ jj), ite_eq_left he]
+      · rw [ite_eq_left (by omega : iter.start.val + 1 ≤ jj)]
+    · rw [ite_eq_right hle, ite_eq_right (by omega : ¬ iter.start.val + 1 ≤ jj),
+        ite_eq_right (by omega : ¬ jj = iter.start.val)]
   · let* ⟨o, iter1, hnone, _⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
     intro jj kk hjj hkk
-    rw [if_neg (by omega : ¬ iter.start.val ≤ jj)]
+    rw [ite_eq_right (by omega : ¬ iter.start.val ≤ jj)]
   termination_by iter.«end».val - iter.start.val
   decreasing_by scalar_decr_tac
 
@@ -1193,7 +1193,7 @@ theorem ntt_mul_transpose_spec {X Y Z : Usize}
                     * toRingElem ((s.val[ii]!).val[k]!) ⦄ := by
   unfold arithmetic.ntt_arith.NttMatrix.mul_transpose
   have hle : X ≤ consts.MAX_L := by simp only [consts.MAX_L]; scalar_tac
-  rw [show massert (X ≤ consts.MAX_L) = ok () from by simp only [massert, if_pos hle], bind_ok]
+  rw [show massert (X ≤ consts.MAX_L) = ok () from by simp only [massert, ite_eq_left hle], bind_ok]
   have hdef : arithmetic.plain_arith.Matrix.Insts.CoreDefaultDefault.default Y Z
       = ok (Array.repeat Y (Array.repeat Z (Array.repeat 256#usize 0#u16))) := by
     simp only [arithmetic.plain_arith.Matrix.Insts.CoreDefaultDefault.default,
@@ -1203,6 +1203,6 @@ theorem ntt_mul_transpose_spec {X Y Z : Usize}
     { start := 0#usize, «end» := Y } _ rfl)
   intro r hr j hj k hk
   rw [hr j k hj hk,
-    if_pos (show ({ start := 0#usize, «end» := Y } : core.ops.range.Range Usize).start.val ≤ j
+    ite_eq_left (show ({ start := 0#usize, «end» := Y } : core.ops.range.Range Usize).start.val ≤ j
       from Nat.zero_le j)]
 end Kopis.Avx2.Properties

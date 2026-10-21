@@ -321,14 +321,14 @@ theorem round_spec (src dst : Std.Array Vec256 25#usize) (rc : Vec256) (iᵣ l :
       simp +decide only [dst25_post, dst24_post, dst23_post, dst22_post, dst21_post, dst20_post, dst19_post, dst18_post, dst17_post, dst16_post, dst15_post, dst14_post, dst13_post, dst12_post, dst11_post, dst10_post, dst9_post, dst8_post, dst7_post, dst6_post, dst5_post, dst4_post, dst3_post, dst2_post, dst1_post,
         Std.Array.set_val_eq, i5_post, i6_post, i7_post, i8_post, i9_post, i15_post, i16_post, i17_post, i18_post, i19_post, i25_post, i26_post, i27_post, i28_post, i29_post, i35_post, i36_post, i37_post, i38_post, i39_post, i45_post, i46_post, i47_post, i48_post, i49_post,
         getElem!_list_set, List.length_set, hdlen,
-        Nat.reduceMul, Nat.reduceAdd, if_true, if_false]
+        Nat.reduceMul, Nat.reduceAdd, ite_true, ite_false]
     have hx : lane64 v151 l = lane64 v150 l ^^^ lane64 rc l := by
       simp only [lane64, v151_post, lane64_xor_bits]
     rw [hx, hv150, hvv61 l hl, hrc l hl]
   fin_cases x <;> fin_cases y <;>
     simp +decide only [stateWords_apply, idx, r_post, dst25_post, dst24_post, dst23_post, dst22_post, dst21_post, dst20_post, dst19_post, dst18_post, dst17_post, dst16_post, dst15_post, dst14_post, dst13_post, dst12_post, dst11_post, dst10_post, dst9_post, dst8_post, dst7_post, dst6_post, dst5_post, dst4_post, dst3_post, dst2_post, dst1_post,
       Std.Array.set_val_eq, i5_post, i6_post, i7_post, i8_post, i9_post, i15_post, i16_post, i17_post, i18_post, i19_post, i25_post, i26_post, i27_post, i28_post, i29_post, i35_post, i36_post, i37_post, i38_post, i39_post, i45_post, i46_post, i47_post, i48_post, i49_post, getElem!_list_set, List.length_set, hdlen, hz,
-      Nat.reduceMul, Nat.reduceAdd, if_true, if_false]
+      Nat.reduceMul, Nat.reduceAdd, ite_true, ite_false]
   · rw [h00, RndW_fused]; simp +decide
   · simp +decide [RndW_fused, hvv81 l hl]
   · simp +decide [RndW_fused, hvv101 l hl]

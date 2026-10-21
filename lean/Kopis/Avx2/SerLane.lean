@@ -137,7 +137,7 @@ theorem lane_chain_value
       show laneOf 8 (bits windows) _ = _
       rw [hwin]
       simp only [Model.shuffleEpi8]
-      rw [laneOf_ofLanes8 _ hi, if_neg (by simpa using hbit7), hand]
+      rw [laneOf_ofLanes8 _ hi, ite_eq_right (by simpa using hbit7), hand]
     rw [hl, hraw _ (by omega)]
     congr 2
     omega
@@ -193,7 +193,7 @@ theorem satU_of_lt (x : BitVec 32) (h : x.toNat < 2 ^ 16) : (satU x).toNat = x.t
     rw [BitVec.toInt_eq_toNat_cond]
     split <;> omega
   unfold satU
-  rw [if_neg (by omega), if_neg hsmall, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_right hsmall, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by omega)]
 
 open RustKopisAvx2.backend.avx2.intrinsics in
 /-- **The lane routing `vpack**dw` + `vpermq 0xD8` performs**, independent of which saturation the

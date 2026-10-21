@@ -113,8 +113,8 @@ theorem gen_secret_body_eq {L : Usize} {β : Type} (MU : Usize) (b : Bool) (buf1
             k (index_mut_back (index_mut_back1 re1))) := by
   simp only [core.num.Usize.is_multiple_of, UScalar.is_multiple_of, bind_tc_eq, bind_ok]
   by_cases hb : (MU.val % (8#usize).val == 0) = true
-  · rw [if_pos hb]
-  · rw [if_neg hb]
+  · rw [ite_eq_left hb]
+  · rw [ite_eq_right hb]
     exact gen_secret_neon_branch_eq MU b buf1 secret i hi hMU hlen k
 
 end Kopis.Neon

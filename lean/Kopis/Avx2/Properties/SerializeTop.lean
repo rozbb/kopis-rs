@@ -23,7 +23,7 @@ def toPolyN (n : ℕ) (re : RingElem) : Kopis.Poly (2 ^ n) :=
 
 theorem toPolyN_val (n : ℕ) (re : RingElem) (i : ℕ) (hi : i < 256) :
     ((toPolyN n re)[i]!).val = (re.val[i]!).val % 2 ^ n := by
-  haveI : NeZero (2 ^ n) := ⟨by positivity⟩
+  have : NeZero (2 ^ n) := ⟨by positivity⟩
   rw [getElem!_pos (toPolyN n re) i hi]
   simp only [toPolyN, Vector.getElem_ofFn]
   rw [ZMod.val_natCast, getElem!_pos re.val i (by have := re.property; grind)]
@@ -68,9 +68,9 @@ theorem ring_serialize_spec (re : RingElem) (out : Slice U8) (bits : Usize) (n :
   simp only [consts.RING_DEG]
   -- the width guard `debug_assert!((1..=13).contains(&BITS_PER_ELEM))`, now a `massert`
   rw [show massert (bits >= 1#usize) = ok () from by
-        simp only [massert, if_pos (show bits >= 1#usize by scalar_tac)], bind_ok]
+        simp only [massert, ite_eq_left (show bits >= 1#usize by scalar_tac)], bind_ok]
   rw [show massert (bits <= 13#usize) = ok () from by
-        simp only [massert, if_pos (show bits <= 13#usize by scalar_tac)], bind_ok]
+        simp only [massert, ite_eq_left (show bits <= 13#usize by scalar_tac)], bind_ok]
   let* ⟨ chk, hchk ⟩ ← Std.Usize.mul_spec (show bits.val * (256#usize).val ≤ Usize.max by
     rw [hn, show (256#usize).val = 256 from rfl]
     have : n * 256 ≤ 13 * 256 := by omega
@@ -81,7 +81,7 @@ theorem ring_serialize_spec (re : RingElem) (out : Slice U8) (bits : Usize) (n :
   have hi1v : i1.val = 32 * n := by rw [hi1, hiv]; omega
   rw [show massert (Slice.len out = i1) = ok () from by
     have : Slice.len out = i1 := by scalar_tac
-    simp only [massert, if_pos this], bind_ok]
+    simp only [massert, ite_eq_left this], bind_ok]
   have hslen : (Array.to_slice re).val.length = 256 := by rw [Array.val_to_slice]; exact re.property
   split
   · -- the branchless 10-bit fast path
@@ -90,11 +90,11 @@ theorem ring_serialize_spec (re : RingElem) (out : Slice U8) (bits : Usize) (n :
     have houtlen : out.val.length = 320 := by rw [hlen, hn10]
     have hlenu : Slice.len out = 320#usize :=
       UScalar.eq_of_val_eq (by rw [Slice.len_val]; exact houtlen)
-    simp only [core.array.TryFromMutArraySlice.try_from, dif_pos hlenu, bind_ok,
+    simp only [core.array.TryFromMutArraySlice.try_from, dite_eq_left hlenu, bind_ok,
       core.result.Result.unwrap.mut]
     let* ⟨ arr1, hbv ⟩ ← serialize_10_spec re (Array.from out.val (by rw [houtlen]; scalar_tac))
     have harrlen : arr1.val.length = 320 := arr1.property
-    rw [if_pos (show arr1.length = out.length from by
+    rw [ite_eq_left (show arr1.length = out.length from by
       show arr1.val.length = out.val.length
       rw [harrlen, houtlen])]
     refine serialize_conclusion re n hrng _ (by rw [hn10, Slice.from_val]; exact harrlen) ?_

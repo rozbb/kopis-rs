@@ -18,7 +18,7 @@ theorem compressRt_coeff (t : ℕ) (ht : t ≤ 10) (r : Kopis.Poly (2 ^ 10))
     (k : ℕ) (hk : k < 256) :
     (((Kopis.Explicit.CompressToRt t r)[k]'hk).val)
       = (((r[k]'hk).val + 4) % 2 ^ 10) >>> (10 - t) := by
-  haveI : NeZero ((2:ℕ)^t) := ⟨by positivity⟩
+  have : NeZero ((2:ℕ)^t) := ⟨by positivity⟩
   have hlt : (((r[k]'hk).val + 4) % 2 ^ 10) >>> (10 - t) < 2 ^ t := by
     have h1 : ((r[k]'hk).val + 4) % 2 ^ 10 < 2 ^ 10 := Nat.mod_lt _ (by positivity)
     rw [Nat.shiftRight_eq_div_pow, Nat.div_lt_iff_lt_mul (by positivity),
@@ -67,7 +67,7 @@ theorem compressRt_ring_bridge (c c1 c2 : RingElem) (t : ℕ) (ht : t ≤ 10)
       = Kopis.Poly.add (toRingElem c) (Kopis.Poly.const (2 ^ 16) 4))
     (hs : toRingElem c2 = Kopis.Poly.shiftRight (toRingElem c1) (10 - t)) :
     toPolyN t c2 = Kopis.Explicit.CompressToRt t ((toRingElem c).coerce (2 ^ 10)) := by
-  haveI : NeZero ((2:ℕ)^t) := ⟨by positivity⟩
+  have : NeZero ((2:ℕ)^t) := ⟨by positivity⟩
   apply Vector.ext
   intro k hk
   apply ZMod.val_injective

@@ -61,7 +61,7 @@ theorem deserialize_refill_spec (bytes : Slice U8) (window : U32) (biw bp : Usiz
           r.1.val = streamNat bytes lo r.2.1.val ⦄ := by
   unfold ser.deserialize_generic_loop0_loop0
   by_cases hlt : biw < 13#usize
-  · rw [if_pos hlt]
+  · rw [ite_eq_left hlt]
     have hlt' : biw.val < 13 := by scalar_tac
     have hbp : bp.val < bytes.length := by scalar_tac
     have hwlt : window.val < 2 ^ biw.val := hwin ▸ streamNat_lt bytes lo biw.val
@@ -94,7 +94,7 @@ theorem deserialize_refill_spec (bytes : Slice U8) (window : U32) (biw bp : Usiz
       rw [show lo + biw.val = 8 * bp.val from hlo.symm, streamNat_byte, hbyte]
       ring
     exact deserialize_refill_spec bytes (window ||| i2) biw1 bp1 lo (by omega) hlo' hwin' hbytes
-  · rw [if_neg hlt]
+  · rw [ite_eq_right hlt]
     simp only [WP.spec_ok]
     exact ⟨by scalar_tac, hbiw20, hlo, hwin⟩
 termination_by 13 - biw.val
@@ -121,7 +121,7 @@ theorem deserialize_outer_spec {N : Usize} (hN : N.val = 256)
   unfold ser.deserialize_generic_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hk_lt : iter.start.val < 256 := by scalar_tac
     -- refill
     let* ⟨ window1, biw1, bp1, hbiw1, hbiw1ub, hlo1, hwin1 ⟩ ←
@@ -163,19 +163,19 @@ theorem deserialize_outer_spec {N : Usize} (hN : N.val = 256)
     have ihj := hr j hj
     rw [hstart'] at ihj
     by_cases hjk : j < iter.start.val
-    · rw [if_pos hjk, ihj, if_pos (by omega)]
+    · rw [ite_eq_left hjk, ihj, ite_eq_left (by omega)]
       rw [ha]; simp only [Array.set_val_eq]
       rw [List.getElem_set_ne (by omega)]
-    · rw [if_neg hjk]
+    · rw [ite_eq_right hjk]
       by_cases hjeq : j = iter.start.val
       · subst hjeq
-        rw [ihj, if_pos (by omega), ha]
+        rw [ihj, ite_eq_left (by omega), ha]
         simp only [Array.set_val_eq, List.getElem_set_self, hi1_val]
-      · rw [ihj, if_neg (by omega)]
+      · rw [ihj, ite_eq_right (by omega)]
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
     intro j hj
-    rw [if_pos (by scalar_tac)]
+    rw [ite_eq_left (by scalar_tac)]
 termination_by iter.«end».val - iter.start.val
 decreasing_by scalar_decr_tac
 
@@ -339,7 +339,7 @@ private theorem streamNat_window (bytes : Slice U8) (B r : ℕ) (hr : r ≤ 7) :
         rw [deserialize_get 13 (sliceToBytes bytes (32*13) hlen) jj hjj]
         have hval := hr jj hjj
         rw [hval, streamNat_eq_sum bytes 13 jj hlen hjj]
-      (No `if_neg` needed — `deserialize_13_spec`'s `hr` has no `if`.)
+      (No `ite_eq_right` needed — `deserialize_13_spec`'s `hr` has no `if`.)
 -/
 
 /-! Per-coefficient extraction lemmas (one per output slot in a 13-byte group).  Each
@@ -501,7 +501,7 @@ private theorem deserialize_13_loop_spec (bytes : Slice U8) (arr : Array U8 416#
   unfold ser.deserialize_13_loop
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ g, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hg32 : iter.start.val < 32 := by scalar_tac
     let* ⟨ i, hi ⟩ ← Std.Usize.mul_spec
     let* ⟨ i1, hi1 ⟩ ← Std.Usize.add_spec
@@ -652,7 +652,7 @@ private theorem deserialize_13_loop_spec (bytes : Slice U8) (arr : Array U8 416#
     rw [hstart'] at ihj
     by_cases hjA : j < 8 * iter.start.val
     · -- slot untouched by this group
-      rw [if_pos hjA, ihj, if_pos (by omega : j < 8 * (iter.start.val + 1))]
+      rw [ite_eq_left hjA, ihj, ite_eq_left (by omega : j < 8 * (iter.start.val + 1))]
       simp only [ha, hout7, hout6, hout5, hout4, hout3, hout2, hout1, Array.set_val_eq,
         ho1, hi14, hi20, hi29, hi38, hi44, hi53, hi58]
       -- Plain `simp only`: `simp_lists` discharges via `scalar_tac` over this huge context.
@@ -661,7 +661,7 @@ private theorem deserialize_13_loop_spec (bytes : Slice U8) (arr : Array U8 416#
       simp only [List.getElem_set, hne, Nat.ne_of_gt hjA, ↓reduceIte]
     · by_cases hjC : j < 8 * (iter.start.val + 1)
       · -- slot written by this group: `j = 8·g + t`
-        rw [if_neg hjA, ihj, if_pos hjC]
+        rw [ite_eq_right hjA, ihj, ite_eq_left hjC]
         obtain ⟨t, htlt, rfl⟩ : ∃ t, t < 8 ∧ j = 8 * iter.start.val + t :=
           ⟨j - 8 * iter.start.val, by omega, by omega⟩
         rcases (show t = 0 ∨ t = 1 ∨ t = 2 ∨ t = 3 ∨ t = 4 ∨ t = 5 ∨ t = 6 ∨ t = 7 by omega)
@@ -675,11 +675,11 @@ private theorem deserialize_13_loop_spec (bytes : Slice U8) (arr : Array U8 416#
            | exact hc0 | exact hc1 | exact hc2 | exact hc3
            | exact hc4 | exact hc5 | exact hc6 | exact hc7)
       · -- slot in a later group: both sides are its window
-        rw [if_neg hjA, ihj, if_neg hjC]
+        rw [ite_eq_right hjA, ihj, ite_eq_right hjC]
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
     intro j hj
-    rw [if_pos (by scalar_tac)]
+    rw [ite_eq_left (by scalar_tac)]
 -- Explicit: the guessed measure runs `subst_vars` over the whole context.
 termination_by 32 - iter.start.val
 decreasing_by omega
@@ -697,7 +697,7 @@ theorem deserialize_13_spec (bytes : Slice U8) (arr : Array U8 416#usize)
     { start := 0#usize, «end» := 32#usize } (Array.repeat 256#usize 0#u16) (by simp) (by simp))
   intro r hr j hj
   have h := hr j hj
-  rwa [if_neg (by simp)] at h
+  rwa [ite_eq_right (by simp)] at h
 
 /-- **From coefficient windows to the spec polynomial.**  A `RingElem` whose coefficients are the
 13-bit windows of a byte stream *is* the spec's `deserialize` of that stream.
@@ -730,19 +730,19 @@ theorem from_bytes_spec (bytes : Slice U8) (hlen : bytes.length = 32 * 13) :
   -- The preamble is stepped by hand rather than with `step*`.  `step*` walks into the width
   -- `match` and spends the whole heartbeat budget normalising `↑13#usize` down to `13`.
   rw [show massert (13#usize >= 1#usize) = ok () from by
-        simp only [massert, if_pos (show 13#usize >= 1#usize by scalar_tac)], bind_ok]
+        simp only [massert, ite_eq_left (show 13#usize >= 1#usize by scalar_tac)], bind_ok]
   rw [show massert (13#usize <= 13#usize) = ok () from by
-        simp only [massert, if_pos (show 13#usize <= 13#usize by scalar_tac)], bind_ok]
+        simp only [massert, ite_eq_left (show 13#usize <= 13#usize by scalar_tac)], bind_ok]
   let* ⟨ chk, hchk ⟩ ← Std.Usize.mul_spec
   have hiv : chk.val = 13 * 256 := by simp [hchk]
   let* ⟨ rv, hrv ⟩ ← Std.Usize.div_spec
   have hmeq : Slice.len bytes = rv :=
     UScalar.eq_of_val_eq (by rw [Slice.len_val, hrv, hiv]; try omega)
   rw [show massert (Slice.len bytes = rv) = ok () from by
-    simp only [massert, if_pos hmeq], bind_ok]
+    simp only [massert, ite_eq_left hmeq], bind_ok]
   -- resolve `try_from 416` (lengths match) and `unwrap`, exposing `arr.val = bytes.val`
   have hb : bytes.len = 416#usize := by scalar_tac
-  simp only [core.array.TryFromSharedArraySlice.try_from, dif_pos hb, bind_ok,
+  simp only [core.array.TryFromSharedArraySlice.try_from, dite_eq_left hb, bind_ok,
     core.result.Result.unwrap]
   apply WP.spec_bind (deserialize_13_spec bytes (Array.from bytes.val (by scalar_tac)) (Array.from_val _ _) hlen416)
   intro r hr

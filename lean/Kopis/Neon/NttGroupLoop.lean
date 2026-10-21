@@ -72,6 +72,6 @@ each — the "runs of 4, 4" schedule `ntt.rs` documents. -/
 /-- The rounding constant the Barrett pass adds: `1 << (BARRETT_SH − 1)`. -/
 theorem round_const : (1#i16 : I16) <<< (10#i32 : Std.I32) = ok 1024#i16 := by
   simp only [HShiftLeft.hShiftLeft, IScalar.shiftLeft_IScalar, IScalar.shiftLeft]
-  rw [if_pos (by decide), if_pos (by decide)]
+  rw [ite_eq_left (by decide), ite_eq_left (by decide)]
   rfl
 end Kopis.Neon

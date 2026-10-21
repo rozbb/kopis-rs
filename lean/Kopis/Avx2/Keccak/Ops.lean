@@ -39,9 +39,9 @@ theorem rotateLeft_eq_or (x : BitVec 64) (r : Nat) (h : r < 64) :
   rw [BitVec.getLsbD_rotateLeft, BitVec.getLsbD_or, BitVec.getLsbD_ushiftRight,
     BitVec.getLsbD_shiftLeft, hr]
   rcases Nat.lt_or_ge i r with hlt | hge
-  · rw [if_pos (by simpa using hlt)]
+  · rw [ite_eq_left (by simpa using hlt)]
     simp only [hlt, decide_true, Bool.not_true, Bool.and_false, Bool.false_and, Bool.false_or]
-  · rw [if_neg (by simpa using hge),
+  · rw [ite_eq_right (by simpa using hge),
       BitVec.getLsbD_of_ge x (64 - r + i) (by omega)]
     simp only [Bool.or_false, decide_eq_false (by omega : ¬ i < r), Bool.not_false,
       Bool.and_true]
@@ -98,7 +98,7 @@ private theorem half_perm {IMM : Std.I32} {a b r : Vec256} (j : ℕ) (hj : j < 2
       if ((IMM.bv >>> (4 * j)) &&& 8#32) ≠ 0#32 then 0#128
       else selectHalf a b (((IMM.bv >>> (4 * j)) &&& 3#32).toNat)) :
     half r j = selectHalf a b s := by
-  rw [h j hj, if_neg (by rw [hz]; simp), hs]
+  rw [h j hj, ite_eq_right (by rw [hz]; simp), hs]
 
 /-- The four input registers of a transpose, by lane index. -/
 def inReg (a b c d : Vec256) : Nat → Vec256
@@ -210,7 +210,7 @@ theorem round_const_spec (r : Std.Usize) (hr : r.val < 12) :
   unfold backend.avx2.keccak.round_const
   simp only [backend.avx2.keccak.ROUNDS]
   rw [show massert (r < 12#usize) = ok () from by
-        simp only [massert, if_pos (show r < 12#usize by scalar_tac)], bind_ok]
+        simp only [massert, ite_eq_left (show r < 12#usize by scalar_tac)], bind_ok]
   let* ⟨ i, hi, _ ⟩ ← Std.Usize.sub_spec (x := 24#usize) (y := 12#usize) (by scalar_tac)
   have hiv : i.val = 12 := by rw [hi]
   let* ⟨ i1, hi1 ⟩ ← Std.Usize.add_spec (x := i) (y := r) (by rw [hiv]; scalar_tac)
@@ -366,7 +366,7 @@ theorem pad_block_spec (RATE : Std.Usize) (DS : Std.U8) {S : Std.Usize}
   have hi2zero : i2 = 0#u8 := by
     rw [hi2, ← getElem!_pos b3.val i1.val (by rw [hb3len, hi1v]; omega), hb3v,
       getElem!_list_set (imb1 s5).val i.val DS i1.val (by rw [hlenb2, hiv]; omega),
-      if_neg (by rw [hi1v, hiv]; omega), hb2,
+      ite_eq_right (by rw [hi1v, hiv]; omega), hb2,
       List.getElem!_setSlice!_suffix _ _ _ _ (by rw [hsuflen, hi1v]; omega), hb1,
       List.getElem!_setSlice!_suffix _ _ _ _ (by rw [hplen, hi1v]; omega)]
     exact hzero _ (by rw [hi1v]; omega)
@@ -377,14 +377,14 @@ theorem pad_block_spec (RATE : Std.Usize) (DS : Std.U8) {S : Std.Usize}
     rw [hb4]; simp only [Std.Array.set_val_eq]
   rw [hb4v', getElem!_list_set b3.val i1.val (i2 ||| 128#u8) j (by rw [hb3len, hi1v]; omega)]
   by_cases hlast : j = i1.val
-  · rw [if_pos hlast, hi2zero, hlast, hi1v, if_neg (by omega), if_neg (by omega),
-      if_neg (by omega), if_pos rfl]
+  · rw [ite_eq_left hlast, hi2zero, hlast, hi1v, ite_eq_right (by omega), ite_eq_right (by omega),
+      ite_eq_right (by omega), ite_eq_left rfl]
     decide
-  · rw [if_neg hlast, hb3v,
+  · rw [ite_eq_right hlast, hb3v,
       getElem!_list_set (imb1 s5).val i.val DS j (by rw [hlenb2, hiv]; omega)]
     by_cases hds : j = i.val
-    · rw [if_pos hds, hds, hiv, if_neg (by omega), if_neg (by omega), if_pos rfl]
-    · rw [if_neg hds, hb2]
+    · rw [ite_eq_left hds, hds, hiv, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left rfl]
+    · rw [ite_eq_right hds, hb2]
       have hlen1 : (back s2).val.length = RATE.val := hb1len
       have hlenrep : (Std.Array.repeat RATE 0#u8).val.length = RATE.val := by
         rw [Std.Array.repeat_val, List.length_replicate]
@@ -392,15 +392,15 @@ theorem pad_block_spec (RATE : Std.Usize) (DS : Std.U8) {S : Std.Usize}
       · rw [List.getElem!_setSlice!_prefix _ _ _ _ hpre, hb1,
           List.getElem!_setSlice!_middle _ _ _ _
             ⟨(by omega), (by rw [hplen]; omega), (by rw [hlenrep]; omega)⟩,
-          if_pos hpre, Nat.sub_zero]
+          ite_eq_left hpre, Nat.sub_zero]
       · by_cases hsuf : j < 32 + S.val
         · rw [List.getElem!_setSlice!_middle _ _ _ _
             ⟨(by omega), (by rw [hsuflen]; omega), (by rw [hlen1]; omega)⟩,
-            if_neg hpre, if_pos hsuf]
+            ite_eq_right hpre, ite_eq_left hsuf]
         · rw [List.getElem!_setSlice!_suffix _ _ _ _ (by rw [hsuflen]; omega), hb1,
             List.getElem!_setSlice!_suffix _ _ _ _ (by rw [hplen]; omega), hzero j hj,
-            if_neg hpre, if_neg hsuf, if_neg (by rw [hiv] at hds; omega),
-            if_neg (by rw [hi1v] at hlast; omega)]
+            ite_eq_right hpre, ite_eq_right hsuf, ite_eq_right (by rw [hiv] at hds; omega),
+            ite_eq_right (by rw [hi1v] at hlast; omega)]
 
 /-! ## `@[step]` forms, so `step*` can walk `round`
 

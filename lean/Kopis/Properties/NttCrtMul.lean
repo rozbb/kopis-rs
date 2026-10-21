@@ -67,7 +67,7 @@ theorem pointwise_loop_spec (iter : core.ops.range.Range Usize)
   unfold arithmetic.ntt_crt.pointwise_mul_acc_loop
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hib : iter.start.val < 512 := by omega
     step*
     all_goals
@@ -97,22 +97,22 @@ theorem pointwise_loop_spec (iter : core.ops.range.Range Usize)
         intro c; rw [a_post, accZ_set acc iter.start i7 hib c]
     case hacc =>
       intro t ht1 ht2
-      rw [hav t, if_neg (by omega)]
+      rw [hav t, ite_eq_right (by omega)]
       exact hacc t (by omega) ht2
     case hdone =>
       intro t ht
       rw [hav t]
       by_cases hte : t = iter.start.val
-      · rw [if_pos hte, e_i7, abs_le]; omega
-      · rw [if_neg hte]; exact hdone t (by omega)
+      · rw [ite_eq_left hte, e_i7, abs_le]; omega
+      · rw [ite_eq_right hte]; exact hdone t (by omega)
     refine ⟨?_, ?_, r_post2⟩
     · intro t ht
-      rw [r_post t (by omega), hav t, if_neg (by omega)]
+      rw [r_post t (by omega), hav t, ite_eq_right (by omega)]
     · intro t ht1 ht2
       rcases eq_or_lt_of_le ht1 with hte | htgt
       · subst hte
-        rw [r_post _ (by omega), hav, if_pos rfl, e_i7]
-      · rw [r_post1 t (by omega) ht2, hav t, if_neg (by omega)]
+        rw [r_post _ (by omega), hav, ite_eq_left rfl, e_i7]
+      · rw [r_post1 t (by omega) ht2, hav t, ite_eq_right (by omega)]
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
     exact ⟨fun t _ => trivial, fun t ht1 ht2 => by omega, fun t ht => hdone t (by omega)⟩
@@ -167,7 +167,7 @@ theorem reduce_block_loop_spec (iter : core.ops.range.Range Usize)
   unfold arithmetic.ntt_crt.reduce_block_loop
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hib : iter.start.val < 256 := by omega
     have hlenS : iter.start.val < acc.val.length := by rw [hlen]; omega
     let* ⟨ av, hav0 ⟩ ← Slice.index_usize_spec acc iter.start
@@ -225,7 +225,7 @@ theorem reduce_block_loop_spec (iter : core.ops.range.Range Usize)
         intro c hc
         rw [ha1v c]
         by_cases hce : c = iter.start.val
-        · rw [if_pos hce, hce]
+        · rw [ite_eq_left hce, hce]
           refine ⟨?_, ?_, hRlo, hRhi⟩
           · rw [← haccv]; exact hRdvd
           · have hb := hB iter.start.val hib
@@ -233,7 +233,7 @@ theorem reduce_block_loop_spec (iter : core.ops.range.Range Usize)
             have hb2 := abs_le.mp hb
             have := abs_nonneg (av.val : ℤ)
             omega
-        · rw [if_neg hce]; exact hpre c (by omega)))
+        · rw [ite_eq_right hce]; exact hpre c (by omega)))
     exact fun r h => h
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
@@ -269,7 +269,7 @@ theorem sign_mask_i16 (x c : I16) :
   refine ⟨⟨x.bv.sshiftRight 15⟩, ?_, ?_⟩
   · show IScalar.shiftRight_IScalar x (15#i32) = _
     unfold IScalar.shiftRight_IScalar IScalar.shiftRight
-    rw [if_pos (by decide), if_pos (by decide)]
+    rw [ite_eq_left (by decide), ite_eq_left (by decide)]
     rfl
   · have hv : ((⟨x.bv.sshiftRight 15⟩ : I16).val : ℤ) = (x.val : ℤ) >>> (15 : ℕ) := by
       show (x.bv.sshiftRight 15).toInt = _
@@ -282,7 +282,7 @@ theorem sign_mask_i16 (x c : I16) :
         apply BitVec.eq_of_toInt_eq
         rw [show (BitVec.allOnes 16).toInt = (-1 : ℤ) from rfl]
         exact h1
-      rw [if_pos hneg]
+      rw [ite_eq_left hneg]
       simp only [IScalar.val, IScalar.bv_and, hbv, BitVec.allOnes_and]
     · have h1 : ((⟨x.bv.sshiftRight 15⟩ : I16).val : ℤ) = 0 := by
         rw [hv, Int.shiftRight_eq_div_pow]; scalar_tac
@@ -290,7 +290,7 @@ theorem sign_mask_i16 (x c : I16) :
         apply BitVec.eq_of_toInt_eq
         rw [show (0#16).toInt = (0 : ℤ) from rfl]
         exact h1
-      rw [if_neg hneg]
+      rw [ite_eq_right hneg]
       simp only [IScalar.val, IScalar.bv_and, hbv, BitVec.zero_and]
       rfl
 
@@ -302,7 +302,7 @@ theorem sign_mask_i32 (x c : I32) :
   refine ⟨⟨x.bv.sshiftRight 31⟩, ?_, ?_⟩
   · show IScalar.shiftRight_IScalar x (31#i32) = _
     unfold IScalar.shiftRight_IScalar IScalar.shiftRight
-    rw [if_pos (by decide), if_pos (by decide)]
+    rw [ite_eq_left (by decide), ite_eq_left (by decide)]
     rfl
   · have hv : ((⟨x.bv.sshiftRight 31⟩ : I32).val : ℤ) = (x.val : ℤ) >>> (31 : ℕ) := by
       show (x.bv.sshiftRight 31).toInt = _
@@ -315,7 +315,7 @@ theorem sign_mask_i32 (x c : I32) :
         apply BitVec.eq_of_toInt_eq
         rw [show (BitVec.allOnes 32).toInt = (-1 : ℤ) from rfl]
         exact h1
-      rw [if_pos hneg]
+      rw [ite_eq_left hneg]
       simp only [IScalar.val, IScalar.bv_and, hbv]
       rw [show c.bv &&& BitVec.allOnes 32 = c.bv from by
         apply BitVec.eq_of_getLsbD_eq
@@ -329,7 +329,7 @@ theorem sign_mask_i32 (x c : I32) :
         apply BitVec.eq_of_toInt_eq
         rw [show (0#32).toInt = (0 : ℤ) from rfl]
         exact h1
-      rw [if_neg hneg]
+      rw [ite_eq_right hneg]
       simp only [IScalar.val, IScalar.bv_and, hbv]
       rw [show c.bv &&& 0#32 = 0#32 from by
         apply BitVec.eq_of_getLsbD_eq; intro j; simp]
@@ -349,9 +349,9 @@ theorem crt_centre (Xv c : ℤ) (h0 : 0 ≤ Xv) (h1 : Xv < 82593793)
     (Xv - c).bmod (2 ^ 32) = if 41296896 < Xv then Xv - 82593793 else Xv := by
   subst hc
   by_cases hover : 41296896 < Xv
-  · rw [if_pos (by omega), if_pos hover]
+  · rw [ite_eq_left (by omega), ite_eq_left hover]
     exact bmod32_eq_self (by omega) (by omega)
-  · rw [if_neg (by omega), if_neg hover, sub_zero]
+  · rw [ite_eq_right (by omega), ite_eq_right hover, sub_zero]
     exact bmod32_eq_self (by omega) (by omega)
 
 theorem reduce_invntt_loop_spec (iter : core.ops.range.Range Usize)
@@ -369,7 +369,7 @@ theorem reduce_invntt_loop_spec (iter : core.ops.range.Range Usize)
   unfold arithmetic.ntt_crt.reduce_invntt_loop
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hib : iter.start.val < 256 := by omega
     have hQ1 : arithmetic.ntt_crt.Q1.val = 7681 := q1_val
     have hQ2 : arithmetic.ntt_crt.Q2.val = 10753 := q2_val
@@ -545,8 +545,8 @@ theorem reduce_invntt_loop_spec (iter : core.ops.range.Range Usize)
         intro c hc
         rw [hav c]
         by_cases hce : c = iter.start.val
-        · rw [if_pos hce, hce]
-        · rw [if_neg hce]; exact hpre c (by omega)))
+        · rw [ite_eq_left hce, hce]
+        · rw [ite_eq_right hce]; exact hpre c (by omega)))
     exact fun r h => h
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]

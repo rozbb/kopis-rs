@@ -70,7 +70,7 @@ theorem toInt_ofInt16 (v : ℤ) (h1 : -32768 ≤ v) (h2 : v ≤ 32767) :
 /-- Signed saturation is the identity on the range it saturates *to*. -/
 theorem toInt_satS16 (v : ℤ) (h1 : -32768 ≤ v) (h2 : v ≤ 32767) : (satS16 v).toInt = v := by
   unfold satS16
-  rw [if_neg (by omega), if_neg (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega)]
   exact toInt_ofInt16 v h1 h2
 
 /-- A floor shift by a non-negative divisor is Euclidean division, which is the form `omega`

@@ -112,8 +112,8 @@ theorem store_i32_view (a : Array I32 512#usize) (i : Usize) (v : Vec256) (hi : 
   refine ⟨d, hd, fun t ht => ?_⟩
   rw [i32View, h t (by scalar_tac)]
   by_cases hin : 8 * i.val ≤ t ∧ t < 8 * i.val + 8
-  · rw [if_pos hin, if_pos hin, lane32]
-  · rw [if_neg hin, if_neg hin, i32View]
+  · rw [ite_eq_left hin, ite_eq_left hin, lane32]
+  · rw [ite_eq_right hin, ite_eq_right hin, i32View]
 
 /-! ## The two loops -/
 
@@ -129,7 +129,7 @@ theorem pointwise_mul_acc_loop0_loop0_spec (iter : core.ops.range.Range Usize)
   unfold backend.avx2.ntt.pointwise_mul_acc_loop0_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     step*
     obtain ⟨lv, hlv, hlvb⟩ := load_i16_view lhs i2 (by scalar_tac)
     rw [hlv, bind_ok]
@@ -187,40 +187,40 @@ theorem pointwise_mul_acc_loop0_loop0_spec (iter : core.ops.range.Range Usize)
       intro t ht
       rw [hacc2b t ht]
       by_cases h1 : 8 * a1.val ≤ t ∧ t < 8 * a1.val + 8
-      · rw [if_pos h1, hv3b, Model.addEpi32, laneOf_ofLanes32 _ (by omega), hv2b,
+      · rw [ite_eq_left h1, hv3b, Model.addEpi32, laneOf_ofLanes32 _ (by omega), hv2b,
           hsndl _ (by omega),
           accVec, laneOf_ofLanes32 _ (by omega), hacc1b _ (by omega),
-          if_neg (by omega : ¬(8 * a0.val ≤ 8 * a1.val + (t - 8 * a1.val)
+          ite_eq_right (by omega : ¬(8 * a0.val ≤ 8 * a1.val + (t - 8 * a1.val)
             ∧ 8 * a1.val + (t - 8 * a1.val) < 8 * a0.val + 8)),
-          if_pos (by omega : 8 * a0.val ≤ t ∧ t < 8 * a0.val + 16),
+          ite_eq_left (by omega : 8 * a0.val ≤ t ∧ t < 8 * a0.val + 16),
           show 8 * a1.val + (t - 8 * a1.val) = t from by omega,
           show 8 * a0.val + 8 + (t - 8 * a1.val) = t from by omega]
-      · rw [if_neg h1, hacc1b t ht]
+      · rw [ite_eq_right h1, hacc1b t ht]
         by_cases h2 : 8 * a0.val ≤ t ∧ t < 8 * a0.val + 8
-        · rw [if_pos h2, hv1b, Model.addEpi32, laneOf_ofLanes32 _ (by omega), hvb,
+        · rw [ite_eq_left h2, hv1b, Model.addEpi32, laneOf_ofLanes32 _ (by omega), hvb,
             hfstl _ (by omega),
             accVec, laneOf_ofLanes32 _ (by omega),
-            if_pos (by omega : 8 * a0.val ≤ t ∧ t < 8 * a0.val + 16),
+            ite_eq_left (by omega : 8 * a0.val ≤ t ∧ t < 8 * a0.val + 16),
             show 8 * a0.val + (t - 8 * a0.val) = t from by omega]
-        · rw [if_neg h2, if_neg (by omega : ¬(8 * a0.val ≤ t ∧ t < 8 * a0.val + 16))]
+        · rw [ite_eq_right h2, ite_eq_right (by omega : ¬(8 * a0.val ≤ t ∧ t < 8 * a0.val + 16))]
     apply WP.spec_mono (pointwise_mul_acc_loop0_loop0_spec iter1 acc2 lhs rhs block hblock
       (by rw [hend']; exact hend))
     intro r hr t ht
     rw [hr t ht, hacc2v t ht]
     by_cases h1 : 256 * block.val + 16 * iter1.start.val ≤ t ∧ t < 256 * block.val + 256
-    · rw [if_pos h1, if_neg (by omega : ¬(8 * a0.val ≤ t ∧ t < 8 * a0.val + 16)),
-        if_pos (by omega : 256 * block.val + 16 * iter.start.val ≤ t
+    · rw [ite_eq_left h1, ite_eq_right (by omega : ¬(8 * a0.val ≤ t ∧ t < 8 * a0.val + 16)),
+        ite_eq_left (by omega : 256 * block.val + 16 * iter.start.val ≤ t
           ∧ t < 256 * block.val + 256)]
-    · rw [if_neg h1]
+    · rw [ite_eq_right h1]
       by_cases h2 : 8 * a0.val ≤ t ∧ t < 8 * a0.val + 16
-      · rw [if_pos h2, if_pos (by omega : 256 * block.val + 16 * iter.start.val ≤ t
+      · rw [ite_eq_left h2, ite_eq_left (by omega : 256 * block.val + 16 * iter.start.val ≤ t
           ∧ t < 256 * block.val + 256)]
-      · rw [if_neg h2, if_neg (by omega : ¬(256 * block.val + 16 * iter.start.val ≤ t
+      · rw [ite_eq_right h2, ite_eq_right (by omega : ¬(256 * block.val + 16 * iter.start.val ≤ t
           ∧ t < 256 * block.val + 256))]
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
     intro t ht
-    rw [if_neg (by omega)]
+    rw [ite_eq_right (by omega)]
 termination_by iter.«end».val - iter.start.val
 decreasing_by scalar_decr_tac
 
@@ -237,7 +237,7 @@ theorem pointwise_mul_acc_loop0_spec (iter : core.ops.range.Range Usize)
   unfold backend.avx2.ntt.pointwise_mul_acc_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     apply WP.spec_bind (pointwise_mul_acc_loop0_loop0_spec { start := 0#usize, «end» := 16#usize }
       acc lhs rhs iter.start (by omega) rfl)
     intro acc1 hacc1
@@ -245,16 +245,16 @@ theorem pointwise_mul_acc_loop0_spec (iter : core.ops.range.Range Usize)
     intro r hr t ht
     rw [hr t ht, hacc1 t ht, hz, Nat.mul_zero, Nat.add_zero]
     by_cases h1 : 256 * iter1.start.val ≤ t
-    · rw [if_pos h1, if_neg (by omega : ¬(256 * iter.start.val ≤ t
-        ∧ t < 256 * iter.start.val + 256)), if_pos (by omega : 256 * iter.start.val ≤ t)]
-    · rw [if_neg h1]
+    · rw [ite_eq_left h1, ite_eq_right (by omega : ¬(256 * iter.start.val ≤ t
+        ∧ t < 256 * iter.start.val + 256)), ite_eq_left (by omega : 256 * iter.start.val ≤ t)]
+    · rw [ite_eq_right h1]
       by_cases h2 : 256 * iter.start.val ≤ t ∧ t < 256 * iter.start.val + 256
-      · rw [if_pos h2, if_pos (by omega : 256 * iter.start.val ≤ t)]
-      · rw [if_neg h2, if_neg (by omega : ¬ 256 * iter.start.val ≤ t)]
+      · rw [ite_eq_left h2, ite_eq_left (by omega : 256 * iter.start.val ≤ t)]
+      · rw [ite_eq_right h2, ite_eq_right (by omega : ¬ 256 * iter.start.val ≤ t)]
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
     intro t ht
-    rw [if_neg (by omega)]
+    rw [ite_eq_right (by omega)]
 termination_by iter.«end».val - iter.start.val
 decreasing_by scalar_decr_tac
 
@@ -272,6 +272,6 @@ theorem pointwise_mul_acc_lane_spec (acc : Array I32 512#usize) (lhs rhs : Array
   apply WP.spec_mono (pointwise_mul_acc_loop0_spec { start := 0#usize, «end» := 2#usize }
     acc lhs rhs rfl)
   intro r hr t ht
-  rw [hr t ht, hz, Nat.mul_zero, if_pos (Nat.zero_le t)]
+  rw [hr t ht, hz, Nat.mul_zero, ite_eq_left (Nat.zero_le t)]
 
 end Kopis.Avx2

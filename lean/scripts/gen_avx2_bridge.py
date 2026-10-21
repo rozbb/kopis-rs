@@ -75,7 +75,7 @@ _ELEM.append((
   cases b
   · unfold arithmetic.ntt_arith.NttElem.from_uniform
     rw [hb, bind_ok]
-    simp only [Bool.false_eq_true, if_false]
+    simp only [Bool.false_eq_true, ite_false]
     apply WP.spec_bind (show arithmetic.ntt_crt.from_uniform elem
         ⦃ (r : Array I16 512#usize) =>
             NttOK (fun c => signedOfU16 (elem.val[c]!)) r ⦄ from by
@@ -98,7 +98,7 @@ _ELEM.append((
   cases b
   · unfold arithmetic.ntt_arith.NttElem.from_secret
     rw [hb, bind_ok]
-    simp only [Bool.false_eq_true, if_false]
+    simp only [Bool.false_eq_true, ite_false]
     apply WP.spec_bind (show arithmetic.ntt_crt.from_secret elem
         ⦃ (r : Array I16 512#usize) =>
             NttOK (fun c => signedOfU16 (elem.val[c]!)) r ⦄ from by
@@ -132,7 +132,7 @@ _PW_NEW = r"""    apply WP.spec_bind (show arithmetic.ntt_arith.pointwise_mul_ac
       cases bb
       · unfold arithmetic.ntt_arith.pointwise_mul_acc
         rw [hbb, bind_ok]
-        simp only [Bool.false_eq_true, if_false]
+        simp only [Bool.false_eq_true, ite_false]
         exact pointwise_mul_acc_spec acc ne ne1 B B
           ((iter.start.val : ℤ) * (B * B)) h0 h0 (mul_nonneg hstz hBB)
           (by rw [hne']; exact fun t ht => hself iter.start.val t %s ht)
@@ -178,7 +178,7 @@ _BRIDGE.append((
     cases bb
     · unfold arithmetic.ntt_arith.reduce_invntt_to_ring_elem
       rw [hbb, bind_ok]
-      simp only [Bool.false_eq_true, if_false]
+      simp only [Bool.false_eq_true, ite_false]
       apply WP.spec_bind (crt_entry_spec N hN acc nu nv (fun jj => uP (u jj))
         (fun jj => sP (v jj)) hu hv hacc (convZ u v N) hHb hres1 hres2)
       intro r hr

@@ -1,3 +1,5 @@
+module
+
 /-
   # Kopis/Crt/Scheme.lean — why the two backends agree at the endpoints (plan phase F4).
 
@@ -16,18 +18,20 @@
   Two theorems: the Garner step the backend actually runs produces a representative of the right
   class, and a class has at most one member in the centred range.
 -/
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.NormNum.GCD
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Tactic.Zify
-import Mathlib.Tactic.Push
-import Mathlib.Data.Int.GCD
-import Mathlib.RingTheory.Int.Basic
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.NormNum.GCD
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Tactic.Zify
+public import Mathlib.Tactic.Push
+public import Mathlib.Data.Int.GCD
+public import Mathlib.RingTheory.Int.Basic
+
+@[expose] public section
 
 namespace Kopis.CrtScheme
 
@@ -195,3 +199,5 @@ theorem garner_mult {d t : ℤ} (hmm : (10753 : ℤ) ∣ (t * 2 ^ 16 - d * 3563)
   exact dvd_neg.mpr this
 
 end Kopis.CrtScheme
+
+end

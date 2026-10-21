@@ -36,9 +36,9 @@ private theorem shl_sar_eq (x : BitVec 32) :
   simp only [BitVec.getLsbD_sshiftRight, BitVec.getLsbD_signExtend, BitVec.getLsbD_extractLsb',
     BitVec.msb_eq_getLsbD_last, BitVec.getLsbD_shiftLeft]
   by_cases h : i < 16
-  · rw [if_pos (by omega), if_pos h]
+  · rw [ite_eq_left (by omega), ite_eq_left h]
     simp [hi, h, show 16 + i < 32 by omega, show ¬ 16 + i < 16 by omega, show ¬ 32 ≤ i by omega]
-  · rw [if_neg (by omega), if_neg h]; simp [hi]
+  · rw [ite_eq_right (by omega), ite_eq_right h]; simp [hi]
 
 /-- Shifting arithmetically right 16 sign-extends the high half. -/
 private theorem sar_eq (x : BitVec 32) :
@@ -47,8 +47,8 @@ private theorem sar_eq (x : BitVec 32) :
   simp only [BitVec.getLsbD_sshiftRight, BitVec.getLsbD_signExtend, BitVec.getLsbD_extractLsb',
     BitVec.msb_eq_getLsbD_last]
   by_cases h : i < 16
-  · rw [if_pos (by omega), if_pos h]; simp [hi, h]
-  · rw [if_neg (by omega), if_neg h]; simp [hi]
+  · rw [ite_eq_left (by omega), ite_eq_left h]; simp [hi, h]
+  · rw [ite_eq_right (by omega), ite_eq_right h]; simp [hi]
 
 private theorem setWidth_signExtend (y : BitVec 16) :
     BitVec.setWidth 16 (y.signExtend 32) = y := by
@@ -64,7 +64,7 @@ theorem satS_signExtend (y : BitVec 16) : satS (y.signExtend 32) = y := by
     exact bmod16_eq_self (by omega) (by omega)
   have hb := toInt_bounds y
   unfold satS
-  rw [if_neg (by omega), if_neg (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega)]
   exact setWidth_signExtend y
 
 /-! ## The reduction, lane by lane -/
@@ -103,13 +103,13 @@ theorem reduce_vec (a0 a1 v1 v3 v4 lo v5 v6 v7 hi t v8 v9 qv qinvv : Vec256)
   have hlok : (lane16 lo k).toInt = (X k).bmod (2 ^ 16) := by
     rw [pack_permute_lane satS v1 v3 v4 lo (by rw [hv4]; rfl) hlo k hk]
     by_cases hlt : k < 8
-    · rw [if_pos hlt, show lane32 v1 k = (BitVec.extractLsb' 0 16 (laneOf 32 (bits a0) k)).signExtend 32 from by
+    · rw [ite_eq_left hlt, show lane32 v1 k = (BitVec.extractLsb' 0 16 (laneOf 32 (bits a0) k)).signExtend 32 from by
         show laneOf 32 (bits v1) k = _
         rw [hv1]
         simp only [Model.sraiEpi32, Model.slliEpi32]
         rw [laneOf_ofLanes32 _ (by omega), laneOf_ofLanes32 _ (by omega), shl_sar_eq],
         satS_signExtend, toInt_extractLsb'_low, hX0 k hlt]
-    · rw [if_neg hlt,
+    · rw [ite_eq_right hlt,
         show lane32 v3 (k - 8)
             = (BitVec.extractLsb' 0 16 (laneOf 32 (bits a1) (k - 8))).signExtend 32 from by
           show laneOf 32 (bits v3) (k - 8) = _
@@ -121,14 +121,14 @@ theorem reduce_vec (a0 a1 v1 v3 v4 lo v5 v6 v7 hi t v8 v9 qv qinvv : Vec256)
   have hhik : (lane16 hi k).toInt = (X k) >>> (16 : ℕ) := by
     rw [pack_permute_lane satS v5 v6 v7 hi (by rw [hv7]; rfl) hhi k hk]
     by_cases hlt : k < 8
-    · rw [if_pos hlt,
+    · rw [ite_eq_left hlt,
         show lane32 v5 k = (BitVec.extractLsb' 16 16 (laneOf 32 (bits a0) k)).signExtend 32 from by
           show laneOf 32 (bits v5) k = _
           rw [hv5]
           simp only [Model.sraiEpi32]
           rw [laneOf_ofLanes32 _ (by omega), sar_eq],
         satS_signExtend, toInt_extractLsb'_high, hX0 k hlt]
-    · rw [if_neg hlt,
+    · rw [ite_eq_right hlt,
         show lane32 v6 (k - 8)
             = (BitVec.extractLsb' 16 16 (laneOf 32 (bits a1) (k - 8))).signExtend 32 from by
           show laneOf 32 (bits v6) (k - 8) = _
@@ -179,7 +179,7 @@ theorem reduce_block_loop_walk (iter : core.ops.range.Range Usize) (acc : Array 
   unfold backend.avx2.ntt.reduce_block_loop
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hb64 : base.val ≤ 32 := by omega
     step*
     obtain ⟨a0, ha0, ha0b⟩ := load_i32_view acc i2 (by omega)
@@ -404,13 +404,13 @@ theorem canon_lane (r qv mask andv out : Vec256) (Q : ℤ) (k : ℕ) (hk : k < 1
         rw [Int.shiftRight_eq_div_pow] at hz; norm_num at hz; omega
       have hm0 : lane16 mask k = 0#16 := by
         apply BitVec.eq_of_toInt_eq; rw [hmv, hz]; rfl
-      rw [hand, hm0, and_zero16, if_neg hnn]
+      rw [hand, hm0, and_zero16, ite_eq_right hnn]
       rfl
     · have hng : (lane16 r k).toInt < 0 := by
         rw [Int.shiftRight_eq_div_pow] at hn; norm_num at hn; omega
       have hm1 : lane16 mask k = -1#16 := by
         apply BitVec.eq_of_toInt_eq; rw [hmv, hn]; rfl
-      rw [hand, hm1, and_neg_one16, hQ k hk, if_pos hng]
+      rw [hand, hm1, and_neg_one16, hQ k hk, ite_eq_left hng]
   have hval : (lane16 out k).toInt
       = (if (lane16 r k).toInt < 0 then (lane16 r k).toInt + Q else (lane16 r k).toInt) := by
     rw [haddv, hcases]
@@ -464,7 +464,7 @@ theorem cmpgt32_lane (a b c : Vec256) (hc : bits c = Model.cmpgtEpi32 (bits a) (
     show laneOf 32 (bits c) i = _
     rw [hc]; simp only [Model.cmpgtEpi32]; exact laneOf_ofLanes32 _ hi
   rw [hl, BitVec.slt_eq_decide]
-  split <;> rename_i h <;> simp only [decide_eq_true_eq] at h <;> [rw [if_pos h]; rw [if_neg h]]
+  split <;> rename_i h <;> simp only [decide_eq_true_eq] at h <;> [rw [ite_eq_left h]; rw [ite_eq_right h]]
 
 private theorem and32_zero (y : BitVec 32) : (0#32) &&& y = 0#32 := BitVec.zero_and
 private theorem and32_allOnes (y : BitVec 32) : y &&& (BitVec.allOnes 32) = y := BitVec.and_allOnes
@@ -731,9 +731,9 @@ theorem combine_vec (r1 r2 q1v q2v qim _qimq q1w crtq crtqh low16 : Vec256)
   intro k hk
   rw [hpk k hk]
   by_cases hlt : k < 8
-  · rw [if_pos hlt, (hfst k hlt).1, hgar k hk]
+  · rw [ite_eq_left hlt, (hfst k hlt).1, hgar k hk]
     exact Int.toNat_of_nonneg (Int.emod_nonneg _ (by norm_num))
-  · rw [if_neg hlt, (hsnd (k - 8) (by omega)).1,
+  · rw [ite_eq_right hlt, (hsnd (k - 8) (by omega)).1,
       show 8 + (k - 8) = k from by omega, hgar k hk]
     exact Int.toNat_of_nonneg (Int.emod_nonneg _ (by norm_num))
 
@@ -762,7 +762,7 @@ theorem reduce_invntt_loop_walk (iter : core.ops.range.Range Usize)
   unfold backend.avx2.ntt.reduce_invntt_loop
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     obtain ⟨r1, hr1, hr1v⟩ := load_i16_val v1 iter.start (by omega)
     rw [hr1, bind_ok]
     obtain ⟨r2, hr2, hr2v⟩ := load_i16_val v2 iter.start (by omega)
@@ -887,10 +887,10 @@ theorem reduce_invntt_loop_walk (iter : core.ops.range.Range Usize)
     have hcast : ∀ (a : Array U16 256#usize) (j : ℕ),
         ((a.val[j]!).val : ℤ) = ((a.val[j]!).bv.toNat : ℤ) := fun _ _ => rfl
     by_cases hthis : c / 16 = iter.start.val
-    · rw [hcast out1 c, hstore, if_pos (by omega),
+    · rw [hcast out1 c, hstore, ite_eq_left (by omega),
         hcomb (c - 16 * iter.start.val) (by omega),
         show 16 * iter.start.val + (c - 16 * iter.start.val) = c from by omega]
-    · rw [hcast out1 c, hstore, if_neg (by omega), ← hcast out c]
+    · rw [hcast out1 c, hstore, ite_eq_right (by omega), ← hcast out c]
       exact hpre c hc (by omega)
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
@@ -1038,11 +1038,11 @@ theorem split_and_transform_loop_walk (iter : core.ops.range.Range Usize)
   unfold backend.avx2.ntt.split_and_transform_loop
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hN256 : ((256#usize) : Usize).val = 256 := by scalar_tac
     obtain ⟨x, hx, hxl⟩ := load_u16_spec elem iter.start (by omega)
     rw [hx, bind_ok]
-    simp only [if_true]
+    simp only [ite_true]
     apply WP.spec_bind (barrett_lane_spec x bm round qv (q : ℤ) M hQ hM hRnd hQpos hQlt hQodd
       hMpos hMlt hD)
     intro x1 hx1
@@ -1181,7 +1181,7 @@ theorem from_ring_elem_loop0_walk (iter : core.ops.range.Range Usize)
   unfold backend.avx2.ntt.from_ring_elem_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     obtain ⟨v, hv, hvl⟩ := load_i16_spec b iter.start (by scalar_tac)
     rw [hv, bind_ok]
     obtain ⟨out1, hout1, hout1v⟩ := store_i16_view out iter.start v (by omega)
@@ -1190,9 +1190,9 @@ theorem from_ring_elem_loop0_walk (iter : core.ops.range.Range Usize)
     intro t ht hts
     rw [hout1v t ht]
     by_cases hthis : t / 16 = iter.start.val
-    · rw [if_pos (by omega), hvl (t - 16 * iter.start.val) (by omega),
+    · rw [ite_eq_left (by omega), hvl (t - 16 * iter.start.val) (by omega),
         show 16 * iter.start.val + (t - 16 * iter.start.val) = t from by omega]
-    · rw [if_neg (by omega)]
+    · rw [ite_eq_right (by omega)]
       exact hpre t ht (by omega)
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
@@ -1216,7 +1216,7 @@ theorem from_ring_elem_loop1_walk (iter : core.ops.range.Range Usize)
   unfold backend.avx2.ntt.from_ring_elem_loop1
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     step*
     obtain ⟨v, hv, hvl⟩ := load_i16_spec b iter.start (by scalar_tac)
     rw [hv, bind_ok]
@@ -1225,15 +1225,15 @@ theorem from_ring_elem_loop1_walk (iter : core.ops.range.Range Usize)
     have hi1v : i1.val = 16 + iter.start.val := by scalar_tac
     apply from_ring_elem_loop1_walk iter1 out1 b b0 (by rw [hend']; exact hend)
     · intro t ht
-      rw [hout1v t (by omega), if_neg (by omega)]
+      rw [hout1v t (by omega), ite_eq_right (by omega)]
       exact hlow t ht
     · intro t ht1 ht2 hts
       rw [hout1v t ht2]
       by_cases hthis : (t - 256) / 16 = iter.start.val
-      · rw [if_pos (by omega), show t - 16 * i1.val = t - 256 - 16 * iter.start.val from by omega,
+      · rw [ite_eq_left (by omega), show t - 16 * i1.val = t - 256 - 16 * iter.start.val from by omega,
           hvl (t - 256 - 16 * iter.start.val) (by omega),
           show 16 * iter.start.val + (t - 256 - 16 * iter.start.val) = t - 256 from by omega]
-      · rw [if_neg (by omega)]
+      · rw [ite_eq_right (by omega)]
         exact hpre t ht1 ht2 (by omega)
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
@@ -1517,7 +1517,7 @@ theorem split_and_transform_loop_walk_nored (iter : core.ops.range.Range Usize)
   unfold backend.avx2.ntt.split_and_transform_loop
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hN256 : ((256#usize) : Usize).val = 256 := by scalar_tac
     obtain ⟨x, hx, hxl⟩ := load_u16_spec elem iter.start (by omega)
     rw [hx, bind_ok]
@@ -1667,7 +1667,7 @@ theorem from_uniform_NttOK (hb : backend.avx2.cpu.available = ok true)
       ⦃ (r : arithmetic.ntt_arith.NttElem) => NttOK g r ⦄ := by
   unfold arithmetic.ntt_arith.NttElem.from_uniform
   rw [hb, bind_ok]
-  simp only [if_true]
+  simp only [ite_true]
   apply WP.spec_bind (show backend.avx2.ntt.from_uniform elem ⦃ (r : Array I16 512#usize) =>
     NttOK g r ⦄ from by unfold backend.avx2.ntt.from_uniform; exact from_ring_elem_NttOK elem g hg)
   intro r hr
@@ -1682,7 +1682,7 @@ theorem from_secret_NttOK (hb : backend.avx2.cpu.available = ok true)
       ⦃ (r : arithmetic.ntt_arith.NttElem) => NttOK g r ⦄ := by
   unfold arithmetic.ntt_arith.NttElem.from_secret
   rw [hb, bind_ok]
-  simp only [if_true]
+  simp only [ite_true]
   apply WP.spec_bind (show backend.avx2.ntt.from_secret elem ⦃ (r : Array I16 512#usize) =>
     NttOK g r ⦄ from by
       unfold backend.avx2.ntt.from_secret
@@ -1716,7 +1716,7 @@ theorem pointwise_mul_acc_avx (hb : backend.avx2.cpu.available = ok true)
           |(i32View r t).toInt| ≤ Ba + Bl * Br ⦄ := by
   unfold arithmetic.ntt_arith.pointwise_mul_acc
   rw [hb, bind_ok]
-  simp only [if_true]
+  simp only [ite_true]
   exact pointwise_acc_int acc lhs rhs Bl Br Ba h0 h1 hl hr ha hfit
 
 /-! ## `reduce_invntt_to_ring_elem`, on the AVX2 branch
@@ -1743,7 +1743,7 @@ theorem reduce_invntt_to_ring_elem_avx (hb : backend.avx2.cpu.available = ok tru
           ∀ n, n < 256 → ((r.val[n]!).val : ℤ) % 65536 = H n % 65536 ⦄ := by
   unfold arithmetic.ntt_arith.reduce_invntt_to_ring_elem
   rw [hb, bind_ok]
-  simp only [if_true]
+  simp only [ite_true]
   apply WP.spec_bind (ntt_entry_avx N hN acc nu nv gu gv hnu hnv hacc H hHb hH1 hH2)
   intro r hr
   simp only [WP.spec_ok]

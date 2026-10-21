@@ -138,7 +138,7 @@ theorem inner_loop_spec (bytes : Slice U8) (w : ℕ) (hw1 : 1 ≤ w) (hw13 : w �
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only [WP.spec_ok]
+    simp only
     have hhalf : iter.start.val < 2 := by omega
     let* ⟨ i, hi ⟩ ← Std.Usize.mul_spec
     let* ⟨ group, hgroup ⟩ ← Std.Usize.add_spec
@@ -160,10 +160,10 @@ theorem inner_loop_spec (bytes : Slice U8) (w : ℕ) (hw1 : 1 ≤ w) (hw13 : w �
         have : group.val * w ≤ 31 * 13 := Nat.mul_le_mul (by omega) hw13
         scalar_tac
       by_cases hhead : group < headG
-      · rw [if_pos hhead]
+      · rw [ite_eq_left hhead]
         let* ⟨ i1, hi1 ⟩ ← Std.Usize.mul_spec
         exact head_raw bytes w hw1 hlen group.val (by scalar_tac) i1 (by scalar_tac)
-      · rw [if_neg hhead]
+      · rw [ite_eq_right hhead]
         simp only [lift, bind_ok]
         have hge : headGroups w ≤ group.val := by scalar_tac
         have hts : tailStart w ≤ group.val * w := by
@@ -240,7 +240,7 @@ theorem outer_loop_spec (bytes : Slice U8) (w : ℕ) (hw1 : 1 ≤ w) (hw13 : w �
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only [WP.spec_ok]
+    simp only
     have hpair : iter.start.val < 16 := by omega
     obtain ⟨z, hz, -⟩ := setzero_si256_spec
     rw [hz, bind_ok]
@@ -277,30 +277,30 @@ theorem outer_loop_spec (bytes : Slice U8) (w : ℕ) (hw1 : 1 ≤ w) (hw13 : w �
     intro r hr j hj
     rw [hr j hj]
     by_cases hlow : j < 16 * iter1.start.val
-    · rw [if_pos hlow]
+    · rw [ite_eq_left hlow]
       have hj16 : (out1.val[j]!).val = ((out1.val[j]!).bv).toNat := rfl
       rw [hj16, hout1v j hj]
       by_cases hin : 16 * iter.start.val ≤ j ∧ j < 16 * iter.start.val + 16
-      · rw [if_pos hin, if_neg (by omega)]
+      · rw [ite_eq_left hin, ite_eq_right (by omega)]
         -- lane `j - 16·pair` of the packed result is coefficient `j`
         have hi16 : j - 16 * iter.start.val < 16 := by omega
         have := hres (j - 16 * iter.start.val) hi16
         show (lane16 v3 (j - 16 * iter.start.val)).toNat = _
         rw [this]
         by_cases hhalf : j - 16 * iter.start.val < 8
-        · rw [if_pos hhalf, hv1e, hl0 _ hhalf]
+        · rw [ite_eq_left hhalf, hv1e, hl0 _ hhalf]
           congr 2
           omega
-        · rw [if_neg hhalf, hv2e, hl1 _ (by omega)]
+        · rw [ite_eq_right hhalf, hv2e, hl1 _ (by omega)]
           congr 2
           omega
-      · rw [if_neg hin, if_pos (by omega)]
+      · rw [ite_eq_right hin, ite_eq_left (by omega)]
         rfl
-    · rw [if_neg hlow, if_neg (by omega)]
+    · rw [ite_eq_right hlow, ite_eq_right (by omega)]
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]
     refine (WP.spec_ok _).mpr (fun j hj => ?_)
-    rw [if_pos (by omega)]
+    rw [ite_eq_left (by omega)]
 termination_by iter.«end».val - iter.start.val
 decreasing_by scalar_decr_tac
 
@@ -398,7 +398,7 @@ theorem deserialize_streamNat (bytes : Slice U8) (w : ℕ) (hw1 : 1 ≤ w) (hw13
   -- the mask `(1 << bits) - 1`
   have hshl : ((1#i32) <<< bitsU) = ok ⟨(1#i32).bv <<< w⟩ := by
     simp only [HShiftLeft.hShiftLeft, IScalar.shiftLeft_UScalar, IScalar.shiftLeft, hbitsU]
-    rw [if_pos (by simp only [IScalarTy.numBits]; omega)]
+    rw [ite_eq_left (by simp only [IScalarTy.numBits]; omega)]
   rw [hshl, bind_ok]
   have hnb : (2:ℕ) ^ IScalarTy.I32.numBits = 2 ^ 32 := rfl
   have hitoNat : ((⟨(1#i32).bv <<< w⟩ : I32)).bv.toNat = 2 ^ w := by
@@ -409,9 +409,9 @@ theorem deserialize_streamNat (bytes : Slice U8) (w : ℕ) (hw1 : 1 ≤ w) (hw13
   have hival : ((⟨(1#i32).bv <<< w⟩ : I32)).val = ((2 ^ w : ℕ) : ℤ) := by
     show ((1#i32).bv <<< w).toInt = _
     rw [BitVec.toInt_eq_toNat_cond]
-    rw [if_pos (by rw [show ((1#i32).bv <<< w).toNat = 2 ^ w from hitoNat]
-                   simp only [IScalarTy.numBits]
-                   omega)]
+    rw [ite_eq_left (by rw [show ((1#i32).bv <<< w).toNat = 2 ^ w from hitoNat]
+                        simp only [IScalarTy.numBits]
+                        omega)]
     exact_mod_cast congrArg Nat.cast hitoNat
   have hone : ((1#i32 : I32).val) = 1 := rfl
   let* ⟨ i1, hi1 ⟩ ← Std.I32.sub_spec (x := (⟨(1#i32).bv <<< w⟩ : I32)) (y := 1#i32)
@@ -474,6 +474,6 @@ theorem deserialize_streamNat (bytes : Slice U8) (w : ℕ) (hw1 : 1 ≤ w) (hw13
     hshuf hshiftV hmask hg ts hhgv htsv (back s2) htail ⟨0#usize, 16#usize⟩ rfl
     (Array.repeat 256#usize 0#u16))
   intro r hr j hj
-  rw [hr j hj, if_neg (by simp)]
+  rw [hr j hj, ite_eq_right (by simp)]
 
 end Kopis.Avx2

@@ -54,9 +54,9 @@ theorem sAt_setAtNat (s : Slice Vec128) (i : ℕ) (x : Vec128) (j : ℕ)
   unfold sAt
   by_cases h : j = i
   · subst h
-    rw [Slice.getElem_Nat_setAtNat_eq s j x (by simpa [Slice.length] using hj'), if_pos rfl]
+    rw [Slice.getElem_Nat_setAtNat_eq s j x (by simpa [Slice.length] using hj'), ite_eq_left rfl]
   · rw [Slice.getElem_Nat_setAtNat_ne s i j x ⟨Ne.symm h, by simpa [Slice.length] using hj'⟩,
-      if_neg h]
+      ite_eq_right h]
 
 /-- The two re-centring passes inside the forward group loop are the same loop. -/
 theorem loop1_loop7_eq :
@@ -96,7 +96,7 @@ theorem ntt_barrett_iter_bnd (iter : core.slice.iter.IterMut Vec128)
   · let* ⟨ o, iter1, next_back, h_all ⟩ ← CbdGeneric.iter_mut_next_spec
     obtain ⟨ho, hit2_slice, hit2_i, hnb_none, hnb_some⟩ := h_all
     rw [ho]
-    simp only [WP.spec_ok]
+    simp only
     have hii : iter.i < 8 := by
       have h := hlt
       rw [← h_len8]
@@ -133,7 +133,7 @@ theorem ntt_barrett_iter_bnd (iter : core.slice.iter.IterMut Vec128)
             intro h1
             simp only [hnbs im]
           rw [hset (by rw [← hnbs im]; exact hbm),
-            sAt_setAtNat im.slice iter.i slot1 j _ (by omega), if_pos hje]
+            sAt_setAtNat im.slice iter.i slot1 j _ (by omega), ite_eq_left hje]
           exact hslotb
         · exact hback_writes (next_back im (some slot1)) (hlen' im him) j (by omega) hb)
       (by
@@ -147,7 +147,7 @@ theorem ntt_barrett_iter_bnd (iter : core.slice.iter.IterMut Vec128)
           intro h1
           simp only [hnbs im]
         rw [hset (by rw [← hnbs im]; exact hbm),
-          sAt_setAtNat im.slice iter.i slot1 j _ hb', if_neg (by omega)]))
+          sAt_setAtNat im.slice iter.i slot1 j _ hb', ite_eq_right (by omega)]))
     rintro ⟨r1, r2⟩ hr
     exact hr
   · let* ⟨ o, iter1, next_back, h_all ⟩ ← CbdGeneric.iter_mut_next_spec_none

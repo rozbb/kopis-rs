@@ -93,7 +93,7 @@ set_option maxRecDepth 8000 in
 theorem mul_get (a b : Poly m) (p : ℕ) (hp : p < 256) :
     (Poly.mul a b)[p]'hp = convCoeff a b p := by
   unfold Poly.mul
-  simp only [Aeneas.SRRange.forIn'_eq_forIn'_range', Aeneas.SRRange.size,
+  simp only [
     Std.Legacy.Range.forIn'_eq_forIn'_range', Std.Legacy.Range.size, Nat.sub_zero,
     Nat.add_sub_cancel, Nat.div_one]
   refine forIn'_getElem_indexed (List.range' 0 256) _ _ p hp _
@@ -126,22 +126,22 @@ theorem mul_get (a b : Poly m) (p : ℕ) (hp : p < 256) :
       have haa256 : aa < 256 := by simpa using hjk
       rw [Finset.sum_range_succ]
       by_cases hC : a' + aa < 256
-      · refine ⟨_, by rw [if_pos hC], ?_⟩
+      · refine ⟨_, by rw [ite_eq_left hC], ?_⟩
         rw [Vector.getElem_set]
         by_cases hpk : (a' + aa) % 256 = p
-        · rw [if_pos hpk, ← getElem!_pos cc ((a' + aa) % 256) (by rw [hpk]; exact hp), hpk,
-            getElem!_pos cc p hp, hPcc, convContrib, if_pos hpk, if_pos hC,
+        · rw [ite_eq_left hpk, ← getElem!_pos cc ((a' + aa) % 256) (by rw [hpk]; exact hp), hpk,
+            getElem!_pos cc p hp, hPcc, convContrib, ite_eq_left hpk, ite_eq_left hC,
             getElem!_pos a a' ha'256, getElem!_pos b aa haa256]
           ring
-        · rw [if_neg hpk, hPcc, convContrib, if_neg hpk, add_zero]
-      · refine ⟨_, by rw [if_neg hC], ?_⟩
+        · rw [ite_eq_right hpk, hPcc, convContrib, ite_eq_right hpk, add_zero]
+      · refine ⟨_, by rw [ite_eq_right hC], ?_⟩
         rw [Vector.getElem_set]
         by_cases hpk : (a' + aa) % 256 = p
-        · rw [if_pos hpk, ← getElem!_pos cc ((a' + aa) % 256) (by rw [hpk]; exact hp), hpk,
-            getElem!_pos cc p hp, hPcc, convContrib, if_pos hpk, if_neg hC,
+        · rw [ite_eq_left hpk, ← getElem!_pos cc ((a' + aa) % 256) (by rw [hpk]; exact hp), hpk,
+            getElem!_pos cc p hp, hPcc, convContrib, ite_eq_left hpk, ite_eq_right hC,
             getElem!_pos a a' ha'256, getElem!_pos b aa haa256]
           ring
-        · rw [if_neg hpk, hPcc, convContrib, if_neg hpk, add_zero]
+        · rw [ite_eq_right hpk, hPcc, convContrib, ite_eq_right hpk, add_zero]
 
 end Kopis
 

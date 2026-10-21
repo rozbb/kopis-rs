@@ -49,7 +49,7 @@ theorem deserialize_serialize (n : ℕ) (hn : 1 ≤ n ∧ n ≤ 13)
     Kopis.Explicit.deserialize_elem n (Kopis.Explicit.serialize_elem n r) = r := by
   obtain ⟨hn1, _hn13⟩ := hn
   have hn0 : 0 < n := hn1
-  haveI : NeZero (2 ^ n) := ⟨by positivity⟩
+  have : NeZero (2 ^ n) := ⟨by positivity⟩
   apply Vector.ext
   intro i hi
   rw [deserialize_get n (Kopis.Explicit.serialize_elem n r) i hi]

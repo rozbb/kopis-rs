@@ -77,7 +77,7 @@ theorem decrypt_spec {L : Usize} (T : Usize) (sk : pke.PkeSecretKey L)
   have hct : Kopis.Explicit.ctSize p = L.val * 320 + T.val * 32 := by
     simp only [Kopis.Explicit.ctSize, hℓ, ht]; ring
   have hlenmax : ciphertext.length ≤ Usize.max := by
-    have := ciphertext.property; simpa [Slice.length] using this
+    simp [Slice.length]
   simp only [pke.ciphertext_len]
   let* ⟨n0, hn0⟩ ← Std.Usize.mul_spec (x := 256#usize) (y := L) (by scalar_tac)
   let* ⟨n1, hn1⟩ ← Std.Usize.mul_spec (x := n0) (y := 10#usize) (by rw [hn0]; scalar_tac)
@@ -91,7 +91,7 @@ theorem decrypt_spec {L : Usize} (T : Usize) (sk : pke.PkeSecretKey L)
       apply Std.UScalar.eq_of_val_eq
       rw [hct] at hlenct
       rw [hrv, hn2, hn1, hn0, hn4, hn3]; show ciphertext.length = _; omega
-    simp only [massert, if_pos hlv], bind_ok]
+    simp only [massert, ite_eq_left hlv], bind_ok]
   let* ⟨m0, hm0⟩ ← Std.Usize.mul_spec (x := 256#usize) (y := L) (by scalar_tac)
   let* ⟨m1, hm1⟩ ← Std.Usize.mul_spec (x := m0) (y := 10#usize) (by rw [hm0]; scalar_tac)
   let* ⟨m2, hm2⟩ ← Std.Usize.div_spec

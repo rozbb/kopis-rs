@@ -39,11 +39,11 @@ private theorem getElem!_list_set {α : Type _} [Inhabited α] (l : List α) (j 
     (l.set j v)[k]! = if k = j then v else l[k]! := by
   by_cases h : k = j
   · subst h
-    rw [getElem!_pos _ k (by rw [List.length_set]; exact hj), List.getElem_set_self, if_pos rfl]
+    rw [getElem!_pos _ k (by rw [List.length_set]; exact hj), List.getElem_set_self, ite_eq_left rfl]
   · by_cases hk : k < l.length
     · rw [getElem!_pos _ k (by rw [List.length_set]; exact hk),
-        List.getElem_set_of_ne (Ne.symm h), ← getElem!_pos _ k hk, if_neg h]
-    · rw [getElem!_neg _ k (by rw [List.length_set]; exact hk), getElem!_neg _ k hk, if_neg h]
+        List.getElem_set_of_ne (Ne.symm h), ← getElem!_pos _ k hk, ite_eq_right h]
+    · rw [getElem!_neg _ k (by rw [List.length_set]; exact hk), getElem!_neg _ k hk, ite_eq_right h]
 
 /-! ## The inner loop: one lane's four control bytes -/
 
@@ -57,7 +57,7 @@ theorem plan_inner_spec (shuffle : Array U8 32#usize) (k offset byte : Usize)
               else (shuffle.val[j]!).val ⦄ := by
   unfold backend.avx2.ser.plan_loop0_loop0
   by_cases hlt : byte < 4#usize
-  · rw [if_pos hlt]
+  · rw [ite_eq_left hlt]
     have hbyte : byte.val < 4 := by scalar_tac
     let* ⟨ i, hi ⟩ ← Std.Usize.add_spec
     let* ⟨ i1, hi1 ⟩ ← Std.Usize.mul_spec
@@ -75,16 +75,16 @@ theorem plan_inner_spec (shuffle : Array U8 32#usize) (k offset byte : Usize)
     rw [hr j hj, ha, Array.set_val_eq,
       getElem!_list_set shuffle.val i2.val i3 j (by simpa using hi2lt)]
     by_cases hcase : j = i2.val
-    · rw [if_pos hcase, if_neg (by scalar_tac), if_pos (by scalar_tac)]
+    · rw [ite_eq_left hcase, ite_eq_right (by scalar_tac), ite_eq_left (by scalar_tac)]
       scalar_tac
-    · rw [if_neg hcase]
+    · rw [ite_eq_right hcase]
       by_cases hin : 4 * k.val + byte1.val ≤ j ∧ j < 4 * k.val + 4
-      · rw [if_pos hin, if_pos (by scalar_tac)]
-      · rw [if_neg hin, if_neg (by scalar_tac)]
-  · rw [if_neg hlt]
+      · rw [ite_eq_left hin, ite_eq_left (by scalar_tac)]
+      · rw [ite_eq_right hin, ite_eq_right (by scalar_tac)]
+  · rw [ite_eq_right hlt]
     simp only [WP.spec_ok]
     intro j hj
-    rw [if_neg (by scalar_tac)]
+    rw [ite_eq_right (by scalar_tac)]
 termination_by 4 - byte.val
 decreasing_by scalar_decr_tac
 
@@ -102,7 +102,7 @@ theorem plan_outer_spec (bits : Usize) (hbits : bits.val ≤ 13)
               else (shift.val[m]!).val) ⦄ := by
   unfold backend.avx2.ser.plan_loop0
   by_cases hlt : k < 8#usize
-  · rw [if_pos hlt]
+  · rw [ite_eq_left hlt]
     have hk : k.val < 8 := by scalar_tac
     let* ⟨ i, hi ⟩ ← Std.Usize.mul_spec
     let* ⟨ offset, hoffset ⟩ ← Std.Usize.div_spec
@@ -121,28 +121,28 @@ theorem plan_outer_spec (bits : Usize) (hbits : bits.val ≤ 13)
     refine ⟨fun j hj => ?_, fun m hm => ?_⟩
     · rw [hr1 j hj]
       by_cases hj4 : 4 * k1.val ≤ j
-      · rw [if_pos hj4, if_pos (by scalar_tac)]
-      · rw [if_neg hj4, hshuffle1 j hj]
+      · rw [ite_eq_left hj4, ite_eq_left (by scalar_tac)]
+      · rw [ite_eq_right hj4, hshuffle1 j hj]
         by_cases hin : 4 * k.val + 0 ≤ j ∧ j < 4 * k.val + 4
-        · rw [if_pos hin, if_pos (by omega)]
+        · rw [ite_eq_left hin, ite_eq_left (by omega)]
           have hjk : j / 4 = k.val := by omega
           rw [hoffv]
           unfold planShuffle
           rw [hjk]
           omega
-        · rw [if_neg hin, if_neg (by scalar_tac)]
+        · rw [ite_eq_right hin, ite_eq_right (by scalar_tac)]
     · rw [hr2 m hm, ha, Array.set_val_eq,
         getElem!_list_set shift.val k.val i2 m (by simpa using hk)]
       by_cases hmk : k1.val ≤ m
-      · rw [if_pos hmk, if_pos (by scalar_tac)]
-      · rw [if_neg hmk]
+      · rw [ite_eq_left hmk, ite_eq_left (by scalar_tac)]
+      · rw [ite_eq_right hmk]
         by_cases hmeq : m = k.val
-        · rw [if_pos hmeq, if_pos (by omega), hi2, hi1v, hmeq]
-        · rw [if_neg hmeq, if_neg (by omega)]
-  · rw [if_neg hlt]
+        · rw [ite_eq_left hmeq, ite_eq_left (by omega), hi2, hi1v, hmeq]
+        · rw [ite_eq_right hmeq, ite_eq_right (by omega)]
+  · rw [ite_eq_right hlt]
     simp only [WP.spec_ok]
-    exact ⟨fun j hj => by rw [if_neg (by scalar_tac)],
-           fun m hm => by rw [if_neg (by scalar_tac)]⟩
+    exact ⟨fun j hj => by rw [ite_eq_right (by scalar_tac)],
+           fun m hm => by rw [ite_eq_right (by scalar_tac)]⟩
 termination_by 8 - k.val
 decreasing_by scalar_decr_tac
 
@@ -155,8 +155,8 @@ theorem plan_spec (bits : Usize) (hbits : bits.val ≤ 13) :
           (∀ m < 8, (p.shift.val[m]!).val = (planShift bits.val m : ℤ)) ⦄ := by
   unfold backend.avx2.ser.plan
   let* ⟨ rshuf, rshift, hr1, hr2 ⟩ ← plan_outer_spec bits hbits
-  exact ⟨fun j hj => by rw [hr1 j hj, if_pos (by omega)],
-         fun m hm => by rw [hr2 m hm, if_pos (by omega)]⟩
+  exact ⟨fun j hj => by rw [hr1 j hj, ite_eq_left (by omega)],
+         fun m hm => by rw [hr2 m hm, ite_eq_left (by omega)]⟩
 
 /-! ## Every width
 
@@ -174,7 +174,7 @@ theorem plans_loop_spec (plans : Array backend.avx2.ser.Plan 14#usize) (b : Usiz
             (∀ m < 8, ((r.val[w]!).shift.val[m]!).val = (planShift w m : ℤ))) ⦄ := by
   unfold backend.avx2.ser.plans_loop
   by_cases hle : b ≤ backend.avx2.ser.MAX_BITS
-  · rw [if_pos hle]
+  · rw [ite_eq_left hle]
     have hb13 : b.val ≤ 13 := by
       simp only [backend.avx2.ser.MAX_BITS] at hle; scalar_tac
     let* ⟨ p, hp1, hp2 ⟩ ← plan_spec b hb13
@@ -186,10 +186,10 @@ theorem plans_loop_spec (plans : Array backend.avx2.ser.Plan 14#usize) (b : Usiz
     have hab : ∀ w < b.val, a.val[w]! = plans.val[w]! := by
       intro w hw
       rw [ha, Array.set_val_eq, getElem!_list_set plans.val b.val p w (by omega),
-        if_neg (by omega)]
+        ite_eq_right (by omega)]
     have hbb : a.val[b.val]! = p := by
       rw [ha, Array.set_val_eq, getElem!_list_set plans.val b.val p b.val (by omega),
-        if_pos rfl]
+        ite_eq_left rfl]
     refine ⟨fun w hw => ?_, fun w hlo hhi => ?_⟩
     · rw [hkeep w (by omega), hab w hw]
     · rcases Nat.lt_or_ge w b1.val with h | h
@@ -199,7 +199,7 @@ theorem plans_loop_spec (plans : Array backend.avx2.ser.Plan 14#usize) (b : Usiz
         rw [hkeep b.val (by omega), hbb]
         exact ⟨hp1, hp2⟩
       · exact hprop w h hhi
-  · rw [if_neg hle, WP.spec_ok]
+  · rw [ite_eq_right hle, WP.spec_ok]
     have : 13 < b.val := by simp only [backend.avx2.ser.MAX_BITS] at hle; scalar_tac
     exact ⟨fun w _ => rfl, fun w hlo hhi => by omega⟩
 termination_by 14 - b.val

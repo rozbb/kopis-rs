@@ -140,7 +140,7 @@ theorem barrett_block_loop_bnd (iter : core.ops.range.Range Usize) (b : Array I1
   unfold backend.avx2.ntt.barrett_block_loop
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     obtain ⟨v, hv, hvval⟩ := load_i16_val b iter.start (by omega)
     rw [hv, bind_ok]
     apply WP.spec_bind (barrett_lane_spec v m round qv Q M hQ hM hRnd hQpos hQlt hQodd hMpos hMlt
@@ -154,9 +154,9 @@ theorem barrett_block_loop_bnd (iter : core.ops.range.Range Usize) (b : Array I1
     refine ⟨fun hge => ?_, fun hlt' => ?_⟩
     · rcases (show 16 * iter1.start.val ≤ j ∨ j < 16 * iter1.start.val from by omega) with h | h
       · exact (hr j hj).1 h
-      · rw [(hr j hj).2 h, hb1val j hj, if_pos (by omega)]
+      · rw [(hr j hj).2 h, hb1val j hj, ite_eq_left (by omega)]
         exact (hv1 (j - 16 * iter.start.val) (by omega)).2
-    · rw [(hr j hj).2 (by omega), hb1val j hj, if_neg (by omega)]
+    · rw [(hr j hj).2 (by omega), hb1val j hj, ite_eq_right (by omega)]
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
     intro j hj
@@ -216,9 +216,9 @@ theorem store_i16_at (b : Array I16 256#usize) (i : Usize) (v : Vec256) (hi : i.
         (b'.val[16 * u + k]!).val = (b.val[16 * u + k]!).val) := by
   obtain ⟨d, hd, h⟩ := store_i16_val b i v hi
   refine ⟨d, hd, fun k hk => ?_, fun u hu hne k hk => ?_⟩
-  · rw [h (16 * i.val + k) (by omega), if_pos (by omega),
+  · rw [h (16 * i.val + k) (by omega), ite_eq_left (by omega),
       show 16 * i.val + k - 16 * i.val = k from by omega]
-  · rw [h (16 * u + k) (by omega), if_neg (by omega)]
+  · rw [h (16 * u + k) (by omega), ite_eq_right (by omega)]
 
 /-! ## Writing a butterfly's two outputs back
 

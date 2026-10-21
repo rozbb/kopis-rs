@@ -124,7 +124,7 @@ theorem split_loop_spec {q : ℕ} (REDUCE : Bool) (iter : core.ops.range.Range U
   unfold arithmetic.ntt_crt.split_and_transform_loop
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hib : iter.start.val < 256 := by omega
     let* ⟨ i1, hi1 ⟩ ← Array.index_usize_spec elem iter.start (by simp; omega)
     have hi1e : i1 = elem.val[iter.start.val]! := by
@@ -141,12 +141,12 @@ theorem split_loop_spec {q : ℕ} (REDUCE : Bool) (iter : core.ops.range.Range U
           else ok (UScalar.hcast IScalarTy.I16 elem.val[iter.start.val]!)) ⦃ P ⦄ := by
       intro P hP
       cases hR : REDUCE
-      · simp only [Bool.false_eq_true, if_false, WP.spec_ok]
+      · simp only [Bool.false_eq_true, ite_false, WP.spec_ok]
         refine hP _ ?_ ?_
         · rw [hcast_i16_signed]
           exact hsmall hR iter.start.val hib
         · rw [hcast_i16_signed]
-      · simp only [if_true]
+      · simp only [ite_true]
         apply WP.spec_mono (barrett_spec (UScalar.hcast IScalarTy.I16 elem.val[iter.start.val]!)
           m qv Q M hqv hm hQpos hQlt hQodd hMpos hMlt hD)
         rintro x1 ⟨hmod, hbnd⟩
@@ -170,8 +170,8 @@ theorem split_loop_spec {q : ℕ} (REDUCE : Bool) (iter : core.ops.range.Range U
         intro c hc
         rw [hav c]
         by_cases hce : c = iter.start.val
-        · rw [if_pos hce, hce]; exact ⟨hx1B, hx1v⟩
-        · rw [if_neg hce]; exact hpre c (by omega)))
+        · rw [ite_eq_left hce, hce]; exact ⟨hx1B, hx1v⟩
+        · rw [ite_eq_right hce]; exact hpre c (by omega)))
     exact fun r h => h
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
@@ -320,7 +320,7 @@ theorem from_uniform_NttOK_signed (elem : arithmetic.plain_arith.RingElem) :
 /-- A `u16` below `2¹⁵` reads the same signed or unsigned. -/
 theorem signedOfU16_of_small {v : U16} (h : (v.val : ℤ) < 32768) :
     signedOfU16 v = (v.val : ℤ) := by
-  unfold signedOfU16; rw [if_pos h]
+  unfold signedOfU16; rw [ite_eq_left h]
 
 theorem from_secret_NttOK (elem : arithmetic.plain_arith.RingElem)
     (hs : ∀ c, c < 256 → |signedOfU16 (elem.val[c]!)| ≤ 3840) :

@@ -39,7 +39,7 @@ theorem permute_loop_spec (iter : core.ops.range.Range Std.Usize)
   unfold backend.avx2.keccak.permute_loop
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hs6 : iter.start.val < 6 := by scalar_tac
     let* ⟨ i, hi ⟩ ← Std.Usize.mul_spec (x := 2#usize) (y := iter.start) (by scalar_tac)
     have hiv : i.val = 2 * iter.start.val := by rw [hi]

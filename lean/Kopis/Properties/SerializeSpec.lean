@@ -61,7 +61,7 @@ theorem packed_testBit (a : ℕ → ℕ) (n K : ℕ) (ha : ∀ i, a i < 2 ^ n) (
     rw [show q + (t + 1) = q + 1 + t from by ring, show n * (t + 1) = n + n * t from by ring, pow_add]
     ring
   have hL_lt : L < 2 ^ (n * q) := packedSum_lt a n q ha
-  rw [hsplit, Nat.testBit_two_pow_mul_add _ hL_lt, if_neg (by omega),
+  rw [hsplit, Nat.testBit_two_pow_mul_add _ hL_lt, ite_eq_right (by omega),
     show n * q + s - n * q = s from by omega,
-    show a q + 2 ^ n * H = 2 ^ n * H + a q from by ring, Nat.testBit_two_pow_mul_add _ (ha q), if_pos hs]
+    show a q + 2 ^ n * H = 2 ^ n * H + a q from by ring, Nat.testBit_two_pow_mul_add _ (ha q), ite_eq_left hs]
 end Kopis.Properties

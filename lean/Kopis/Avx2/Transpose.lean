@@ -160,7 +160,7 @@ theorem lane16_perm2x128 (imm : BitVec 32) (a b : BitVec 256) (i : ℕ) (hi : i 
       laneOf 16 (Model.selectHalfBV a b s) (i % 8) := by
   have hsplit := laneOf_laneOf 16 8 (Model.permute2x128Si256 imm a b) i (by omega)
   rw [show 16 * 8 = 128 from rfl] at hsplit
-  rw [hsplit, Model.permute2x128Si256, laneOf_ofLanes128 _ (by omega), if_neg (by rw [hz]; simp),
+  rw [hsplit, Model.permute2x128Si256, laneOf_ofLanes128 _ (by omega), ite_eq_right (by rw [hz]; simp),
     hs]
 
 /-- `vperm2i128` with `0x20`: the low half of each operand, in order. -/
@@ -168,12 +168,12 @@ theorem lane16_perm2x128_20 (a b : BitVec 256) (i : ℕ) (hi : i < 16) :
     laneOf 16 (Model.permute2x128Si256 0x20#32 a b) i =
       laneOf 16 (if i / 8 = 0 then a else b) (i % 8) := by
   rcases (show i / 8 = 0 ∨ i / 8 = 1 from by omega) with h | h
-  · rw [lane16_perm2x128 _ a b i hi 0 (by rw [h]; decide) (by rw [h]; decide), h, if_pos rfl]
+  · rw [lane16_perm2x128 _ a b i hi 0 (by rw [h]; decide) (by rw [h]; decide), h, ite_eq_left rfl]
     simp only [Model.selectHalfBV]
     rw [lane16_of_lane128 a 0 (i % 8) (by omega)]
     norm_num
   · rw [lane16_perm2x128 _ a b i hi 2 (by rw [h]; decide) (by rw [h]; decide), h,
-      if_neg (by decide)]
+      ite_eq_right (by decide)]
     simp only [Model.selectHalfBV]
     rw [lane16_of_lane128 b 0 (i % 8) (by omega)]
     norm_num
@@ -183,11 +183,11 @@ theorem lane16_perm2x128_31 (a b : BitVec 256) (i : ℕ) (hi : i < 16) :
     laneOf 16 (Model.permute2x128Si256 0x31#32 a b) i =
       laneOf 16 (if i / 8 = 0 then a else b) (8 + i % 8) := by
   rcases (show i / 8 = 0 ∨ i / 8 = 1 from by omega) with h | h
-  · rw [lane16_perm2x128 _ a b i hi 1 (by rw [h]; decide) (by rw [h]; decide), h, if_pos rfl]
+  · rw [lane16_perm2x128 _ a b i hi 1 (by rw [h]; decide) (by rw [h]; decide), h, ite_eq_left rfl]
     simp only [Model.selectHalfBV]
     rw [lane16_of_lane128 a 1 (i % 8) (by omega)]
   · rw [lane16_perm2x128 _ a b i hi 3 (by rw [h]; decide) (by rw [h]; decide), h,
-      if_neg (by decide)]
+      ite_eq_right (by decide)]
     simp only [Model.selectHalfBV]
     rw [lane16_of_lane128 b 1 (i % 8) (by omega)]
 
@@ -205,20 +205,20 @@ theorem laneOf_transpose16Model (B : ℕ → BitVec 256) (k m : ℕ) (hk : k < 1
     laneOf 16 (transpose16Model B k) m = laneOf 16 (B m) k := by
   rw [transpose16Model]
   by_cases hk8 : k < 8
-  · rw [if_pos hk8, lane16_perm2x128_20 _ _ _ hm]
+  · rw [ite_eq_left hk8, lane16_perm2x128_20 _ _ _ hm]
     by_cases hm8 : m < 8
-    · rw [if_pos (by omega : m / 8 = 0), laneOf_inlane8 _ _ _ hk8 (by omega)]
+    · rw [ite_eq_left (by omega : m / 8 = 0), laneOf_inlane8 _ _ _ hk8 (by omega)]
       simp only [show m % 8 % 8 = m from by omega, show m % 8 / 8 = 0 from by omega,
         Nat.mul_zero, Nat.zero_add]
-    · rw [if_neg (by omega : ¬ m / 8 = 0), laneOf_inlane8 _ _ _ hk8 (by omega)]
+    · rw [ite_eq_right (by omega : ¬ m / 8 = 0), laneOf_inlane8 _ _ _ hk8 (by omega)]
       simp only [show m % 8 % 8 = m % 8 from by omega, show m % 8 / 8 = 0 from by omega,
         Nat.mul_zero, Nat.zero_add, show 8 + m % 8 = m from by omega]
-  · rw [if_neg hk8, lane16_perm2x128_31 _ _ _ hm]
+  · rw [ite_eq_right hk8, lane16_perm2x128_31 _ _ _ hm]
     by_cases hm8 : m < 8
-    · rw [if_pos (by omega : m / 8 = 0), laneOf_inlane8 _ _ _ (by omega) (by omega)]
+    · rw [ite_eq_left (by omega : m / 8 = 0), laneOf_inlane8 _ _ _ (by omega) (by omega)]
       simp only [show (8 + m % 8) % 8 = m from by omega, show (8 + m % 8) / 8 = 1 from by omega,
         Nat.mul_one, show 8 + (k - 8) = k from by omega]
-    · rw [if_neg (by omega : ¬ m / 8 = 0), laneOf_inlane8 _ _ _ (by omega) (by omega)]
+    · rw [ite_eq_right (by omega : ¬ m / 8 = 0), laneOf_inlane8 _ _ _ (by omega) (by omega)]
       simp only [show 8 + m % 8 = m from by omega, show m / 8 = 1 from by omega, Nat.mul_one,
         show 8 + (k - 8) = k from by omega]
 end Kopis.Avx2

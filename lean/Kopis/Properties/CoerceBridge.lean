@@ -62,11 +62,11 @@ theorem coerce_mul (a b : Kopis.Poly (2 ^ 16)) :
     rw [castHom_eq_val, coerce_getElem! b j hj256]
   simp only [convContrib]
   by_cases hij : (i + j) % 256 = p
-  · rw [if_pos hij, if_pos hij]
+  · rw [ite_eq_left hij, ite_eq_left hij]
     by_cases hlt : i + j < 256
-    · rw [if_pos hlt, if_pos hlt, map_mul, hfa, hfb]
-    · rw [if_neg hlt, if_neg hlt, map_neg, map_mul, hfa, hfb]
-  · rw [if_neg hij, if_neg hij, map_zero]
+    · rw [ite_eq_left hlt, ite_eq_left hlt, map_mul, hfa, hfb]
+    · rw [ite_eq_right hlt, ite_eq_right hlt, map_neg, map_mul, hfa, hfb]
+  · rw [ite_eq_right hij, ite_eq_right hij, map_zero]
 
 /-- `coerce` sends `0` to `0`. -/
 theorem coerce_zero : Kopis.Poly.coerce (0 : Kopis.Poly (2 ^ 16)) (2 ^ 13)

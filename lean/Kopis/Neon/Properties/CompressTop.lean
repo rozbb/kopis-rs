@@ -39,7 +39,7 @@ theorem prod2_compressR10_bridge {L : Usize} (mat_a : Matrix L L) (vec_s : Matri
     toPolyN 10 ((prod2.val[i]!).val[0]!)
       = (Kopis.Explicit.CompressToR10 L.val
           (((Matrix.transpose (toMatrix13 mat_a)) * (toVector13 vec_s))))[i]'hi := by
-  haveI : NeZero ((2 : ℕ) ^ 10) := ⟨by positivity⟩
+  have : NeZero ((2 : ℕ) ^ 10) := ⟨by positivity⟩
   apply Vector.ext
   intro k hk
   apply ZMod.val_injective

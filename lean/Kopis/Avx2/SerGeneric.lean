@@ -41,7 +41,7 @@ theorem deserialize_refill_spec_gen (n : ℕ) (hn : 1 ≤ n ∧ n ≤ 12)
   obtain ⟨hn1, hn2⟩ := hn
   unfold ser.deserialize_generic_loop0_loop0
   by_cases hlt : biw < n#usize
-  · rw [if_pos hlt]
+  · rw [ite_eq_left hlt]
     have hlt' : biw.val < n := by scalar_tac
     have hbp : bp.val < bytes.length := by omega
     have hwlt : window.val < 2 ^ biw.val := hwin ▸ streamNat_lt bytes lo biw.val
@@ -74,7 +74,7 @@ theorem deserialize_refill_spec_gen (n : ℕ) (hn : 1 ≤ n ∧ n ≤ 12)
       rw [show lo + biw.val = 8 * bp.val from hlo.symm, streamNat_byte, hbyte]
       ring
     exact deserialize_refill_spec_gen n ⟨hn1, hn2⟩ bytes (window ||| i2) biw1 bp1 lo (by omega) hlo' hwin' hbytes
-  · rw [if_neg hlt]
+  · rw [ite_eq_right hlt]
     simp only [WP.spec_ok]
     exact ⟨by scalar_tac, hbiwub, hlo, hwin⟩
 termination_by n - biw.val
@@ -105,7 +105,7 @@ theorem deserialize_outer_spec_gen (n : ℕ) (hn : 1 ≤ n ∧ n ≤ 12) {N : Us
   unfold ser.deserialize_generic_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hk_lt : iter.start.val < 256 := by scalar_tac
     have hbytes_step : n * iter.start.val + n ≤ 8 * bytes.length := by
       have h1 : n * iter.start.val + n = n * (iter.start.val + 1) := by ring
@@ -155,19 +155,19 @@ theorem deserialize_outer_spec_gen (n : ℕ) (hn : 1 ≤ n ∧ n ≤ 12) {N : Us
     have ihj := hr j hj
     rw [hstart'] at ihj
     by_cases hjk : j < iter.start.val
-    · rw [if_pos hjk, ihj, if_pos (by omega)]
+    · rw [ite_eq_left hjk, ihj, ite_eq_left (by omega)]
       rw [ha]; simp only [Array.set_val_eq]
       rw [List.getElem_set_ne (by omega)]
-    · rw [if_neg hjk]
+    · rw [ite_eq_right hjk]
       by_cases hjeq : j = iter.start.val
       · subst hjeq
-        rw [ihj, if_pos (by omega), ha]
+        rw [ihj, ite_eq_left (by omega), ha]
         simp only [Array.set_val_eq, List.getElem_set_self, hi1_val]
-      · rw [ihj, if_neg (by omega)]
+      · rw [ihj, ite_eq_right (by omega)]
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
     intro j hj
-    rw [if_pos (by scalar_tac)]
+    rw [ite_eq_left (by scalar_tac)]
 termination_by iter.«end».val - iter.start.val
 decreasing_by scalar_decr_tac
 
@@ -183,7 +183,7 @@ theorem deserialize_refill_spec (bytes : Slice U8) (window : U32) (biw bp : Usiz
           r.1.val = streamNat bytes lo r.2.1.val ⦄ := by
   unfold ser.deserialize_generic_loop0_loop0
   by_cases hlt : biw < 13#usize
-  · rw [if_pos hlt]
+  · rw [ite_eq_left hlt]
     have hlt' : biw.val < 13 := by scalar_tac
     have hbp : bp.val < bytes.length := by scalar_tac
     have hwlt : window.val < 2 ^ biw.val := hwin ▸ streamNat_lt bytes lo biw.val
@@ -216,7 +216,7 @@ theorem deserialize_refill_spec (bytes : Slice U8) (window : U32) (biw bp : Usiz
       rw [show lo + biw.val = 8 * bp.val from hlo.symm, streamNat_byte, hbyte]
       ring
     exact deserialize_refill_spec bytes (window ||| i2) biw1 bp1 lo (by omega) hlo' hwin' hbytes
-  · rw [if_neg hlt]
+  · rw [ite_eq_right hlt]
     simp only [WP.spec_ok]
     exact ⟨by scalar_tac, hbiw20, hlo, hwin⟩
 termination_by 13 - biw.val
@@ -243,7 +243,7 @@ theorem deserialize_outer_spec {N : Usize} (hN : N.val = 256)
   unfold ser.deserialize_generic_loop0
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hk_lt : iter.start.val < 256 := by scalar_tac
     -- refill
     let* ⟨ window1, biw1, bp1, hbiw1, hbiw1ub, hlo1, hwin1 ⟩ ←
@@ -285,19 +285,19 @@ theorem deserialize_outer_spec {N : Usize} (hN : N.val = 256)
     have ihj := hr j hj
     rw [hstart'] at ihj
     by_cases hjk : j < iter.start.val
-    · rw [if_pos hjk, ihj, if_pos (by omega)]
+    · rw [ite_eq_left hjk, ihj, ite_eq_left (by omega)]
       rw [ha]; simp only [Array.set_val_eq]
       rw [List.getElem_set_ne (by omega)]
-    · rw [if_neg hjk]
+    · rw [ite_eq_right hjk]
       by_cases hjeq : j = iter.start.val
       · subst hjeq
-        rw [ihj, if_pos (by omega), ha]
+        rw [ihj, ite_eq_left (by omega), ha]
         simp only [Array.set_val_eq, List.getElem_set_self, hi1_val]
-      · rw [ihj, if_neg (by omega)]
+      · rw [ihj, ite_eq_right (by omega)]
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
     intro j hj
-    rw [if_pos (by scalar_tac)]
+    rw [ite_eq_left (by scalar_tac)]
 termination_by iter.«end».val - iter.start.val
 decreasing_by scalar_decr_tac
 
@@ -321,12 +321,12 @@ theorem generic_streamNat (bytes : Slice U8) (n : ℕ) (hn1 : 1 ≤ n) (hn13 : n
   have hlvv : lv.val = 0 := by rw [hlv, hiv]; omega
   rw [show massert (lv = 0#usize) = ok () from by
     have : lv = 0#usize := UScalar.eq_of_val_eq (by rw [hlvv]; rfl)
-    simp only [massert, if_pos this], bind_ok]
+    simp only [massert, ite_eq_left this], bind_ok]
   let* ⟨ rv, hrv ⟩ ← Std.Usize.div_spec
   have hrvv : rv.val = 32 * n := by rw [hrv, hiv]; omega
   have hmeq : Slice.len bytes = rv := UScalar.eq_of_val_eq (by rw [Slice.len_val, hrvv]; exact hlen)
   rw [show massert (Slice.len bytes = rv) = ok () from by
-    simp only [massert, if_pos hmeq], bind_ok]
+    simp only [massert, ite_eq_left hmeq], bind_ok]
   have hszU : Std.U32.size = 2 ^ 32 := by simp [Std.U32.size, Std.U32.numBits]
   have h2n : (2:ℕ) ^ n < 2 ^ 32 := by
     calc (2:ℕ) ^ n ≤ 2 ^ 13 := Nat.pow_le_pow_right (by norm_num) hn13
@@ -344,15 +344,15 @@ theorem generic_streamNat (bytes : Slice U8) (n : ℕ) (hn1 : 1 ≤ n) (hn13 : n
         bytes (Array.repeat 256#usize 0#u16) bitmask 0#u32 0#usize 0#usize
         hbmv (by simp) rfl (by scalar_tac) (by simp) (by simp) (by rw [hlen]; try omega))
     intro r hr j hj
-    rw [getElem!_pos r.val j (by have := r.property; scalar_tac), hr j hj, if_neg (by simp)]
+    rw [getElem!_pos r.val j (by have := r.property; scalar_tac), hr j hj, ite_eq_right (by simp)]
   · have hn : n = 13 := by omega
     subst hn
     apply WP.spec_mono
       (deserialize_outer_spec (N := 256#usize) (by simp)
         { start := 0#usize, «end» := 256#usize }
         bytes (Array.repeat 256#usize 0#u16) bitmask 0#u32 0#usize 0#usize
-        hbmv (by simp) rfl (by scalar_tac) (by simp) (by simp) (by rw [hlen]; try omega))
+        hbmv (by simp) rfl (by scalar_tac) (by simp) (by simp) (by rw [hlen]))
     intro r hr j hj
-    rw [getElem!_pos r.val j (by have := r.property; scalar_tac), hr j hj, if_neg (by simp)]
+    rw [getElem!_pos r.val j (by have := r.property; scalar_tac), hr j hj, ite_eq_right (by simp)]
 
 end Kopis.Avx2.Generic

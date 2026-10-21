@@ -149,7 +149,7 @@ theorem invntt_len1_bnd (SECOND : Bool) (qv : Vec128) (Q Zb B Bt C : ℤ)
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only [WP.spec_ok]
+    simp only
     have hr4 : iter.start.val < 4 := by omega
     let* ⟨ i, hi ⟩ ← Std.Usize.mul_spec (x := 4#usize) (y := g) (by scalar_tac)
     let* ⟨ i1, hi1 ⟩ ← Std.Usize.add_spec (x := i) (y := iter.start) (by scalar_tac)
@@ -188,31 +188,31 @@ theorem invntt_len1_bnd (SECOND : Bool) (qv : Vec128) (Q Zb B Bt C : ℤ)
     apply WP.spec_mono (invntt_len1_bnd SECOND qv Q Zb B Bt C hQ hQpos hQlt hZb hB0 hBZ hBt hfit hC1 hC2 htbl
       g hg a iter1 (by rw [hend']; exact hend) (by
         intro j hj hpend
-        rw [hav j hj, if_neg (by unfold pend1 at hpend; omega),
-          if_neg (by unfold pend1 at hpend; omega)]
+        rw [hav j hj, ite_eq_right (by unfold pend1 at hpend; omega),
+          ite_eq_right (by unfold pend1 at hpend; omega)]
         exact hv j hj (by unfold pend1 at hpend ⊢; omega)))
     intro r hr j hj
     have hrj := hr j hj
     by_cases hpend : pend1 iter.start.val j
-    · rw [if_pos hpend]
+    · rw [ite_eq_left hpend]
       by_cases hnext : pend1 iter1.start.val j
-      · rw [if_pos hnext] at hrj
+      · rw [ite_eq_left hnext] at hrj
         exact hrj
-      · rw [if_neg hnext, hav j hj] at hrj
+      · rw [ite_eq_right hnext, hav j hj] at hrj
         rw [hrj]
         by_cases hj1 : j = i4.val
-        · rw [if_pos hj1]; exact hhi1b
-        · rw [if_neg hj1, if_pos (by unfold pend1 at hpend hnext; omega)]
+        · rw [ite_eq_left hj1]; exact hhi1b
+        · rw [ite_eq_right hj1, ite_eq_left (by unfold pend1 at hpend hnext; omega)]
           exact hlo1b
-    · rw [if_neg hpend]
-      rw [if_neg (by unfold pend1 at hpend ⊢; omega), hav j hj,
-        if_neg (by unfold pend1 at hpend; omega),
-        if_neg (by unfold pend1 at hpend; omega)] at hrj
+    · rw [ite_eq_right hpend]
+      rw [ite_eq_right (by unfold pend1 at hpend ⊢; omega), hav j hj,
+        ite_eq_right (by unfold pend1 at hpend; omega),
+        ite_eq_right (by unfold pend1 at hpend; omega)] at hrj
       exact hrj
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]
     refine (WP.spec_ok _).mpr (fun j hj => ?_)
-    rw [if_neg (by unfold pend1; omega)]
+    rw [ite_eq_right (by unfold pend1; omega)]
 termination_by iter.«end».val - iter.start.val
 decreasing_by scalar_decr_tac
 
@@ -236,7 +236,7 @@ theorem invntt_len2_bnd (qv z zq : Vec128) (Q Zb B Bt C : ℤ)
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only [WP.spec_ok]
+    simp only
     have hi2 : iter.start.val < 2 := by omega
     let* ⟨ i1, hi1 ⟩ ← Std.Usize.mul_spec (x := 4#usize) (y := h) (by scalar_tac)
     let* ⟨ base, hbase ⟩ ← Std.Usize.add_spec (x := i1) (y := iter.start) (by scalar_tac)
@@ -269,31 +269,31 @@ theorem invntt_len2_bnd (qv z zq : Vec128) (Q Zb B Bt C : ℤ)
     apply WP.spec_mono (invntt_len2_bnd qv z zq Q Zb B Bt C hQ hQpos hQlt hz hZb hzq hB0 hBZ hBt hfit hC1 hC2
       a h hh iter1 (by rw [hend']; exact hend) (by
         intro j hj hpend
-        rw [hav j hj, if_neg (by unfold pend2 at hpend; omega),
-          if_neg (by unfold pend2 at hpend; omega)]
+        rw [hav j hj, ite_eq_right (by unfold pend2 at hpend; omega),
+          ite_eq_right (by unfold pend2 at hpend; omega)]
         exact hv j hj (by unfold pend2 at hpend ⊢; omega)))
     intro r hr j hj
     have hrj := hr j hj
     by_cases hpend : pend2 h.val iter.start.val j
-    · rw [if_pos hpend]
+    · rw [ite_eq_left hpend]
       by_cases hnext : pend2 h.val iter1.start.val j
-      · rw [if_pos hnext] at hrj
+      · rw [ite_eq_left hnext] at hrj
         exact hrj
-      · rw [if_neg hnext, hav j hj] at hrj
+      · rw [ite_eq_right hnext, hav j hj] at hrj
         rw [hrj]
         by_cases hj1 : j = i2.val
-        · rw [if_pos hj1]; exact hhi1b
-        · rw [if_neg hj1, if_pos (by unfold pend2 at hpend hnext; omega)]
+        · rw [ite_eq_left hj1]; exact hhi1b
+        · rw [ite_eq_right hj1, ite_eq_left (by unfold pend2 at hpend hnext; omega)]
           exact hlo1b
-    · rw [if_neg hpend]
-      rw [if_neg (by unfold pend2 at hpend ⊢; omega), hav j hj,
-        if_neg (by unfold pend2 at hpend; omega),
-        if_neg (by unfold pend2 at hpend; omega)] at hrj
+    · rw [ite_eq_right hpend]
+      rw [ite_eq_right (by unfold pend2 at hpend ⊢; omega), hav j hj,
+        ite_eq_right (by unfold pend2 at hpend; omega),
+        ite_eq_right (by unfold pend2 at hpend; omega)] at hrj
       exact hrj
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]
     refine (WP.spec_ok _).mpr (fun j hj => ?_)
-    rw [if_neg (by unfold pend2; omega)]
+    rw [ite_eq_right (by unfold pend2; omega)]
 termination_by iter.«end».val - iter.start.val
 decreasing_by scalar_decr_tac
 
@@ -316,7 +316,7 @@ theorem invntt_len4_bnd (qv z zq : Vec128) (Q Zb B Bt C : ℤ)
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only [WP.spec_ok]
+    simp only
     have hi4 : iter.start.val < 4 := by omega
     let* ⟨ lo, hlo ⟩ ← Array.index_usize_spec v iter.start (by scalar_tac)
     have hloe : lo = vAt v iter.start.val (by omega) := by rw [hlo]; rfl
@@ -347,31 +347,31 @@ theorem invntt_len4_bnd (qv z zq : Vec128) (Q Zb B Bt C : ℤ)
     apply WP.spec_mono (invntt_len4_bnd qv z zq Q Zb B Bt C hQ hQpos hQlt hz hZb hzq hB0 hBZ hBt hfit hC1 hC2
       a iter1 (by rw [hend']; exact hend) (by
         intro j hj hpend
-        rw [hav j hj, if_neg (by unfold pend4 at hpend; omega),
-          if_neg (by unfold pend4 at hpend; omega)]
+        rw [hav j hj, ite_eq_right (by unfold pend4 at hpend; omega),
+          ite_eq_right (by unfold pend4 at hpend; omega)]
         exact hv j hj (by unfold pend4 at hpend ⊢; omega)))
     intro r hr j hj
     have hrj := hr j hj
     by_cases hpend : pend4 iter.start.val j
-    · rw [if_pos hpend]
+    · rw [ite_eq_left hpend]
       by_cases hnext : pend4 iter1.start.val j
-      · rw [if_pos hnext] at hrj
+      · rw [ite_eq_left hnext] at hrj
         exact hrj
-      · rw [if_neg hnext, hav j hj] at hrj
+      · rw [ite_eq_right hnext, hav j hj] at hrj
         rw [hrj]
         by_cases hj1 : j = i1.val
-        · rw [if_pos hj1]; exact hhi1b
-        · rw [if_neg hj1, if_pos (by unfold pend4 at hpend hnext; omega)]
+        · rw [ite_eq_left hj1]; exact hhi1b
+        · rw [ite_eq_right hj1, ite_eq_left (by unfold pend4 at hpend hnext; omega)]
           exact hlo1b
-    · rw [if_neg hpend]
-      rw [if_neg (by unfold pend4 at hpend ⊢; omega), hav j hj,
-        if_neg (by unfold pend4 at hpend; omega),
-        if_neg (by unfold pend4 at hpend; omega)] at hrj
+    · rw [ite_eq_right hpend]
+      rw [ite_eq_right (by unfold pend4 at hpend ⊢; omega), hav j hj,
+        ite_eq_right (by unfold pend4 at hpend; omega),
+        ite_eq_right (by unfold pend4 at hpend; omega)] at hrj
       exact hrj
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]
     refine (WP.spec_ok _).mpr (fun j hj => ?_)
-    rw [if_neg (by unfold pend4; omega)]
+    rw [ite_eq_right (by unfold pend4; omega)]
 termination_by iter.«end».val - iter.start.val
 decreasing_by scalar_decr_tac
 
@@ -412,7 +412,7 @@ theorem invntt_barrett_iter_bnd (iter : core.slice.iter.IterMut Vec128)
   · let* ⟨ o, iter1, next_back, h_all ⟩ ← CbdGeneric.iter_mut_next_spec
     obtain ⟨ho, hit2_slice, hit2_i, hnb_none, hnb_some⟩ := h_all
     rw [ho]
-    simp only [WP.spec_ok]
+    simp only
     have hii : iter.i < 8 := by
       have h := hlt
       rw [← h_len8]
@@ -449,7 +449,7 @@ theorem invntt_barrett_iter_bnd (iter : core.slice.iter.IterMut Vec128)
             intro h1
             simp only [hnbs im]
           rw [hset (by rw [← hnbs im]; exact hbm),
-            sAt_setAtNat im.slice iter.i slot1 j _ (by omega), if_pos hje]
+            sAt_setAtNat im.slice iter.i slot1 j _ (by omega), ite_eq_left hje]
           exact hslotb
         · exact hback_writes (next_back im (some slot1)) (hlen' im him) j (by omega) hb)
       (by
@@ -463,7 +463,7 @@ theorem invntt_barrett_iter_bnd (iter : core.slice.iter.IterMut Vec128)
           intro h1
           simp only [hnbs im]
         rw [hset (by rw [← hnbs im]; exact hbm),
-          sAt_setAtNat im.slice iter.i slot1 j _ hb', if_neg (by omega)]))
+          sAt_setAtNat im.slice iter.i slot1 j _ hb', ite_eq_right (by omega)]))
     rintro ⟨r1, r2⟩ hr
     exact hr
   · let* ⟨ o, iter1, next_back, h_all ⟩ ← CbdGeneric.iter_mut_next_spec_none
@@ -503,7 +503,7 @@ theorem invntt_len2_outer_bnd (SECOND : Bool) (qv : Vec128) (Q Zb B Bt C : ℤ)
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only [WP.spec_ok]
+    simp only
     have hh2 : iter.start.val < 2 := by omega
     let* ⟨ i, hi ⟩ ← Std.Usize.mul_spec (x := 2#usize) (y := g) (by scalar_tac)
     let* ⟨ i1, hi1 ⟩ ← Std.Usize.add_spec (x := i) (y := iter.start) (by scalar_tac)
@@ -518,31 +518,31 @@ theorem invntt_len2_outer_bnd (SECOND : Bool) (qv : Vec128) (Q Zb B Bt C : ℤ)
       hBt hfit hC1 hC2 hCB htbl g hg v1 iter1 (by rw [hend']; exact hend) (by
         intro j hj hge
         have := hv1 j hj
-        rw [if_neg (by unfold pend2; scalar_tac)] at this
+        rw [ite_eq_right (by unfold pend2; scalar_tac)] at this
         rw [this]
         exact hv j hj (by omega)))
     intro r hr j hj
     have hrj := hr j hj
     by_cases hge : 4 * iter.start.val ≤ j
-    · rw [if_pos hge]
+    · rw [ite_eq_left hge]
       by_cases hge1 : 4 * iter1.start.val ≤ j
-      · rw [if_pos hge1] at hrj
+      · rw [ite_eq_left hge1] at hrj
         exact hrj
-      · rw [if_neg hge1] at hrj
+      · rw [ite_eq_right hge1] at hrj
         rw [hrj]
         have := hv1 j hj
-        rw [if_pos (by unfold pend2; scalar_tac)] at this
+        rw [ite_eq_left (by unfold pend2; scalar_tac)] at this
         exact this
-    · rw [if_neg hge]
-      rw [if_neg (by omega)] at hrj
+    · rw [ite_eq_right hge]
+      rw [ite_eq_right (by omega)] at hrj
       rw [hrj]
       have := hv1 j hj
-      rw [if_neg (by unfold pend2; scalar_tac)] at this
+      rw [ite_eq_right (by unfold pend2; scalar_tac)] at this
       exact this
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]
     refine (WP.spec_ok _).mpr (fun j hj => ?_)
-    rw [if_neg (by scalar_tac)]
+    rw [ite_eq_right (by scalar_tac)]
 termination_by 2 - iter.start.val
 decreasing_by scalar_decr_tac
 
@@ -571,7 +571,7 @@ theorem invntt_inner_bnd (b : Array I16 256#usize) (qv z zq : Vec128) (Q Zb B Bt
   unfold backend.neon.ntt.invntt_block_loop1_loop0_loop0
   let* ⟨ i1, hi1 ⟩ ← Std.Usize.add_spec (x := start) (y := half) (by scalar_tac)
   by_cases hlt : i < i1
-  · rw [if_pos hlt]
+  · rw [ite_eq_left hlt]
     have hiv : i.val < start.val + half.val := by scalar_tac
     -- the two halves of this butterfly, both still bounded by `B`
     obtain ⟨lo, hlo, hlol⟩ := load_i16_val b i (by omega)
@@ -614,40 +614,40 @@ theorem invntt_inner_bnd (b : Array I16 256#usize) (qv z zq : Vec128) (Q Zb B Bt
       intro p hp
       rw [hb2v p hp, hb1v p hp]
       by_cases h2 : 8 * i2.val ≤ p ∧ p < 8 * i2.val + 8
-      · rw [if_pos h2, if_neg (by scalar_tac), if_pos h2]
-      · rw [if_neg h2, if_neg h2]
+      · rw [ite_eq_left h2, ite_eq_right (by scalar_tac), ite_eq_left h2]
+      · rw [ite_eq_right h2, ite_eq_right h2]
     -- the pending coefficients of the *next* iteration are still bounded by `B`
     apply WP.spec_mono (invntt_inner_bnd b2 qv z zq Q Zb B Bt C hQ hQpos hQlt hz hZb hzq hB0 hBZ
       hBt hfit hC1 hC2 half start i3 hhalf hrange (by scalar_tac) (by
         intro p hp hpend
-        rw [hb2all p hp, if_neg (by unfold pending at hpend; scalar_tac),
-          if_neg (by unfold pending at hpend; scalar_tac)]
+        rw [hb2all p hp, ite_eq_right (by unfold pending at hpend; scalar_tac),
+          ite_eq_right (by unfold pending at hpend; scalar_tac)]
         exact hb p hp (by unfold pending at hpend ⊢; scalar_tac)))
     intro r hr p hp
     have hrp := hr p hp
     by_cases hpend : pending start.val half.val i.val p
-    · rw [if_pos hpend]
+    · rw [ite_eq_left hpend]
       by_cases hnext : pending start.val half.val i3.val p
-      · rw [if_pos hnext] at hrp
+      · rw [ite_eq_left hnext] at hrp
         exact hrp
-      · rw [if_neg hnext, hb2all p hp] at hrp
+      · rw [ite_eq_right hnext, hb2all p hp] at hrp
         rw [hrp]
         by_cases h1 : 8 * i.val ≤ p ∧ p < 8 * i.val + 8
-        · rw [if_pos h1]
+        · rw [ite_eq_left h1]
           exact hlo1b _ (by omega)
-        · rw [if_neg h1]
+        · rw [ite_eq_right h1]
           have h2 : 8 * i2.val ≤ p ∧ p < 8 * i2.val + 8 := by
             unfold pending at hpend hnext; scalar_tac
-          rw [if_pos h2]
+          rw [ite_eq_left h2]
           exact hhi1b _ (by omega)
-    · rw [if_neg hpend]
-      rw [if_neg (by unfold pending at hpend ⊢; scalar_tac), hb2all p hp,
-        if_neg (by unfold pending at hpend; scalar_tac),
-        if_neg (by unfold pending at hpend; scalar_tac)] at hrp
+    · rw [ite_eq_right hpend]
+      rw [ite_eq_right (by unfold pending at hpend ⊢; scalar_tac), hb2all p hp,
+        ite_eq_right (by unfold pending at hpend; scalar_tac),
+        ite_eq_right (by unfold pending at hpend; scalar_tac)] at hrp
       exact hrp
-  · rw [if_neg hlt]
+  · rw [ite_eq_right hlt]
     refine (WP.spec_ok _).mpr (fun p hp => ?_)
-    rw [if_neg (by unfold pending; scalar_tac)]
+    rw [ite_eq_right (by unfold pending; scalar_tac)]
 termination_by (start.val + half.val) - i.val
 decreasing_by scalar_decr_tac
 
@@ -680,7 +680,7 @@ theorem invntt_start_bnd (SECOND : Bool) (b : Array I16 256#usize) (qv : Vec128)
             else (r.1.val[p]!).val = (b.val[p]!).val ⦄ := by
   unfold backend.neon.ntt.invntt_block_loop1_loop0
   by_cases hlt : start < iv
-  · rw [if_pos hlt]
+  · rw [ite_eq_left hlt]
     have hs32 : start.val < 32 := by scalar_tac
     have hh16 : 2 * half.val ≤ 32 := Nat.le_of_dvd (by omega) hhalfdvd
     have hfits : start.val + 2 * half.val ≤ 32 := by
@@ -722,7 +722,7 @@ theorem invntt_start_bnd (SECOND : Bool) (b : Array I16 256#usize) (qv : Vec128)
       (by rw [hs1v]; exact Nat.dvd_add hdvd dvd_rfl) (by omega) (by scalar_tac) (by
         intro p hp hge
         have := hb1 p hp
-        rw [if_neg (by unfold pending; omega)] at this
+        rw [ite_eq_right (by unfold pending; omega)] at this
         rw [this]
         exact hb p hp (by omega)))
     rintro ⟨r, kk⟩ ⟨hkk, hr⟩
@@ -743,28 +743,28 @@ theorem invntt_start_bnd (SECOND : Bool) (b : Array I16 256#usize) (qv : Vec128)
       scalar_tac
     have hrp := hr p hp
     by_cases hge : 8 * start.val ≤ p
-    · rw [if_pos hge]
+    · rw [ite_eq_left hge]
       by_cases hge1 : 8 * start1.val ≤ p
-      · rw [if_pos hge1] at hrp
+      · rw [ite_eq_left hge1] at hrp
         exact hrp
-      · rw [if_neg hge1] at hrp
+      · rw [ite_eq_right hge1] at hrp
         rw [hrp]
         have := hb1 p hp
-        rw [if_pos (by unfold pending; omega)] at this
+        rw [ite_eq_left (by unfold pending; omega)] at this
         exact this
-    · rw [if_neg hge]
-      rw [if_neg (by omega)] at hrp
+    · rw [ite_eq_right hge]
+      rw [ite_eq_right (by omega)] at hrp
       rw [hrp]
       have := hb1 p hp
-      rw [if_neg (by unfold pending; omega)] at this
+      rw [ite_eq_right (by unfold pending; omega)] at this
       exact this
-  · rw [if_neg hlt]
+  · rw [ite_eq_right hlt]
     have hge32 : 32 ≤ start.val := by scalar_tac
     have hz0 : (32 - start.val) / (2 * half.val) = 0 := by
       apply Nat.div_eq_of_lt
       omega
     refine (WP.spec_ok _).mpr ⟨by rw [hz0]; simp, fun p hp => ?_⟩
-    rw [if_neg (by scalar_tac)]
+    rw [ite_eq_right (by scalar_tac)]
 termination_by 32 - start.val
 decreasing_by scalar_decr_tac
 
@@ -801,7 +801,7 @@ theorem blockBnd_of_inv_start {r bb : Array I16 256#usize} {B' : ℤ}
                     else (r.val[p]!).val = (bb.val[p]!).val) : BlockBnd r B' := by
   intro p hp
   have := h p hp
-  rwa [if_pos (by scalar_tac)] at this
+  rwa [ite_eq_left (by scalar_tac)] at this
 
 /-! ## Levels 3 and 4, inverse direction
 
@@ -831,7 +831,7 @@ theorem invntt_lvl3_bnd (SECOND : Bool) (qv : Vec128) (Q Zb B Bt C : ℤ)
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only [WP.spec_ok]
+    simp only
     have hr4 : iter.start.val < 4 := by omega
     let* ⟨ i, hi ⟩ ← Std.Usize.mul_spec (x := 4#usize) (y := g) (by scalar_tac)
     let* ⟨ i1, hi1 ⟩ ← Std.Usize.sub_spec (x := 31#usize) (y := i) (by scalar_tac)
@@ -873,31 +873,31 @@ theorem invntt_lvl3_bnd (SECOND : Bool) (qv : Vec128) (Q Zb B Bt C : ℤ)
     apply WP.spec_mono (invntt_lvl3_bnd SECOND qv Q Zb B Bt C hQ hQpos hQlt hZb hB0 hBZ hBt hfit
       hC1 hC2 hzeta qic hqinv hqinvu g hg a iter1 (by rw [hend']; exact hend) (by
         intro j hj hpend
-        rw [hav j hj, if_neg (by unfold pend1 at hpend; omega),
-          if_neg (by unfold pend1 at hpend; omega)]
+        rw [hav j hj, ite_eq_right (by unfold pend1 at hpend; omega),
+          ite_eq_right (by unfold pend1 at hpend; omega)]
         exact hv j hj (by unfold pend1 at hpend ⊢; omega)))
     intro r hr j hj
     have hrj := hr j hj
     by_cases hpend : pend1 iter.start.val j
-    · rw [if_pos hpend]
+    · rw [ite_eq_left hpend]
       by_cases hnext : pend1 iter1.start.val j
-      · rw [if_pos hnext] at hrj
+      · rw [ite_eq_left hnext] at hrj
         exact hrj
-      · rw [if_neg hnext, hav j hj] at hrj
+      · rw [ite_eq_right hnext, hav j hj] at hrj
         rw [hrj]
         by_cases hj1 : j = i4.val
-        · rw [if_pos hj1]; exact hhi1b
-        · rw [if_neg hj1, if_pos (by unfold pend1 at hpend hnext; omega)]
+        · rw [ite_eq_left hj1]; exact hhi1b
+        · rw [ite_eq_right hj1, ite_eq_left (by unfold pend1 at hpend hnext; omega)]
           exact hlo1b
-    · rw [if_neg hpend]
-      rw [if_neg (by unfold pend1 at hpend ⊢; omega), hav j hj,
-        if_neg (by unfold pend1 at hpend; omega),
-        if_neg (by unfold pend1 at hpend; omega)] at hrj
+    · rw [ite_eq_right hpend]
+      rw [ite_eq_right (by unfold pend1 at hpend ⊢; omega), hav j hj,
+        ite_eq_right (by unfold pend1 at hpend; omega),
+        ite_eq_right (by unfold pend1 at hpend; omega)] at hrj
       exact hrj
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]
     refine (WP.spec_ok _).mpr (fun j hj => ?_)
-    rw [if_neg (by unfold pend1; omega)]
+    rw [ite_eq_right (by unfold pend1; omega)]
 termination_by iter.«end».val - iter.start.val
 decreasing_by scalar_decr_tac
 
@@ -922,7 +922,7 @@ theorem invntt_lvl4_bnd (SECOND : Bool) (qv : Vec128) (Q Zb B Bt C : ℤ)
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only [WP.spec_ok]
+    simp only
     have hh2 : iter.start.val < 2 := by omega
     let* ⟨ i, hi ⟩ ← Std.Usize.mul_spec (x := 2#usize) (y := g) (by scalar_tac)
     let* ⟨ i1, hi1 ⟩ ← Std.Usize.sub_spec (x := 15#usize) (y := i) (by scalar_tac)
@@ -940,31 +940,31 @@ theorem invntt_lvl4_bnd (SECOND : Bool) (qv : Vec128) (Q Zb B Bt C : ℤ)
       hBt hfit hC1 hC2 hCB hzeta qic hqinv hqinvu g hg v1 iter1 (by rw [hend']; exact hend) (by
         intro j hj hge
         have := hv1 j hj
-        rw [if_neg (by unfold pend2; scalar_tac)] at this
+        rw [ite_eq_right (by unfold pend2; scalar_tac)] at this
         rw [this]
         exact hv j hj (by omega)))
     intro r hr j hj
     have hrj := hr j hj
     by_cases hge : 4 * iter.start.val ≤ j
-    · rw [if_pos hge]
+    · rw [ite_eq_left hge]
       by_cases hge1 : 4 * iter1.start.val ≤ j
-      · rw [if_pos hge1] at hrj
+      · rw [ite_eq_left hge1] at hrj
         exact hrj
-      · rw [if_neg hge1] at hrj
+      · rw [ite_eq_right hge1] at hrj
         rw [hrj]
         have := hv1 j hj
-        rw [if_pos (by unfold pend2; scalar_tac)] at this
+        rw [ite_eq_left (by unfold pend2; scalar_tac)] at this
         exact this
-    · rw [if_neg hge]
-      rw [if_neg (by omega)] at hrj
+    · rw [ite_eq_right hge]
+      rw [ite_eq_right (by omega)] at hrj
       rw [hrj]
       have := hv1 j hj
-      rw [if_neg (by unfold pend2; scalar_tac)] at this
+      rw [ite_eq_right (by unfold pend2; scalar_tac)] at this
       exact this
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]
     refine (WP.spec_ok _).mpr (fun j hj => ?_)
-    rw [if_neg (by scalar_tac)]
+    rw [ite_eq_right (by scalar_tac)]
 termination_by 2 - iter.start.val
 decreasing_by scalar_decr_tac
 
@@ -995,7 +995,7 @@ theorem invntt_horizontal_bnd (SECOND : Bool) (b : Array I16 256#usize) (qv : Ve
 
   -- level 6: half = 8
   unfold backend.neon.ntt.invntt_block_loop1
-  rw [hvecs, bind_ok, if_pos (show (8#usize : Usize) < 32#usize by decide)]
+  rw [hvecs, bind_ok, ite_eq_left (show (8#usize : Usize) < 32#usize by decide)]
   apply WP.spec_bind (invntt_start_bnd SECOND b qv Q Zb B0 T6 C6 hQ hQpos hQ14' hZb
     (by omega) l6.bz l6.bt l6.fit l6.c1 l6.c2 hzeta qic hqinv hqinvu
     32#usize k 8#usize 0#usize rfl (by decide) (by decide) (by decide)
@@ -1010,7 +1010,7 @@ theorem invntt_horizontal_bnd (SECOND : Bool) (b : Array I16 256#usize) (qv : Ve
 
   -- level 7: half = 16
   unfold backend.neon.ntt.invntt_block_loop1
-  rw [hvecs, bind_ok, if_pos (show (16#usize : Usize) < 32#usize by decide)]
+  rw [hvecs, bind_ok, ite_eq_left (show (16#usize : Usize) < 32#usize by decide)]
   apply WP.spec_bind (invntt_start_bnd SECOND b1 qv Q Zb C6 T7 C7 hQ hQpos hQ14' hZb
     (by omega) l7.bz l7.bt l7.fit l7.c1 l7.c2 hzeta qic hqinv hqinvu
     32#usize k1 16#usize 0#usize rfl (by decide) (by decide) (by decide)
@@ -1025,7 +1025,7 @@ theorem invntt_horizontal_bnd (SECOND : Bool) (b : Array I16 256#usize) (qv : Ve
 
   -- half = 32: the loop stops
   unfold backend.neon.ntt.invntt_block_loop1
-  rw [hvecs, bind_ok, if_neg (by decide)]
+  rw [hvecs, bind_ok, ite_eq_right (by decide)]
   exact (WP.spec_ok _).mpr hb2
 
 /-! ## The four groups, inverse direction
@@ -1072,7 +1072,7 @@ theorem invntt_group_bnd (SECOND : Bool) (b : Array I16 256#usize) (qv bm round 
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only [WP.spec_ok]
+    simp only
     have hgi : iter.start.val < 4 := by omega
     -- 1. load and transpose
     apply WP.spec_bind (load_group_spec b iter.start hgi)
@@ -1091,7 +1091,7 @@ theorem invntt_group_bnd (SECOND : Bool) (b : Array I16 256#usize) (qv bm round 
     have hv0b : ∀ j (hj : j < 8), VecBnd (vAt v0 j hj) C0 := by
       intro j hj
       have := hv0 j hj
-      rw [if_pos (by unfold pend1; idx_tac)] at this
+      rw [ite_eq_left (by unfold pend1; idx_tac)] at this
       exact this
     -- 3. level 1, `len = 2`
     apply WP.spec_bind (invntt_len2_outer_bnd SECOND qv Q Zb C0 T1 C1 hQ hQpos (by omega) hZb
@@ -1103,7 +1103,7 @@ theorem invntt_group_bnd (SECOND : Bool) (b : Array I16 256#usize) (qv bm round 
     have hv1b : ∀ j (hj : j < 8), VecBnd (vAt v1 j hj) C1 := by
       intro j hj
       have := hv1 j hj
-      rw [if_pos (by idx_tac)] at this
+      rw [ite_eq_left (by idx_tac)] at this
       exact this
     -- 4. the first re-centring pass
     let* ⟨ s, to_back, hs_val, hto_back ⟩ ← Array.to_slice_mut_spec
@@ -1142,7 +1142,7 @@ theorem invntt_group_bnd (SECOND : Bool) (b : Array I16 256#usize) (qv bm round 
     have hv3b : ∀ j (hj : j < 8), VecBnd (vAt v3 j hj) C2 := by
       intro j hj
       have := hv3 j hj
-      rw [if_pos (by unfold pend4; idx_tac)] at this
+      rw [ite_eq_left (by unfold pend4; idx_tac)] at this
       exact this
     -- 6. back to coefficient order
     apply WP.spec_bind (transpose8_bnd v3 C2 hv3b)
@@ -1155,7 +1155,7 @@ theorem invntt_group_bnd (SECOND : Bool) (b : Array I16 256#usize) (qv bm round 
     have hv5b : ∀ j (hj : j < 8), VecBnd (vAt v5 j hj) C3 := by
       intro j hj
       have := hv5 j hj
-      rw [if_pos (by unfold pend1; idx_tac)] at this
+      rw [ite_eq_left (by unfold pend1; idx_tac)] at this
       exact this
     -- 8. the second re-centring pass
     let* ⟨ s2, to_back2, hs2_val, hto_back2 ⟩ ← Array.to_slice_mut_spec
@@ -1191,7 +1191,7 @@ theorem invntt_group_bnd (SECOND : Bool) (b : Array I16 256#usize) (qv bm round 
     have hv6b : ∀ j (hj : j < 8), VecBnd (vAt v6 j hj) C4 := by
       intro j hj
       have := hv6 j hj
-      rw [if_pos (by idx_tac)] at this
+      rw [ite_eq_left (by idx_tac)] at this
       exact this
     -- 10. level 5
     let* ⟨ i7, hi7 ⟩ ← Std.Usize.sub_spec (x := 7#usize) (y := iter.start)
@@ -1207,7 +1207,7 @@ theorem invntt_group_bnd (SECOND : Bool) (b : Array I16 256#usize) (qv bm round 
     have hv7b : ∀ j (hj : j < 8), VecBnd (vAt v7 j hj) C5 := by
       intro j hj
       have := hv7 j hj
-      rw [if_pos (by unfold pend4; idx_tac)] at this
+      rw [ite_eq_left (by unfold pend4; idx_tac)] at this
       exact this
     -- 11. the third re-centring pass, which leaves the group centred
     let* ⟨ s3, to_back3, hs3_val, hto_back3 ⟩ ← Array.to_slice_mut_spec
@@ -1311,41 +1311,41 @@ theorem invntt_group_bnd (SECOND : Bool) (b : Array I16 256#usize) (qv bm round 
       -- `hb*v` inline rather than adding eight `if`-valued equations.
       clear * - hp hi8v hj1 hj2 hj3 hj4 hj5 hj6 hj7 hb1v hb2v hb3v hb4v hb5v hb6v hb7v hb8v ha3b
       by_cases hin : 64 * iter.start.val ≤ p ∧ p < 64 * iter.start.val + 64
-      · rw [if_pos hin]
+      · rw [ite_eq_left hin]
         set d := p - 64 * iter.start.val with hd
         have hd8 : d < 64 := by omega
         rcases show d / 8 = 0 ∨ d / 8 = 1 ∨ d / 8 = 2 ∨ d / 8 = 3 ∨ d / 8 = 4 ∨ d / 8 = 5
             ∨ d / 8 = 6 ∨ d / 8 = 7 from by omega with
           h | h | h | h | h | h | h | h
-        · rw [hb8v p hp, if_neg (by omega), hb7v p hp, if_neg (by omega), hb6v p hp,
-            if_neg (by omega), hb5v p hp, if_neg (by omega), hb4v p hp, if_neg (by omega),
-            hb3v p hp, if_neg (by omega), hb2v p hp, if_neg (by omega), hb1v p hp,
-            if_pos (by omega)]
+        · rw [hb8v p hp, ite_eq_right (by omega), hb7v p hp, ite_eq_right (by omega), hb6v p hp,
+            ite_eq_right (by omega), hb5v p hp, ite_eq_right (by omega), hb4v p hp, ite_eq_right (by omega),
+            hb3v p hp, ite_eq_right (by omega), hb2v p hp, ite_eq_right (by omega), hb1v p hp,
+            ite_eq_left (by omega)]
           exact ha3b 0 (by decide) _ (by omega)
-        · rw [hb8v p hp, if_neg (by omega), hb7v p hp, if_neg (by omega), hb6v p hp,
-            if_neg (by omega), hb5v p hp, if_neg (by omega), hb4v p hp, if_neg (by omega),
-            hb3v p hp, if_neg (by omega), hb2v p hp, if_pos (by omega)]
+        · rw [hb8v p hp, ite_eq_right (by omega), hb7v p hp, ite_eq_right (by omega), hb6v p hp,
+            ite_eq_right (by omega), hb5v p hp, ite_eq_right (by omega), hb4v p hp, ite_eq_right (by omega),
+            hb3v p hp, ite_eq_right (by omega), hb2v p hp, ite_eq_left (by omega)]
           exact ha3b 1 (by decide) _ (by omega)
-        · rw [hb8v p hp, if_neg (by omega), hb7v p hp, if_neg (by omega), hb6v p hp,
-            if_neg (by omega), hb5v p hp, if_neg (by omega), hb4v p hp, if_neg (by omega),
-            hb3v p hp, if_pos (by omega)]
+        · rw [hb8v p hp, ite_eq_right (by omega), hb7v p hp, ite_eq_right (by omega), hb6v p hp,
+            ite_eq_right (by omega), hb5v p hp, ite_eq_right (by omega), hb4v p hp, ite_eq_right (by omega),
+            hb3v p hp, ite_eq_left (by omega)]
           exact ha3b 2 (by decide) _ (by omega)
-        · rw [hb8v p hp, if_neg (by omega), hb7v p hp, if_neg (by omega), hb6v p hp,
-            if_neg (by omega), hb5v p hp, if_neg (by omega), hb4v p hp, if_pos (by omega)]
+        · rw [hb8v p hp, ite_eq_right (by omega), hb7v p hp, ite_eq_right (by omega), hb6v p hp,
+            ite_eq_right (by omega), hb5v p hp, ite_eq_right (by omega), hb4v p hp, ite_eq_left (by omega)]
           exact ha3b 3 (by decide) _ (by omega)
-        · rw [hb8v p hp, if_neg (by omega), hb7v p hp, if_neg (by omega), hb6v p hp,
-            if_neg (by omega), hb5v p hp, if_pos (by omega)]
+        · rw [hb8v p hp, ite_eq_right (by omega), hb7v p hp, ite_eq_right (by omega), hb6v p hp,
+            ite_eq_right (by omega), hb5v p hp, ite_eq_left (by omega)]
           exact ha3b 4 (by decide) _ (by omega)
-        · rw [hb8v p hp, if_neg (by omega), hb7v p hp, if_neg (by omega), hb6v p hp,
-            if_pos (by omega)]
+        · rw [hb8v p hp, ite_eq_right (by omega), hb7v p hp, ite_eq_right (by omega), hb6v p hp,
+            ite_eq_left (by omega)]
           exact ha3b 5 (by decide) _ (by omega)
-        · rw [hb8v p hp, if_neg (by omega), hb7v p hp, if_pos (by omega)]
+        · rw [hb8v p hp, ite_eq_right (by omega), hb7v p hp, ite_eq_left (by omega)]
           exact ha3b 6 (by decide) _ (by omega)
-        · rw [hb8v p hp, if_pos (by omega)]
+        · rw [hb8v p hp, ite_eq_left (by omega)]
           exact ha3b 7 (by decide) _ (by omega)
-      · rw [if_neg hin, hb8v p hp, if_neg (by omega), hb7v p hp, if_neg (by omega), hb6v p hp,
-          if_neg (by omega), hb5v p hp, if_neg (by omega), hb4v p hp, if_neg (by omega), hb3v p hp,
-          if_neg (by omega), hb2v p hp, if_neg (by omega), hb1v p hp, if_neg (by omega)]
+      · rw [ite_eq_right hin, hb8v p hp, ite_eq_right (by omega), hb7v p hp, ite_eq_right (by omega), hb6v p hp,
+          ite_eq_right (by omega), hb5v p hp, ite_eq_right (by omega), hb4v p hp, ite_eq_right (by omega), hb3v p hp,
+          ite_eq_right (by omega), hb2v p hp, ite_eq_right (by omega), hb1v p hp, ite_eq_right (by omega)]
     -- 13. and the remaining groups
     apply WP.spec_mono (invntt_group_bnd SECOND b8 qv bm round Q Zb M Ain T0 C0 T1 C1 Ar T2 C2
       T3 C3 T4 C4 T5 C5 hQ hQpos hQ14 hQodd hZb hM hMpos hMlt hD hRnd hzeta qic hqinv hqinvu
@@ -1353,29 +1353,29 @@ theorem invntt_group_bnd (SECOND : Bool) (b : Array I16 256#usize) (qv bm round 
       iter1 (by rw [hend']; exact hend) (by
         intro p hp hge
         have := hb8all p hp
-        rw [if_neg (by omega)] at this
+        rw [ite_eq_right (by omega)] at this
         rw [this]
         exact hb p hp (by omega)))
     intro r hr p hp
     have hrp := hr p hp
     have hbp := hb8all p hp
     by_cases hge : 64 * iter.start.val ≤ p
-    · rw [if_pos hge]
+    · rw [ite_eq_left hge]
       by_cases hge1 : 64 * iter1.start.val ≤ p
-      · rw [if_pos hge1] at hrp
+      · rw [ite_eq_left hge1] at hrp
         exact hrp
-      · rw [if_neg hge1] at hrp
-        rw [hrp, if_pos (by omega)] at *
+      · rw [ite_eq_right hge1] at hrp
+        rw [hrp, ite_eq_left (by omega)] at *
         exact hbp
-    · rw [if_neg hge]
-      rw [if_neg (by omega)] at hrp
-      rw [if_neg (by omega)] at hbp
+    · rw [ite_eq_right hge]
+      rw [ite_eq_right (by omega)] at hrp
+      rw [ite_eq_right (by omega)] at hbp
       rw [hrp]
       exact hbp
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]
     refine (WP.spec_ok _).mpr (fun p hp => ?_)
-    rw [if_neg (by scalar_tac)]
+    rw [ite_eq_right (by scalar_tac)]
 termination_by 4 - iter.start.val
 decreasing_by omega
 
@@ -1400,7 +1400,7 @@ theorem invntt_scale_bnd (b : Array I16 256#usize) (qv scale scaleq : Vec128) (Q
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only [WP.spec_ok]
+    simp only
     have hi32 : iter.start.val < 32 := by omega
     obtain ⟨vec, hvec, hvecl⟩ := load_i16_val b iter.start hi32
     rw [hvec, bind_ok]
@@ -1416,25 +1416,25 @@ theorem invntt_scale_bnd (b : Array I16 256#usize) (qv scale scaleq : Vec128) (Q
     apply WP.spec_mono (invntt_scale_bnd b1 qv scale scaleq Q Zb B Bt hQ hQpos hQlt hz hZb hzq
       hB0 hBZ hBt iter1 (by rw [hend']; exact hend) (by
         intro p hp hge
-        rw [hb1v p hp, if_neg (by scalar_tac)]
+        rw [hb1v p hp, ite_eq_right (by scalar_tac)]
         exact hb p hp (by omega)))
     intro r hr p hp
     have hrp := hr p hp
     by_cases hge : 8 * iter.start.val ≤ p
-    · rw [if_pos hge]
+    · rw [ite_eq_left hge]
       by_cases hge1 : 8 * iter1.start.val ≤ p
-      · rw [if_pos hge1] at hrp
+      · rw [ite_eq_left hge1] at hrp
         exact hrp
-      · rw [if_neg hge1] at hrp
-        rw [hrp, hb1v p hp, if_pos (by scalar_tac)]
+      · rw [ite_eq_right hge1] at hrp
+        rw [hrp, hb1v p hp, ite_eq_left (by scalar_tac)]
         exact hv1b _ (by omega)
-    · rw [if_neg hge]
-      rw [if_neg (by omega)] at hrp
-      rw [hrp, hb1v p hp, if_neg (by scalar_tac)]
+    · rw [ite_eq_right hge]
+      rw [ite_eq_right (by omega)] at hrp
+      rw [hrp, hb1v p hp, ite_eq_right (by scalar_tac)]
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]
     refine (WP.spec_ok _).mpr (fun p hp => ?_)
-    rw [if_neg (by scalar_tac)]
+    rw [ite_eq_right (by scalar_tac)]
 termination_by 32 - iter.start.val
 decreasing_by scalar_decr_tac
 
@@ -1554,7 +1554,7 @@ theorem invntt_block_bnd (SECOND : Bool) (b : Array I16 256#usize)
   have hb1' : BlockBnd b1 Ar := by
     intro p hp
     have h := hb1 p hp
-    rw [if_pos (by scalar_tac)] at h
+    rw [ite_eq_left (by scalar_tac)] at h
     exact le_trans h hreset
   -- levels 6 and 7, which cross groups
   apply WP.spec_bind (invntt_horizontal_bnd SECOND b1 qv Q Zb Ar Tlo Clo Thi Chi
@@ -1585,7 +1585,7 @@ theorem invntt_block_bnd (SECOND : Bool) (b : Array I16 256#usize)
     (by omega) hBZ hBt ⟨0#usize, 32#usize⟩ rfl (fun p hp _ => hb2 p hp))
   intro r hr p hp
   have h := hr p hp
-  rwa [if_pos (by scalar_tac)] at h
+  rwa [ite_eq_left (by scalar_tac)] at h
 
 /-! ## The inverse transform at the two primes
 
@@ -1602,10 +1602,10 @@ theorem invntt_block_bnd_q1 (b : Array I16 256#usize) (hb : BlockBnd b 4741) :
       ⦃ (r : Array I16 256#usize) => BlockBnd r 4741 ⦄ := by
   have hzc : ∀ k < 256, |((zetasOf false).val[k]!).val| ≤ 3840 := by
     intro k hk
-    simp only [zetasOf, Bool.false_eq_true, if_false]
+    simp only [zetasOf, Bool.false_eq_true, ite_false]
     exact zetas_q1_centred_idx k hk
   have hinv : (2 ^ 16 : ℤ) ∣ ((qinvOf false).val * 7681 - 1) := by
-    simp only [qinvOf, Bool.false_eq_true, if_false]
+    simp only [qinvOf, Bool.false_eq_true, ite_false]
     rw [← q1_val]
     exact q1_inv_unit
   have hzt : ∀ kk : Usize, kk.val < 256 → ∃ zi : I16,
@@ -1615,11 +1615,11 @@ theorem invntt_block_bnd_q1 (b : Array I16 256#usize) (hb : BlockBnd b 4741) :
     exact ⟨zi, hzi, hzib⟩
   refine invntt_block_bnd false b 7681 3840 17474 4741 4397 9482 4952 18964 3840 4291 7680 4741 15360 4741
     arithmetic.ntt_crt.Q1 arithmetic.ntt_crt.Q1_BARRETT_M 1024#i16 arithmetic.ntt_crt.INVNTT_SCALE_1 arithmetic.ntt_crt.Q1_INV
-    (by simp only [arithmetic.ntt_crt.q, Bool.false_eq_true, if_false]) q1_val
-    (by simp only [arithmetic.ntt_crt.barrett_m, Bool.false_eq_true, if_false]) q1_m_val
+    (by simp only [arithmetic.ntt_crt.q, Bool.false_eq_true, ite_false]) q1_val
+    (by simp only [arithmetic.ntt_crt.barrett_m, Bool.false_eq_true, ite_false]) q1_m_val
     round_const (by decide)
-    (by simp only [arithmetic.ntt_crt.invntt_scale, Bool.false_eq_true, if_false]) (by decide)
-    (by simp only [arithmetic.ntt_crt.qinv, Bool.false_eq_true, if_false]) (by rw [← q1_val]; exact q1_inv_unit)
+    (by simp only [arithmetic.ntt_crt.invntt_scale, Bool.false_eq_true, ite_false]) (by decide)
+    (by simp only [arithmetic.ntt_crt.qinv, Bool.false_eq_true, ite_false]) (by rw [← q1_val]; exact q1_inv_unit)
     (by norm_num) (by norm_num) (by decide) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num)
     hzt
@@ -1640,10 +1640,10 @@ theorem invntt_block_bnd_q2 (b : Array I16 256#usize) (hb : BlockBnd b 7141) :
       ⦃ (r : Array I16 256#usize) => BlockBnd r 7141 ⦄ := by
   have hzc : ∀ k < 256, |((zetasOf true).val[k]!).val| ≤ 5376 := by
     intro k hk
-    simp only [zetasOf, if_true]
+    simp only [zetasOf, ite_true]
     exact zetas_q2_centred_idx k hk
   have hinv : (2 ^ 16 : ℤ) ∣ ((qinvOf true).val * 10753 - 1) := by
-    simp only [qinvOf, if_true]
+    simp only [qinvOf, ite_true]
     rw [← q2_val]
     exact q2_inv_unit
   have hzt : ∀ kk : Usize, kk.val < 256 → ∃ zi : I16,
@@ -1653,11 +1653,11 @@ theorem invntt_block_bnd_q2 (b : Array I16 256#usize) (hb : BlockBnd b 7141) :
     exact ⟨zi, hzi, hzib⟩
   refine invntt_block_bnd true b 10753 5376 12482 7141 6549 14282 7720 28564 5376 6259 10752 7141 21504 7141
     arithmetic.ntt_crt.Q2 arithmetic.ntt_crt.Q2_BARRETT_M 1024#i16 arithmetic.ntt_crt.INVNTT_SCALE_2 arithmetic.ntt_crt.Q2_INV
-    (by simp only [arithmetic.ntt_crt.q, if_true]) q2_val
-    (by simp only [arithmetic.ntt_crt.barrett_m, if_true]) q2_m_val
+    (by simp only [arithmetic.ntt_crt.q, ite_true]) q2_val
+    (by simp only [arithmetic.ntt_crt.barrett_m, ite_true]) q2_m_val
     round_const (by decide)
-    (by simp only [arithmetic.ntt_crt.invntt_scale, if_true]) (by decide)
-    (by simp only [arithmetic.ntt_crt.qinv, if_true]) (by rw [← q2_val]; exact q2_inv_unit)
+    (by simp only [arithmetic.ntt_crt.invntt_scale, ite_true]) (by decide)
+    (by simp only [arithmetic.ntt_crt.qinv, ite_true]) (by rw [← q2_val]; exact q2_inv_unit)
     (by norm_num) (by norm_num) (by decide) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num)
     hzt

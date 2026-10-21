@@ -61,10 +61,10 @@ theorem vAt_set (arr : Array Vec128 8#usize) (i : Usize) (x : Vec128) (k : ℕ) 
   have hlen : arr.val.length = 8 := by have := arr.property; scalar_tac
   by_cases h : k = i.val
   · subst h
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     unfold vAt
     grind
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     unfold vAt
     grind
 
@@ -114,8 +114,8 @@ theorem trn1_32_lane (a b c : Vec128) (hc : bits c = Model.trn1L32 (bits a) (bit
     exact laneOf_ofLanes32 _ (by omega)
   rw [lane16_of_lane32 c j, h32]
   by_cases he : j / 2 % 2 = 0
-  · rw [if_pos he, if_pos he, ← lane16_of_lane32 a j]
-  · rw [if_neg he, if_neg he, lane16_of_lane32 b (j - 2),
+  · rw [ite_eq_left he, ite_eq_left he, ← lane16_of_lane32 a j]
+  · rw [ite_eq_right he, ite_eq_right he, lane16_of_lane32 b (j - 2),
       show (j - 2) / 2 = j / 2 - 1 from by omega, show (j - 2) % 2 = j % 2 from by omega]
 
 /-- `trn2.4s`, at bit 1 of the lane index. -/
@@ -130,9 +130,9 @@ theorem trn2_32_lane (a b c : Vec128) (hc : bits c = Model.trn2L32 (bits a) (bit
     exact laneOf_ofLanes32 _ (by omega)
   rw [lane16_of_lane32 c j, h32]
   by_cases he : j / 2 % 2 = 0
-  · rw [if_pos he, if_pos he, lane16_of_lane32 a (j + 2),
+  · rw [ite_eq_left he, ite_eq_left he, lane16_of_lane32 a (j + 2),
       show (j + 2) / 2 = j / 2 + 1 from by omega, show (j + 2) % 2 = j % 2 from by omega]
-  · rw [if_neg he, if_neg he, ← lane16_of_lane32 b j]
+  · rw [ite_eq_right he, ite_eq_right he, ← lane16_of_lane32 b j]
 
 /-- `trn1.2d`, at bit 2 of the lane index. -/
 theorem trn1_64_lane (a b c : Vec128) (hc : bits c = Model.trn1L64 (bits a) (bits b)) :
@@ -144,14 +144,14 @@ theorem trn1_64_lane (a b c : Vec128) (hc : bits c = Model.trn1L64 (bits a) (bit
     simp only [Model.trn1L64]
     rw [laneOf_ofLanes64 _ (by omega)]
     by_cases h : j < 4
-    · rw [if_pos h, if_pos (show j / 4 % 2 = 0 from by omega),
+    · rw [ite_eq_left h, ite_eq_left (show j / 4 % 2 = 0 from by omega),
         show j / 4 = 0 from by omega]
-    · rw [if_neg h, if_neg (show ¬ j / 4 % 2 = 0 from by omega),
+    · rw [ite_eq_right h, ite_eq_right (show ¬ j / 4 % 2 = 0 from by omega),
         show j / 4 - 1 = 0 from by omega]
   rw [lane16_of_lane64 c j, h64]
   by_cases h : j < 4
-  · rw [if_pos h, if_pos h, lane16_of_lane64 a j, show j / 4 = 0 from by omega]
-  · rw [if_neg h, if_neg h, lane16_of_lane64 b (j - 4),
+  · rw [ite_eq_left h, ite_eq_left h, lane16_of_lane64 a j, show j / 4 = 0 from by omega]
+  · rw [ite_eq_right h, ite_eq_right h, lane16_of_lane64 b (j - 4),
       show (j - 4) / 4 = 0 from by omega, show (j - 4) % 4 = j % 4 from by omega]
 
 /-- `trn2.2d`, at bit 2 of the lane index. -/
@@ -164,15 +164,15 @@ theorem trn2_64_lane (a b c : Vec128) (hc : bits c = Model.trn2L64 (bits a) (bit
     simp only [Model.trn2L64]
     rw [laneOf_ofLanes64 _ (by omega)]
     by_cases h : j < 4
-    · rw [if_pos h, if_pos (show j / 4 % 2 = 0 from by omega),
+    · rw [ite_eq_left h, ite_eq_left (show j / 4 % 2 = 0 from by omega),
         show j / 4 + 1 = 1 from by omega]
-    · rw [if_neg h, if_neg (show ¬ j / 4 % 2 = 0 from by omega),
+    · rw [ite_eq_right h, ite_eq_right (show ¬ j / 4 % 2 = 0 from by omega),
         show j / 4 = 1 from by omega]
   rw [lane16_of_lane64 c j, h64]
   by_cases h : j < 4
-  · rw [if_pos h, if_pos h, lane16_of_lane64 a (j + 4),
+  · rw [ite_eq_left h, ite_eq_left h, lane16_of_lane64 a (j + 4),
       show (j + 4) / 4 = 1 from by omega, show (j + 4) % 4 = j % 4 from by omega]
-  · rw [if_neg h, if_neg h, lane16_of_lane64 b j, show j / 4 = 1 from by omega]
+  · rw [ite_eq_right h, ite_eq_right h, lane16_of_lane64 b j, show j / 4 = 1 from by omega]
 
 /-! ## The network
 

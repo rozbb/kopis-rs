@@ -88,7 +88,7 @@ theorem ntt_inner_bnd {N : Usize} (b : Array I16 N) (base : Usize) (qv z zq : Ve
   unfold backend.neon.ntt.ntt_block_loop0_loop0_loop0
   let* ⟨ i1, hi1 ⟩ ← Std.Usize.add_spec (x := start) (y := half) (by scalar_tac)
   by_cases hlt : i < i1
-  · rw [if_pos hlt]
+  · rw [ite_eq_left hlt]
     have hiv : i.val < start.val + half.val := by scalar_tac
     let* ⟨ i2, hi2 ⟩ ← Std.Usize.add_spec (x := base) (y := i) (by omega)
     have hi2v : i2.val = base.val + i.val := by scalar_tac
@@ -134,40 +134,40 @@ theorem ntt_inner_bnd {N : Usize} (b : Array I16 N) (base : Usize) (qv z zq : Ve
       intro p hp
       rw [hb2v p hp, hb1v p hp]
       by_cases h2 : 8 * i4.val ≤ p ∧ p < 8 * i4.val + 8
-      · rw [if_pos h2, if_neg (by omega), if_pos h2]
-      · rw [if_neg h2, if_neg h2]
+      · rw [ite_eq_left h2, ite_eq_right (by omega), ite_eq_left h2]
+      · rw [ite_eq_right h2, ite_eq_right h2]
     -- the pending coefficients of the *next* iteration are still bounded by `B`
     apply WP.spec_mono (ntt_inner_bnd b2 base qv z zq Q Zb B Bt hQ hQpos hQlt hz hZb hzq hB0 hBZ
       hBt hfit hN half start i5 hhalf hrange (by scalar_tac) (by
         intro p hp hpend
-        rw [hb2all p hp, if_neg (by unfold pendingAt pending at hpend; omega),
-          if_neg (by unfold pendingAt pending at hpend; omega)]
+        rw [hb2all p hp, ite_eq_right (by unfold pendingAt pending at hpend; omega),
+          ite_eq_right (by unfold pendingAt pending at hpend; omega)]
         exact hb p hp (by unfold pendingAt pending at hpend ⊢; omega)))
     intro r hr p hp
     have hrp := hr p hp
     by_cases hpend : pendingAt base.val start.val half.val i.val p
-    · rw [if_pos hpend]
+    · rw [ite_eq_left hpend]
       by_cases hnext : pendingAt base.val start.val half.val i5.val p
-      · rw [if_pos hnext] at hrp
+      · rw [ite_eq_left hnext] at hrp
         exact hrp
-      · rw [if_neg hnext, hb2all p hp] at hrp
+      · rw [ite_eq_right hnext, hb2all p hp] at hrp
         rw [hrp]
         by_cases h1 : 8 * i2.val ≤ p ∧ p < 8 * i2.val + 8
-        · rw [if_pos h1]
+        · rw [ite_eq_left h1]
           exact hlo1b _ (by omega)
-        · rw [if_neg h1]
+        · rw [ite_eq_right h1]
           have h2 : 8 * i4.val ≤ p ∧ p < 8 * i4.val + 8 := by
             unfold pendingAt pending at hpend hnext; omega
-          rw [if_pos h2]
+          rw [ite_eq_left h2]
           exact hhi1b _ (by omega)
-    · rw [if_neg hpend]
-      rw [if_neg (by unfold pendingAt pending at hpend ⊢; omega), hb2all p hp,
-        if_neg (by unfold pendingAt pending at hpend; omega),
-        if_neg (by unfold pendingAt pending at hpend; omega)] at hrp
+    · rw [ite_eq_right hpend]
+      rw [ite_eq_right (by unfold pendingAt pending at hpend ⊢; omega), hb2all p hp,
+        ite_eq_right (by unfold pendingAt pending at hpend; omega),
+        ite_eq_right (by unfold pendingAt pending at hpend; omega)] at hrp
       exact hrp
-  · rw [if_neg hlt]
+  · rw [ite_eq_right hlt]
     refine (WP.spec_ok _).mpr (fun p hp => ?_)
-    rw [if_neg (by unfold pendingAt pending; scalar_tac)]
+    rw [ite_eq_right (by unfold pendingAt pending; scalar_tac)]
 termination_by (start.val + half.val) - i.val
 decreasing_by scalar_decr_tac
 

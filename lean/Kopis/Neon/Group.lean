@@ -124,7 +124,7 @@ theorem store_vecs_loop_spec {N : Usize} (b : Array I16 N) (base g : Usize) (hg 
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only [WP.spec_ok]
+    simp only
     have hj8 : iter.start.val < 8 := by omega
     let* ⟨ i, hi ⟩ ← Std.Usize.mul_spec (x := 8#usize) (y := g) (by scalar_tac)
     let* ⟨ i1, hi1 ⟩ ← Std.Usize.add_spec (x := base) (y := i) (by scalar_tac)
@@ -139,26 +139,26 @@ theorem store_vecs_loop_spec {N : Usize} (b : Array I16 N) (base g : Usize) (hg 
     rw [hr p hp, hb1v p hp, hi2v]
     by_cases hlow : 8 * base.val + 64 * g.val + 8 * iter1.start.val ≤ p
                     ∧ p < 8 * base.val + 64 * g.val + 64
-    · rw [if_pos hlow, if_pos (show 8 * base.val + 64 * g.val + 8 * iter.start.val ≤ p
+    · rw [ite_eq_left hlow, ite_eq_left (show 8 * base.val + 64 * g.val + 8 * iter.start.val ≤ p
         ∧ p < 8 * base.val + 64 * g.val + 64 by omega)]
-    · rw [if_neg hlow]
+    · rw [ite_eq_right hlow]
       by_cases hin : 8 * (base.val + 8 * g.val + iter.start.val) ≤ p
                      ∧ p < 8 * (base.val + 8 * g.val + iter.start.val) + 8
-      · rw [if_pos hin,
-          if_pos (show 8 * base.val + 64 * g.val + 8 * iter.start.val ≤ p
+      · rw [ite_eq_left hin,
+          ite_eq_left (show 8 * base.val + 64 * g.val + 8 * iter.start.val ≤ p
             ∧ p < 8 * base.val + 64 * g.val + 64 by omega),
           vAt_congr v (by omega) hj8
             (show (p - 8 * base.val - 64 * g.val) / 8 % 8 = iter.start.val by omega),
           show (p - 8 * base.val - 64 * g.val) % 8
               = p - 8 * (base.val + 8 * g.val + iter.start.val) from by omega,
           hv1e]
-      · rw [if_neg hin,
-          if_neg (show ¬(8 * base.val + 64 * g.val + 8 * iter.start.val ≤ p
+      · rw [ite_eq_right hin,
+          ite_eq_right (show ¬(8 * base.val + 64 * g.val + 8 * iter.start.val ≤ p
             ∧ p < 8 * base.val + 64 * g.val + 64) by omega)]
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]
     refine (WP.spec_ok _).mpr (fun p hp => ?_)
-    rw [if_neg (by omega)]
+    rw [ite_eq_right (by omega)]
 termination_by iter.«end».val - iter.start.val
 decreasing_by scalar_decr_tac
 
@@ -178,9 +178,9 @@ theorem store_vecs_spec {N : Usize} (b : Array I16 N) (base g : Usize) (hg : g.v
   intro r hr p hp
   rw [hr p hp]
   by_cases hin : 8 * base.val + 64 * g.val ≤ p ∧ p < 8 * base.val + 64 * g.val + 64
-  · rw [if_pos hin, if_pos (show 8 * base.val + 64 * g.val + 8 * (0#usize).val ≤ p
+  · rw [ite_eq_left hin, ite_eq_left (show 8 * base.val + 64 * g.val + 8 * (0#usize).val ≤ p
       ∧ p < 8 * base.val + 64 * g.val + 64 by simpa using hin)]
-  · rw [if_neg hin, if_neg (show ¬(8 * base.val + 64 * g.val + 8 * (0#usize).val ≤ p
+  · rw [ite_eq_right hin, ite_eq_right (show ¬(8 * base.val + 64 * g.val + 8 * (0#usize).val ≤ p
       ∧ p < 8 * base.val + 64 * g.val + 64) by simpa using hin)]
 
 end Kopis.Neon

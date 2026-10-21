@@ -146,7 +146,7 @@ theorem loop_spec (bytes : Slice U8) (w : ℕ) (hw1 : 1 ≤ w) (hw13 : w ≤ 13)
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
     rw [ho]
-    simp only [WP.spec_ok]
+    simp only
     have hg32 : iter.start.val < 32 := by omega
     -- the head/tail split, unified
     have hraw : (if iter.start < headG
@@ -162,10 +162,10 @@ theorem loop_spec (bytes : Slice U8) (w : ℕ) (hw1 : 1 ≤ w) (hw13 : w ≤ 13)
         have : iter.start.val * w ≤ 31 * 13 := Nat.mul_le_mul (by omega) hw13
         scalar_tac
       by_cases hhead : iter.start < headG
-      · rw [if_pos hhead]
+      · rw [ite_eq_left hhead]
         let* ⟨ i1, hi1 ⟩ ← Std.Usize.mul_spec
         exact head_raw bytes w hw1 hlen iter.start.val (by scalar_tac) i1 (by scalar_tac)
-      · rw [if_neg hhead]
+      · rw [ite_eq_right hhead]
         have hge : headGroups w ≤ iter.start.val := by scalar_tac
         have hts : tailStart w ≤ iter.start.val * w := by
           unfold tailStart
@@ -212,28 +212,28 @@ theorem loop_spec (bytes : Slice U8) (w : ℕ) (hw1 : 1 ≤ w) (hw13 : w ≤ 13)
     intro r hr j hj
     rw [hr j hj]
     by_cases hlow : j < 8 * iter1.start.val
-    · rw [if_pos hlow]
+    · rw [ite_eq_left hlow]
       have hj16 : (out1.val[j]!).val = ((out1.val[j]!).bv).toNat := rfl
       rw [hj16, hout1v j hj]
       by_cases hin : 8 * iter.start.val ≤ j ∧ j < 8 * iter.start.val + 8
-      · rw [if_pos hin, if_neg (by omega)]
+      · rw [ite_eq_left hin, ite_eq_right (by omega)]
         have hi8 : j - 8 * iter.start.val < 8 := by omega
         show (lane16 narrow (j - 8 * iter.start.val)).toNat = _
         rw [hlanes (j - 8 * iter.start.val) hi8]
         by_cases hhalf : j - 8 * iter.start.val < 4
-        · rw [if_pos hhalf, hlo _ hhalf]
+        · rw [ite_eq_left hhalf, hlo _ hhalf]
           congr 2
           omega
-        · rw [if_neg hhalf, hhi _ (by omega)]
+        · rw [ite_eq_right hhalf, hhi _ (by omega)]
           congr 2
           omega
-      · rw [if_neg hin, if_pos (by omega)]
+      · rw [ite_eq_right hin, ite_eq_left (by omega)]
         rfl
-    · rw [if_neg hlow, if_neg (by omega)]
+    · rw [ite_eq_right hlow, ite_eq_right (by omega)]
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]
     refine (WP.spec_ok _).mpr (fun j hj => ?_)
-    rw [if_pos (by omega)]
+    rw [ite_eq_left (by omega)]
 termination_by iter.«end».val - iter.start.val
 decreasing_by scalar_decr_tac
 
@@ -413,6 +413,6 @@ theorem deserialize_streamNat (bytes : Slice U8) (w : ℕ) (hw1 : 1 ≤ w) (hw13
     maskV hshufLo hshufHi hshiftLo hshiftHi hmask hg ts hhgv htsv (back s2) htail
     ⟨0#usize, 32#usize⟩ rfl (Array.repeat 256#usize 0#u16))
   intro r hr j hj
-  rw [hr j hj, if_neg (by simp)]
+  rw [hr j hj, ite_eq_right (by simp)]
 
 end Kopis.Neon

@@ -59,11 +59,11 @@ private theorem getElem!_list_set {α : Type _} [Inhabited α] (l : List α) (j 
     (l.set j v)[k]! = if k = j then v else l[k]! := by
   by_cases h : k = j
   · subst h
-    rw [getElem!_pos _ k (by rw [List.length_set]; exact hj), List.getElem_set_self, if_pos rfl]
+    rw [getElem!_pos _ k (by rw [List.length_set]; exact hj), List.getElem_set_self, ite_eq_left rfl]
   · by_cases hk : k < l.length
     · rw [getElem!_pos _ k (by rw [List.length_set]; exact hk),
-        List.getElem_set_of_ne (Ne.symm h), ← getElem!_pos _ k hk, if_neg h]
-    · rw [getElem!_neg _ k (by rw [List.length_set]; exact hk), getElem!_neg _ k hk, if_neg h]
+        List.getElem_set_of_ne (Ne.symm h), ← getElem!_pos _ k hk, ite_eq_right h]
+    · rw [getElem!_neg _ k (by rw [List.length_set]; exact hk), getElem!_neg _ k hk, ite_eq_right h]
 
 /-- `from_bytes_loop` copies each `320`-byte chunk `vec_slice[i·320 .. i·320+320)` into
 `vec_bytes[i]` verbatim, leaving rows before `start` untouched. -/
@@ -82,7 +82,7 @@ theorem from_bytes_loop_val_spec {L : Usize} (iter : core.ops.range.Range Usize)
   have hvsl : vec_slice.val.length = L.val * 320 := by rw [Slice.length] at hvslen; exact hvslen
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨o, iter1, ho, hstart', hend'⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hi_lt : iter.start.val < L.val := by scalar_tac
     let* ⟨eb, hebv⟩ ← pk_vec_elem_bytes_spec
     let* ⟨st, hst⟩ ← Std.Usize.mul_spec (x := iter.start) (y := eb)
@@ -124,20 +124,20 @@ theorem from_bytes_loop_val_spec {L : Usize} (iter : core.ops.range.Range Usize)
     intro r hr i hi c hc
     rw [hr i hi c hc, hstart']
     by_cases hcase : iter.start.val + 1 ≤ i
-    · rw [if_pos hcase, if_pos (by omega : iter.start.val ≤ i)]
-    · rw [if_neg hcase, hbacki]
+    · rw [ite_eq_left hcase, ite_eq_left (by omega : iter.start.val ≤ i)]
+    · rw [ite_eq_right hcase, hbacki]
       by_cases hii : i = iter.start.val
       · rw [getElem!_list_set vec_bytes.val iter.start.val (to_slice_mut_back s2) i hvbl,
-          if_pos hii, hs2val, if_pos (by omega : iter.start.val ≤ i), hii,
+          ite_eq_left hii, hs2val, ite_eq_left (by omega : iter.start.val ≤ i), hii,
           List.getElem!_slice (iter.start.val * 320) (iter.start.val * 320 + 320) c vec_slice.val
             ⟨by rw [hvsl]; have := Nat.mul_le_mul_right 320 (show iter.start.val + 1 ≤ L.val by omega); omega, by omega⟩]
       · rw [getElem!_list_set vec_bytes.val iter.start.val (to_slice_mut_back s2) i hvbl,
-          if_neg hii, if_neg (by omega : ¬ iter.start.val ≤ i)]
+          ite_eq_right hii, ite_eq_right (by omega : ¬ iter.start.val ≤ i)]
   · let* ⟨o, iter1, hnone, _⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
     have hge : iter.start.val = L.val := by scalar_tac
     intro i hi c hc
-    rw [if_neg (by omega : ¬ iter.start.val ≤ i)]
+    rw [ite_eq_right (by omega : ¬ iter.start.val ≤ i)]
   termination_by iter.«end».val - iter.start.val
   decreasing_by scalar_decr_tac
 
@@ -185,7 +185,7 @@ theorem pke_from_bytes_spec {L : Usize} (bytes : Slice U8)
   rw [show massert (Slice.len bytes = out_size) = ok () from by
     have : Slice.len bytes = out_size := by
       apply Std.UScalar.eq_of_val_eq; rw [Slice.len_val, hosv]; exact hblen
-    simp only [massert, if_pos this], bind_ok]
+    simp only [massert, ite_eq_left this], bind_ok]
   -- split at L·320
   let* ⟨ ii, hii ⟩ ← Std.Usize.sub_spec (x := out_size) (y := 32#usize) (by rw [hosv]; omega)
   have hiiv : ii.val = L.val * 320 := by rw [hii, hosv]; omega
@@ -259,7 +259,7 @@ theorem pke_from_bytes_spec {L : Usize} (bytes : Slice U8)
         rw [Nat.mul_comm]; exact Nat.div_add_mod pos 320
       rw [← getElem!_pos _ pos h1, ← getElem!_pos _ pos h2,
         vecBytesFlat_getElem! _ pos hpos, hvbchar (pos / 320) hi (pos % 320) hcm,
-        if_pos (Nat.zero_le _), hpe,
+        ite_eq_left (Nat.zero_le _), hpe,
         List.getElem!_map_eq _ pos (fun (x : U8) => x.bv) (by omega)]
 
 /-! ## `to_bytes ∘ from_bytes = id`, through the public entry points -/

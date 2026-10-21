@@ -53,18 +53,18 @@ PATCHES = [
   -- The preamble is stepped by hand rather than with `step*`.  `step*` walks into the width
   -- `match` and spends the whole heartbeat budget normalising `↑13#usize` down to `13`.
   rw [show massert (13#usize >= 1#usize) = ok () from by
-        simp only [massert, if_pos (show 13#usize >= 1#usize by scalar_tac)], bind_ok]
+        simp only [massert, ite_eq_left (show 13#usize >= 1#usize by scalar_tac)], bind_ok]
   rw [show massert (13#usize <= 13#usize) = ok () from by
-        simp only [massert, if_pos (show 13#usize <= 13#usize by scalar_tac)], bind_ok]
+        simp only [massert, ite_eq_left (show 13#usize <= 13#usize by scalar_tac)], bind_ok]
   let* ⟨ chk, hchk ⟩ ← Std.Usize.mul_spec
   have hiv : chk.val = 13 * 256 := by simp [hchk]
   let* ⟨ rv, hrv ⟩ ← Std.Usize.div_spec
   have hmeq : Slice.len bytes = rv :=
     UScalar.eq_of_val_eq (by rw [Slice.len_val, hrv, hiv]; try omega)
   rw [show massert (Slice.len bytes = rv) = ok () from by
-    simp only [massert, if_pos hmeq], bind_ok]
+    simp only [massert, ite_eq_left hmeq], bind_ok]
   have hb : bytes.len = 416#usize := by scalar_tac
-  simp only [core.array.TryFromSharedArraySlice.try_from, dif_pos hb, bind_ok,
+  simp only [core.array.TryFromSharedArraySlice.try_from, dite_eq_left hb, bind_ok,
     core.result.Result.unwrap]
   apply WP.spec_bind (deserialize_13_spec bytes (Array.from bytes.val (by scalar_tac)) (Array.from_val _ _) hlen416)
   intro r hr
@@ -96,18 +96,18 @@ PATCHES = [
   -- The preamble is stepped by hand rather than with `step*`.  `step*` walks into the width
   -- `match` and spends the whole heartbeat budget normalising `↑10#usize` down to `10`.
   rw [show massert (10#usize >= 1#usize) = ok () from by
-        simp only [massert, if_pos (show 10#usize >= 1#usize by scalar_tac)], bind_ok]
+        simp only [massert, ite_eq_left (show 10#usize >= 1#usize by scalar_tac)], bind_ok]
   rw [show massert (10#usize <= 13#usize) = ok () from by
-        simp only [massert, if_pos (show 10#usize <= 13#usize by scalar_tac)], bind_ok]
+        simp only [massert, ite_eq_left (show 10#usize <= 13#usize by scalar_tac)], bind_ok]
   let* ⟨ chk, hchk ⟩ ← Std.Usize.mul_spec
   have hiv : chk.val = 10 * 256 := by simp [hchk]
   let* ⟨ rv, hrv ⟩ ← Std.Usize.div_spec
   have hmeq : Slice.len bytes = rv :=
     UScalar.eq_of_val_eq (by rw [Slice.len_val, hrv, hiv]; try omega)
   rw [show massert (Slice.len bytes = rv) = ok () from by
-    simp only [massert, if_pos hmeq], bind_ok]
+    simp only [massert, ite_eq_left hmeq], bind_ok]
   have hb : bytes.len = 320#usize := by scalar_tac
-  simp only [core.array.TryFromSharedArraySlice.try_from, dif_pos hb, bind_ok,
+  simp only [core.array.TryFromSharedArraySlice.try_from, dite_eq_left hb, bind_ok,
     core.result.Result.unwrap]
   apply WP.spec_bind (deserialize_10_spec bytes (Array.from bytes.val (by scalar_tac)) (Array.from_val _ _) hlen320)
   intro r hr
@@ -142,19 +142,19 @@ PATCHES = [
   -- The preamble is stepped by hand rather than with `step*`.  `step*` walks into the width
   -- `match` and spends the whole heartbeat budget normalising `↑13#usize` down to `13`.
   rw [show massert (13#usize >= 1#usize) = ok () from by
-        simp only [massert, if_pos (show 13#usize >= 1#usize by scalar_tac)], bind_ok]
+        simp only [massert, ite_eq_left (show 13#usize >= 1#usize by scalar_tac)], bind_ok]
   rw [show massert (13#usize <= 13#usize) = ok () from by
-        simp only [massert, if_pos (show 13#usize <= 13#usize by scalar_tac)], bind_ok]
+        simp only [massert, ite_eq_left (show 13#usize <= 13#usize by scalar_tac)], bind_ok]
   let* ⟨ chk, hchk ⟩ ← Std.Usize.mul_spec
   have hiv : chk.val = 13 * 256 := by simp [hchk]
   let* ⟨ rv, hrv ⟩ ← Std.Usize.div_spec
   have hmeq : Slice.len bytes = rv :=
     UScalar.eq_of_val_eq (by rw [Slice.len_val, hrv, hiv]; try omega)
   rw [show massert (Slice.len bytes = rv) = ok () from by
-    simp only [massert, if_pos hmeq], bind_ok]
+    simp only [massert, ite_eq_left hmeq], bind_ok]
   -- resolve `try_from 416` (lengths match) and `unwrap`, exposing `arr.val = bytes.val`
   have hb : bytes.len = 416#usize := by scalar_tac
-  simp only [core.array.TryFromSharedArraySlice.try_from, dif_pos hb, bind_ok,
+  simp only [core.array.TryFromSharedArraySlice.try_from, dite_eq_left hb, bind_ok,
     core.result.Result.unwrap]
   apply WP.spec_bind (deserialize_13_spec bytes (Array.from bytes.val (by scalar_tac)) (Array.from_val _ _) hlen416)
   intro r hr
@@ -183,9 +183,9 @@ PATCHES = [
   simp only [consts.RING_DEG]
   -- the width guard `debug_assert!((1..=13).contains(&BITS_PER_ELEM))`, now a `massert`
   rw [show massert (n#usize >= 1#usize) = ok () from by
-        simp only [massert, if_pos (show n#usize >= 1#usize by scalar_tac)], bind_ok]
+        simp only [massert, ite_eq_left (show n#usize >= 1#usize by scalar_tac)], bind_ok]
   rw [show massert (n#usize <= 13#usize) = ok () from by
-        simp only [massert, if_pos (show n#usize <= 13#usize by scalar_tac)], bind_ok]
+        simp only [massert, ite_eq_left (show n#usize <= 13#usize by scalar_tac)], bind_ok]
   let* ⟨ chk, hchk ⟩ ← Std.Usize.mul_spec
   have hiv : chk.val = n * 256 := by simp [hchk]
   -- right_val = 32·n, discharge the length massert
@@ -193,7 +193,7 @@ PATCHES = [
   have hrvv : rv.val = 32 * n := by rw [hrv, hiv]; omega
   have hmeq : Slice.len bytes = rv := UScalar.eq_of_val_eq (by rw [Slice.len_val, hrvv]; exact hlen)
   rw [show massert (Slice.len bytes = rv) = ok () from by
-    simp only [massert, if_pos hmeq], bind_ok]
+    simp only [massert, ite_eq_left hmeq], bind_ok]
   -- neither the 13-bit nor the 10-bit fast path: take the generic else-branch
   rw [hnv]
   split
@@ -222,18 +222,18 @@ PATCHES = [
   -- The preamble is stepped by hand rather than with `step*`.  `step*` walks into the width
   -- `match` and spends the whole heartbeat budget normalising `↑10#usize` down to `10`.
   rw [show massert (10#usize >= 1#usize) = ok () from by
-        simp only [massert, if_pos (show 10#usize >= 1#usize by scalar_tac)], bind_ok]
+        simp only [massert, ite_eq_left (show 10#usize >= 1#usize by scalar_tac)], bind_ok]
   rw [show massert (10#usize <= 13#usize) = ok () from by
-        simp only [massert, if_pos (show 10#usize <= 13#usize by scalar_tac)], bind_ok]
+        simp only [massert, ite_eq_left (show 10#usize <= 13#usize by scalar_tac)], bind_ok]
   let* ⟨ chk, hchk ⟩ ← Std.Usize.mul_spec
   have hiv : chk.val = 10 * 256 := by simp [hchk]
   let* ⟨ rv, hrv ⟩ ← Std.Usize.div_spec
   have hmeq : Slice.len bytes = rv :=
     UScalar.eq_of_val_eq (by rw [Slice.len_val, hrv, hiv]; try omega)
   rw [show massert (Slice.len bytes = rv) = ok () from by
-    simp only [massert, if_pos hmeq], bind_ok]
+    simp only [massert, ite_eq_left hmeq], bind_ok]
   have hb : bytes.len = 320#usize := by scalar_tac
-  simp only [core.array.TryFromSharedArraySlice.try_from, dif_pos hb, bind_ok,
+  simp only [core.array.TryFromSharedArraySlice.try_from, dite_eq_left hb, bind_ok,
     core.result.Result.unwrap]
   apply WP.spec_bind (deserialize_10_spec bytes (Array.from bytes.val (by scalar_tac)) (Array.from_val _ _) hlen320)
   intro r hr
@@ -291,7 +291,7 @@ theorem pointwise_mul_acc_spec (hb : backend.avx2.cpu.available = ok false)
   apply WP.spec_mono""",
      """  unfold arithmetic.ntt_arith.pointwise_mul_acc
   rw [hb, bind_ok]
-  simp only [Bool.false_eq_true, if_false]
+  simp only [Bool.false_eq_true, ite_false]
   apply WP.spec_mono"""),
     ("NttMul.lean",
      """theorem reduce_invntt_to_ring_elem_spec (acc : Array I64 256#usize) (h : ℕ → Zp) (H : ℕ → ℤ)""",
@@ -302,7 +302,7 @@ theorem pointwise_mul_acc_spec (hb : backend.avx2.cpu.available = ok false)
   let* ⟨v1, hv1a, hv1b⟩ ← reduce_loop0_spec""",
      """  unfold arithmetic.ntt_arith.reduce_invntt_to_ring_elem
   rw [hb, bind_ok]
-  simp only [Bool.false_eq_true, if_false]
+  simp only [Bool.false_eq_true, ite_false]
   let* ⟨v1, hv1a, hv1b⟩ ← reduce_loop0_spec"""),
     # The two `from_secret_matrix_spec` call sites: the vector `from_secret` needs its input
     # already centred (see `scripts/gen_avx2_bridge.py`), and both callers already carry the

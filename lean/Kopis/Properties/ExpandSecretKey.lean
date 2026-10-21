@@ -55,11 +55,11 @@ private theorem getElem!_list_set {α : Type _} [Inhabited α] (l : List α) (j 
     (l.set j v)[k]! = if k = j then v else l[k]! := by
   by_cases h : k = j
   · subst h
-    rw [getElem!_pos _ k (by rw [List.length_set]; exact hj), List.getElem_set_self, if_pos rfl]
+    rw [getElem!_pos _ k (by rw [List.length_set]; exact hj), List.getElem_set_self, ite_eq_left rfl]
   · by_cases hk : k < l.length
     · rw [getElem!_pos _ k (by rw [List.length_set]; exact hk),
-        List.getElem_set_of_ne (Ne.symm h), ← getElem!_pos _ k hk, if_neg h]
-    · rw [getElem!_neg _ k (by rw [List.length_set]; exact hk), getElem!_neg _ k hk, if_neg h]
+        List.getElem_set_of_ne (Ne.symm h), ← getElem!_pos _ k hk, ite_eq_right h]
+    · rw [getElem!_neg _ k (by rw [List.length_set]; exact hk), getElem!_neg _ k hk, ite_eq_right h]
 
 private theorem sliceToBytes_getElem! (s : Slice U8) (m : ℕ) (h : s.length = m) (q : ℕ) (hq : q < m) :
     (sliceToBytes s m h)[q]'hq = (s.val[q]!).bv := by
@@ -83,7 +83,7 @@ theorem expand_secret_key_loop_spec {L : Usize}
   unfold pke.expand_secret_key_loop
   by_cases hlt : iter.start.val < iter.«end».val
   · let* ⟨ o, iter1, ho, hstart', hend' ⟩ ← core.iter.range.IteratorRange.next_Usize_some_spec
-    rw [ho]; simp only [WP.spec_ok]
+    rw [ho]; simp only
     have hi_lt : iter.start.val < L.val := by scalar_tac
     have hbi : iter.start.val < b.val.length := by have := b.property; scalar_tac
     let* ⟨ a, ha ⟩ ← Array.index_usize_spec b iter.start hbi
@@ -116,23 +116,23 @@ theorem expand_secret_key_loop_spec {L : Usize}
     have hvbl : iter.start.val < vec_bytes.val.length := by
       have := vec_bytes.property; scalar_tac
     by_cases hcase : iter.start.val + 1 ≤ i
-    · rw [if_pos hcase, if_pos (by omega : iter.start.val ≤ i)]
-    · rw [if_neg hcase, hbacki]
+    · rw [ite_eq_left hcase, ite_eq_left (by omega : iter.start.val ≤ i)]
+    · rw [ite_eq_right hcase, hbacki]
       by_cases hii : i = iter.start.val
       · rw [getElem!_list_set vec_bytes.val iter.start.val (to_slice_mut_back s1) i hvbl,
-          if_pos hii, ha2val, hs1byte c hc, if_pos (by omega : iter.start.val ≤ i)]
+          ite_eq_left hii, ha2val, hs1byte c hc, ite_eq_left (by omega : iter.start.val ≤ i)]
         have hree : re = (b.val[i]!).val[0]! := by
           have ea : b.val[i]! = a := by
             rw [hii]; exact (getElem!_pos b.val iter.start.val hbi).trans ha.symm
           rw [ea, hre, ← getElem!_pos a.val 0 ha0]
         rw [hree]
       · rw [getElem!_list_set vec_bytes.val iter.start.val (to_slice_mut_back s1) i hvbl,
-          if_neg hii, if_neg (by omega : ¬ iter.start.val ≤ i)]
+          ite_eq_right hii, ite_eq_right (by omega : ¬ iter.start.val ≤ i)]
   · let* ⟨ o, iter1, hnone, _ ⟩ ← core.iter.range.IteratorRange.next_Usize_none_spec
     rw [hnone]; simp only [WP.spec_ok]
     have hge : iter.start.val = L.val := by scalar_tac
     intro i hi c hc
-    rw [if_neg (by omega : ¬ iter.start.val ≤ i)]
+    rw [ite_eq_right (by omega : ¬ iter.start.val ≤ i)]
   termination_by iter.«end».val - iter.start.val
   decreasing_by scalar_decr_tac
 
@@ -346,7 +346,7 @@ theorem expand_secret_key_spec (L MU : Usize) (sk : Array U8 32#usize)
         = (Kopis.Explicit.serialize_elem 10 (toPolyN 10 ((prod2.val[i]!).val[0]!)))[c]! := by
     intro i hi c hc
     have h := hvb i hi c hc
-    rwa [if_pos (by scalar_tac)] at h
+    rwa [ite_eq_left (by scalar_tac)] at h
   -- matrix seed bytes correspond to the spec's `mat_seed`
   have hmsb : matSeedBytes ({ matrix_seed := to_slice_mut_back s3, mat_a_ntt := mat_a_ntt, vec_bytes := vec_bytes1, vec_ntt := vec_ntt } : pke.PkePublicKey L)
       = Wychelean.slice (turboSHAKE256 (skBytes sk ‖ #v[((Kopis.Explicit.ℓ p : ℕ) : Byte)])
