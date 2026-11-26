@@ -6,7 +6,7 @@
 
   Bridges the Aeneas-extracted Rust ring element (`RingElem = [u16; 256]`,
   `ExtractedRustAvx2`) to the audited spec ring element
-  (`Kopis.Poly (2^16)`, `KopisSpec.lean`).
+  (`Kopis.Poly (2^16)`, `Kopis-2b94c7c.lean`).
 
   ## Abstraction relation
 

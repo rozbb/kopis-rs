@@ -13,7 +13,7 @@
 -/
 import Kopis.Avx2.Keccak.Conform
 import Kopis.Avx2.Ser
-import KopisSpec
+import «Kopis-2b94c7c»
 import Kopis.Avx2.Properties.Serialize
 import Kopis.AeneasCompat
 

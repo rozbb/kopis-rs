@@ -61,7 +61,7 @@ RUSTFLAGS='--cfg kopis_backend="neon"' cargo build
 
 # Formal verification
 
-We formally verify that this Rust crate matches the Lean specification in [`lean/Spec/Kopis/Spec.lean`](lean/Spec/Kopis/Spec.lean). Specifically, we check that the public KEM API matches the spec, for all supported backends. We use [aeneas](https://github.com/AeneasVerif/aeneas) to lift the Rust implementation to Lean.
+We formally verify that this Rust crate matches the Lean specification in [C2SP's `Kopis.lean`](https://github.com/C2SP/C2SP/blob/2b94c7c947c59a6fd8e96c58e0fa1a9ee346c351/kopis/Kopis.lean). Specifically, we check that the public KEM API matches the spec, for all supported backends. We use [aeneas](https://github.com/AeneasVerif/aeneas) to lift the Rust implementation to Lean.
 
 Read [`lean/README.md`](lean/README.md) for more info on what is proved, what is not proved, and how to run proofs.
 

@@ -31,7 +31,7 @@ theorem kopis512_keygen_decap_spec_explicit (seed : Array U8 32#usize) (ek : Arr
     (keygen_hpkh ksk.kem_pk.pke_pk ksk.kem_pk.hash_pke_pk .Kopis_512 rfl (skBytes seed) hhash hpkb)
 
 
-/-- `kopis512_keygen_decap_spec_explicit`, stated against `KopisSpec.lean`. -/
+/-- `kopis512_keygen_decap_spec_explicit`, stated against `Kopis-2b94c7c.lean`. -/
 theorem kopis512_keygen_decap_spec (seed : Array U8 32#usize) (ek : Array U8 736#usize) :
     (do let ksk ← expandSk 2#usize 10#usize seed
         impls.kopis512.KemSecretKey2.decapsulate ksk ek)
@@ -62,7 +62,7 @@ theorem kopis768_keygen_decap_spec_explicit (seed : Array U8 32#usize) (ek : Arr
     (keygen_hpkh ksk.kem_pk.pke_pk ksk.kem_pk.hash_pke_pk .Kopis_768 rfl (skBytes seed) hhash hpkb)
 
 
-/-- `kopis768_keygen_decap_spec_explicit`, stated against `KopisSpec.lean`. -/
+/-- `kopis768_keygen_decap_spec_explicit`, stated against `Kopis-2b94c7c.lean`. -/
 theorem kopis768_keygen_decap_spec (seed : Array U8 32#usize) (ek : Array U8 1088#usize) :
     (do let ksk ← expandSk 3#usize 8#usize seed
         impls.kopis768.KemSecretKey3.decapsulate ksk ek)
@@ -92,7 +92,7 @@ theorem kopis1024_keygen_decap_spec_explicit (seed : Array U8 32#usize) (ek : Ar
     (keygen_hpkh ksk.kem_pk.pke_pk ksk.kem_pk.hash_pke_pk .Kopis_1024 rfl (skBytes seed) hhash hpkb)
 
 
-/-- `kopis1024_keygen_decap_spec_explicit`, stated against `KopisSpec.lean`. -/
+/-- `kopis1024_keygen_decap_spec_explicit`, stated against `Kopis-2b94c7c.lean`. -/
 theorem kopis1024_keygen_decap_spec (seed : Array U8 32#usize) (ek : Array U8 1472#usize) :
     (do let ksk ← expandSk 4#usize 6#usize seed
         impls.kopis1024.KemSecretKey4.decapsulate ksk ek)
@@ -162,7 +162,7 @@ theorem kopis512_keygen_encap_spec_explicit (seed randomness : Array U8 32#usize
   exact ⟨hc.trans (congrArg Prod.snd hE), hk.trans (congrArg Prod.fst hE)⟩
 
 
-/-- `kopis512_keygen_encap_spec_explicit`, stated against `KopisSpec.lean`. -/
+/-- `kopis512_keygen_encap_spec_explicit`, stated against `Kopis-2b94c7c.lean`. -/
 theorem kopis512_keygen_encap_spec (seed randomness : Array U8 32#usize) :
     (do let ksk ← expandSk 2#usize 10#usize seed
         let kpk ← impls.kopis512.KemSecretKey2.public_key ksk
@@ -214,7 +214,7 @@ theorem kopis768_keygen_encap_spec_explicit (seed randomness : Array U8 32#usize
   exact ⟨hc.trans (congrArg Prod.snd hE), hk.trans (congrArg Prod.fst hE)⟩
 
 
-/-- `kopis768_keygen_encap_spec_explicit`, stated against `KopisSpec.lean`. -/
+/-- `kopis768_keygen_encap_spec_explicit`, stated against `Kopis-2b94c7c.lean`. -/
 theorem kopis768_keygen_encap_spec (seed randomness : Array U8 32#usize) :
     (do let ksk ← expandSk 3#usize 8#usize seed
         let kpk ← impls.kopis768.KemSecretKey3.public_key ksk
@@ -266,7 +266,7 @@ theorem kopis1024_keygen_encap_spec_explicit (seed randomness : Array U8 32#usiz
   exact ⟨hc.trans (congrArg Prod.snd hE), hk.trans (congrArg Prod.fst hE)⟩
 
 
-/-- `kopis1024_keygen_encap_spec_explicit`, stated against `KopisSpec.lean`. -/
+/-- `kopis1024_keygen_encap_spec_explicit`, stated against `Kopis-2b94c7c.lean`. -/
 theorem kopis1024_keygen_encap_spec (seed randomness : Array U8 32#usize) :
     (do let ksk ← expandSk 4#usize 6#usize seed
         let kpk ← impls.kopis1024.KemSecretKey4.public_key ksk
@@ -314,7 +314,7 @@ theorem kopis512_keygen_to_bytes_spec_explicit (seed : Array U8 32#usize) :
   rw [hbytes, hmat, ← pkStructBytes_toList _ .Kopis_512 rfl, hpkb, skBytes, Vector.cast_rfl]
 
 
-/-- `kopis512_keygen_to_bytes_spec_explicit`, stated against `KopisSpec.lean`. -/
+/-- `kopis512_keygen_to_bytes_spec_explicit`, stated against `Kopis-2b94c7c.lean`. -/
 theorem kopis512_keygen_to_bytes_spec (seed : Array U8 32#usize) :
     (do let ksk ← expandSk 2#usize 10#usize seed
         let kpk ← impls.kopis512.KemSecretKey2.public_key ksk
@@ -349,7 +349,7 @@ theorem kopis768_keygen_to_bytes_spec_explicit (seed : Array U8 32#usize) :
   rw [hbytes, hmat, ← pkStructBytes_toList _ .Kopis_768 rfl, hpkb, skBytes, Vector.cast_rfl]
 
 
-/-- `kopis768_keygen_to_bytes_spec_explicit`, stated against `KopisSpec.lean`. -/
+/-- `kopis768_keygen_to_bytes_spec_explicit`, stated against `Kopis-2b94c7c.lean`. -/
 theorem kopis768_keygen_to_bytes_spec (seed : Array U8 32#usize) :
     (do let ksk ← expandSk 3#usize 8#usize seed
         let kpk ← impls.kopis768.KemSecretKey3.public_key ksk
@@ -385,7 +385,7 @@ theorem kopis1024_keygen_to_bytes_spec_explicit (seed : Array U8 32#usize) :
 
 
 
-/-- `kopis1024_keygen_to_bytes_spec_explicit`, stated against `KopisSpec.lean`. -/
+/-- `kopis1024_keygen_to_bytes_spec_explicit`, stated against `Kopis-2b94c7c.lean`. -/
 theorem kopis1024_keygen_to_bytes_spec (seed : Array U8 32#usize) :
     (do let ksk ← expandSk 4#usize 6#usize seed
         let kpk ← impls.kopis1024.KemSecretKey4.public_key ksk

@@ -117,7 +117,7 @@ theorem kopis512_from_bytes_encap_spec_explicit (pk_bytes : Array U8 672#usize)
   exact hres
 
 
-/-- `kopis512_from_bytes_encap_spec_explicit`, stated against `KopisSpec.lean`. -/
+/-- `kopis512_from_bytes_encap_spec_explicit`, stated against `Kopis-2b94c7c.lean`. -/
 theorem kopis512_from_bytes_encap_spec (pk_bytes : Array U8 672#usize)
     (randomness : Array U8 32#usize) :
     (do let kpk ← impls.kopis512.KemPublicKey2.from_bytes pk_bytes
@@ -200,7 +200,7 @@ theorem kopis768_from_bytes_encap_spec_explicit (pk_bytes : Array U8 992#usize)
   exact hres
 
 
-/-- `kopis768_from_bytes_encap_spec_explicit`, stated against `KopisSpec.lean`. -/
+/-- `kopis768_from_bytes_encap_spec_explicit`, stated against `Kopis-2b94c7c.lean`. -/
 theorem kopis768_from_bytes_encap_spec (pk_bytes : Array U8 992#usize)
     (randomness : Array U8 32#usize) :
     (do let kpk ← impls.kopis768.KemPublicKey3.from_bytes pk_bytes
@@ -283,7 +283,7 @@ theorem kopis1024_from_bytes_encap_spec_explicit (pk_bytes : Array U8 1312#usize
   exact hres
 
 
-/-- `kopis1024_from_bytes_encap_spec_explicit`, stated against `KopisSpec.lean`. -/
+/-- `kopis1024_from_bytes_encap_spec_explicit`, stated against `Kopis-2b94c7c.lean`. -/
 theorem kopis1024_from_bytes_encap_spec (pk_bytes : Array U8 1312#usize)
     (randomness : Array U8 32#usize) :
     (do let kpk ← impls.kopis1024.KemPublicKey4.from_bytes pk_bytes

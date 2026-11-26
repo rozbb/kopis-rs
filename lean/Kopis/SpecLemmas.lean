@@ -2,7 +2,7 @@ import Kopis.Explicit
 
 /-! # Facts about the Kopis spec's helpers
 
-Lemmas about the ring arithmetic of `KopisSpec.lean`, and about `Explicit.lean`'s `serialize_elem`,
+Lemmas about the ring arithmetic of `Kopis-2b94c7c.lean`, and about `Explicit.lean`'s `serialize_elem`,
 `deserialize_elem`, `bit_slices` and `hamming` in terms of `bytesToBits` and single bits, which is
 the form the correspondence proofs use. -/
 

@@ -13,7 +13,7 @@
 -/
 import Kopis.Neon.Keccak.Xof2
 import Kopis.Neon.Ser
-import KopisSpec
+import «Kopis-2b94c7c»
 import Kopis.Neon.Properties.Serialize
 import Kopis.AeneasCompat
 
