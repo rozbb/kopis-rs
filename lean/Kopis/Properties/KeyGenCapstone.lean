@@ -8,20 +8,20 @@ set_option maxHeartbeats 4000000
 
 /-! ## Unconditional decapsulation for a key-gen output.
 
-Composing `expand_from_seed_spec` (key-gen = `ExpandSecretKey`) with the hypothesis
+Composing `expandSk_spec` (key-gen = `ExpandSecretKey`) with the hypothesis
 discharges (`keygen_hpkvec/hpkmat/hpkh`) removes ALL the structural side-conditions from
-the decapsulation wrappers: for a secret key produced by `expand_from_seed` from a seed,
+the decapsulation wrappers: for a secret key produced by `expandSk` from a seed,
 `decapsulate` computes exactly `KemDecap` of that seed. -/
 
 /-- **Kopis-512: key-gen then decapsulate matches `KemDecap` (fully unconditional).** -/
 theorem kopis512_keygen_decap_spec_explicit (seed : Array U8 32#usize) (ek : Array U8 736#usize) :
-    (do let ksk ← kem.KemSecretKey.expand_from_seed 2#usize 10#usize seed
+    (do let ksk ← expandSk 2#usize 10#usize seed
         impls.kopis512.KemSecretKey2.decapsulate ksk ek)
       ⦃ (r : kem.SharedSecret) =>
           arrayToBytes r
             = Kopis.Explicit.KemDecap .Kopis_512 (skBytes seed) ((arrayToBytes ek).cast rfl) ⦄ := by
   let* ⟨ksk, S, hSfwd, hSvec, hSbnd, hz, hpkb, hhash,
-        Am, hAfwd, hAmat, hAbnd, V, hVfwd, hVbnd, hVbytes⟩ ← expand_from_seed_spec 2#usize 10#usize seed .Kopis_512
+        Am, hAfwd, hAmat, hAbnd, V, hVfwd, hVbnd, hVbytes⟩ ← expandSk_spec 2#usize 10#usize seed .Kopis_512
     rfl rfl (by decide) (by decide) (by scalar_tac) (by decide)
   exact kopis512_decapsulate_spec ksk ek (skBytes seed) (pkStructBytes ksk.kem_pk.pke_pk .Kopis_512 rfl)
     S hSfwd hSvec hSbnd hz hpkb
@@ -33,7 +33,7 @@ theorem kopis512_keygen_decap_spec_explicit (seed : Array U8 32#usize) (ek : Arr
 
 /-- `kopis512_keygen_decap_spec_explicit`, stated against `KopisSpec.lean`. -/
 theorem kopis512_keygen_decap_spec (seed : Array U8 32#usize) (ek : Array U8 736#usize) :
-    (do let ksk ← kem.KemSecretKey.expand_from_seed 2#usize 10#usize seed
+    (do let ksk ← expandSk 2#usize 10#usize seed
         impls.kopis512.KemSecretKey2.decapsulate ksk ek)
       ⦃ (r : kem.SharedSecret) =>
           arrayToSpecBytes r
@@ -46,13 +46,13 @@ theorem kopis512_keygen_decap_spec (seed : Array U8 32#usize) (ek : Array U8 736
 
 /-- **Kopis-768: key-gen then decapsulate matches `KemDecap` (fully unconditional).** -/
 theorem kopis768_keygen_decap_spec_explicit (seed : Array U8 32#usize) (ek : Array U8 1088#usize) :
-    (do let ksk ← kem.KemSecretKey.expand_from_seed 3#usize 8#usize seed
+    (do let ksk ← expandSk 3#usize 8#usize seed
         impls.kopis768.KemSecretKey3.decapsulate ksk ek)
       ⦃ (r : kem.SharedSecret) =>
           arrayToBytes r
             = Kopis.Explicit.KemDecap .Kopis_768 (skBytes seed) ((arrayToBytes ek).cast rfl) ⦄ := by
   let* ⟨ksk, S, hSfwd, hSvec, hSbnd, hz, hpkb, hhash,
-        Am, hAfwd, hAmat, hAbnd, V, hVfwd, hVbnd, hVbytes⟩ ← expand_from_seed_spec 3#usize 8#usize seed .Kopis_768
+        Am, hAfwd, hAmat, hAbnd, V, hVfwd, hVbnd, hVbytes⟩ ← expandSk_spec 3#usize 8#usize seed .Kopis_768
     rfl rfl (by decide) (by decide) (by scalar_tac) (by decide)
   exact kopis768_decapsulate_spec ksk ek (skBytes seed) (pkStructBytes ksk.kem_pk.pke_pk .Kopis_768 rfl)
     S hSfwd hSvec hSbnd hz hpkb
@@ -64,7 +64,7 @@ theorem kopis768_keygen_decap_spec_explicit (seed : Array U8 32#usize) (ek : Arr
 
 /-- `kopis768_keygen_decap_spec_explicit`, stated against `KopisSpec.lean`. -/
 theorem kopis768_keygen_decap_spec (seed : Array U8 32#usize) (ek : Array U8 1088#usize) :
-    (do let ksk ← kem.KemSecretKey.expand_from_seed 3#usize 8#usize seed
+    (do let ksk ← expandSk 3#usize 8#usize seed
         impls.kopis768.KemSecretKey3.decapsulate ksk ek)
       ⦃ (r : kem.SharedSecret) =>
           arrayToSpecBytes r
@@ -76,13 +76,13 @@ theorem kopis768_keygen_decap_spec (seed : Array U8 32#usize) (ek : Array U8 108
   rw [h]
 /-- **Kopis-1024: key-gen then decapsulate matches `KemDecap` (fully unconditional).** -/
 theorem kopis1024_keygen_decap_spec_explicit (seed : Array U8 32#usize) (ek : Array U8 1472#usize) :
-    (do let ksk ← kem.KemSecretKey.expand_from_seed 4#usize 6#usize seed
+    (do let ksk ← expandSk 4#usize 6#usize seed
         impls.kopis1024.KemSecretKey4.decapsulate ksk ek)
       ⦃ (r : kem.SharedSecret) =>
           arrayToBytes r
             = Kopis.Explicit.KemDecap .Kopis_1024 (skBytes seed) ((arrayToBytes ek).cast rfl) ⦄ := by
   let* ⟨ksk, S, hSfwd, hSvec, hSbnd, hz, hpkb, hhash,
-        Am, hAfwd, hAmat, hAbnd, V, hVfwd, hVbnd, hVbytes⟩ ← expand_from_seed_spec 4#usize 6#usize seed .Kopis_1024
+        Am, hAfwd, hAmat, hAbnd, V, hVfwd, hVbnd, hVbytes⟩ ← expandSk_spec 4#usize 6#usize seed .Kopis_1024
     rfl rfl (by decide) (by decide) (by scalar_tac) (by decide)
   exact kopis1024_decapsulate_spec ksk ek (skBytes seed) (pkStructBytes ksk.kem_pk.pke_pk .Kopis_1024 rfl)
     S hSfwd hSvec hSbnd hz hpkb
@@ -94,7 +94,7 @@ theorem kopis1024_keygen_decap_spec_explicit (seed : Array U8 32#usize) (ek : Ar
 
 /-- `kopis1024_keygen_decap_spec_explicit`, stated against `KopisSpec.lean`. -/
 theorem kopis1024_keygen_decap_spec (seed : Array U8 32#usize) (ek : Array U8 1472#usize) :
-    (do let ksk ← kem.KemSecretKey.expand_from_seed 4#usize 6#usize seed
+    (do let ksk ← expandSk 4#usize 6#usize seed
         impls.kopis1024.KemSecretKey4.decapsulate ksk ek)
       ⦃ (r : kem.SharedSecret) =>
           arrayToSpecBytes r
@@ -131,16 +131,16 @@ theorem kopis512_public_key_spec (self : kem.KemSecretKey 2#usize) :
 
 /-- **Kopis-512: key-gen → derive public key → encapsulate matches `KemEncap` (unconditional).** -/
 theorem kopis512_keygen_encap_spec_explicit (seed randomness : Array U8 32#usize) :
-    (do let ksk ← kem.KemSecretKey.expand_from_seed 2#usize 10#usize seed
+    (do let ksk ← expandSk 2#usize 10#usize seed
         let kpk ← impls.kopis512.KemSecretKey2.public_key ksk
-        impls.kopis512.KemPublicKey2.encapsulate_deterministic kpk randomness)
+        impls.kopis512.KemPublicKey2.encapsulate_deterministic_inner kpk randomness)
       ⦃ (r : Array U8 736#usize × kem.SharedSecret) =>
           arrayToBytes r.1 = (Kopis.Explicit.KemEncap .Kopis_512 ((arrayToBytes randomness).cast rfl)
               (Kopis.Explicit.SkToPk .Kopis_512 (skBytes seed))).2
           ∧ arrayToBytes r.2 = (Kopis.Explicit.KemEncap .Kopis_512 ((arrayToBytes randomness).cast rfl)
               (Kopis.Explicit.SkToPk .Kopis_512 (skBytes seed))).1 ⦄ := by
   let* ⟨ksk, S, hSfwd, hSvec, hSbnd, hz, hpkb, hhash,
-        Am, hAfwd, hAmat, hAbnd, V, hVfwd, hVbnd, hVbytes⟩ ← expand_from_seed_spec 2#usize 10#usize seed .Kopis_512
+        Am, hAfwd, hAmat, hAbnd, V, hVfwd, hVbnd, hVbytes⟩ ← expandSk_spec 2#usize 10#usize seed .Kopis_512
     rfl rfl (by decide) (by decide) (by scalar_tac) (by decide)
   let* ⟨kpk, hkvec, hkhash⟩ ← kopis512_public_key_spec ksk
   have hpk3 : pkStructBytes kpk.pke_pk .Kopis_512 rfl
@@ -164,9 +164,9 @@ theorem kopis512_keygen_encap_spec_explicit (seed randomness : Array U8 32#usize
 
 /-- `kopis512_keygen_encap_spec_explicit`, stated against `KopisSpec.lean`. -/
 theorem kopis512_keygen_encap_spec (seed randomness : Array U8 32#usize) :
-    (do let ksk ← kem.KemSecretKey.expand_from_seed 2#usize 10#usize seed
+    (do let ksk ← expandSk 2#usize 10#usize seed
         let kpk ← impls.kopis512.KemSecretKey2.public_key ksk
-        impls.kopis512.KemPublicKey2.encapsulate_deterministic kpk randomness)
+        impls.kopis512.KemPublicKey2.encapsulate_deterministic_inner kpk randomness)
       ⦃ (r : Array U8 736#usize × kem.SharedSecret) =>
           arrayToSpecBytes r.1 = (Kopis.KemEncap .Kopis_512 ((arrayToSpecBytes randomness).cast rfl)
               (Kopis.SkToPk .Kopis_512 (arrayToSpecBytes seed))).2
@@ -186,16 +186,16 @@ theorem kopis768_public_key_spec (self : kem.KemSecretKey 3#usize) :
 
 /-- **Kopis-768: key-gen → derive public key → encapsulate matches `KemEncap` (unconditional).** -/
 theorem kopis768_keygen_encap_spec_explicit (seed randomness : Array U8 32#usize) :
-    (do let ksk ← kem.KemSecretKey.expand_from_seed 3#usize 8#usize seed
+    (do let ksk ← expandSk 3#usize 8#usize seed
         let kpk ← impls.kopis768.KemSecretKey3.public_key ksk
-        impls.kopis768.KemPublicKey3.encapsulate_deterministic kpk randomness)
+        impls.kopis768.KemPublicKey3.encapsulate_deterministic_inner kpk randomness)
       ⦃ (r : Array U8 1088#usize × kem.SharedSecret) =>
           arrayToBytes r.1 = (Kopis.Explicit.KemEncap .Kopis_768 ((arrayToBytes randomness).cast rfl)
               (Kopis.Explicit.SkToPk .Kopis_768 (skBytes seed))).2
           ∧ arrayToBytes r.2 = (Kopis.Explicit.KemEncap .Kopis_768 ((arrayToBytes randomness).cast rfl)
               (Kopis.Explicit.SkToPk .Kopis_768 (skBytes seed))).1 ⦄ := by
   let* ⟨ksk, S, hSfwd, hSvec, hSbnd, hz, hpkb, hhash,
-        Am, hAfwd, hAmat, hAbnd, V, hVfwd, hVbnd, hVbytes⟩ ← expand_from_seed_spec 3#usize 8#usize seed .Kopis_768
+        Am, hAfwd, hAmat, hAbnd, V, hVfwd, hVbnd, hVbytes⟩ ← expandSk_spec 3#usize 8#usize seed .Kopis_768
     rfl rfl (by decide) (by decide) (by scalar_tac) (by decide)
   let* ⟨kpk, hkvec, hkhash⟩ ← kopis768_public_key_spec ksk
   have hpk3 : pkStructBytes kpk.pke_pk .Kopis_768 rfl
@@ -216,9 +216,9 @@ theorem kopis768_keygen_encap_spec_explicit (seed randomness : Array U8 32#usize
 
 /-- `kopis768_keygen_encap_spec_explicit`, stated against `KopisSpec.lean`. -/
 theorem kopis768_keygen_encap_spec (seed randomness : Array U8 32#usize) :
-    (do let ksk ← kem.KemSecretKey.expand_from_seed 3#usize 8#usize seed
+    (do let ksk ← expandSk 3#usize 8#usize seed
         let kpk ← impls.kopis768.KemSecretKey3.public_key ksk
-        impls.kopis768.KemPublicKey3.encapsulate_deterministic kpk randomness)
+        impls.kopis768.KemPublicKey3.encapsulate_deterministic_inner kpk randomness)
       ⦃ (r : Array U8 1088#usize × kem.SharedSecret) =>
           arrayToSpecBytes r.1 = (Kopis.KemEncap .Kopis_768 ((arrayToSpecBytes randomness).cast rfl)
               (Kopis.SkToPk .Kopis_768 (arrayToSpecBytes seed))).2
@@ -238,16 +238,16 @@ theorem kopis1024_public_key_spec (self : kem.KemSecretKey 4#usize) :
 
 /-- **Kopis-1024: key-gen → derive public key → encapsulate matches `KemEncap` (unconditional).** -/
 theorem kopis1024_keygen_encap_spec_explicit (seed randomness : Array U8 32#usize) :
-    (do let ksk ← kem.KemSecretKey.expand_from_seed 4#usize 6#usize seed
+    (do let ksk ← expandSk 4#usize 6#usize seed
         let kpk ← impls.kopis1024.KemSecretKey4.public_key ksk
-        impls.kopis1024.KemPublicKey4.encapsulate_deterministic kpk randomness)
+        impls.kopis1024.KemPublicKey4.encapsulate_deterministic_inner kpk randomness)
       ⦃ (r : Array U8 1472#usize × kem.SharedSecret) =>
           arrayToBytes r.1 = (Kopis.Explicit.KemEncap .Kopis_1024 ((arrayToBytes randomness).cast rfl)
               (Kopis.Explicit.SkToPk .Kopis_1024 (skBytes seed))).2
           ∧ arrayToBytes r.2 = (Kopis.Explicit.KemEncap .Kopis_1024 ((arrayToBytes randomness).cast rfl)
               (Kopis.Explicit.SkToPk .Kopis_1024 (skBytes seed))).1 ⦄ := by
   let* ⟨ksk, S, hSfwd, hSvec, hSbnd, hz, hpkb, hhash,
-        Am, hAfwd, hAmat, hAbnd, V, hVfwd, hVbnd, hVbytes⟩ ← expand_from_seed_spec 4#usize 6#usize seed .Kopis_1024
+        Am, hAfwd, hAmat, hAbnd, V, hVfwd, hVbnd, hVbytes⟩ ← expandSk_spec 4#usize 6#usize seed .Kopis_1024
     rfl rfl (by decide) (by decide) (by scalar_tac) (by decide)
   let* ⟨kpk, hkvec, hkhash⟩ ← kopis1024_public_key_spec ksk
   have hpk3 : pkStructBytes kpk.pke_pk .Kopis_1024 rfl
@@ -268,9 +268,9 @@ theorem kopis1024_keygen_encap_spec_explicit (seed randomness : Array U8 32#usiz
 
 /-- `kopis1024_keygen_encap_spec_explicit`, stated against `KopisSpec.lean`. -/
 theorem kopis1024_keygen_encap_spec (seed randomness : Array U8 32#usize) :
-    (do let ksk ← kem.KemSecretKey.expand_from_seed 4#usize 6#usize seed
+    (do let ksk ← expandSk 4#usize 6#usize seed
         let kpk ← impls.kopis1024.KemSecretKey4.public_key ksk
-        impls.kopis1024.KemPublicKey4.encapsulate_deterministic kpk randomness)
+        impls.kopis1024.KemPublicKey4.encapsulate_deterministic_inner kpk randomness)
       ⦃ (r : Array U8 1472#usize × kem.SharedSecret) =>
           arrayToSpecBytes r.1 = (Kopis.KemEncap .Kopis_1024 ((arrayToSpecBytes randomness).cast rfl)
               (Kopis.SkToPk .Kopis_1024 (arrayToSpecBytes seed))).2
@@ -295,13 +295,13 @@ theorem triple_means_success {α : Type} {x : Result α} {p : α → Prop} (h : 
 `pk`.**  `to_bytes` allocates its own buffer, so there is no
 length hypothesis. -/
 theorem kopis512_keygen_to_bytes_spec_explicit (seed : Array U8 32#usize) :
-    (do let ksk ← kem.KemSecretKey.expand_from_seed 2#usize 10#usize seed
+    (do let ksk ← expandSk 2#usize 10#usize seed
         let kpk ← impls.kopis512.KemSecretKey2.public_key ksk
         impls.kopis512.KemPublicKey2.to_bytes kpk)
       ⦃ (r : Array U8 672#usize) =>
           (arrayToBytes r).toList
             = (Kopis.Explicit.ExpandSecretKey .Kopis_512 (arrayToBytes seed)).2.2.1.toList ⦄ := by
-  apply WP.spec_bind (expand_from_seed_spec 2#usize 10#usize seed .Kopis_512 rfl rfl
+  apply WP.spec_bind (expandSk_spec 2#usize 10#usize seed .Kopis_512 rfl rfl
     (by decide) (by decide) (by scalar_tac) (by decide) (by decide))
   rintro ksk ⟨_, _, hpkb, _, _, _⟩
   unfold impls.kopis512.KemSecretKey2.public_key
@@ -316,7 +316,7 @@ theorem kopis512_keygen_to_bytes_spec_explicit (seed : Array U8 32#usize) :
 
 /-- `kopis512_keygen_to_bytes_spec_explicit`, stated against `KopisSpec.lean`. -/
 theorem kopis512_keygen_to_bytes_spec (seed : Array U8 32#usize) :
-    (do let ksk ← kem.KemSecretKey.expand_from_seed 2#usize 10#usize seed
+    (do let ksk ← expandSk 2#usize 10#usize seed
         let kpk ← impls.kopis512.KemSecretKey2.public_key ksk
         impls.kopis512.KemPublicKey2.to_bytes kpk)
       ⦃ (r : Array U8 672#usize) =>
@@ -330,13 +330,13 @@ theorem kopis512_keygen_to_bytes_spec (seed : Array U8 32#usize) :
 `pk`.**  `to_bytes` allocates its own buffer, so there is no
 length hypothesis. -/
 theorem kopis768_keygen_to_bytes_spec_explicit (seed : Array U8 32#usize) :
-    (do let ksk ← kem.KemSecretKey.expand_from_seed 3#usize 8#usize seed
+    (do let ksk ← expandSk 3#usize 8#usize seed
         let kpk ← impls.kopis768.KemSecretKey3.public_key ksk
         impls.kopis768.KemPublicKey3.to_bytes kpk)
       ⦃ (r : Array U8 992#usize) =>
           (arrayToBytes r).toList
             = (Kopis.Explicit.ExpandSecretKey .Kopis_768 (arrayToBytes seed)).2.2.1.toList ⦄ := by
-  apply WP.spec_bind (expand_from_seed_spec 3#usize 8#usize seed .Kopis_768 rfl rfl
+  apply WP.spec_bind (expandSk_spec 3#usize 8#usize seed .Kopis_768 rfl rfl
     (by decide) (by decide) (by scalar_tac) (by decide) (by decide))
   rintro ksk ⟨_, _, hpkb, _, _, _⟩
   unfold impls.kopis768.KemSecretKey3.public_key
@@ -351,7 +351,7 @@ theorem kopis768_keygen_to_bytes_spec_explicit (seed : Array U8 32#usize) :
 
 /-- `kopis768_keygen_to_bytes_spec_explicit`, stated against `KopisSpec.lean`. -/
 theorem kopis768_keygen_to_bytes_spec (seed : Array U8 32#usize) :
-    (do let ksk ← kem.KemSecretKey.expand_from_seed 3#usize 8#usize seed
+    (do let ksk ← expandSk 3#usize 8#usize seed
         let kpk ← impls.kopis768.KemSecretKey3.public_key ksk
         impls.kopis768.KemPublicKey3.to_bytes kpk)
       ⦃ (r : Array U8 992#usize) =>
@@ -365,13 +365,13 @@ theorem kopis768_keygen_to_bytes_spec (seed : Array U8 32#usize) :
 `pk`.**  `to_bytes` allocates its own buffer, so there is no
 length hypothesis. -/
 theorem kopis1024_keygen_to_bytes_spec_explicit (seed : Array U8 32#usize) :
-    (do let ksk ← kem.KemSecretKey.expand_from_seed 4#usize 6#usize seed
+    (do let ksk ← expandSk 4#usize 6#usize seed
         let kpk ← impls.kopis1024.KemSecretKey4.public_key ksk
         impls.kopis1024.KemPublicKey4.to_bytes kpk)
       ⦃ (r : Array U8 1312#usize) =>
           (arrayToBytes r).toList
             = (Kopis.Explicit.ExpandSecretKey .Kopis_1024 (arrayToBytes seed)).2.2.1.toList ⦄ := by
-  apply WP.spec_bind (expand_from_seed_spec 4#usize 6#usize seed .Kopis_1024 rfl rfl
+  apply WP.spec_bind (expandSk_spec 4#usize 6#usize seed .Kopis_1024 rfl rfl
     (by decide) (by decide) (by scalar_tac) (by decide) (by decide))
   rintro ksk ⟨_, _, hpkb, _, _, _⟩
   unfold impls.kopis1024.KemSecretKey4.public_key
@@ -387,7 +387,7 @@ theorem kopis1024_keygen_to_bytes_spec_explicit (seed : Array U8 32#usize) :
 
 /-- `kopis1024_keygen_to_bytes_spec_explicit`, stated against `KopisSpec.lean`. -/
 theorem kopis1024_keygen_to_bytes_spec (seed : Array U8 32#usize) :
-    (do let ksk ← kem.KemSecretKey.expand_from_seed 4#usize 6#usize seed
+    (do let ksk ← expandSk 4#usize 6#usize seed
         let kpk ← impls.kopis1024.KemSecretKey4.public_key ksk
         impls.kopis1024.KemPublicKey4.to_bytes kpk)
       ⦃ (r : Array U8 1312#usize) =>
@@ -399,28 +399,28 @@ theorem kopis1024_keygen_to_bytes_spec (seed : Array U8 32#usize) :
   rw [Kopis.Equiv.toU8_toList, h]; exact (Kopis.Equiv.toU8_toList _).symm
 /-- **Kopis-512: key generation then `as_bytes()` returns the seed it was handed.** -/
 theorem kopis512_sk_from_bytes_to_bytes_spec (seed : Array U8 32#usize) :
-    (do let ksk ← kem.KemSecretKey.expand_from_seed 2#usize 10#usize seed
+    (do let ksk ← expandSk 2#usize 10#usize seed
         kem.KemSecretKey.as_bytes ksk)
       ⦃ (r : Array U8 32#usize) => arrayToSpecBytes r = arrayToSpecBytes seed ⦄ :=
-  WP.spec_mono (expand_from_seed_then_seed 2#usize 10#usize seed .Kopis_512 rfl rfl (by decide) (by decide)
+  WP.spec_mono (expandSk_then_as_bytes 2#usize 10#usize seed .Kopis_512 rfl rfl (by decide) (by decide)
     (by scalar_tac) (by decide) (by decide))
     fun r h => by rw [arrayToSpecBytes_eq, arrayToSpecBytes_eq, h]
 
 /-- **Kopis-768: key generation then `as_bytes()` returns the seed it was handed.** -/
 theorem kopis768_sk_from_bytes_to_bytes_spec (seed : Array U8 32#usize) :
-    (do let ksk ← kem.KemSecretKey.expand_from_seed 3#usize 8#usize seed
+    (do let ksk ← expandSk 3#usize 8#usize seed
         kem.KemSecretKey.as_bytes ksk)
       ⦃ (r : Array U8 32#usize) => arrayToSpecBytes r = arrayToSpecBytes seed ⦄ :=
-  WP.spec_mono (expand_from_seed_then_seed 3#usize 8#usize seed .Kopis_768 rfl rfl (by decide) (by decide)
+  WP.spec_mono (expandSk_then_as_bytes 3#usize 8#usize seed .Kopis_768 rfl rfl (by decide) (by decide)
     (by scalar_tac) (by decide) (by decide))
     fun r h => by rw [arrayToSpecBytes_eq, arrayToSpecBytes_eq, h]
 
 /-- **Kopis-1024: key generation then `as_bytes()` returns the seed it was handed.** -/
 theorem kopis1024_sk_from_bytes_to_bytes_spec (seed : Array U8 32#usize) :
-    (do let ksk ← kem.KemSecretKey.expand_from_seed 4#usize 6#usize seed
+    (do let ksk ← expandSk 4#usize 6#usize seed
         kem.KemSecretKey.as_bytes ksk)
       ⦃ (r : Array U8 32#usize) => arrayToSpecBytes r = arrayToSpecBytes seed ⦄ :=
-  WP.spec_mono (expand_from_seed_then_seed 4#usize 6#usize seed .Kopis_1024 rfl rfl (by decide) (by decide)
+  WP.spec_mono (expandSk_then_as_bytes 4#usize 6#usize seed .Kopis_1024 rfl rfl (by decide) (by decide)
     (by scalar_tac) (by decide) (by decide))
     fun r h => by rw [arrayToSpecBytes_eq, arrayToSpecBytes_eq, h]
 

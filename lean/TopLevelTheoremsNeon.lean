@@ -63,13 +63,13 @@ noncomputable def toBytes : (s : Size) →
   | .k768 => RustKopisNeon.impls.kopis768.KemPublicKey3.to_bytes
   | .k1024 => RustKopisNeon.impls.kopis1024.KemPublicKey4.to_bytes
 
-/-- `KemPublicKey::encapsulate_deterministic` at each size. -/
+/-- `KemPublicKey::encapsulate_deterministic_inner` at each size. -/
 noncomputable def encap : (s : Size) →
     RustKopisNeon.kem.KemPublicKey s.L → Array U8 32#usize →
       Result (Array U8 s.ctLen × RustKopisNeon.kem.SharedSecret)
-  | .k512 => RustKopisNeon.impls.kopis512.KemPublicKey2.encapsulate_deterministic
-  | .k768 => RustKopisNeon.impls.kopis768.KemPublicKey3.encapsulate_deterministic
-  | .k1024 => RustKopisNeon.impls.kopis1024.KemPublicKey4.encapsulate_deterministic
+  | .k512 => RustKopisNeon.impls.kopis512.KemPublicKey2.encapsulate_deterministic_inner
+  | .k768 => RustKopisNeon.impls.kopis768.KemPublicKey3.encapsulate_deterministic_inner
+  | .k1024 => RustKopisNeon.impls.kopis1024.KemPublicKey4.encapsulate_deterministic_inner
 
 /-- `KemSecretKey::decapsulate` at each size. -/
 noncomputable def decap : (s : Size) →

@@ -39,10 +39,13 @@ AENEAS="${BIN_DIR}/aeneas"
 # vice-versa. So we give it its own directory
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-target/charon}"
 
+# Aeneas can't extract the `kem` trait impls, so we build without them
+FEATURES="--features expose-private-types-to-lean"
+
 
 # Extract the serial backend
 export RUSTFLAGS='--cfg kopis_backend="serial"'
-$CHARON cargo --preset=aeneas
+$CHARON cargo --preset=aeneas -- $FEATURES
 $AENEAS kopis.llbc -backend lean -loops-to-rec -max-recdepth 4096 -namespace RustKopisSerial
 mv Kopis.lean ./lean/ExtractedRustSerial.lean
 rm kopis.llbc
@@ -52,7 +55,7 @@ rm kopis.llbc
 export RUSTFLAGS='--cfg kopis_backend="avx2" -C target-feature=+avx2'
 $CHARON cargo --preset=aeneas \
     --opaque 'kopis::backend::avx2::intrinsics' \
-    -- --target x86_64-unknown-linux-gnu
+    -- --target x86_64-unknown-linux-gnu $FEATURES
 $AENEAS kopis.llbc -backend lean -loops-to-rec -max-recdepth 4096 -namespace RustKopisAvx2
 mv Kopis.lean ./lean/ExtractedRustAvx2.lean
 rm kopis.llbc
@@ -62,7 +65,7 @@ rm kopis.llbc
 export RUSTFLAGS='--cfg kopis_backend="neon" -C target-feature=+sha3'
 $CHARON cargo --preset=aeneas \
     --opaque 'kopis::backend::neon::intrinsics' \
-    -- --target aarch64-unknown-linux-gnu
+    -- --target aarch64-unknown-linux-gnu $FEATURES
 $AENEAS kopis.llbc -backend lean -loops-to-rec -max-recdepth 4096 -namespace RustKopisNeon
 mv Kopis.lean ./lean/ExtractedRustNeon.lean
 rm kopis.llbc

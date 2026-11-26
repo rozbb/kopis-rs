@@ -47,13 +47,13 @@ theorem kopis512_encapsulate_deterministic_spec
           (Wychelean.slice pk_bytes (32 * 10 * Kopis.Explicit.ℓ .Kopis_512) 32 (by simp [Kopis.Explicit.pkSize])))
     (hpkmatbnd : UniformBounded Amat)
     (hpkh : arrayToBytes self.hash_pke_pk = turboSHAKE256 pk_bytes DOMSEP_PKHASH.toBitVec 32) :
-    impls.kopis512.KemPublicKey2.encapsulate_deterministic self randomness
+    impls.kopis512.KemPublicKey2.encapsulate_deterministic_inner self randomness
       ⦃ (r : Array U8 736#usize × kem.SharedSecret) =>
           arrayToBytes r.1
             = (Kopis.Explicit.KemEncap .Kopis_512 ((arrayToBytes randomness).cast rfl) pk_bytes).2
           ∧ arrayToBytes r.2
             = (Kopis.Explicit.KemEncap .Kopis_512 ((arrayToBytes randomness).cast rfl) pk_bytes).1 ⦄ := by
-  unfold impls.kopis512.KemPublicKey2.encapsulate_deterministic
+  unfold impls.kopis512.KemPublicKey2.encapsulate_deterministic_inner
   let* ⟨s, back, hs_val, hback⟩ ← Array.to_slice_mut_spec
   have hlenout : s.length = Kopis.Explicit.ctSize .Kopis_512 := by
     rw [Slice.length, hs_val]
@@ -130,13 +130,13 @@ theorem kopis768_encapsulate_deterministic_spec
           (Wychelean.slice pk_bytes (32 * 10 * Kopis.Explicit.ℓ .Kopis_768) 32 (by simp [Kopis.Explicit.pkSize])))
     (hpkmatbnd : UniformBounded Amat)
     (hpkh : arrayToBytes self.hash_pke_pk = turboSHAKE256 pk_bytes DOMSEP_PKHASH.toBitVec 32) :
-    impls.kopis768.KemPublicKey3.encapsulate_deterministic self randomness
+    impls.kopis768.KemPublicKey3.encapsulate_deterministic_inner self randomness
       ⦃ (r : Array U8 1088#usize × kem.SharedSecret) =>
           arrayToBytes r.1
             = (Kopis.Explicit.KemEncap .Kopis_768 ((arrayToBytes randomness).cast rfl) pk_bytes).2
           ∧ arrayToBytes r.2
             = (Kopis.Explicit.KemEncap .Kopis_768 ((arrayToBytes randomness).cast rfl) pk_bytes).1 ⦄ := by
-  unfold impls.kopis768.KemPublicKey3.encapsulate_deterministic
+  unfold impls.kopis768.KemPublicKey3.encapsulate_deterministic_inner
   let* ⟨s, back, hs_val, hback⟩ ← Array.to_slice_mut_spec
   have hlenout : s.length = Kopis.Explicit.ctSize .Kopis_768 := by
     rw [Slice.length, hs_val]
@@ -213,13 +213,13 @@ theorem kopis1024_encapsulate_deterministic_spec
           (Wychelean.slice pk_bytes (32 * 10 * Kopis.Explicit.ℓ .Kopis_1024) 32 (by simp [Kopis.Explicit.pkSize])))
     (hpkmatbnd : UniformBounded Amat)
     (hpkh : arrayToBytes self.hash_pke_pk = turboSHAKE256 pk_bytes DOMSEP_PKHASH.toBitVec 32) :
-    impls.kopis1024.KemPublicKey4.encapsulate_deterministic self randomness
+    impls.kopis1024.KemPublicKey4.encapsulate_deterministic_inner self randomness
       ⦃ (r : Array U8 1472#usize × kem.SharedSecret) =>
           arrayToBytes r.1
             = (Kopis.Explicit.KemEncap .Kopis_1024 ((arrayToBytes randomness).cast rfl) pk_bytes).2
           ∧ arrayToBytes r.2
             = (Kopis.Explicit.KemEncap .Kopis_1024 ((arrayToBytes randomness).cast rfl) pk_bytes).1 ⦄ := by
-  unfold impls.kopis1024.KemPublicKey4.encapsulate_deterministic
+  unfold impls.kopis1024.KemPublicKey4.encapsulate_deterministic_inner
   let* ⟨s, back, hs_val, hback⟩ ← Array.to_slice_mut_spec
   have hlenout : s.length = Kopis.Explicit.ctSize .Kopis_1024 := by
     rw [Slice.length, hs_val]
