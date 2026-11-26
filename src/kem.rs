@@ -2,29 +2,26 @@
 
 use crate::{
     consts::{DOMSEP_FO, DOMSEP_NOREJECT},
-    pke::{
-        self, PkePublicKey, PkeSecretKey, ciphertext_len, expand_secret_key, max_ciphertext_len,
-    },
+    pke::{self, PkePublicKey, PkeSecretKey, ciphertext_len, max_ciphertext_len},
     turboshake256_hash,
 };
 
-use rand_core::CryptoRng;
 use subtle::{ConditionallySelectable, ConstantTimeEq};
 use turboshake::CTurboShake256;
 use turboshake::digest::{ExtendableOutput, Update, XofReader};
-use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
+use zeroize::{ZeroizeOnDrop, Zeroizing};
 
 /// A public key for the Kopis KEM
-#[derive(Clone)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct KemPublicKey<const L: usize> {
     /// The PKE public key
-    pke_pk: PkePublicKey<L>,
+    pub(crate) pke_pk: PkePublicKey<L>,
     /// The hash of `pke_pk`
-    hash_pke_pk: [u8; 32],
+    pub(crate) hash_pke_pk: [u8; 32],
 }
 
 impl<const L: usize> KemPublicKey<L> {
-    pub const SERIALIZED_LEN: usize = PkePublicKey::<L>::SERIALIZED_LEN;
+    pub(crate) const SERIALIZED_LEN: usize = PkePublicKey::<L>::SERIALIZED_LEN;
 
     /// Serializes just `pke_pk`
     pub(crate) fn serialize(&self, out_buf: &mut [u8]) {
@@ -67,45 +64,19 @@ impl ConstantTimeEq for SharedSecret {
 #[derive(ZeroizeOnDrop)]
 pub struct KemSecretKey<const L: usize> {
     /// The 32-byte seed (the canonical secret key, used for serialization)
-    seed: [u8; 32],
+    pub(crate) seed: [u8; 32],
     /// Used for deriving pseudorandom shared secrets when decap fails
-    z: [u8; 32],
+    pub(crate) z: [u8; 32],
     /// The PKE secret key (expanded from seed)
-    pke_sk: PkeSecretKey<L>,
+    pub(crate) pke_sk: PkeSecretKey<L>,
     /// The KEM public key corresponding to this secret key
     #[zeroize(skip)] // Skip the expensive zeroization since kem_pk is public
     pub(crate) kem_pk: KemPublicKey<L>,
 }
 
 impl<const L: usize> KemSecretKey<L> {
-    /// Expands a secret key from its 32-byte seed form
-    pub(crate) fn expand_from_seed<const MU: usize>(seed: &[u8; 32]) -> KemSecretKey<L> {
-        let (pke_sk, z, pke_pk, hash_pke_pk) = expand_secret_key::<L, MU>(seed);
-        let kem_pk = KemPublicKey {
-            pke_pk,
-            hash_pke_pk,
-        };
-
-        KemSecretKey {
-            seed: *seed,
-            z,
-            pke_sk,
-            kem_pk,
-        }
-    }
-
-    /// Generates a fresh secret key
-    pub(crate) fn generate_inner<const MU: usize>(rng: &mut impl CryptoRng) -> KemSecretKey<L> {
-        let mut seed = [0u8; 32];
-        rng.fill_bytes(&mut seed);
-        let out = Self::expand_from_seed::<MU>(&seed);
-
-        seed.zeroize();
-        out
-    }
-
     /// Returns the 32-byte serialized secret key
-    pub fn as_bytes(&self) -> &[u8; 32] {
+    pub(crate) fn as_bytes(&self) -> &[u8; 32] {
         &self.seed
     }
 }
@@ -228,12 +199,15 @@ mod test {
 
     /// Tests that shared secrets of honest KEM exchanges are equal, and mauled
     /// ciphertexts yield unequal shared secrets
-    fn test_encap_decap<const L: usize, const MU: usize, const T: usize>() {
+    fn test_encap_decap<const L: usize, const MU: usize, const T: usize>()
+    where
+        for<'a> KemSecretKey<L>: From<&'a [u8; 32]>,
+    {
         let mut rng = rand::rng();
         let mut backing_buf = [0u8; max_ciphertext_len()];
 
         for _ in 0..100 {
-            let sk = KemSecretKey::<L>::generate_inner::<MU>(&mut rng);
+            let sk = KemSecretKey::<L>::from(&rng.random());
             let pk = &sk.kem_pk;
             let ct_buf = &mut backing_buf[..ciphertext_len::<L, T>()];
 

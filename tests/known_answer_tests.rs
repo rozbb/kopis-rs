@@ -1,4 +1,6 @@
 //! Tests the main crate against the test vectors provided in `tests/`
+// The KATs go through the `kem` traits, which aren't compiled when extracting to Lean
+#![cfg(not(feature = "expose-private-types-to-lean"))]
 
 use std::{
     fs::File,
@@ -6,7 +8,11 @@ use std::{
     path::Path,
 };
 
-use kopis::{kopis512, kopis768, kopis1024};
+use kem::{
+    Ciphertext, Decapsulate, DecapsulationKey, Decapsulator, EncapsulationKey, KeyExport, KeyInit,
+    TryKeyInit,
+};
+use kopis::{kopis512::Kopis512, kopis768::Kopis768, kopis1024::Kopis1024};
 use serde::Deserialize;
 
 /// A single known-answer test vector. All byte strings are stored as lowercase hex.
@@ -59,16 +65,9 @@ fn read_vectors(path: &Path) -> Vec<KatVector> {
         .collect()
 }
 
-/// Reads and verifies every (non-malformed) vector for a single Kopis level. This is a macro
-/// because each level uses distinct key/ciphertext types.
+/// Reads and verifies every (non-malformed) vector for a single Kopis level, via the `kem` traits
 macro_rules! kat_test {
-    (
-        $test_name:ident,
-        $level:expr,
-        $sk_ty:ty,
-        $pk_ty:ty,
-        $ct_len:expr
-    ) => {
+    ($test_name:ident, $level:expr, $kem:ty) => {
         #[test]
         fn $test_name() {
             let path_str = format!("tests/test_vectors-kopis{}.jsonl", $level);
@@ -86,10 +85,12 @@ macro_rules! kat_test {
                 let ctx = format!("Kopis-{} vector #{} failed", $level, vector.number);
 
                 // Read everything from the vector, erroring if anything is not the right length
-                let sk_bytes: [u8; 32] = vector.sk.as_slice().try_into().map_err(|_| ())?;
-                let pk = <$pk_ty>::from_bytes(vector.pk.as_slice().try_into().map_err(|_| ())?);
-                let decapper_ct: &[u8; $ct_len] =
-                    vector.decapper_ct.as_slice().try_into().map_err(|_| ())?;
+                let sk = <DecapsulationKey<$kem> as KeyInit>::new_from_slice(&vector.sk)
+                    .map_err(|_| ())?;
+                let pk = <EncapsulationKey<$kem> as TryKeyInit>::new_from_slice(&vector.pk)
+                    .map_err(|_| ())?;
+                let decapper_ct =
+                    Ciphertext::<$kem>::try_from(vector.decapper_ct.as_slice()).map_err(|_| ())?;
 
                 // Re-run the (deterministic) encapsulation and check the ciphertext and shared
                 // secret match the recorded encapper values.
@@ -105,16 +106,13 @@ macro_rules! kat_test {
                     "{ctx}: recomputed encapper_ct does not match recorded value",
                 );
                 assert_eq!(
-                    encapper_ss.as_bytes().as_slice(),
+                    encapper_ss.as_slice(),
                     vector.encapper_ss.as_slice(),
                     "{ctx}: recomputed encapper_ss does not match recorded value",
                 );
 
-                // Expand the secret key from its 32-byte sk and check the derived public key
-                // matches the recorded one.
-                let sk = <$sk_ty>::from(&sk_bytes);
-                let computed_pk = sk.public_key();
-                let computed_pk_bytes = computed_pk.to_bytes();
+                // Check the public key derived from sk matches the recorded one
+                let computed_pk_bytes = sk.encapsulation_key().to_bytes();
                 assert_eq!(
                     computed_pk_bytes.as_slice(),
                     vector.pk.as_slice(),
@@ -122,9 +120,9 @@ macro_rules! kat_test {
                 );
 
                 // Decapsulate the recorded decapper ciphertext and check the shared secret matches.
-                let decapper_ss = sk.decapsulate(decapper_ct);
+                let decapper_ss = sk.decapsulate(&decapper_ct);
                 assert_eq!(
-                    decapper_ss.as_bytes().as_slice(),
+                    decapper_ss.as_slice(),
                     vector.decapper_ss.as_slice(),
                     "{ctx}: recomputed decapper_ss does not match recorded value",
                 );
@@ -135,24 +133,6 @@ macro_rules! kat_test {
     };
 }
 
-kat_test!(
-    kat_kopis512,
-    512,
-    kopis512::Kopis512SecretKey,
-    kopis512::Kopis512PublicKey,
-    kopis512::KOPIS512_CIPHERTEXT_LEN
-);
-kat_test!(
-    kat_kopis768,
-    768,
-    kopis768::Kopis768SecretKey,
-    kopis768::Kopis768PublicKey,
-    kopis768::KOPIS768_CIPHERTEXT_LEN
-);
-kat_test!(
-    kat_kopis1024,
-    1024,
-    kopis1024::Kopis1024SecretKey,
-    kopis1024::Kopis1024PublicKey,
-    kopis1024::KOPIS1024_CIPHERTEXT_LEN
-);
+kat_test!(kat_kopis512, 512, Kopis512);
+kat_test!(kat_kopis768, 768, Kopis768);
+kat_test!(kat_kopis1024, 1024, Kopis1024);

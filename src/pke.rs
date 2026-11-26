@@ -35,6 +35,15 @@ pub struct PkePublicKey<const L: usize> {
     vec_bytes: [[u8; PK_VEC_ELEM_BYTES]; L],
 }
 
+// The NTT-domain fields aren't canonical, so compare only the serialized-form fields
+impl<const L: usize> PartialEq for PkePublicKey<L> {
+    fn eq(&self, other: &Self) -> bool {
+        self.matrix_seed == other.matrix_seed && self.vec_bytes == other.vec_bytes
+    }
+}
+
+impl<const L: usize> Eq for PkePublicKey<L> {}
+
 impl<const L: usize> PkePublicKey<L> {
     pub const SERIALIZED_LEN: usize = 256 * L * 10 / 8 + 32;
 

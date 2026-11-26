@@ -10,3 +10,4 @@ crate-type = ["rlib"]
 
 [dependencies]
 kopis = { path = "../.." }
+kem = "0.3.0"

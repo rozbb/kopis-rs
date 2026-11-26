@@ -3,22 +3,19 @@
 use crate::{
     consts::*,
     kem::{KemPublicKey, KemSecretKey, SharedSecret},
-    pke::ciphertext_len,
+    pke::{ciphertext_len, expand_secret_key},
 };
 
-use rand_core::CryptoRng;
-use zeroize::Zeroize;
-
-/// Defines convenience types and impls for a given Kopis variant
+/// Defines a Kopis variant: the Lean-verified inherent API, and the `kem` trait impls that wrap it
 macro_rules! variant_impl {
     (
         $variant_name:ident,
+        $kem_name:ident,
         $mod_doc:expr,
-        $pubkey_name:ident,
-        $privkey_name:ident,
-        $ciphertext_name:ident,
         $ciphertext_len_name:ident,
         $pubkey_len_name:ident,
+        $ct_size:ty,
+        $pk_size:ty,
         $variant_ell:expr,
         $variant_mu:expr,
         $variant_modt_bits:expr
@@ -34,77 +31,76 @@ macro_rules! variant_impl {
                     <= crate::arithmetic::ntt_crt::CRT_Q_HALF as usize
             );
 
-            /// A secret key for this KEM
-            pub type $privkey_name = KemSecretKey<$variant_ell>;
+            /// A secret key, or "decapsulation key", for this KEM
+            pub type DecapsulationKey = KemSecretKey<$variant_ell>;
 
-            /// A public key for this KEM
-            pub type $pubkey_name = KemPublicKey<$variant_ell>;
+            /// A public key, or "encapsulation key", for this KEM
+            pub type EncapsulationKey = KemPublicKey<$variant_ell>;
 
             /// The length of a ciphertext, or "encapsulated key", for this KEM
-            pub const $ciphertext_len_name: usize =
+            pub(crate) const $ciphertext_len_name: usize =
                 ciphertext_len::<$variant_ell, $variant_modt_bits>();
 
             /// The length of a public key, or "encapsulation key", for this KEM
-            pub const $pubkey_len_name: usize = KemPublicKey::<$variant_ell>::SERIALIZED_LEN;
+            pub(crate) const $pubkey_len_name: usize = KemPublicKey::<$variant_ell>::SERIALIZED_LEN;
 
-            /// A ciphertext, or "encapsulated key", for this KEM. This is just a bytestring with
-            /// length `
-            #[doc = stringify!($ciphertext_len_name)]
-            /// `.
-            pub type $ciphertext_name = [u8; $ciphertext_len_name];
+            impl From<&[u8; 32]> for DecapsulationKey {
+                /// Expands a secret key from its 32-byte serialization
+                fn from(sk: &[u8; 32]) -> Self {
+                    let (pke_sk, z, pke_pk, hash_pke_pk) =
+                        expand_secret_key::<$variant_ell, $variant_mu>(sk);
+                    let kem_pk = KemPublicKey {
+                        pke_pk,
+                        hash_pke_pk,
+                    };
 
-            impl $privkey_name {
-                /// Generate a fresh secret key
-                pub fn generate_from_rng(rng: &mut impl CryptoRng) -> Self {
-                    KemSecretKey::generate_inner::<$variant_mu>(rng)
+                    KemSecretKey {
+                        seed: *sk,
+                        z,
+                        pke_sk,
+                        kem_pk,
+                    }
                 }
+            }
 
+            impl DecapsulationKey {
                 /// Returns the public key corresponding to this secret key
-                pub fn public_key(&self) -> &$pubkey_name {
+                pub(crate) fn public_key(&self) -> &EncapsulationKey {
                     &self.kem_pk
                 }
-            }
 
-            impl From<&[u8; 32]> for $privkey_name {
-                fn from(bytes: &[u8; 32]) -> Self {
-                    KemSecretKey::expand_from_seed::<$variant_mu>(bytes)
+                /// Decapsulates an encapsulated key and returns the resulting shared secret. If
+                /// the encapsulated key is invalid, then the shared secret will be pseudorandom
+                /// garbage.
+                pub(crate) fn decapsulate(
+                    &self,
+                    encapsulated_key: &[u8; $ciphertext_len_name],
+                ) -> SharedSecret {
+                    crate::kem::decap::<$variant_ell, $variant_mu, $variant_modt_bits>(
+                        &self,
+                        encapsulated_key,
+                    )
                 }
             }
 
-            impl $pubkey_name {
+            impl EncapsulationKey {
                 /// Serializes this public key to bytes
-                pub fn to_bytes(&self) -> [u8; Self::SERIALIZED_LEN] {
-                    let mut buf = [0u8; Self::SERIALIZED_LEN];
+                pub(crate) fn to_bytes(&self) -> [u8; $pubkey_len_name] {
+                    let mut buf = [0u8; $pubkey_len_name];
                     self.serialize(&mut buf);
                     buf
                 }
-            }
 
-            impl $pubkey_name {
-                pub fn from_bytes(bytes: &[u8; $pubkey_len_name]) -> Self {
+                /// Deserializes a public key from bytes
+                pub(crate) fn from_bytes(bytes: &[u8; $pubkey_len_name]) -> Self {
                     Self::from_bytes_inner(bytes)
                 }
 
-                /// Encapsulates a fresh shared secret
-                pub fn encapsulate_with_rng(
-                    &self,
-                    rng: &mut impl CryptoRng,
-                ) -> ($ciphertext_name, SharedSecret) {
-                    let mut randomness = [0u8; 32];
-                    rng.fill_bytes(&mut randomness);
-                    let out = self.encapsulate_deterministic(&randomness);
-
-                    randomness.zeroize();
-                    out
-                }
-
-                /// Encapsulates a shared secret using the given 32-byte `randomness`. This is
-                /// deterministic given `randomness`, and is primarily useful for testing and
-                /// known-answer test (KAT) vectors.
-                pub fn encapsulate_deterministic(
+                /// Like `encapsulate_deterministic`, but with plain array types
+                pub(crate) fn encapsulate_deterministic_inner(
                     &self,
                     randomness: &[u8; 32],
-                ) -> ($ciphertext_name, SharedSecret) {
+                ) -> ([u8; $ciphertext_len_name], SharedSecret) {
                     let mut ct = [0u8; $ciphertext_len_name];
                     let ss = crate::kem::encap_deterministic::<
                         $variant_ell,
@@ -116,41 +112,146 @@ macro_rules! variant_impl {
                 }
             }
 
-            impl $privkey_name {
-                /// Decapsulates an encapsulated key and returns the resulting shared secret. If
-                /// the encapsulated key is invalid, then the shared secret will be pseudorandom
-                /// garbage.
-                pub fn decapsulate(&self, encapsulated_key: &$ciphertext_name) -> SharedSecret {
-                    crate::kem::decap::<$variant_ell, $variant_mu, $variant_modt_bits>(
+            #[doc = $mod_doc]
+            #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+            pub struct $kem_name;
+
+            // Aeneas can't extract the `kem` traits, so they're omitted when extracting to Lean
+            #[cfg(not(feature = "expose-private-types-to-lean"))]
+            mod kem_impls {
+                use super::*;
+                use kem::{
+                    Ciphertext, Decapsulate, Decapsulator, Encapsulate, Generate, Kem, Key,
+                    KeyExport, KeyInit, KeySizeUser, SharedKey, TryKeyInit,
+                    common::{
+                        array::Array,
+                        rand_core::{CryptoRng, TryCryptoRng},
+                    },
+                    consts::U32,
+                };
+                use zeroize::Zeroizing;
+
+                impl EncapsulationKey {
+                    /// Encapsulates a shared secret using the given 32-byte `randomness`. This is
+                    /// deterministic given `randomness`, and is primarily useful for testing and
+                    /// known-answer test (KAT) vectors.
+                    pub fn encapsulate_deterministic(
                         &self,
-                        encapsulated_key,
-                    )
+                        randomness: &[u8; 32],
+                    ) -> (Ciphertext<$kem_name>, SharedKey<$kem_name>) {
+                        let (ct, ss) = self.encapsulate_deterministic_inner(randomness);
+                        (Array(ct), Array(*ss.as_bytes()))
+                    }
                 }
-            }
 
-            /// Basic test that keygen, encap, decap, ser, and deser work
-            #[test]
-            fn test_api() {
-                use subtle::ConstantTimeEq;
+                impl Kem for $kem_name {
+                    type DecapsulationKey = DecapsulationKey;
+                    type EncapsulationKey = EncapsulationKey;
+                    type SharedKeySize = U32;
+                    type CiphertextSize = $ct_size;
+                }
 
-                let mut rng = rand::rng();
-                let sk = $privkey_name::generate_from_rng(&mut rng);
-                let pk = sk.public_key();
+                // Decapsulation keys are (de)serialized as their 32-byte seed
+                impl KeySizeUser for DecapsulationKey {
+                    type KeySize = U32;
+                }
 
-                // Serialize and deserialize the keys
-                let sk_bytes = sk.as_bytes();
-                let sk = $privkey_name::from(sk_bytes);
+                impl KeyInit for DecapsulationKey {
+                    fn new(seed: &Key<Self>) -> Self {
+                        Self::from(&seed.0)
+                    }
+                }
 
-                let pk_bytes = pk.to_bytes();
-                let pk = $pubkey_name::from_bytes(&pk_bytes);
+                impl KeyExport for DecapsulationKey {
+                    fn to_bytes(&self) -> Key<Self> {
+                        Array(*self.as_bytes())
+                    }
+                }
 
-                let (ct, ss1) = pk.encapsulate_with_rng(&mut rng);
-                let ct_bytes = ct.as_ref();
+                impl Generate for DecapsulationKey {
+                    fn try_generate_from_rng<R: TryCryptoRng + ?Sized>(
+                        rng: &mut R,
+                    ) -> Result<Self, R::Error> {
+                        let mut seed = Zeroizing::new([0u8; 32]);
+                        rng.try_fill_bytes(&mut *seed)?;
+                        Ok(Self::from(&*seed))
+                    }
+                }
 
-                let ct_arr = ct_bytes.try_into().unwrap();
-                let ss2 = sk.decapsulate(&ct_arr);
+                impl Decapsulator for DecapsulationKey {
+                    type Kem = $kem_name;
 
-                assert!(bool::from(ss1.ct_eq(&ss2)));
+                    fn encapsulation_key(&self) -> &EncapsulationKey {
+                        self.public_key()
+                    }
+                }
+
+                impl Decapsulate for DecapsulationKey {
+                    fn decapsulate(&self, ct: &Ciphertext<$kem_name>) -> SharedKey<$kem_name> {
+                        Array(*Self::decapsulate(self, &ct.0).as_bytes())
+                    }
+                }
+
+                impl KeySizeUser for EncapsulationKey {
+                    type KeySize = $pk_size;
+                }
+
+                impl KeyInit for EncapsulationKey {
+                    fn new(key: &Key<Self>) -> Self {
+                        Self::from_bytes(&key.0)
+                    }
+                }
+
+                impl TryKeyInit for EncapsulationKey {
+                    fn new(key: &Key<Self>) -> Result<Self, kem::InvalidKey> {
+                        Ok(<Self as KeyInit>::new(key))
+                    }
+                }
+
+                impl KeyExport for EncapsulationKey {
+                    fn to_bytes(&self) -> Key<Self> {
+                        Array(Self::to_bytes(self))
+                    }
+                }
+
+                impl Encapsulate for EncapsulationKey {
+                    type Kem = $kem_name;
+
+                    fn encapsulate_with_rng<R: CryptoRng + ?Sized>(
+                        &self,
+                        rng: &mut R,
+                    ) -> (Ciphertext<$kem_name>, SharedKey<$kem_name>) {
+                        let mut randomness = Zeroizing::new([0u8; 32]);
+                        rng.fill_bytes(&mut *randomness);
+                        self.encapsulate_deterministic(&randomness)
+                    }
+                }
+
+                impl core::fmt::Debug for EncapsulationKey {
+                    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+                        f.debug_tuple("EncapsulationKey")
+                            .field(&Self::to_bytes(self))
+                            .finish()
+                    }
+                }
+
+                /// Basic test that keygen, encap, decap, ser, and deser work via the `kem` traits
+                #[test]
+                fn test_api() {
+                    use kem::FromSeed;
+
+                    let (dk, ek) = $kem_name::generate_keypair();
+
+                    // Round-trip both keys through their serializations
+                    let dk_bytes = KeyExport::to_bytes(&dk);
+                    let (dk, ek2) = $kem_name::from_seed(&dk_bytes);
+                    let ek_bytes = KeyExport::to_bytes(&ek);
+                    assert_eq!(<EncapsulationKey as TryKeyInit>::new(&ek_bytes), Ok(ek2));
+
+                    let (ct, ss) = ek.encapsulate();
+                    assert_eq!(Decapsulate::decapsulate(&dk, &ct), ss);
+                    assert_eq!(dk.decapsulate_slice(&ct).unwrap(), ss);
+                }
             }
         }
     };
@@ -158,12 +259,12 @@ macro_rules! variant_impl {
 
 variant_impl!(
     kopis512,
+    Kopis512,
     "Kopis-512 is designed to have security close to that of AES-128",
-    Kopis512PublicKey,
-    Kopis512SecretKey,
-    Kopis512Ciphertext,
     KOPIS512_CIPHERTEXT_LEN,
     KOPIS512_PUBKEY_LEN,
+    kem::consts::U736,
+    kem::consts::U672,
     KOPIS512_L,
     KOPIS512_MU,
     KOPIS512_T
@@ -171,12 +272,12 @@ variant_impl!(
 
 variant_impl!(
     kopis768,
+    Kopis768,
     "Kopis-768 is designed to have security close to that of AES-192",
-    Kopis768PublicKey,
-    Kopis768SecretKey,
-    Kopis768Ciphertext,
     KOPIS768_CIPHERTEXT_LEN,
     KOPIS768_PUBKEY_LEN,
+    hybrid_array::sizes::U1088,
+    kem::consts::U992,
     KOPIS768_L,
     KOPIS768_MU,
     KOPIS768_T
@@ -184,12 +285,12 @@ variant_impl!(
 
 variant_impl!(
     kopis1024,
+    Kopis1024,
     "Kopis-1024 is designed to have security close to that of AES-256",
-    Kopis1024PublicKey,
-    Kopis1024SecretKey,
-    Kopis1024Ciphertext,
     KOPIS1024_CIPHERTEXT_LEN,
     KOPIS1024_PUBKEY_LEN,
+    hybrid_array::sizes::U1472,
+    hybrid_array::sizes::U1312,
     KOPIS1024_L,
     KOPIS1024_MU,
     KOPIS1024_T
