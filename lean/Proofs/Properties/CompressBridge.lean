@@ -1,4 +1,4 @@
-import Kopis.Properties.SerializeTop
+import Proofs.Properties.SerializeTop
 open Aeneas Aeneas.Std Result
 namespace Kopis.Properties
 

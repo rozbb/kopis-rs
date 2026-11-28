@@ -1,4 +1,4 @@
-import Kopis.Properties.CompressTop
+import Proofs.Properties.CompressTop
 open Aeneas Aeneas.Std Result RustKopisSerial
 namespace Kopis.Properties
 

@@ -1,7 +1,7 @@
 /-
-  # Kopis/Avx2/NttValue.lean — what one AVX2 butterfly does to the residues (plan phase F4).
+  # Proofs/Avx2/NttValue.lean — what one AVX2 butterfly does to the residues (plan phase F4).
 
-  `Kopis/Avx2/NttGrowth.lean` proves `ct_butterfly` keeps its lanes inside an `i16`.  This file
+  `Proofs/Avx2/NttGrowth.lean` proves `ct_butterfly` keeps its lanes inside an `i16`.  This file
   says what it *computes*: modulo `q`, the pair `(lo + ψ·hi, lo − ψ·hi)` with `ψ` the plain
   twiddle — the stored Montgomery entry times `2⁻¹⁶`, since `mont_mul` divides by the radix on
   the way through.
@@ -11,7 +11,7 @@
   `ct_butterfly_bnd` needs, and for the same reason: they are what makes the wrapping `vpaddw`
   and `vpsubw` exact, so that the integer identity survives the cast into `ZMod q`.
 -/
-import Kopis.Avx2.NttZeta
+import Proofs.Avx2.NttZeta
 
 open Aeneas Aeneas.Std Result
 open RustKopisAvx2

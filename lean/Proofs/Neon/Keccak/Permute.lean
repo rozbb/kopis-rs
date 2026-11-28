@@ -1,5 +1,5 @@
 /-
-  # Kopis/Neon/Keccak/Permute.lean — `keccak::permute` is Keccak-p[1600, 12].
+  # Proofs/Neon/Keccak/Permute.lean — `keccak::permute` is Keccak-p[1600, 12].
 
   `RoundSpec.lean` gives one round; this iterates it.  `keccak.rs::permute` runs the 12 rounds
   two at a time, ping-ponging between `state` and a zeroed `scratch` so neither array is ever
@@ -7,13 +7,13 @@
   and `scratch → state` at odd ones, and returns `state`, which is why the pairing is what makes
   the register reuse safe.
 
-  The loop invariant is `Kopis/Keccak/Round.lean`'s `rounds`: at entry with counter `p`, the
+  The loop invariant is `Proofs/Keccak/Round.lean`'s `rounds`: at entry with counter `p`, the
   array being returned holds `2p` rounds' work starting from spec index 12.  `ROUNDS / 2 = 6`, so
   the loop ends having applied rounds 12 … 23, which is `KECCAK_p 12` (§3.3 at `ℓ = 6`).
 
   Everything is per lane, at a fixed `l < 2`: the two sponges never interact.
 -/
-import Kopis.Neon.Keccak.RoundSpec
+import Proofs.Neon.Keccak.RoundSpec
 
 open Aeneas Aeneas.Std Result
 open RustKopisNeon

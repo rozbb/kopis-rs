@@ -1,9 +1,9 @@
 /-
-  # Kopis/Properties/PkeFromBytes.lean — `PkePublicKey::from_bytes` correspondence.
+  # Proofs/Properties/PkeFromBytes.lean — `PkePublicKey::from_bytes` correspondence.
 
   `from_bytes` is the parser that turns a received public-key byte string back into
   the struct the crate works with. It is the exact counterpart of
-  `pke_serialize_spec` (`Kopis/Properties/PkeSerialize.lean`), and it corresponds
+  `pke_serialize_spec` (`Proofs/Properties/PkeSerialize.lean`), and it corresponds
   to the way the audited spec reads a public key inside `PkeEncrypt`:
 
       vec_b    = deserialize_vec 10 (slice pk 0 (32·10·ℓ))
@@ -20,10 +20,10 @@
   *contents* of the bytes, so this covers arbitrary — including adversarially
   chosen — public-key encodings.
 -/
-import Kopis.Properties.DeserializeVec
-import Kopis.Properties.GenMatrix
-import Kopis.Properties.KeyGenHyps
-import Kopis.Properties.PkeDecryptTop
+import Proofs.Properties.DeserializeVec
+import Proofs.Properties.GenMatrix
+import Proofs.Properties.KeyGenHyps
+import Proofs.Properties.PkeDecryptTop
 open Aeneas Aeneas.Std Result RustKopisSerial
 namespace Kopis.Properties
 set_option maxHeartbeats 4000000
@@ -32,7 +32,7 @@ set_option maxRecDepth 4000
 /-! ## Bridge
 
 The prefix/suffix bridges (`sliceToBytes_take_eq_slice`, `sliceToBytes_drop_eq_slice`)
-and `deserialize_vec_toList_cast` already exist in `Kopis/Properties/PkeDecryptTop.lean`,
+and `deserialize_vec_toList_cast` already exist in `Proofs/Properties/PkeDecryptTop.lean`,
 where the ciphertext parser needs exactly the same reasoning.  Only the
 array-to-slice step for the 32-byte matrix seed is new. -/
 

@@ -1,5 +1,5 @@
 /-
-  # Kopis/Keccak/Fused.lean — the fused ρ-π-χ, and the tables `keccak.rs` hard-codes.
+  # Proofs/Keccak/Fused.lean — the fused ρ-π-χ, and the tables `keccak.rs` hard-codes.
 
   `Round.lean` shows the FIPS round is `RndW = ιW ∘ χW ∘ πW ∘ ρW ∘ θW` on 64-bit words.
   `each backend's `keccak.rs`` does not evaluate those five in sequence.  It computes θ's five
@@ -21,7 +21,7 @@
   Note that `ρ.Offsets` holds the *unreduced* triangular numbers (…, 105, 210, 300, …); the
   reduction mod 64 is in `ρ` itself, and so is in `ρW` and in the table below.
 -/
-import Kopis.Keccak.Round
+import Proofs.Keccak.Round
 
 namespace Kopis.Keccak
 

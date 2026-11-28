@@ -1,4 +1,4 @@
-import Kopis.Properties.ExpandSecretKey
+import Proofs.Properties.ExpandSecretKey
 open Aeneas Aeneas.Std Result RustKopisSerial
 namespace Kopis.Properties
 set_option maxHeartbeats 1000000

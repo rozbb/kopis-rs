@@ -1,7 +1,7 @@
 /-
-  # Kopis/Avx2/InvWalk.lean — phase F4, the inverse transform's code walk.
+  # Proofs/Avx2/InvWalk.lean — phase F4, the inverse transform's code walk.
 
-  The mirror of `Kopis/Avx2/NttWalk.lean`.  Same shape throughout: each loop is walked once,
+  The mirror of `Proofs/Avx2/NttWalk.lean`.  Same shape throughout: each loop is walked once,
   carrying a bound invariant and a value invariant side by side, and the value invariant names
   the layer as a function of the *view* (`tposZ` before the second transpose, `posZ` after).
 
@@ -15,8 +15,8 @@
     so the code's `z` at the paired index already *is* `−ζ`.  The negation is written into
     `gsLvl` and nothing has to insert it at the butterfly.
 -/
-import Kopis.Avx2.NttWalk
-import Kopis.AeneasCompat
+import Proofs.Avx2.NttWalk
+import Proofs.AeneasCompat
 
 open Aeneas Aeneas.Std Result
 open RustKopisAvx2
@@ -1649,7 +1649,7 @@ theorem invAll_State {q : ℕ} (ζ : ℕ → ZMod q)
 /-! ## The inverse transform, unconditionally
 
 Instantiating the walk with the real tables.  As on the forward side nothing is assumed: the ζ
-tables' properties come from `Kopis/Avx2/Tables.lean` and `Kopis/Avx2/NttZeta.lean`, both
+tables' properties come from `Proofs/Avx2/Tables.lean` and `Proofs/Avx2/NttZeta.lean`, both
 `decide`d over the literal arrays. -/
 
 set_option maxRecDepth 20000 in

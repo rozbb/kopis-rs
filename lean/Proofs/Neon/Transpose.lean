@@ -1,5 +1,5 @@
 /-
-  # Kopis/Neon/Transpose.lean — `transpose8` is the 8×8 transpose.
+  # Proofs/Neon/Transpose.lean — `transpose8` is the 8×8 transpose.
 
   The last three NTT levels have `len < 8`, so their butterflies live *inside* a vector.  The
   backend deals with that the same way both vector backends do: transpose a group of 8 vectors as
@@ -13,7 +13,7 @@
   and applying it twice is the identity, which is what gets the transform back to coefficient
   order.  The Rust test `transpose8_permutes_as_documented` states the same property.
 
-  ## Why this is so much shorter than `Kopis/Avx2/Transpose.lean`
+  ## Why this is so much shorter than `Proofs/Avx2/Transpose.lean`
 
   The mechanism is visible below.  AArch64
   vectors are 128 bits and `TRN1`/`TRN2` act across the whole register, so each of the three
@@ -33,7 +33,7 @@
   granularity — including the ones the code issues at 32 and 64 bits — so all three stages speak
   one vocabulary and the composition is index arithmetic rather than a change of view.
 -/
-import Kopis.Neon.LaneArith
+import Proofs.Neon.LaneArith
 
 open Aeneas Aeneas.Std Result
 open RustKopisNeon
@@ -48,7 +48,7 @@ set_option maxHeartbeats 1000000
 
 `Vec128` is an opaque extracted type with no `Inhabited` instance, so the group is read with a
 bounds proof rather than `getElem!`.  `vAt` is that read, named to keep the statements legible;
-it is the exact counterpart of `wAt` in `Kopis/Avx2/Ser.lean`. -/
+it is the exact counterpart of `wAt` in `Proofs/Avx2/Ser.lean`. -/
 
 /-- Vector `k` of a group of eight. -/
 def vAt (r : Array RustKopisNeon.backend.neon.intrinsics.Vec128 8#usize) (k : ℕ) (hk : k < 8) :

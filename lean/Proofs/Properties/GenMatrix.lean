@@ -1,5 +1,5 @@
 /-
-  # Kopis/Properties/GenMatrix.lean — Correspondence proof for `gen_matrix_from_seed`.
+  # Proofs/Properties/GenMatrix.lean — Correspondence proof for `gen_matrix_from_seed`.
 
   Relates the Aeneas-extracted `RustKopisSerial.sample.gen_matrix_from_seed` to the audited
   spec `Kopis.Explicit.GenMat`.  The procedure decomposes into three layers:
@@ -15,8 +15,8 @@
   * **(C) the nested matrix-assembly loop** — proved here.
 -/
 import AeneasOutput.ExtractedRustSerial
-import Kopis.SpecLemmas
-import Kopis.Properties.Serialize
+import Proofs.SpecLemmas
+import Proofs.Properties.Serialize
 
 open Aeneas Aeneas.Std Result
 open RustKopisSerial

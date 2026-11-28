@@ -1,6 +1,6 @@
-import Kopis.Properties.SerializeSpec2
-import Kopis.Properties.Serialize
-import Kopis.Properties.Serialize10
+import Proofs.Properties.SerializeSpec2
+import Proofs.Properties.Serialize
+import Proofs.Properties.Serialize10
 open Aeneas Aeneas.Std Result RustKopisSerial
 open scoped BigOperators
 namespace Kopis.Properties

@@ -1,9 +1,9 @@
 /-
-  # Kopis/Neon/SampleBridge.lean — the NEON sampling loops against the spec.
+  # Proofs/Neon/SampleBridge.lean — the NEON sampling loops against the spec.
 
   `Keccak/Conform.lean` proves `keccak::xof2` is TurboSHAKE.  This file is what sits on top: the
   NEON `sample` module hashes two matrix entries at a time through `xof2`, and the twins in
-  `Kopis/Neon/Properties/` need to know that produces the same matrix the portable path does.
+  `Proofs/Neon/Properties/` need to know that produces the same matrix the portable path does.
 
   The batching is where the two paths differ.  The portable path hashes one entry per call; the
   NEON path fills two lanes and clamps the trailing ones of a short batch to the last entry, so
@@ -11,11 +11,11 @@
   the loop below establishes that lane `l` really does carry the row and column of the entry it
   will sample.
 -/
-import Kopis.Neon.Keccak.Xof2
-import Kopis.Neon.Ser
+import Proofs.Neon.Keccak.Xof2
+import Proofs.Neon.Ser
 import «Kopis-2b94c7c»
-import Kopis.Neon.Properties.Serialize
-import Kopis.AeneasCompat
+import Proofs.Neon.Properties.Serialize
+import Proofs.AeneasCompat
 
 open Aeneas Aeneas.Std Result
 open RustKopisNeon

@@ -1,4 +1,4 @@
-import Kopis.Serial
+import Proofs.Serial
 
 open Aeneas Aeneas.Std Result
 

@@ -1,7 +1,7 @@
-import Kopis.Properties.ProdBridge
-import Kopis.Properties.CompressBridge
-import Kopis.Properties.MatrixArith
-import Kopis.Properties.CompressTop
+import Proofs.Properties.ProdBridge
+import Proofs.Properties.CompressBridge
+import Proofs.Properties.MatrixArith
+import Proofs.Properties.CompressTop
 open Aeneas Aeneas.Std Result RustKopisSerial
 open scoped BigOperators
 namespace Kopis.Properties

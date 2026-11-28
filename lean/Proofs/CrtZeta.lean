@@ -1,7 +1,7 @@
 /-
-  # Kopis/CrtZeta.lean — a ψ table satisfies the transform algebra, for any table.
+  # Proofs/CrtZeta.lean — a ψ table satisfies the transform algebra, for any table.
 
-  `Kopis/Avx2/NttAlgebra.lean` asks one thing of a twiddle table: `ζ k ² = cst ζ k`, every twiddle
+  `Proofs/Avx2/NttAlgebra.lean` asks one thing of a twiddle table: `ζ k ² = cst ζ k`, every twiddle
   squaring to its parent's CRT-tree node constant, plus the pairing `ζ_{nb+b}·ζ_{2nb−1−b} = −1`
   that the Gentleman-Sande direction needs.  This file reduces both to *finite checks on the raw
   table*, which each backend then discharges by `decide` on its own extracted arrays.
@@ -19,7 +19,7 @@
   That is the point — since the portable transform moved to two primes the two backends run the
   *same* tables, and only the `decide`s that pin them down have to be done once per extraction.
 -/
-import Kopis.Avx2.NttAlgebra
+import Proofs.Avx2.NttAlgebra
 import Aeneas
 
 open Aeneas Aeneas.Std Result

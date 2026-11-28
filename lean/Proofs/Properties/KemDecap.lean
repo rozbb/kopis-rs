@@ -1,7 +1,7 @@
-import Kopis.Properties.KemEncap
-import Kopis.Properties.PkeDecryptTop
-import Kopis.Properties.Hash
-import Kopis.Properties.SubtleModel
+import Proofs.Properties.KemEncap
+import Proofs.Properties.PkeDecryptTop
+import Proofs.Properties.Hash
+import Proofs.Properties.SubtleModel
 open Aeneas Aeneas.Std Result RustKopisSerial
 open scoped Wychelean.Notations
 open Kopis.TurboSHAKE (turboSHAKE256)

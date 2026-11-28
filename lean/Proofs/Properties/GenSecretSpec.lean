@@ -1,4 +1,4 @@
-import Kopis.Properties.GenSecretLoops
+import Proofs.Properties.GenSecretLoops
 open Aeneas Aeneas.Std Result RustKopisSerial
 open scoped BigOperators
 open scoped Wychelean.Notations

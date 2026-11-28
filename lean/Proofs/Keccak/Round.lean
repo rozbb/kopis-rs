@@ -1,5 +1,5 @@
 /-
-  # Kopis/Keccak/Round.lean — the Keccak round in word form.
+  # Proofs/Keccak/Round.lean — the Keccak round in word form.
 
   Wychelean's Keccak-p (FIPS 202 §3) keeps a state as 25 `BitVec 64` lanes and writes θ, ρ, π, χ
   and ι with `Vector.ofFn`, which is FIPS 202 read literally.  `keccak.rs` computes the same
@@ -11,7 +11,7 @@
   After this, `Rnd` is `RndW` and the remaining gap to the SIMD code is scheduling — the fused
   ρ-π-χ of `keccak.rs`'s `chi_row!` and the deferred θ xor — which `Fused.lean` addresses.
 -/
-import Kopis.Keccak.Bits
+import Proofs.Keccak.Bits
 import Wychelean.Permutations.Keccak.Properties
 
 namespace Kopis.Keccak

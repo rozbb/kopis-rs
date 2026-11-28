@@ -1,13 +1,13 @@
 /-
-  # Kopis/Neon/Keccak/RoundSpec.lean — `keccak::round` is one Keccak-p round.
+  # Proofs/Neon/Keccak/RoundSpec.lean — `keccak::round` is one Keccak-p round.
 
-  The theorem the rest of the NEON Keccak proof rests on.  `Kopis/Neon/Keccak/State.lean` gives
+  The theorem the rest of the NEON Keccak proof rests on.  `Proofs/Neon/Keccak/State.lean` gives
   the dictionary between the 25 registers and two `Words`; this file walks the 65 intrinsic
   operations and lands on `RndW`.
 -/
-import Kopis.Neon.Keccak.State
-import Kopis.Keccak.Const
-import Kopis.AeneasCompat
+import Proofs.Neon.Keccak.State
+import Proofs.Keccak.Const
+import Proofs.AeneasCompat
 
 open Aeneas Aeneas.Std Result
 open RustKopisNeon
@@ -27,7 +27,7 @@ set_option maxRecDepth 100000
 spec's `iᵣ` shifted by twelve — Keccak-p[1600, 12] is the *last* twelve rounds of Keccak-f. -/
 
 unseal backend.neon.keccak.RC in
-/-- The NEON extraction's `RC` table agrees with the transcription in `Kopis/Keccak/Const.lean`. -/
+/-- The NEON extraction's `RC` table agrees with the transcription in `Proofs/Keccak/Const.lean`. -/
 theorem neon_RC_eq (r : ℕ) (hr : r < 12) :
     (backend.neon.keccak.RC.val[12 + r]!).bv = rustRC[r]'(by omega) :=
   (by decide +kernel +revert : ∀ k : Fin 12, (backend.neon.keccak.RC.val[12 + k.val]!).bv

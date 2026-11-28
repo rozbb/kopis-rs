@@ -1,10 +1,10 @@
 /-
-  # Kopis/Avx2/NttReduce.lean — the lane-level Montgomery multiply the AVX2 NTT is built from.
+  # Proofs/Avx2/NttReduce.lean — the lane-level Montgomery multiply the AVX2 NTT is built from.
 
   `mont_mul` is four instructions, and every butterfly in `src/backend/avx2/ntt.rs` is made of
   it.  Its specification is the same shape as the serial `mont_reduce_spec` in
-  `Kopis/Properties/NttReduceMont.lean` — a congruence and a magnitude bound — but at 16-bit
-  lane width, so it is stated through `Kopis/Avx2/LaneArith.lean`'s signed reading of the lanes.
+  `Proofs/Properties/NttReduceMont.lean` — a congruence and a magnitude bound — but at 16-bit
+  lane width, so it is stated through `Proofs/Avx2/LaneArith.lean`'s signed reading of the lanes.
 
   The subtlety, and the reason the input bound is a hypothesis rather than a side condition
   discharged in passing: the intermediate products *do* overflow 16 bits and wrap, and only the
@@ -14,8 +14,8 @@
   is `shift_sub_of_dvd`, and it is the step where a model treating `vpmulhw` as *unsigned* would
   give a wrong answer with no bit-level disagreement to show for it.
 -/
-import Kopis.Avx2.LaneArith
-import Kopis.CrtArith
+import Proofs.Avx2.LaneArith
+import Proofs.CrtArith
 
 open Aeneas Aeneas.Std Result
 open RustKopisAvx2
@@ -25,7 +25,7 @@ namespace Kopis.Avx2
 open RustKopisAvx2.backend.avx2.intrinsics
 open Kopis.CrtArith
 
--- The integer core moved to `Kopis/CrtArith.lean` when the portable backend started doing the
+-- The integer core moved to `Proofs/CrtArith.lean` when the portable backend started doing the
 -- same arithmetic; re-exported here so the lane proofs below read as they did.
 export Kopis.CrtArith (bmod16_eq_self bmod_sub_dvd shift_sub_of_dvd bmod16_bounds mont_reduce32
   bmod_congr)

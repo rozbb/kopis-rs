@@ -1,5 +1,5 @@
-import Kopis.Properties.Serialize
-import Kopis.Properties.SerializeTop
+import Proofs.Properties.Serialize
+import Proofs.Properties.SerializeTop
 
 /-!
 # Kopis serialization roundtrip

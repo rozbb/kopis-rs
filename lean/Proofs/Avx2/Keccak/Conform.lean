@@ -1,18 +1,18 @@
 /-
-  # Kopis/Avx2/Keccak/Conform.lean — joining `xof4` to `turboSHAKE`.
+  # Proofs/Avx2/Keccak/Conform.lean — joining `xof4` to `turboSHAKE`.
 
   Two statements are already proved and completely independent of each other:
 
   * `Xof4.lean`  — lane `l` of `xof4`'s output is `squeezeByte (absorbed …) RATE`;
-  * `Kopis/TurboSHAKE.lean`'s `turboSHAKE_oneBlock_getElem` — byte `i` of `turboSHAKE` is
+  * `Proofs/TurboSHAKE.lean`'s `turboSHAKE_oneBlock_getElem` — byte `i` of `turboSHAKE` is
     `(KP_bytes^[i / rate + 1] st)[i % rate]`.
 
   This file shows the two right-hand sides are the same function, which needs three things: the
   states agree (`absorbed_eq`), the permutations agree (`sqState_KP`, from `KPBridge.lean`), and
   the byte readouts agree (`wordByte_leWordB`).  Nothing here touches the extraction.
 -/
-import Kopis.Avx2.Keccak.KPBridge
-import Kopis.Avx2.Keccak.Xof4
+import Proofs.Avx2.Keccak.KPBridge
+import Proofs.Avx2.Keccak.Xof4
 
 open Aeneas Aeneas.Std
 open Kopis.Avx2

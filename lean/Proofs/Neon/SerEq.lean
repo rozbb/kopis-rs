@@ -1,5 +1,5 @@
 /-
-  # Kopis/Neon/SerEq.lean — Phase C's target.
+  # Proofs/Neon/SerEq.lean — Phase C's target.
 
   The NEON bit-unpacker and the portable one produce the same array, for every coefficient width
   the crate uses:
@@ -16,9 +16,9 @@
   proved about `ser::deserialize_generic` transfers to `backend::neon::ser::deserialize` by
   rewriting with this.
 -/
-import Kopis.Neon.Ser
-import Kopis.Neon.SerGeneric
-import Kopis.AeneasCompat
+import Proofs.Neon.Ser
+import Proofs.Neon.SerGeneric
+import Proofs.AeneasCompat
 
 open Aeneas Aeneas.Std Result
 open RustKopisNeon

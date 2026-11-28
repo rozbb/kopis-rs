@@ -1,5 +1,5 @@
 /-
-  # Kopis/Avx2/Keccak/KPBridge.lean — the spec's permutation is the twelve register rounds.
+  # Proofs/Avx2/Keccak/KPBridge.lean — the spec's permutation is the twelve register rounds.
 
   `SpecState.lean` says the two *states* are the same object.  This file says the two *maps* on
   them are the same: one `TurboSHAKE.KP_bytes` is twelve `RndW` rounds at round indices
@@ -8,7 +8,7 @@
   Keccak-p's rounds are a `Fin.foldl` between `vecToState` and `stateToVec`; `RndIter` unrolls
   that fold, and the two conversions are inverse (`vecToState_stateToVec`).
 -/
-import Kopis.Avx2.Keccak.SpecState
+import Proofs.Avx2.Keccak.SpecState
 
 namespace Kopis.Avx2.Keccak
 

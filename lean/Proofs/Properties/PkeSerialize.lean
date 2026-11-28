@@ -1,5 +1,5 @@
-import Kopis.Properties.MatrixSerialize
-import Kopis.Properties.GenMatrix
+import Proofs.Properties.MatrixSerialize
+import Proofs.Properties.GenMatrix
 open Aeneas Aeneas.Std Result RustKopisSerial
 namespace Kopis.Properties
 set_option maxHeartbeats 2000000

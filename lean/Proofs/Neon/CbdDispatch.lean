@@ -1,5 +1,5 @@
 /-
-  # Kopis/Neon/CbdDispatch.lean — the `gen_secret_from_seed_loop` dispatch point.
+  # Proofs/Neon/CbdDispatch.lean — the `gen_secret_from_seed_loop` dispatch point.
 
   The second of the eight runtime-dispatch points, and the odd one: NEON keeps a *second* dispatch inside the portable loop, which AVX2 has
   no counterpart for because its batched path has already returned by then.  The extracted body
@@ -14,7 +14,7 @@
   in how they write the result back (`Array.update` against the `index_mut` closure), which is
   the same store written two ways.
 
-  One shape difference from `Kopis/Avx2/CbdDispatch.lean`, and it makes this file *simpler*: the
+  One shape difference from `Proofs/Avx2/CbdDispatch.lean`, and it makes this file *simpler*: the
   flag arrives as a plain `Bool` parameter `b` of the loop rather than as a monadic call to
   `cpu::available`, because aeneas hoisted the compile-time-`true` probe out of the loop.  So
   there is nothing to bind and nothing to assume — `cases b` covers it.
@@ -22,8 +22,8 @@
   As with `SerDispatch.lean`, this lives outside the generated twin: the twin only has to hand
   over its portable-branch obligation.
 -/
-import Kopis.Neon.CbdEq
-import Kopis.AeneasCompat
+import Proofs.Neon.CbdEq
+import Proofs.AeneasCompat
 
 open Aeneas Aeneas.Std Result
 open RustKopisNeon

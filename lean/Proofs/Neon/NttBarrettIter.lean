@@ -1,5 +1,5 @@
 /-
-  # Kopis/Neon/NttBarrettIter.lean — the re-centring pass between the transposed levels.
+  # Proofs/Neon/NttBarrettIter.lean — the re-centring pass between the transposed levels.
 
   Six levels in, `ntt_block` re-centres before the last two.  At that point the group is in
   transposed form, so the pass runs over `v.iter_mut()` rather than over a range of block
@@ -8,7 +8,7 @@
 
   ## The framing, and the one place it differs from the scalar `IterMut` proofs
 
-  `Kopis/Properties/RingArith.lean`'s `shift_right_loop_spec` is the model: an `IterMut` loop is
+  `Proofs/Properties/RingArith.lean`'s `shift_right_loop_spec` is the model: an `IterMut` loop is
   specified by three predicates on the accumulated `back` closure — it preserves the length, it
   has already written the entries below `iter.i`, and it leaves the entries at or above `iter.i`
   alone.  The induction threads those three through each step, extending `back` with one more
@@ -25,8 +25,8 @@
   Aeneas supplies `Slice.getElem_Nat_setAtNat_{eq,ne}` without an `Inhabited` constraint, which
   is what makes `sAt_setAtNat` go through; the `getElem!` versions beside them do not apply here.
 -/
-import Kopis.Neon.NttTransposed
-import Kopis.Neon.CbdGeneric
+import Proofs.Neon.NttTransposed
+import Proofs.Neon.CbdGeneric
 
 open Aeneas Aeneas.Std Result
 open RustKopisNeon
@@ -37,7 +37,7 @@ namespace Kopis.Neon
 set_option maxHeartbeats 1000000
 
 /-- `Slice::iter_mut` starts at 0 and hands back the slice.  Replicated here for this
-extraction's constants, as `Kopis/Neon/CbdGeneric.lean` replicates the two `next` step specs. -/
+extraction's constants, as `Proofs/Neon/CbdGeneric.lean` replicates the two `next` step specs. -/
 theorem iter_mut_spec {T : Type} (s : Slice T) :
     core.slice.Slice.iter_mut s ⦃ p =>
       p.1.slice = s ∧ p.1.i = 0 ∧ ∀ it', p.2 it' = it'.slice ⦄ := by

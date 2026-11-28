@@ -1,5 +1,5 @@
 /-
-  # Kopis/Neon/InvNttLevel.lean — the inverse transform's transposed levels.
+  # Proofs/Neon/InvNttLevel.lean — the inverse transform's transposed levels.
 
   `invntt_block` runs the same eight levels backwards, blocked the way the forward transform is
   and mirrored: a group of eight vectors carries the first *six* levels — the three that live
@@ -18,8 +18,8 @@
   carry a single `C` bounding both, with `2B ≤ C` and `T ≤ C` as hypotheses — the caller picks
   the max and the schedule arithmetic stays in `LevelStep`.
 -/
-import Kopis.Neon.NttGroupLoop
-import Kopis.AeneasCompat
+import Proofs.Neon.NttGroupLoop
+import Proofs.AeneasCompat
 
 open Aeneas Aeneas.Std Result
 open RustKopisNeon

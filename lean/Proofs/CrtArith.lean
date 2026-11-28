@@ -1,7 +1,7 @@
 module
 
 /-
-  # Kopis/CrtArith.lean — the integer arithmetic the two-prime NTT is built from.
+  # Proofs/CrtArith.lean — the integer arithmetic the two-prime NTT is built from.
 
   Signed Montgomery reduction and the exactness of a wrapping 16-bit lane are facts about ℤ, not
   about any backend: the portable transform in `src/arithmetic/ntt_crt.rs` and the vector ones do

@@ -1,5 +1,5 @@
 /-
-  # Kopis/Neon/CbdEq.lean — Phase D's target.
+  # Proofs/Neon/CbdEq.lean — Phase D's target.
 
   The NEON centred-binomial sampler and the portable one produce the same ring element:
 
@@ -13,9 +13,9 @@
   is small-signed with bound `b` is determined by its residue mod `2¹³` as soon as `2b < 2¹³`,
   and here `b = MU/2 ≤ 5`, so the two characterisations pin down the same word.
 -/
-import Kopis.Neon.Cbd
-import Kopis.Neon.CbdGeneric
-import Kopis.AeneasCompat
+import Proofs.Neon.Cbd
+import Proofs.Neon.CbdGeneric
+import Proofs.AeneasCompat
 
 open Aeneas Aeneas.Std Result
 open RustKopisNeon

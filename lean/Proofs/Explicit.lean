@@ -3,7 +3,7 @@ module
 public import Mathlib.LinearAlgebra.Matrix.RowCol
 public import Aeneas
 public import «Kopis-2b94c7c»
-public import Kopis.TurboSHAKE
+public import Proofs.TurboSHAKE
 
 @[expose] public section
 

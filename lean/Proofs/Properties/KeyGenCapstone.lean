@@ -1,7 +1,7 @@
-import Kopis.Properties.KeyGenHyps
-import Kopis.Properties.Impls
-import Kopis.Equiv
-import Kopis.AeneasCompat
+import Proofs.Properties.KeyGenHyps
+import Proofs.Properties.Impls
+import Proofs.Equiv
+import Proofs.AeneasCompat
 open Aeneas Aeneas.Std Result RustKopisSerial
 namespace Kopis.Properties
 set_option maxHeartbeats 4000000

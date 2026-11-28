@@ -1,6 +1,6 @@
-import Kopis.Properties.KeyGen
-import Kopis.Properties.EncodeRoundtrip
-import Kopis.Properties.KemDecap
+import Proofs.Properties.KeyGen
+import Proofs.Properties.EncodeRoundtrip
+import Proofs.Properties.KemDecap
 open Aeneas Aeneas.Std Result RustKopisSerial
 open scoped Wychelean.Notations
 open Kopis.TurboSHAKE (turboSHAKE256)

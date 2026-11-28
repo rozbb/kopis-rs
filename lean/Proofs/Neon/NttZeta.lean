@@ -1,19 +1,19 @@
 /-
-  # Kopis/Neon/NttZeta.lean — the two ψ tables satisfy the transform algebra (plan phase F4).
+  # Proofs/Neon/NttZeta.lean — the two ψ tables satisfy the transform algebra (plan phase F4).
 
-  The NEON twin of `Kopis/Avx2/NttZeta.lean`, and for the reason that file gives: `Kopis/CrtZeta.lean`
+  The NEON twin of `Proofs/Avx2/NttZeta.lean`, and for the reason that file gives: `Proofs/CrtZeta.lean`
   reduces the algebra's hypothesis on a twiddle table — `ζ k ² = cst ζ k`, plus the
   Gentleman-Sande pairing — to finite checks on the raw table, and *only the `decide`s* have to be
   redone per extraction.  The tables themselves are the same two arrays; it is
   `RustKopisNeon.arithmetic.ntt_crt.ZETAS_Q1` rather than the AVX2 constant of the same name, and Lean
   will not identify the two.
 
-  Everything below is therefore mechanical.  The algebra lives in `Kopis/Crt/NttAlgebra.lean`,
+  Everything below is therefore mechanical.  The algebra lives in `Proofs/Crt/NttAlgebra.lean`,
   which both backends import directly.
 -/
-import Kopis.Crt.NttAlgebra
-import Kopis.Neon.Tables
-import Kopis.CrtZeta
+import Proofs.Crt.NttAlgebra
+import Proofs.Neon.Tables
+import Proofs.CrtZeta
 
 open Aeneas Aeneas.Std Result
 open RustKopisNeon

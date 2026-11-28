@@ -1,8 +1,8 @@
 /-
-  # Kopis/Neon/Keccak/State.lean — the 25-register state as two sponges.
+  # Proofs/Neon/Keccak/State.lean — the 25-register state as two sponges.
 
   `keccak.rs` holds the two parallel sponges in `[Vec128; PLEN]`: register `5y + x` carries lane
-  `A[x, y]` of both, one per 64-bit field.  `Kopis/Keccak/Round.lean` works with
+  `A[x, y]` of both, one per 64-bit field.  `Proofs/Keccak/Round.lean` works with
   `Words = Fin 5 → Fin 5 → BitVec 64`, one per sponge.  This file is the dictionary between them.
 
   It exists because `keccak::round` reads and writes its 25 registers at *literal* indices —
@@ -14,7 +14,7 @@
   three at a time, `rax1` *is* θ's mixing term, `xar` *is* θ's per-lane xor composed with ρ's
   rotation, and `bcax` *is* χ.
 -/
-import Kopis.Neon.Keccak.Ops
+import Proofs.Neon.Keccak.Ops
 
 open Aeneas Aeneas.Std Result
 open RustKopisNeon
@@ -35,7 +35,7 @@ below depends on *which* vector the default is, and every use is at an in-bounds
 
 (An earlier note in the plan said `Vec128` could not be given an `Inhabited` instance.  That was
 wrong: `dup_n_u64_spec` produces a witness from a scalar.  The `vAt` / `sAt` accessors elsewhere
-in `Kopis/Neon/` predate this and are still fine; they simply are not the only option.) -/
+in `Proofs/Neon/` predate this and are still fine; they simply are not the only option.) -/
 noncomputable instance : Inhabited Vec128 := ⟨Classical.choose (dup_n_u64_spec 0#u64)⟩
 
 /-- Sponge `l`'s state, read out of the 25 registers: `A[x, y]` is 64-bit lane `l` of register

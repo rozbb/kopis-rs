@@ -1,7 +1,7 @@
 /-
-  # Kopis/Neon/Keccak/Ops.lean — the extracted keccak helpers, against the intrinsic axioms.
+  # Proofs/Neon/Keccak/Ops.lean — the extracted keccak helpers, against the intrinsic axioms.
 
-  `Kopis/Keccak/{Bits,Round,Fused}.lean` are pure spec: they say what the Keccak round *is* as an
+  `Proofs/Keccak/{Bits,Round,Fused}.lean` are pure spec: they say what the Keccak round *is* as an
   operation on 64-bit words.  This file says what the *instructions* do, per 64-bit lane, so the
   two can be joined.
 
@@ -23,8 +23,8 @@
   call is `bcax(B[x], B[x+2], B[x+1])` — the last two swapped relative to the formula's reading
   order.  `bcax_lane` below is stated so that getting this wrong cannot typecheck.
 -/
-import Kopis.Keccak.Fused
-import Kopis.Neon.Intrinsics
+import Proofs.Keccak.Fused
+import Proofs.Neon.Intrinsics
 
 open Aeneas Aeneas.Std Result
 open RustKopisNeon

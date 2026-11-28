@@ -1,7 +1,7 @@
 /-
-  # Kopis/Avx2/Tables.lean — discharging the ψ-table hypotheses of phase F3.
+  # Proofs/Avx2/Tables.lean — discharging the ψ-table hypotheses of phase F3.
 
-  `Kopis/Avx2/NttGrowth.lean` proves the AVX2 forward transform stays inside an `i16` lane
+  `Proofs/Avx2/NttGrowth.lean` proves the AVX2 forward transform stays inside an `i16` lane
   *given* that every ψ it uses is centred (`|ψ| ≤ q/2`) and paired with its Montgomery companion.
   This file supplies those two facts, and neither needs the 240-odd derived table entries to be
   computed:
@@ -17,8 +17,8 @@
   rather than by evaluating `zetas_qinv` and `lane_tbl`, which are `partial_fixpoint` loops and
   so not reducible by the kernel at all.
 -/
-import Kopis.Avx2.NttGrowth
-import Kopis.AeneasCompat
+import Proofs.Avx2.NttGrowth
+import Proofs.AeneasCompat
 
 open Aeneas Aeneas.Std Result
 open RustKopisAvx2

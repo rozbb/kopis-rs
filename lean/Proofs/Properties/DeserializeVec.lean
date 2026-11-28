@@ -1,5 +1,5 @@
 /-
-  # Kopis/Properties/DeserializeVec.lean — 10-bit deserialization correspondence.
+  # Proofs/Properties/DeserializeVec.lean — 10-bit deserialization correspondence.
 
   Proves the Aeneas-extracted 10-bit branchless decoder (`ser::deserialize_10`,
   `RingElem::deserialize … 10`, `Matrix::deserialize_10`) computes the audited
@@ -11,8 +11,8 @@
   `Serialize.lean` (8 coefficients per 13-byte group).  The matrix-level proof
   mirrors `MatrixSerialize.lean` in reverse.
 -/
-import Kopis.Properties.MatrixSerialize
-import Kopis.SpecLemmas
+import Proofs.Properties.MatrixSerialize
+import Proofs.SpecLemmas
 
 open Aeneas Aeneas.Std Result
 open RustKopisSerial

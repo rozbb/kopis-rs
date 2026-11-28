@@ -1,13 +1,13 @@
 /-
-  # Kopis/Avx2/MulT.lean — the accumulate loop of `mul_transpose`, on the AVX2 branch.
+  # Proofs/Avx2/MulT.lean — the accumulate loop of `mul_transpose`, on the AVX2 branch.
 
   `NttMatrix::mul_transpose`'s innermost loop is `mul`'s with the outer index of `self` playing
   the role of the inner one: entry `(j,k)` of `Aᵀ·s` accumulates over `ii`, reading `A[ii][j]`
   against `s[ii][k]`.  Because the two are *different extracted constants*, the loop walk has to
-  be done twice; the argument here is the one `Kopis/Avx2/Reduce.lean` makes for `mul`, with the
+  be done twice; the argument here is the one `Proofs/Avx2/Reduce.lean` makes for `mul`, with the
   indices moved, and it consumes the same `pointwise_mul_acc_avx`.
 -/
-import Kopis.Avx2.Reduce
+import Proofs.Avx2.Reduce
 
 open Aeneas Aeneas.Std Result
 open RustKopisAvx2

@@ -1,5 +1,5 @@
 /-
-  # Kopis/Properties/NttCrtElem.lean — an `NttElem`, and what its 512 lanes mean.
+  # Proofs/Properties/NttCrtElem.lean — an `NttElem`, and what its 512 lanes mean.
 
   `from_ring_elem` splits a ring element into its two residue blocks, transforms each, and packs
   them into one `[i16; 512]`: the `q₁` residues at lanes `0 … 255`, the `q₂` residues at
@@ -12,8 +12,8 @@
   `|·| ≤ μ/2 ≤ 5` and are already centred residues for both primes, so they do not.  That is why
   `from_secret` carries an input hypothesis and `from_uniform` does not.
 -/
-import Kopis.Properties.NttCrtBlock
-import Kopis.Properties.Ntt
+import Proofs.Properties.NttCrtBlock
+import Proofs.Properties.Ntt
 
 open Aeneas Aeneas.Std Result
 open RustKopisSerial

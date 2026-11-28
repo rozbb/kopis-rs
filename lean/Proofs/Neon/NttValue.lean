@@ -1,11 +1,11 @@
 /-
-  # Kopis/Neon/NttValue.lean — what one NEON butterfly does to the residues (plan phase F4).
+  # Proofs/Neon/NttValue.lean — what one NEON butterfly does to the residues (plan phase F4).
 
-  `Kopis/Neon/Butterfly.lean` already states both butterflies *exactly*, over ℤ: the Cooley-Tukey
+  `Proofs/Neon/Butterfly.lean` already states both butterflies *exactly*, over ℤ: the Cooley-Tukey
   pair is `(lo + t, lo − t)` with `t` the Montgomery product, named existentially and pinned down
   by `q ∣ t·2¹⁶ − hi·z`; the Gentleman-Sande pair is `(lo + hi, ·)` with the second slot pinned
   down the same way.  This file casts those identities into `ZMod q`, where the `2⁻¹⁶` becomes a
-  factor `Rinv` and the statements take the shape `Kopis/Crt/NttAlgebra.lean`'s `State_ct` and
+  factor `Rinv` and the statements take the shape `Proofs/Crt/NttAlgebra.lean`'s `State_ct` and
   `State_gs` ask of a layer.
 
   That is the only content here.  The bound hypotheses are inherited unchanged from
@@ -13,8 +13,8 @@
   the integer identity survives the cast — and `mont_resZ` is the one new lemma: the Montgomery
   divisibility, read in `ZMod q`.
 -/
-import Kopis.Neon.NttZeta
-import Kopis.Neon.Butterfly
+import Proofs.Neon.NttZeta
+import Proofs.Neon.Butterfly
 
 open Aeneas Aeneas.Std Result
 open RustKopisNeon

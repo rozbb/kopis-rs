@@ -1,7 +1,7 @@
 /-
-  # Kopis/Neon/NttWalk.lean — the forward transform's levels, as residues (plan phase F4).
+  # Proofs/Neon/NttWalk.lean — the forward transform's levels, as residues (plan phase F4).
 
-  `Kopis/Neon/NttValue.lean` says what one butterfly computes; `Kopis/Crt/NttAlgebra.lean` says
+  `Proofs/Neon/NttValue.lean` says what one butterfly computes; `Proofs/Crt/NttAlgebra.lean` says
   what one Cooley-Tukey *layer* does to the CRT invariant.  This file walks the NEON loops and
   shows they apply the butterfly at the index pairs the layer expects.
 
@@ -13,20 +13,20 @@
   `State_ct` with `m' = 8·half` and `nb = 16 / half` — no re-indexing at all.
 
   The transposed levels are where the two coordinate systems part company; that is
-  `Kopis/Neon/Transpose.lean`'s business and it enters further down.
+  `Proofs/Neon/Transpose.lean`'s business and it enters further down.
 
   ## Why the bounds come along
 
   Every value statement carries the same bound hypotheses the corresponding statement in
-  `Kopis/Neon/NttLevel.lean` carries, and for the same reason: they are what makes the wrapping
+  `Proofs/Neon/NttLevel.lean` carries, and for the same reason: they are what makes the wrapping
   `vaddq_s16` / `vsubq_s16` exact, so that the integer identity survives the cast into `ZMod q`.
   They are hypotheses rather than conclusions here — the growth side is already proved, and
   re-proving it inside the walk would double the work for nothing.
 -/
-import Kopis.Neon.NttValue
-import Kopis.Neon.NttGroupLoop
-import Kopis.Crt.NttLevelFn
-import Kopis.AeneasCompat
+import Proofs.Neon.NttValue
+import Proofs.Neon.NttGroupLoop
+import Proofs.Crt.NttLevelFn
+import Proofs.AeneasCompat
 
 open Aeneas Aeneas.Std Result
 open RustKopisNeon
@@ -52,7 +52,7 @@ else is untouched.
 
 Coefficients are numbered inside the window, so window position `c` is array position
 `8·base + c`; the bound hypothesis stays in absolute positions, because that is the shape
-`Kopis/Neon/NttLevel.lean` proves. -/
+`Proofs/Neon/NttLevel.lean` proves. -/
 theorem ntt_inner_val {N : Usize} (b : Array I16 N) (base : Usize) (qv z zq : Vec128)
     (q : ℕ) (Zb B Bt : ℤ)
     (Rinv ψ : ZMod q) (hR : ((2 ^ 16 : ℤ) : ZMod q) * Rinv = 1)
@@ -221,7 +221,7 @@ the invariant.
 
 Bound and value travel together through `WP.spec_both`: the value statement needs the bound as a
 hypothesis on the *next* block, and the bound statement is already proved in
-`Kopis/Neon/NttLevel.lean`. -/
+`Proofs/Neon/NttLevel.lean`. -/
 
 theorem ntt_start_val (SECOND : Bool) {N : Usize} (b : Array I16 N) (base : Usize) (qv : Vec128)
     (q : ℕ) (Zb B Bt : ℤ) (Rinv : ZMod q) (ψ a0 : ℕ → ZMod q) (nb bIdx : ℕ)
@@ -981,7 +981,7 @@ decreasing_by scalar_decr_tac
 
 `ntt_block_loop1_loop2` Barrett-reduces every vector of the group.  That moves the representative
 but not the residue, so for the walk it is the identity — but saying so still needs the whole
-`IterMut` framing of `Kopis/Neon/NttBarrettIter.lean`, because the loop writes through an
+`IterMut` framing of `Proofs/Neon/NttBarrettIter.lean`, because the loop writes through an
 accumulated `back` closure rather than into an array.
 
 The slice itself never changes across the induction (`iter1.slice = iter.slice`), so the original
@@ -1146,8 +1146,8 @@ theorem ctLvl_group1 (q : ℕ) (ψ a0 : ℕ → ZMod q) (g m k : ℕ) (_hm : m <
 
 /-! ## The forward tables carry the ψ the layers want
 
-`Kopis/Neon/Tables.lean` says each accessor's lane `m` is the ζ table at a closed-form index;
-`Kopis/CrtZeta.lean`'s `zetaQ` is that entry times `R⁻¹`, which is the plain twiddle.  Putting the
+`Proofs/Neon/Tables.lean` says each accessor's lane `m` is the ζ table at a closed-form index;
+`Proofs/CrtZeta.lean`'s `zetaQ` is that entry times `R⁻¹`, which is the plain twiddle.  Putting the
 two together turns the closed forms `fwd4Idx` / `fwd2Idx` / `fwd1Idx` into exactly the block
 indices `ctLvl_group4` / `_group2` / `_group1` ask for. -/
 
@@ -2260,7 +2260,7 @@ theorem psiFull_fwd1 (SECOND : Bool) (q : ℕ) (Zb : ℤ) (Rinv : ZMod q)
 
 /-! ## The forward transform at the two primes
 
-`Rinv` is `900` at `q₁` and `1764` at `q₂` — the same constants `Kopis/Neon/NttZeta.lean` feeds
+`Rinv` is `900` at `q₁` and `1764` at `q₂` — the same constants `Proofs/Neon/NttZeta.lean` feeds
 `zetaQ`, which is what makes the ψ the code loads and the ψ the algebra names the same function.
 -/
 

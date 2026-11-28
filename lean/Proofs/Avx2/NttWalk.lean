@@ -1,7 +1,7 @@
 /-
-  # Kopis/Avx2/NttWalk.lean — the forward transform's levels, as residues (plan phase F4).
+  # Proofs/Avx2/NttWalk.lean — the forward transform's levels, as residues (plan phase F4).
 
-  `Kopis/Avx2/NttValue.lean` says what one butterfly computes; `Kopis/Avx2/NttAlgebra.lean` says
+  `Proofs/Avx2/NttValue.lean` says what one butterfly computes; `Proofs/Avx2/NttAlgebra.lean` says
   what one Cooley-Tukey *layer* does to the CRT invariant.  This file walks the AVX2 loops and
   shows they apply the butterfly at the index pairs the layer expects.
 
@@ -21,8 +21,8 @@
   `transpose16_tpos` is the one fact that connects them, and it is why the four vertical levels
   can be read as ordinary Cooley-Tukey layers on contiguous blocks.
 -/
-import Kopis.Avx2.NttValue
-import Kopis.AeneasCompat
+import Proofs.Avx2.NttValue
+import Proofs.AeneasCompat
 
 open Aeneas Aeneas.Std Result
 open RustKopisAvx2
@@ -1559,7 +1559,7 @@ theorem fwdAll_State {q : ℕ} (ψ : ℕ → ZMod q)
 /-! ## The forward transform, unconditionally
 
 Instantiating the walk with the real `q₂` tables.  Nothing is assumed: the ψ tables' properties
-come from `Kopis/Avx2/Tables.lean` and `Kopis/Avx2/NttZeta.lean`, both of which are `decide`d
+come from `Proofs/Avx2/Tables.lean` and `Proofs/Avx2/NttZeta.lean`, both of which are `decide`d
 over the literal arrays. -/
 
 theorem ntt_block_leaf_q2 (b : Array I16 256#usize) (f : ℕ → ZMod 10753)
@@ -1849,7 +1849,7 @@ theorem ntt_block_walk_q1 (b : Array I16 256#usize) (Rinv : ZMod 7681)
 /-! ## The forward transform, unconditionally
 
 Instantiating the walk with the real `q₂` tables.  Nothing is assumed: the ψ tables' properties
-come from `Kopis/Avx2/Tables.lean` and `Kopis/Avx2/NttZeta.lean`, both of which are `decide`d
+come from `Proofs/Avx2/Tables.lean` and `Proofs/Avx2/NttZeta.lean`, both of which are `decide`d
 over the literal arrays. -/
 
 theorem ntt_block_leaf_q1 (b : Array I16 256#usize) (f : ℕ → ZMod 7681)

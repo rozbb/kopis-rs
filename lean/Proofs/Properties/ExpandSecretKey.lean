@@ -1,8 +1,8 @@
-import Kopis.Properties.PkeHash
-import Kopis.Properties.CompressTop
-import Kopis.Properties.MatrixArith
-import Kopis.Properties.NttBridge
-import Kopis.Properties.PkeHelpers
+import Proofs.Properties.PkeHash
+import Proofs.Properties.CompressTop
+import Proofs.Properties.MatrixArith
+import Proofs.Properties.NttBridge
+import Proofs.Properties.PkeHelpers
 open Aeneas Aeneas.Std Result RustKopisSerial
 open scoped Wychelean.Notations
 open Kopis.TurboSHAKE (turboSHAKE256 turboSHAKE256_getElem_prefix)

@@ -1,5 +1,5 @@
 /-
-  # Kopis/Keccak/Const.lean — the round constants are the ones in the table.
+  # Proofs/Keccak/Const.lean — the round constants are the ones in the table.
 
   FIPS 202 does not hand you the round constants; it *derives* them.  `ι.RC iᵣ` sets bit `2^j - 1`
   of a zero lane to `rc(j + 7iᵣ)` for `j = 0..6`, and `rc t` is an 8-bit LFSR run `t mod 255`
@@ -25,7 +25,7 @@
   `propext`/`Classical.choice`/`Quot.sound` footprint.  Checked one by one it costs about 2.5 s
   per constant; checked together, about 4 s for all twelve (see below).
 -/
-import Kopis.Keccak.Round
+import Proofs.Keccak.Round
 
 namespace Kopis.Keccak
 

@@ -1,5 +1,5 @@
 /-
-  # Kopis/Avx2/Ser.lean — the AVX2 deserializer computes the bit stream.
+  # Proofs/Avx2/Ser.lean — the AVX2 deserializer computes the bit stream.
 
   Everything the loops need is already proved: `SerPlan.lean` pins the constant tables,
   `SerTail.lean` makes the head and tail loads say the same thing, `SerLane.lean` turns one
@@ -12,7 +12,7 @@
   which is exactly what `ser::deserialize_generic` computes, and hence the statement through
   which the two are equal.
 -/
-import Kopis.Avx2.SerTail
+import Proofs.Avx2.SerTail
 
 open Aeneas Aeneas.Std Result
 open RustKopisAvx2

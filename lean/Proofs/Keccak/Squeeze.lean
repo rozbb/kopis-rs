@@ -1,12 +1,12 @@
 /-
-  # Kopis/Keccak/Squeeze.lean — the squeeze stream, as a function of the `Words` state.
+  # Proofs/Keccak/Squeeze.lean — the squeeze stream, as a function of the `Words` state.
 
   Both backends read their register array out the same way: byte `k` of the state is byte `k % 8`
   of lane `k / 8`, and the stream emits `RATE` bytes per permutation.  Neither notion mentions a
   register width, so both live here, and each backend only has to say that its own register array
   reads as these `Words`.
 -/
-import Kopis.Keccak.Round
+import Proofs.Keccak.Round
 
 open Aeneas Aeneas.Std
 open Kopis.Bits

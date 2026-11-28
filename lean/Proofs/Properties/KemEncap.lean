@@ -1,4 +1,4 @@
-import Kopis.Properties.PkeEncryptTop
+import Proofs.Properties.PkeEncryptTop
 open Aeneas Aeneas.Std Result RustKopisSerial
 open scoped Wychelean.Notations
 open Kopis.TurboSHAKE (turboSHAKE256 turboSHAKE256_getElem_prefix)

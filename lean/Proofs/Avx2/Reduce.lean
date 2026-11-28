@@ -1,5 +1,5 @@
 /-
-  # Kopis/Avx2/Reduce.lean — `reduce_block`, the inverse NTT's entry point.
+  # Proofs/Avx2/Reduce.lean — `reduce_block`, the inverse NTT's entry point.
 
   `reduce_invntt` starts by Montgomery-reducing the `i64` accumulator down to two `i16` blocks,
   one per prime.  That is `reduce_block`, and it is where 32-bit lane algebra meets the 16-bit
@@ -11,11 +11,11 @@
   remaining instructions are the same Montgomery reduction `mont_mul` performs, which is why
   `mont_reduce32` is stated on a bare `i32` rather than on a product.
 -/
-import Kopis.Avx2.InvWalk
-import Kopis.Avx2.NttMulLane
-import Kopis.Avx2.SerLane
-import Kopis.Avx2.Crt
-import Kopis.AeneasCompat
+import Proofs.Avx2.InvWalk
+import Proofs.Avx2.NttMulLane
+import Proofs.Avx2.SerLane
+import Proofs.Avx2.Crt
+import Proofs.AeneasCompat
 
 open Aeneas Aeneas.Std Result
 open RustKopisAvx2

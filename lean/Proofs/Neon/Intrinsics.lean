@@ -1,5 +1,5 @@
 import AeneasOutput.ExtractedRustNeon
-import Kopis.Bits.Lanes
+import Proofs.Bits.Lanes
 /-!
 # NEON intrinsics: the assumed semantics
 
@@ -19,7 +19,7 @@ one-line wrapper it corresponds to in `src/backend/neon/intrinsics.rs`. **This f
 surface.** An axiom that is wrong here makes every NEON theorem worthless, silently.
 
 Each axiom below *is* tested against silicon, which is a weaker thing than a proof and a much
-stronger thing than nothing. `Kopis/Neon/Model.lean` gives every operation a computable model and
+stronger thing than nothing. `Proofs/Neon/Model.lean` gives every operation a computable model and
 proves the axiom pins its result down to exactly that model; `make test-neon-model` replays
 50 176 input/output pairs recorded on a real core through those models. So an axiom that
 misreads the manual — a rotation the wrong way, `bcax`'s complement on the wrong operand — is
@@ -71,7 +71,7 @@ they recur below.
 
 ## Prior art
 
-The AVX2 sibling (`Kopis/Avx2/Intrinsics.lean`) is the model for the architecture and for the
+The AVX2 sibling (`Proofs/Avx2/Intrinsics.lean`) is the model for the architecture and for the
 memory accessors' shape; its arithmetic specifications follow libcrux's
 `crates/utils/intrinsics/src/avx2_extract.rs`. libcrux has no NEON-with-FEAT_SHA3 model and no
 model of the `TRN`/`XTN`/`SHRN` family, so everything below is written fresh against the Arm ARM.
@@ -103,7 +103,7 @@ Do not re-add it. -/
 axiom bits : Vec128 → BitVec 128
 
 /- Lane `i` of width `w`, counting from the least significant end — the lane numbering the Arm
-manuals use, so `lane16 v 0` is `V.16B[1:0]`.  Defined in `Kopis/Bits/Lanes.lean`, which both
+manuals use, so `lane16 v 0` is `V.16B[1:0]`.  Defined in `Proofs/Bits/Lanes.lean`, which both
 backends share; re-exported here so that this file reads as one self-contained model. -/
 export Kopis.Bits (laneOf)
 

@@ -1,5 +1,5 @@
 /-
-  # Kopis/Properties/DeserializeMsg.lean — `deserialize_generic` at bit-width 1.
+  # Proofs/Properties/DeserializeMsg.lean — `deserialize_generic` at bit-width 1.
 
   In PKE encryption the 32-byte message is decoded into a bit-per-coefficient ring
   element via the *generic* sliding-window bit-unpacker `ser::deserialize_generic`
@@ -13,7 +13,7 @@
   up to 8 bits.  Hence the outer-loop invariant is `bits_in_window < 8` (not `< 1`),
   and the refill loop only ever loads one byte, keeping `1 ≤ bits_in_window ≤ 8`.
 -/
-import Kopis.Properties.SerializeTop
+import Proofs.Properties.SerializeTop
 
 open Aeneas Aeneas.Std Result
 open RustKopisSerial

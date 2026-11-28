@@ -1,5 +1,5 @@
 /-
-  # Kopis/Avx2/Keccak/State.lean — the 25-register state as four sponges.
+  # Proofs/Avx2/Keccak/State.lean — the 25-register state as four sponges.
 
   `keccak.rs` holds the four parallel sponges in `[Vec256; PLEN]`: register `5y + x` carries lane
   `A[x, y]` of all four, one per 64-bit field.  `Round.lean` works with `Words = Fin 5 → Fin 5 →
@@ -11,8 +11,8 @@
   a `(x, y)` coordinate before `RndW` can be applied.  `coordX` / `coordY` / `idx_coord` are that
   turn, and they are `decide`able at each of the 25 literals.
 -/
-import Kopis.Avx2.Keccak.Fused
-import Kopis.Avx2.Keccak.Ops
+import Proofs.Avx2.Keccak.Fused
+import Proofs.Avx2.Keccak.Ops
 
 open Aeneas Aeneas.Std Result
 open RustKopisAvx2

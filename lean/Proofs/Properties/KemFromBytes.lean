@@ -1,5 +1,5 @@
 /-
-  # Kopis/Properties/KemFromBytes.lean — `KemPublicKey::from_bytes`, and parse-then-encapsulate.
+  # Proofs/Properties/KemFromBytes.lean — `KemPublicKey::from_bytes`, and parse-then-encapsulate.
 
   `pke_from_bytes_spec` (in `PkeFromBytes.lean`) shows the parser recovers the three
   values the spec reads out of a public key.  The public API wrapper additionally
@@ -11,10 +11,10 @@
   parse a public key off the wire, encapsulate to it, and the result is the spec's
   `KemEncap` applied to those very bytes.
 -/
-import Kopis.Properties.PkeFromBytes
-import Kopis.Equiv
-import Kopis.Properties.SerializeRoundtrip
-import Kopis.Properties.Impls
+import Proofs.Properties.PkeFromBytes
+import Proofs.Equiv
+import Proofs.Properties.SerializeRoundtrip
+import Proofs.Properties.Impls
 open Aeneas Aeneas.Std Result RustKopisSerial
 open scoped Wychelean.Notations
 open Kopis.TurboSHAKE (turboSHAKE256)

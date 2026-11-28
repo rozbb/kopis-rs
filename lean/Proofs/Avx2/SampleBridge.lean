@@ -1,9 +1,9 @@
 /-
-  # Kopis/Avx2/SampleBridge.lean — the AVX2 sampling loops against the spec.
+  # Proofs/Avx2/SampleBridge.lean — the AVX2 sampling loops against the spec.
 
   `Keccak/Conform.lean` proves `keccak::xof4` is TurboSHAKE.  This file is what sits on top: the
   AVX2 `sample` module hashes four matrix entries at a time through `xof4`, and the twins in
-  `Kopis/Avx2/Properties/` need to know that produces the same matrix the portable path does.
+  `Proofs/Avx2/Properties/` need to know that produces the same matrix the portable path does.
 
   The batching is where the two paths differ.  The portable path hashes one entry per call; the
   AVX2 path fills four lanes and clamps the trailing ones of a short batch to the last entry, so
@@ -11,11 +11,11 @@
   the loop below establishes that lane `l` really does carry the row and column of the entry it
   will sample.
 -/
-import Kopis.Avx2.Keccak.Conform
-import Kopis.Avx2.Ser
+import Proofs.Avx2.Keccak.Conform
+import Proofs.Avx2.Ser
 import «Kopis-2b94c7c»
-import Kopis.Avx2.Properties.Serialize
-import Kopis.AeneasCompat
+import Proofs.Avx2.Properties.Serialize
+import Proofs.AeneasCompat
 
 open Aeneas Aeneas.Std Result
 open RustKopisAvx2

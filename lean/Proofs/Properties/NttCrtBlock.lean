@@ -1,9 +1,9 @@
 /-
-  # Kopis/Properties/NttCrtBlock.lean — the two transforms of one residue block.
+  # Proofs/Properties/NttCrtBlock.lean — the two transforms of one residue block.
 
   `ntt_block` is eight Cooley-Tukey levels with a Barrett pass after the third, the sixth and the
   eighth; `invntt_block` is eight Gentleman-Sande levels with a Barrett pass after every second,
-  then the `256⁻¹·2³²` scaling.  This file chains `Kopis/Properties/NttCrtLevel.lean`'s level
+  then the `256⁻¹·2³²` scaling.  This file chains `Proofs/Properties/NttCrtLevel.lean`'s level
   specs through those schedules, carrying `State` for the value and a magnitude bound for the
   exactness, and instantiates the result at `q₁ = 7681` and `q₂ = 10753`.
 
@@ -21,7 +21,7 @@
   The Gentleman-Sande side is different: its sum path *doubles*, so a run of two levels takes
   `q/2` to `2q`, and that is the whole reason the inverse schedule re-centres twice as often.
 -/
-import Kopis.Properties.NttCrtLevel
+import Proofs.Properties.NttCrtLevel
 
 open Aeneas Aeneas.Std Result
 open RustKopisSerial

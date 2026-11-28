@@ -1,5 +1,5 @@
-import Kopis.Properties.GenSecretSpec
-import Kopis.Properties.ZeroizeModel
+import Proofs.Properties.GenSecretSpec
+import Proofs.Properties.ZeroizeModel
 open Aeneas Aeneas.Std Result RustKopisSerial
 open scoped BigOperators
 open scoped Wychelean.Notations

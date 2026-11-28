@@ -1,5 +1,5 @@
 /-
-  # Kopis/Avx2/LaneArith.lean — the AVX2 lanes as signed integers.
+  # Proofs/Avx2/LaneArith.lean — the AVX2 lanes as signed integers.
 
   Everything proved about the vector backend so far is *bit*-level: the deserializer and the
   sampler move bits around, so `BitVec` and `streamNat` are the right vocabulary and no
@@ -15,9 +15,9 @@
   sign-extension error would be invisible at the bit level.
 
   With these, a `mont_mul` or `barrett` lane spec is ordinary integer arithmetic in the same
-  shape as `Kopis/Properties/NttReduce*.lean`.
+  shape as `Proofs/Properties/NttReduce*.lean`.
 -/
-import Kopis.Avx2.Model
+import Proofs.Avx2.Model
 
 open Aeneas Aeneas.Std Result
 open RustKopisAvx2

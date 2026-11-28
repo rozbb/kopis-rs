@@ -1,5 +1,5 @@
 /-
-  # Kopis/Avx2/NttGrowth.lean — the growth bound (plan phase F3).
+  # Proofs/Avx2/NttGrowth.lean — the growth bound (plan phase F3).
 
   `src/arithmetic/ntt_crt.rs` records that AVX2's forward schedule — re-centre after levels 3 and 7,
   plus a final pass, so runs of 3, 4 and 1 Cooley-Tukey levels — is *not* justified by the crude
@@ -22,9 +22,9 @@
   So the bound does not need the ψ *values*, only that the tables are centred (`|ψ| ≤ q/2`) —
   which is worth knowing, because it is a far more robust hypothesis than the table contents.
 -/
-import Kopis.Avx2.NttReduce
-import Kopis.Avx2.TransposeSpec
-import Kopis.AeneasCompat
+import Proofs.Avx2.NttReduce
+import Proofs.Avx2.TransposeSpec
+import Proofs.AeneasCompat
 
 open Aeneas Aeneas.Std Result
 open RustKopisAvx2

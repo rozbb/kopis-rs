@@ -1,5 +1,5 @@
 /-
-  # Kopis/Neon/Keccak/Absorb.lean — getting a padded block into the two sponges.
+  # Proofs/Neon/Keccak/Absorb.lean — getting a padded block into the two sponges.
 
   `xof2` absorbs one `RATE`-byte block per lane.  The state is 25 registers, register `k` holding
   word `k` of both sponges, one per 64-bit field.
@@ -9,9 +9,9 @@
   and `w+1`.  The second is the tail, one word at a time through `read8` and `from_le_bytes`,
   for the odd word `RATE / 8` may leave over.
 -/
-import Kopis.Neon.Keccak.Permute
-import Kopis.Keccak.Bytes
-import Kopis.AeneasCompat
+import Proofs.Neon.Keccak.Permute
+import Proofs.Keccak.Bytes
+import Proofs.AeneasCompat
 
 open Aeneas Aeneas.Std Result
 open RustKopisNeon

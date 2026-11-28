@@ -1,5 +1,5 @@
 import AeneasOutput.ExtractedRustAvx2
-import Kopis.Bits.Lanes
+import Proofs.Bits.Lanes
 /-!
 # AVX2 intrinsics: the assumed semantics
 
@@ -82,7 +82,7 @@ axiom bits' : Vec128 → BitVec 128
 theorem available_ok : ∃ b, RustKopisAvx2.backend.avx2.cpu.available = ok b := ⟨true, rfl⟩
 
 /- Lane `i` of width `w`, counting from the least significant end — the lane numbering the
-Intel manuals use, so `lane16 v 0` is `v[15:0]`.  Defined in `Kopis/Bits/Lanes.lean`, which both
+Intel manuals use, so `lane16 v 0` is `v[15:0]`.  Defined in `Proofs/Bits/Lanes.lean`, which both
 backends share; re-exported here so that this file reads as one self-contained model. -/
 export Kopis.Bits (laneOf)
 

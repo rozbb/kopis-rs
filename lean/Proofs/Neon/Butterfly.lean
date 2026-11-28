@@ -1,7 +1,7 @@
 /-
-  # Kopis/Neon/Butterfly.lean — one butterfly, value and bound together.
+  # Proofs/Neon/Butterfly.lean — one butterfly, value and bound together.
 
-  `Kopis/Neon/NttGrowth.lean` gives the two butterflies' *magnitude* behaviour, which is what the
+  `Proofs/Neon/NttGrowth.lean` gives the two butterflies' *magnitude* behaviour, which is what the
   reduction schedule is checked against.  This file gives the other half: what they compute.
 
   The statements are deliberately existential in the Montgomery product `t`.  A Cooley-Tukey
@@ -11,14 +11,14 @@
 
   and the transform's algebra only ever uses `t` through that congruence and through `|t| ≤ Bt`.
   Naming it, rather than writing `mont_mul`'s value out, is what keeps the walk's induction
-  readable — and it is the same shape `Kopis/Properties/NttWalk.lean` uses on the portable side,
+  readable — and it is the same shape `Proofs/Properties/NttWalk.lean` uses on the portable side,
   so the two are comparable at the point where they have to be.
 
   Both lemmas subsume their `NttGrowth.lean` counterparts: the bound is one of the conjuncts.
   The `hfit` hypothesis is where the schedule enters — the additions must not wrap an `i16`, and
   that is exactly what a Barrett pass every three levels buys.
 -/
-import Kopis.Neon.Tables
+import Proofs.Neon.Tables
 
 open Aeneas Aeneas.Std Result
 open RustKopisNeon

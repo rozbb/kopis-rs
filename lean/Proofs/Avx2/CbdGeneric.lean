@@ -1,22 +1,22 @@
 /-
-  # Kopis/Avx2/CbdGeneric.lean — the portable sampler, in the AVX2 namespace.
+  # Proofs/Avx2/CbdGeneric.lean — the portable sampler, in the AVX2 namespace.
 
-  As with `Kopis/Avx2/SerGeneric.lean`: the AVX2 sampler is compared against
+  As with `Proofs/Avx2/SerGeneric.lean`: the AVX2 sampler is compared against
   `RustKopisAvx2.sample.cbd`, a different Lean constant from the serial `sample.cbd` even though
   the bodies are identical, so the serial proof has to exist here too.
 
-  This is `Kopis/Properties/GenSecretLoops.lean` up to (not including) its spec bridge, with
+  This is `Proofs/Properties/GenSecretLoops.lean` up to (not including) its spec bridge, with
   `RustKopisSerial` replaced by `RustKopisAvx2` and nothing else changed — the iterator step
   specs, the three specialised branches (`MU = 8` nibble, `MU = 10` five-byte group, `MU = 6`
   three-byte group), and both the value (`cbd_spec`) and magnitude
-  (`cbd_bd`) results.  `cbdX` itself is not redefined: it now lives in `Kopis/Bits/Stream.lean`
+  (`cbd_bd`) results.  `cbdX` itself is not redefined: it now lives in `Proofs/Bits/Stream.lean`
   and both backends share it.
 
   Like `SerGeneric.lean`, this should become an output of Phase E's twin generation rather than
   a hand copy.
 -/
 import AeneasOutput.ExtractedRustAvx2
-import Kopis.Bits.Stream
+import Proofs.Bits.Stream
 
 open Aeneas Aeneas.Std Result RustKopisAvx2
 open scoped BigOperators
@@ -37,8 +37,8 @@ private theorem usize_max_ge_1024 : 1024 ≤ Usize.max := by scalar_tac
 /-! ## Prerequisites from the serial stack
 
 Three things `GenSecretLoops.lean` inherits from its imports, reproduced here for the AVX2
-extraction's constants: the two `IterMut` step lemmas (`Kopis/Properties/RingArith.lean`) and
-the two popcount specs (`Kopis/Properties/GenSecret.lean`). -/
+extraction's constants: the two `IterMut` step lemmas (`Proofs/Properties/RingArith.lean`) and
+the two popcount specs (`Proofs/Properties/GenSecret.lean`). -/
 
 
 set_option maxHeartbeats 1000000
@@ -241,7 +241,7 @@ theorem enumSliceIter_next_none {T : Type}
   cases iter1; cases iter
   simp_all
 
-/- `cbdX` and `cbdX_le` moved to `Kopis/Bits/Stream.lean`: they are backend-agnostic, and the
+/- `cbdX` and `cbdX_le` moved to `Proofs/Bits/Stream.lean`: they are backend-agnostic, and the
 AVX2 sampler is proved against the same definition rather than a copy of it. -/
 
 /-- The CBD coefficient value (in `ZMod 2¹³`) for coefficient index `k`. -/

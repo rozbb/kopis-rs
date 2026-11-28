@@ -1,15 +1,15 @@
 /-
-  # Kopis/Avx2/NttAlgebra.lean — the NTT state algebra, in the AVX2 namespace.
+  # Proofs/Avx2/NttAlgebra.lean — the NTT state algebra, in the AVX2 namespace.
 
-  Nothing here; see `Kopis/Crt/NttAlgebra.lean`.  Like `Crt.lean` beside it, this is about the
+  Nothing here; see `Proofs/Crt/NttAlgebra.lean`.  Like `Crt.lean` beside it, this is about the
   transform rather than about any instruction set — `State`, `cst` and `nconv` are statements
   about a function `ℕ → K` for an arbitrary commutative ring `K` — so it is shared with the NEON
   stack rather than copied into it.
 
-  Re-exported under `Kopis.Avx2.NttAlg` so that no proof below `Kopis/Avx2/` changes.  The NEON
+  Re-exported under `Kopis.Avx2.NttAlg` so that no proof below `Proofs/Avx2/` changes.  The NEON
   stack should `import Kopis.Crt.NttAlgebra` directly instead.
 -/
-import Kopis.Crt.NttAlgebra
+import Proofs.Crt.NttAlgebra
 
 namespace Kopis.Avx2.NttAlg
 

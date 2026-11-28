@@ -1,7 +1,7 @@
-import Kopis.Properties.RingArith
-import Kopis.Properties.GenMatrix
-import Kopis.SpecLemmas
-import Kopis.Properties.Serialize
+import Proofs.Properties.RingArith
+import Proofs.Properties.GenMatrix
+import Proofs.SpecLemmas
+import Proofs.Properties.Serialize
 open Aeneas Aeneas.Std Result RustKopisSerial
 open scoped BigOperators
 namespace Kopis.Properties

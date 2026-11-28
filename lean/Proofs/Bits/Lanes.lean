@@ -1,5 +1,5 @@
 /-
-  # Kopis/Bits/Lanes.lean — the lane algebra, shared by every SIMD backend.
+  # Proofs/Bits/Lanes.lean — the lane algebra, shared by every SIMD backend.
 
   A vector register is a word; a *lane* is a fixed-width slice of it.  Both backends state
   every intrinsic axiom through `laneOf w x i`, the `w`-bit lane `i` of a word, and both need
@@ -10,14 +10,14 @@
     bridge.  libcrux `admit()`s the corresponding step; it costs one induction to prove.
   * **A word can be built from its lanes.**  `concatLanes w f n` constructs the word whose lane
     `i` is `f i`, and `laneOf_concatLanes` reads it back.  Every computable model in
-    `Kopis/Avx2/Model.lean` and `Kopis/Neon/Model.lean` is phrased with it, which is what lets a
+    `Proofs/Avx2/Model.lean` and `Proofs/Neon/Model.lean` is phrased with it, which is what lets a
     model be checked against an axiom lane by lane and evaluated by `#eval` on a test vector.
 
   Nothing here mentions an extracted constant, a register width or a backend — the AVX2 words
   are 256 bits and the NEON ones 128, and every statement below is generic in the word length.
-  `Kopis/Avx2/Lanes.lean` and `Kopis/Neon/Lanes.lean` fix the widths their backend uses, and now
+  `Proofs/Avx2/Lanes.lean` and `Proofs/Neon/Lanes.lean` fix the widths their backend uses, and now
   that the `bits_inj` corollaries are gone they mention no extracted constant either.  This file
-  lives beside `Kopis/Bits/Stream.lean`, the other thing both stacks share, for the same reason.
+  lives beside `Proofs/Bits/Stream.lean`, the other thing both stacks share, for the same reason.
 -/
 import Aeneas
 

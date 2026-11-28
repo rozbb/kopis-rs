@@ -1,8 +1,8 @@
 /-
-  # Kopis/Properties/NttCrtZeta.lean — the portable backend's ψ tables.
+  # Proofs/Properties/NttCrtZeta.lean — the portable backend's ψ tables.
 
   `src/arithmetic/ntt_crt.rs` holds the two ψ tables the two-prime transform runs over, and both the
-  portable and the vector paths read the same arrays.  `Kopis/CrtZeta.lean` reduces what the
+  portable and the vector paths read the same arrays.  `Proofs/CrtZeta.lean` reduces what the
   transform algebra asks of a table to finite checks; this file discharges them by `decide` over
   this extraction's `ZETAS_Q1` / `ZETAS_Q2`, and supplies the two other table facts the code walk
   needs:
@@ -14,14 +14,14 @@
   derives `ZETAS_*_QINV` from them — so it is a loop specification, and it needs only
   `q⁻¹·q ≡ 1 (mod 2¹⁶)` about the two `Q*_INV` constants.
 
-  This is the portable twin of `Kopis/Avx2/{Tables,NttZeta}.lean`: same statements, over the other
-  extraction's constants.  The proofs are shared where they can be (`Kopis/CrtZeta.lean`); what is
+  This is the portable twin of `Proofs/Avx2/{Tables,NttZeta}.lean`: same statements, over the other
+  extraction's constants.  The proofs are shared where they can be (`Proofs/CrtZeta.lean`); what is
   repeated here is exactly the part that names an extracted array, which no amount of sharing can
   avoid while there are two extractions.
 -/
-import Kopis.CrtZeta
+import Proofs.CrtZeta
 import AeneasOutput.ExtractedRustSerial
-import Kopis.AeneasCompat
+import Proofs.AeneasCompat
 
 open Aeneas Aeneas.Std Result
 open RustKopisSerial

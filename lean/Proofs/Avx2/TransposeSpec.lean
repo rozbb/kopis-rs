@@ -1,7 +1,7 @@
 /-
-  # Kopis/Avx2/TransposeSpec.lean — the extracted `transpose16` meets its model.
+  # Proofs/Avx2/TransposeSpec.lean — the extracted `transpose16` meets its model.
 
-  `Kopis/Avx2/Transpose.lean` proves the transpose property of the *model*, on sixteen abstract
+  `Proofs/Avx2/Transpose.lean` proves the transpose property of the *model*, on sixteen abstract
   256-bit words.  This file connects that to the extracted Rust: `inlane_transpose8` computes
   `inlane8`, and `transpose16` moves the block's `i16` at index `16m + k` to index `16k + m`.
 
@@ -9,7 +9,7 @@
   there is no induction to state, and unrolling keeps every step's index a numeral, which is what
   makes the `laneOf` bookkeeping discharge by `omega`.
 -/
-import Kopis.Avx2.Transpose
+import Proofs.Avx2.Transpose
 
 open Aeneas Aeneas.Std Result
 open RustKopisAvx2

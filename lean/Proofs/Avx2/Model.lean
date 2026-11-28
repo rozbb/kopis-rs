@@ -1,8 +1,8 @@
 /-
-  # Kopis/Avx2/Model.lean — a computable model of every intrinsic, and its equivalence with the
+  # Proofs/Avx2/Model.lean — a computable model of every intrinsic, and its equivalence with the
   # assumed semantics.
 
-  `Kopis/Avx2/Intrinsics.lean` states what each SIMD wrapper does as an axiom of the shape
+  `Proofs/Avx2/Intrinsics.lean` states what each SIMD wrapper does as an axiom of the shape
   `∃ c, f args = ok c ∧ <every lane of c is …>`.  Those axioms are the AVX2 trust base, they are
   written by reading the Intel SDM, and nothing checks them.  This file is the first half of
   checking them.
@@ -30,7 +30,7 @@
   axioms quantify over from the flat lane index `ofLanes*` supplies; each proof discharges that
   by `omega` after `interval_cases` fixes the index.
 -/
-import Kopis.Avx2.Lanes
+import Proofs.Avx2.Lanes
 
 namespace Kopis.Avx2
 

@@ -1,5 +1,5 @@
 /-
-  # Kopis/Avx2/Keccak/Absorb.lean — getting a padded block into the four sponges.
+  # Proofs/Avx2/Keccak/Absorb.lean — getting a padded block into the four sponges.
 
   `xof4` absorbs one `RATE`-byte block per lane.  The state is 25 registers, register `k` holding
   lane `k` of all four sponges, so absorbing means transposing: the four blocks are read
@@ -15,7 +15,7 @@
   exactly the little-endian 64-bit word at byte offset `8k` — no byte reversal anywhere, which is
   worth stating explicitly because it is the step where an endianness slip would hide.
 -/
-import Kopis.Avx2.Keccak.Permute
+import Proofs.Avx2.Keccak.Permute
 
 open Aeneas Aeneas.Std Result
 open RustKopisAvx2

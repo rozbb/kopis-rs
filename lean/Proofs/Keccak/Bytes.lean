@@ -1,12 +1,12 @@
 /-
-  # Kopis/Keccak/Bytes.lean — bytes, little-endian words, and the padded block.
+  # Proofs/Keccak/Bytes.lean — bytes, little-endian words, and the padded block.
 
   FIPS 202 §B.1's byte-to-bit-string convention, the one-block `pad10*1` RFC 9861 uses, and the
   state a padded block absorbs to.  None of it mentions a register width, so it is shared.
 
-  `Kopis/Avx2/Keccak/Absorb.lean` still carries its own copies from before this file existed.
+  `Proofs/Avx2/Keccak/Absorb.lean` still carries its own copies from before this file existed.
 -/
-import Kopis.Keccak.Round
+import Proofs.Keccak.Round
 
 open Aeneas Aeneas.Std
 

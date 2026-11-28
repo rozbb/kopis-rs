@@ -1,5 +1,5 @@
 /-
-  # Kopis/Neon/Keccak/Squeeze.lean — getting the permuted state back out.
+  # Proofs/Neon/Keccak/Squeeze.lean — getting the permuted state back out.
 
   The squeeze is the absorb run backwards.  `keccak.rs` reads two registers, transposes them with
   `trn1.2d` / `trn2.2d` so each output register carries two consecutive words of one sponge, and
@@ -8,11 +8,11 @@
 
   `stateByte` is the squeeze's view of the state — byte `k` of sponge `l` is byte `k % 8` of the
   word in register `k / 8` — and it is the mirror of `Bytes.lean`'s `leWord64`.  The two agree
-  because `Kopis/Keccak/SpecState.lean` identifies both with the spec's byte-level sponge state.
+  because `Proofs/Keccak/SpecState.lean` identifies both with the spec's byte-level sponge state.
 -/
-import Kopis.Neon.Keccak.Absorb
-import Kopis.Keccak.SpecState
-import Kopis.Keccak.Squeeze
+import Proofs.Neon.Keccak.Absorb
+import Proofs.Keccak.SpecState
+import Proofs.Keccak.Squeeze
 
 open Aeneas Aeneas.Std Result
 open RustKopisNeon

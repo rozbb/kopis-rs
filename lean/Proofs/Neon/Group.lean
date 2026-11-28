@@ -1,5 +1,5 @@
 /-
-  # Kopis/Neon/Group.lean — a transposed group of eight vectors.
+  # Proofs/Neon/Group.lean — a transposed group of eight vectors.
 
   Three of the eight levels have `len < 8`, so their butterflies live inside a vector.  Around
   them the group of eight vectors is transposed, and then lane `m` of vector `k` holds
@@ -10,7 +10,7 @@
 
       lane `m` of the loaded group's vector `k`  =  b[64g + 8m + k]
 
-  `Kopis/Neon/Transpose.lean` does the work; this file is the arithmetic that turns "vector `k`
+  `Proofs/Neon/Transpose.lean` does the work; this file is the arithmetic that turns "vector `k`
   lane `m` is vector `m` lane `k`" into a statement about coefficient indices.
 
   The transforms carry a group through six levels in registers, so a group is loaded once and
@@ -19,8 +19,8 @@
   spelled out in `ntt_block` itself — and both leave through the store loop at the bottom of
   this file, which writes vector `base + 8g + j` from `v[j]`.
 -/
-import Kopis.Neon.Butterfly
-import Kopis.Neon.Transpose
+import Proofs.Neon.Butterfly
+import Proofs.Neon.Transpose
 
 open Aeneas Aeneas.Std Result
 open RustKopisNeon

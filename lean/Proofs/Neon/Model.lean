@@ -1,8 +1,8 @@
 /-
-  # Kopis/Neon/Model.lean — a computable model of every intrinsic, and its equivalence with the
+  # Proofs/Neon/Model.lean — a computable model of every intrinsic, and its equivalence with the
   # assumed semantics.
 
-  `Kopis/Neon/Intrinsics.lean` states what each SIMD wrapper does as an axiom of the shape
+  `Proofs/Neon/Intrinsics.lean` states what each SIMD wrapper does as an axiom of the shape
   `∃ c, f args = ok c ∧ <every lane of c is …>`.  Those axioms are the NEON trust base, they are
   written by reading the Arm ARM, and nothing checks them.  This file is the first half of
   checking them.
@@ -44,7 +44,7 @@
   every other NEON operation is stated lane-for-lane, because `TRN1`/`TRN2` act across the whole
   register and there is no 128-bit-half boundary to work around.
 -/
-import Kopis.Neon.Lanes
+import Proofs.Neon.Lanes
 
 namespace Kopis.Neon
 

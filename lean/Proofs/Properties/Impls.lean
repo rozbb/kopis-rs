@@ -1,6 +1,6 @@
-import Kopis.Properties.KemDecap
-import Kopis.Properties.PkeFromBytes
-import Kopis.Equiv
+import Proofs.Properties.KemDecap
+import Proofs.Properties.PkeFromBytes
+import Proofs.Equiv
 open Aeneas Aeneas.Std Result RustKopisSerial
 open Kopis.TurboSHAKE (turboSHAKE256)
 open Kopis (DOMSEP_PKHASH)

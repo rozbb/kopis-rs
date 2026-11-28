@@ -1,24 +1,24 @@
 module
 
 /-
-  # Kopis/Crt/NttLevelFn.lean — one transform layer, written as a function of the view.
+  # Proofs/Crt/NttLevelFn.lean — one transform layer, written as a function of the view.
 
-  `Kopis/Crt/NttAlgebra.lean`'s `State_ct` and `State_gs` each take an `hbut` hypothesis: a
+  `Proofs/Crt/NttAlgebra.lean`'s `State_ct` and `State_gs` each take an `hbut` hypothesis: a
   description of what the layer does to *every* index pair.  A loop's postcondition, though, wants
   to name the layer's result at a single index `c`, without knowing which pair `c` belongs to.
   `ctLvl` and `gsLvl` are that naming, and `ctLvl_hbut` / `gsLvl_hbut` are the bridge back.
 
   Nothing here mentions a register width, an extraction or an instruction — it is `ZMod q`
-  arithmetic and `Nat` division — so it is shared, on the same test `Kopis/Crt/Scheme.lean` and
-  `Kopis/Crt/NttAlgebra.lean` already pass.
+  arithmetic and `Nat` division — so it is shared, on the same test `Proofs/Crt/Scheme.lean` and
+  `Proofs/Crt/NttAlgebra.lean` already pass.
 
-  `Kopis/Avx2/NttWalk.lean` still carries its own copies of these four declarations, from before
+  `Proofs/Avx2/NttWalk.lean` still carries its own copies of these four declarations, from before
   this file existed; they are character-for-character the same and should be replaced by an
   `export` the next time that file is touched.
 -/
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Tactic.Ring
-public import Kopis.Crt.NttAlgebra
+public import Proofs.Crt.NttAlgebra
 
 @[expose] public section
 
@@ -97,7 +97,7 @@ jointly and scales in `c`.  Both facts are needed to turn a *sum of pointwise pr
 single leaf state: `State_leaf_mul` handles one product, these three handle the sum and the
 Montgomery factor the reduction introduces.
 
-Nothing here mentions an extraction, so it is shared.  `Kopis/Avx2/Reduce.lean` still carries its
+Nothing here mentions an extraction, so it is shared.  `Proofs/Avx2/Reduce.lean` still carries its
 own copies from before this file existed. -/
 
 open Kopis.CrtScheme.NttAlg in

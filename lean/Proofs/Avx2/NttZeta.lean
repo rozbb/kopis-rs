@@ -1,17 +1,17 @@
 /-
-  # Kopis/Avx2/NttZeta.lean — the two ψ tables satisfy the transform algebra (plan phase F4).
+  # Proofs/Avx2/NttZeta.lean — the two ψ tables satisfy the transform algebra (plan phase F4).
 
-  `Kopis/CrtZeta.lean` reduces the algebra's hypothesis on a twiddle table — `ζ k ² = cst ζ k`,
+  `Proofs/CrtZeta.lean` reduces the algebra's hypothesis on a twiddle table — `ζ k ² = cst ζ k`,
   plus the Gentleman-Sande pairing — to finite checks on the raw table.  This file discharges
   those checks by `decide` over `ZETAS_Q1` and `ZETAS_Q2` as the AVX2 extraction holds them, and
   instantiates the algebra at `q₁ = 7681` and `q₂ = 10753`.
 
   The portable backend does exactly the same over its own extraction of the same two arrays; see
-  `Kopis/Properties/NttCrtZeta.lean`.  Only the `decide`s are repeated — the algebra is shared.
+  `Proofs/Properties/NttCrtZeta.lean`.  Only the `decide`s are repeated — the algebra is shared.
 -/
-import Kopis.Avx2.NttAlgebra
-import Kopis.Avx2.Tables
-import Kopis.CrtZeta
+import Proofs.Avx2.NttAlgebra
+import Proofs.Avx2.Tables
+import Proofs.CrtZeta
 
 open Aeneas Aeneas.Std Result
 open RustKopisAvx2

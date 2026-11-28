@@ -1,5 +1,5 @@
 /-
-  # Kopis/Avx2/Keccak/Xof4.lean — the four-way XOF, end to end.
+  # Proofs/Avx2/Keccak/Xof4.lean — the four-way XOF, end to end.
 
   Everything below this file proves one piece of `keccak.rs`: `RoundSpec.lean` the round,
   `Permute.lean` the twelve of them, `Absorb.lean` getting a padded block into the registers,
@@ -14,7 +14,7 @@
   That is why there is no absorb *loop* here — only the transpose that gets the block into the
   registers, and the capacity above `RATE` which stays zero from the initial `setzero`.
 -/
-import Kopis.Avx2.Keccak.Squeeze
+import Proofs.Avx2.Keccak.Squeeze
 
 open Aeneas Aeneas.Std Result
 open RustKopisAvx2

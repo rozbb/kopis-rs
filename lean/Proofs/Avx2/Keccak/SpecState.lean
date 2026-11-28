@@ -1,5 +1,5 @@
 /-
-  # Kopis/Avx2/Keccak/SpecState.lean — the register state and the sponge state are the same state.
+  # Proofs/Avx2/Keccak/SpecState.lean — the register state and the sponge state are the same state.
 
   The TurboSHAKE spec keeps the sponge state as 200 bytes and reaches the permutation through
   `BitVec.ofBytesLE` and Keccak's `vecToState`.  `keccak.rs` keeps it as 25 registers, each holding
@@ -13,8 +13,8 @@
   which is `leWordB` at `8 * idx x y`, and `idx` is the same flat index `keccak.rs` stores the
   lane at.
 -/
-import Kopis.Avx2.Keccak.Absorb
-import Kopis.TurboSHAKE
+import Proofs.Avx2.Keccak.Absorb
+import Proofs.TurboSHAKE
 import Aeneas.Data.BitVec
 
 namespace Kopis.Avx2.Keccak

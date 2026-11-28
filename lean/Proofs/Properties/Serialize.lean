@@ -1,5 +1,5 @@
 /-
-  # Kopis/Properties/Serialize.lean — `deserialize` / `from_bytes` correspondence.
+  # Proofs/Properties/Serialize.lean — `deserialize` / `from_bytes` correspondence.
 
   Proves the Aeneas-extracted `ser::deserialize` (via `RingElem::from_bytes`)
   computes the audited `Kopis.Explicit.deserialize_elem`.
@@ -11,8 +11,8 @@
   This mirrors MLKEM's verified `decode` bit-pump (`Encoding/DecompressInner`).
 -/
 import AeneasOutput.ExtractedRustSerial
-import Kopis.Bits.Stream
-import Kopis.SpecLemmas
+import Proofs.Bits.Stream
+import Proofs.SpecLemmas
 
 open Aeneas Aeneas.Std Result
 open RustKopisSerial
@@ -703,7 +703,7 @@ theorem deserialize_13_spec (bytes : Slice U8) (arr : Array U8 416#usize)
 13-bit windows of a byte stream *is* the spec's `deserialize` of that stream.
 
 Stated separately from `from_bytes_spec` because the AVX2 unpacker is specified by its windows
-(`Kopis/Avx2/Ser.lean`'s `deserialize_streamNat`) rather than by going through
+(`Proofs/Avx2/Ser.lean`'s `deserialize_streamNat`) rather than by going through
 `RingElem.deserialize`, so it needs this last step on its own. -/
 theorem toRingElem13_of_streamNat (bytes : Slice U8) (hlen : bytes.length = 32 * 13)
     (r : RingElem) (hr : ∀ j < 256, (r.val[j]!).val = streamNat bytes (13 * j) 13) :

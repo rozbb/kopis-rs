@@ -1,10 +1,10 @@
 /-
-  # Kopis/Neon/NttTransposed.lean — the forward levels that live inside a vector.
+  # Proofs/Neon/NttTransposed.lean — the forward levels that live inside a vector.
 
-  Once a group of eight vectors has been transposed (`Kopis/Neon/Group.lean`), lane `m` owns the
+  Once a group of eight vectors has been transposed (`Proofs/Neon/Group.lean`), lane `m` owns the
   whole eight-coefficient block `8g + m`, and the last three levels — `len = 4, 2, 1` — become
   ordinary vertical butterflies between *vectors* of the group, with a per-lane ψ from the tables
-  `Kopis/Neon/Tables.lean` pins down.
+  `Proofs/Neon/Tables.lean` pins down.
 
   This file is the first of those three, `len = 4`: pair vector `i` with vector `i + 4`, for
   `i < 4`, all with one ψ pair.  It is stated as a bound, in the same *pending* shape
@@ -16,7 +16,7 @@
   runs over a `slice::IterMut` rather than a range, which is why it is a separate lemma rather
   than another instance of this one.
 -/
-import Kopis.Neon.NttLevel
+import Proofs.Neon.NttLevel
 
 open Aeneas Aeneas.Std Result
 open RustKopisNeon

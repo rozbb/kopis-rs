@@ -1,4 +1,4 @@
-import Kopis.Properties.SerializeSpec
+import Proofs.Properties.SerializeSpec
 open Aeneas Aeneas.Std Result
 open scoped BigOperators
 namespace Kopis.Properties

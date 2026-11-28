@@ -1,5 +1,5 @@
 /-
-  # Kopis/Avx2/SerEq.lean — Phase C's target.
+  # Proofs/Avx2/SerEq.lean — Phase C's target.
 
   The AVX2 bit-unpacker and the portable one produce the same array, for every coefficient width
   the crate uses:
@@ -16,9 +16,9 @@
   proved about `ser::deserialize_generic` transfers to `backend::avx2::ser::deserialize` by
   rewriting with this.
 -/
-import Kopis.Avx2.Ser
-import Kopis.Avx2.SerGeneric
-import Kopis.AeneasCompat
+import Proofs.Avx2.Ser
+import Proofs.Avx2.SerGeneric
+import Proofs.AeneasCompat
 
 open Aeneas Aeneas.Std Result
 open RustKopisAvx2

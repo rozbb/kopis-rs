@@ -1,5 +1,5 @@
 /-
-  # Kopis/Bits/Stream.lean — the little-endian bit stream both backends decode.
+  # Proofs/Bits/Stream.lean — the little-endian bit stream both backends decode.
 
   A serialized ring element is a little-endian bit stream: bit `m` is bit `m % 8` of byte
   `m / 8`, and coefficient `j` of a `w`-bit encoding is the window `[w·j, w·j + w)`.  That is
@@ -9,7 +9,7 @@
   equality is proved through.
 
   Nothing here mentions an extracted constant or a backend, which is why it lives outside
-  `Kopis/Properties/` (the serial proofs) and `Kopis/Avx2/`: both import it.
+  `Proofs/Properties/` (the serial proofs) and `Proofs/Avx2/`: both import it.
 -/
 import Aeneas
 
@@ -201,7 +201,7 @@ The centred binomial sampler counts the set bits of a `half`-bit window.  Both b
 that count — the portable one bit by bit, the AVX2 one with a nibble `vpshufb` lookup — so, like
 `streamNat`, it is defined once here and both are proved against it.
 
-`cbdX` was `Kopis/Properties/GenSecretLoops.lean`'s; it is backend-agnostic and moved here so the
+`cbdX` was `Proofs/Properties/GenSecretLoops.lean`'s; it is backend-agnostic and moved here so the
 AVX2 sampler can be stated through the same object rather than a copy. -/
 
 /-- Popcount of the `half`-bit stream window at `p`. -/

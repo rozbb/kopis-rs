@@ -1,5 +1,5 @@
 /-
-  # Kopis/Neon.lean — the NEON backend's aggregator.
+  # Proofs/Neon.lean — the NEON backend's aggregator.
 
   Importing this pulls in the NEON extraction, the assumed intrinsic semantics, the computable
   models the differential test evaluates, and the correspondence results for each vector routine.
@@ -8,35 +8,35 @@
   The generated twin proof stack (`Kopis.Neon.Properties.*`) is a separate
   `lean_lib KopisNeonProperties`, as the AVX2 one is; `TopLevelTheoremsNeon` imports it.
 -/
-import Kopis.Neon.Intrinsics
-import Kopis.Neon.Lanes
-import Kopis.Neon.Model
-import Kopis.Neon.SerLane
-import Kopis.Neon.SerPlan
-import Kopis.Neon.SerTail
-import Kopis.Neon.Ser
-import Kopis.Neon.SerGeneric
-import Kopis.Neon.SerEq
-import Kopis.Neon.SerDispatch
-import Kopis.Neon.Cbd
-import Kopis.Neon.CbdGeneric
-import Kopis.Neon.CbdEq
-import Kopis.Neon.CbdDispatch
-import Kopis.Neon.LaneArith
-import Kopis.Neon.Transpose
-import Kopis.Neon.NttReduce
-import Kopis.Neon.NttGrowth
-import Kopis.Neon.Tables
-import Kopis.Neon.Butterfly
-import Kopis.Neon.Group
-import Kopis.Neon.NttLevel
-import Kopis.Neon.NttTransposed
-import Kopis.Neon.NttBarrettIter
-import Kopis.Neon.NttGroupLoop
-import Kopis.Neon.InvNttLevel
-import Kopis.Neon.NttZeta
-import Kopis.Neon.NttValue
-import Kopis.Neon.NttWalk
-import Kopis.Neon.InvWalk
-import Kopis.Neon.Reduce
-import Kopis.Neon.MulT
+import Proofs.Neon.Intrinsics
+import Proofs.Neon.Lanes
+import Proofs.Neon.Model
+import Proofs.Neon.SerLane
+import Proofs.Neon.SerPlan
+import Proofs.Neon.SerTail
+import Proofs.Neon.Ser
+import Proofs.Neon.SerGeneric
+import Proofs.Neon.SerEq
+import Proofs.Neon.SerDispatch
+import Proofs.Neon.Cbd
+import Proofs.Neon.CbdGeneric
+import Proofs.Neon.CbdEq
+import Proofs.Neon.CbdDispatch
+import Proofs.Neon.LaneArith
+import Proofs.Neon.Transpose
+import Proofs.Neon.NttReduce
+import Proofs.Neon.NttGrowth
+import Proofs.Neon.Tables
+import Proofs.Neon.Butterfly
+import Proofs.Neon.Group
+import Proofs.Neon.NttLevel
+import Proofs.Neon.NttTransposed
+import Proofs.Neon.NttBarrettIter
+import Proofs.Neon.NttGroupLoop
+import Proofs.Neon.InvNttLevel
+import Proofs.Neon.NttZeta
+import Proofs.Neon.NttValue
+import Proofs.Neon.NttWalk
+import Proofs.Neon.InvWalk
+import Proofs.Neon.Reduce
+import Proofs.Neon.MulT

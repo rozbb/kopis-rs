@@ -1,5 +1,5 @@
 /-
-  # Kopis/Properties/NttCrtMul.lean — the pointwise product and the way back.
+  # Proofs/Properties/NttCrtMul.lean — the pointwise product and the way back.
 
   Three routines: `pointwise_mul_acc`, which multiplies two `NttElem`s lane by lane into an `i32`
   accumulator; `reduce_block`, which Montgomery-reduces one half of that accumulator back to
@@ -7,13 +7,13 @@
   integer coefficient from the two residues by Garner's method.
 
   The last one is where the two-prime scheme pays for itself and is the only place the *pair* of
-  residues is used as a pair.  `Kopis/Avx2/Crt.lean` has that argument in full — Garner's step
+  residues is used as a pair.  `Proofs/Avx2/Crt.lean` has that argument in full — Garner's step
   lands in the right congruence class, and a class has at most one member inside `±q₁q₂/2`, which
   `fitsExactly` guarantees the true product is.  What is here is the code walk that supplies its
   hypotheses.
 -/
-import Kopis.Properties.NttCrtElem
-import Kopis.Avx2.Crt
+import Proofs.Properties.NttCrtElem
+import Proofs.Avx2.Crt
 
 open Aeneas Aeneas.Std Result
 open RustKopisSerial
@@ -258,7 +258,7 @@ theorem reduce_block_spec (SECOND : Bool) (acc : Slice I32) (b : Array I16 256#u
 /-! ## The Garner combine
 
 `reduce_invntt`'s second half reconstructs each coefficient from its two residues.  Everything
-mathematical is in `Kopis/Avx2/Crt.lean`; here the two branch-free conditional adds and the
+mathematical is in `Proofs/Avx2/Crt.lean`; here the two branch-free conditional adds and the
 conditional subtraction are shown to be the conditionals they stand for. -/
 
 /-- `x >> 15` on an `i16` is the sign mask, so `(x >> 15) & c` is `c` when `x` is negative and

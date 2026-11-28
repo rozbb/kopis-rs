@@ -1,5 +1,5 @@
 /-
-  # Kopis/Properties/Ntt.lean — the NTT multiplication bridge.
+  # Proofs/Properties/Ntt.lean — the NTT multiplication bridge.
 
   Production Kopis multiplies ring elements through a negacyclic NTT over the auxiliary prime
   `p = 50330113` (`src/arithmetic/ntt_arith.rs`).  It used to do so through a schoolbook
@@ -51,11 +51,11 @@
   the forward direction (`nttFwdU`/`nttFwdS`, in `NttBridge`), so `invNTT ∘ NTT = id` and NTT
   injectivity are never needed; the convolution theorem is the whole of the mathematics.
 -/
-import Kopis.Properties.MatrixArith
-import Kopis.Properties.GenMatrix
-import Kopis.Properties.DeserializeVec
-import Kopis.Properties.GenSecretTop
-import Kopis.AeneasCompat
+import Proofs.Properties.MatrixArith
+import Proofs.Properties.GenMatrix
+import Proofs.Properties.DeserializeVec
+import Proofs.Properties.GenSecretTop
+import Proofs.AeneasCompat
 
 open Aeneas Aeneas.Std Result RustKopisSerial
 open scoped BigOperators

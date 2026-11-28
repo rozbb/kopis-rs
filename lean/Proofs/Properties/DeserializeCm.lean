@@ -1,5 +1,5 @@
 /-
-  # Kopis/Properties/DeserializeCm.lean — `deserialize_generic` at a general bit-width `n`.
+  # Proofs/Properties/DeserializeCm.lean — `deserialize_generic` at a general bit-width `n`.
 
   In PKE decryption the ciphertext `cm` element is decoded with a compression width
   `t ∈ {3, 4, 6}` bits per coefficient.  This routes through the *generic* sliding-window
@@ -17,7 +17,7 @@
     * Outer invariant: after extracting `n` bits from a window that held `[n, n+7]` bits,
       the drained window holds `[0, 7]` bits, so between slots `bits_in_window < 8`.
 -/
-import Kopis.Properties.SerializeTop
+import Proofs.Properties.SerializeTop
 
 open Aeneas Aeneas.Std Result
 open RustKopisSerial

@@ -1,5 +1,5 @@
 /-
-  # Kopis/Properties/Serialize10.lean — the branchless 10-bit serializer.
+  # Proofs/Properties/Serialize10.lean — the branchless 10-bit serializer.
 
   `RingElem::serialize` dispatches to `ser::serialize_10` when `bits_per_elem` is
   `10`, which is the hot width (public-key and ciphertext vectors).  That
@@ -15,7 +15,7 @@
   base-256 digits of `d₀ + d₁·2¹⁰ + d₂·2²⁰ + d₃·2³⁰`, the four 10-bit coefficients of
   that group packed little-endian.
 -/
-import Kopis.Properties.SerializeEnc2
+import Proofs.Properties.SerializeEnc2
 open Aeneas Aeneas.Std Result RustKopisSerial
 open scoped BigOperators
 

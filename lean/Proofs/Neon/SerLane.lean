@@ -1,5 +1,5 @@
 /-
-  # Kopis/Neon/SerLane.lean — one `tbl`/`ushl`/`and` lane is one coefficient.
+  # Proofs/Neon/SerLane.lean — one `tbl`/`ushl`/`and` lane is one coefficient.
 
   This is the mathematical core of the NEON deserializer's correctness, isolated from the loops
   and from the construction of the constant tables so that it can be read on its own.
@@ -23,7 +23,7 @@
   The lane is stated over `streamByte`, which reads out of range as zero — which is what makes
   the head path and the zero-padded tail path the same argument rather than two.
 
-  ## What is different from `Kopis/Avx2/SerLane.lean`
+  ## What is different from `Proofs/Avx2/SerLane.lean`
 
   Three things, and all three make this file shorter.
 
@@ -46,8 +46,8 @@
   `if i < 4` in `Model.xtnPair32` rather than a sixteen-case index computation.  That reassembly
   is done in `Ser.lean`, where the loop needs it.
 -/
-import Kopis.Neon.Model
-import Kopis.Bits.Stream
+import Proofs.Neon.Model
+import Proofs.Bits.Stream
 
 open Aeneas Aeneas.Std Result
 
@@ -136,7 +136,7 @@ theorem shiftAmount16_neg (x : BitVec 16) (p : ℕ) (hp : p ≤ 127) (hx : x.toI
 
 /-! ## The plan entries
 
-`src/backend/neon/ser.rs` computes these in a `const fn`; `Kopis/Neon/SerPlan.lean` proves the
+`src/backend/neon/ser.rs` computes these in a `const fn`; `Proofs/Neon/SerPlan.lean` proves the
 extracted table holds exactly them.  They are defined here because the lane lemma below is
 stated through them.
 
@@ -170,7 +170,7 @@ theorem planShuffle_lt (w k b : ℕ) (hw : w ≤ 13) (hk : k < 8) (hb : b < 4) :
 The three instructions `tbl`, `ushl`, `and`, applied to a register holding a group's sixteen
 bytes, put coefficient `8·group + base + j` of the bit stream in 32-bit lane `j`.
 
-The hypotheses are the *model* equations, which `Kopis/Neon/Model.lean` derives from the
+The hypotheses are the *model* equations, which `Proofs/Neon/Model.lean` derives from the
 intrinsic axioms — so this lemma consumes the trust base exactly once, in the form phase A2 will
 differential-test. -/
 

@@ -1,24 +1,24 @@
 /-
-  # Kopis/Neon/SecretBridge.lean — the NEON secret sampler against the spec.
+  # Proofs/Neon/SecretBridge.lean — the NEON secret sampler against the spec.
 
   `SampleBridge.lean`'s matrix path, one dimension lower: one sponge per row, a one-byte suffix,
   `cbd` instead of `deserialize`, and `xof2` at rate 136 (TurboSHAKE256) rather than 168.
 
-  Two differences from `Kopis/Avx2/SecretBridge.lean`, both from the extracted code rather than
+  Two differences from `Proofs/Avx2/SecretBridge.lean`, both from the extracted code rather than
   from the proof.  The NEON sampler *batches*, exactly as its matrix sampler does — two rows per
   `xof2` call, looping on `first` — where AVX2 asserts `L ≤ 4` and covers every row in one call.
   And its inner loop carries a second guard, `MU % 8 == 0`, choosing between the portable `cbd`
-  and `cbd_lanes`; `Kopis/Neon/CbdDispatch.lean` collapses that to the portable body, so
+  and `cbd_lanes`; `Proofs/Neon/CbdDispatch.lean` collapses that to the portable body, so
   everything below the guard is the serial argument.
 
   Split from `SampleBridge.lean` only to break an import cycle: this needs `GenSecretSpec`, which
   transitively imports the `GenMatrix` twin, which imports `SampleBridge` for the matrix dispatch.
 -/
-import Kopis.Neon.SampleBridge
-import Kopis.Neon.CbdDispatch
-import Kopis.Neon.Properties.GenSecretSpec
-import Kopis.Neon.Properties.ZeroizeModel
-import Kopis.AeneasCompat
+import Proofs.Neon.SampleBridge
+import Proofs.Neon.CbdDispatch
+import Proofs.Neon.Properties.GenSecretSpec
+import Proofs.Neon.Properties.ZeroizeModel
+import Proofs.AeneasCompat
 
 open Aeneas Aeneas.Std Result
 open RustKopisNeon

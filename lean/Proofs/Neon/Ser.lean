@@ -1,5 +1,5 @@
 /-
-  # Kopis/Neon/Ser.lean — the NEON deserializer computes the bit stream.
+  # Proofs/Neon/Ser.lean — the NEON deserializer computes the bit stream.
 
   Everything the loop needs is already proved: `SerPlan.lean` pins the constant tables,
   `SerTail.lean` gives the head and tail loads the same statement, `SerLane.lean` turns one
@@ -18,7 +18,7 @@
   `pack_permute_*` — the narrowing leaves lanes in order, so it is one `if j < 4` rather than a
   sixteen-case permute computation.
 -/
-import Kopis.Neon.SerTail
+import Proofs.Neon.SerTail
 
 open Aeneas Aeneas.Std Result
 open RustKopisNeon

@@ -1,10 +1,10 @@
-import Kopis.Neon.Model
+import Proofs.Neon.Model
 import Lean.Data.Json
 
 /-!
 # The NEON intrinsic model, checked against silicon
 
-`Kopis/Neon/Intrinsics.lean` *assumes* what 46 AArch64 instructions do; `Kopis/Neon/Model.lean`
+`Proofs/Neon/Intrinsics.lean` *assumes* what 46 AArch64 instructions do; `Proofs/Neon/Model.lean`
 turns each assumption into a computable `BitVec` function and **proves** the two agree — so a
 model that matched hardware would leave the axiom in the same position, and a model that did not
 would convict it.  This runner is the second half: it replays

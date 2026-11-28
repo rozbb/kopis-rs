@@ -1,4 +1,4 @@
-import Kopis.Properties.GenSecret
+import Proofs.Properties.GenSecret
 open Aeneas Aeneas.Std Result RustKopisSerial
 open scoped BigOperators
 namespace Kopis.Properties
@@ -82,7 +82,7 @@ theorem enumSliceIter_next_none {T : Type}
   cases iter1; cases iter
   simp_all
 
-/- `cbdX` and `cbdX_le` moved to `Kopis/Bits/Stream.lean`: they are backend-agnostic, and the
+/- `cbdX` and `cbdX_le` moved to `Proofs/Bits/Stream.lean`: they are backend-agnostic, and the
 AVX2 sampler is proved against the same definition rather than a copy of it. -/
 
 /-- The CBD coefficient value (in `ZMod 2¹³`) for coefficient index `k`. -/

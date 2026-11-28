@@ -1,5 +1,5 @@
 /-
-  # Kopis/Properties/RingArith.lean — Correspondence proofs for ring-element arithmetic.
+  # Proofs/Properties/RingArith.lean — Correspondence proofs for ring-element arithmetic.
 
   Bridges the Aeneas-extracted Rust ring element (`RingElem = [u16; 256]`,
   `ExtractedRustSerial`) to the audited spec ring element
@@ -31,7 +31,7 @@
   (`ntt_mul_spec` / `ntt_mul_transpose_spec`).
 -/
 import AeneasOutput.ExtractedRustSerial
-import Kopis.SpecLemmas
+import Proofs.SpecLemmas
 
 open Aeneas Aeneas.Std Result
 open RustKopisSerial

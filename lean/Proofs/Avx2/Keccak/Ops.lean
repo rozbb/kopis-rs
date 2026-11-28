@@ -1,10 +1,10 @@
 /-
-  # Kopis/Avx2/Keccak/Ops.lean — the extracted keccak helpers, against the intrinsic axioms.
+  # Proofs/Avx2/Keccak/Ops.lean — the extracted keccak helpers, against the intrinsic axioms.
 
   `Bits.lean`, `Round.lean` and `Fused.lean` are pure spec: they say what the round *is* as an
   operation on 64-bit words.  This file is the first that mentions the extraction.  It gives
   each small `keccak.rs` helper its lane-level specification, discharged from
-  `Kopis/Avx2/Intrinsics.lean`'s axioms.
+  `Proofs/Avx2/Intrinsics.lean`'s axioms.
 
   `rotl` is the interesting one.  It is `or(slli_epi64::<L>(v), srli_epi64::<R>(v))` with
   `L + R = 64` asserted, and it is a genuine rotation only because the shifts *saturate to zero*
@@ -13,9 +13,9 @@
   `slli_epi64_spec` / `srli_epi64_spec`, is what `BitVec`'s `<<<` and `>>>` do, and is covered by
   the 0..=64 immediate range in `intrinsics_vectors.rs`.
 -/
-import Kopis.Avx2.Keccak.Fused
-import Kopis.Avx2.Keccak.Const
-import Kopis.AeneasCompat
+import Proofs.Avx2.Keccak.Fused
+import Proofs.Avx2.Keccak.Const
+import Proofs.AeneasCompat
 
 open Aeneas Aeneas.Std Result
 open RustKopisAvx2

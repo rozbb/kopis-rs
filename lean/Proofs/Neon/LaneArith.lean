@@ -1,5 +1,5 @@
 /-
-  # Kopis/Neon/LaneArith.lean — the NEON lanes as signed integers, and `mont_mul`.
+  # Proofs/Neon/LaneArith.lean — the NEON lanes as signed integers, and `mont_mul`.
 
   Everything proved about the vector backend so far is *bit*-level: the deserializer and the
   sampler move bits around, so `BitVec` and `streamNat` are the right vocabulary and no
@@ -9,7 +9,7 @@
 
   ## What is new here, and it has no AVX2 counterpart
 
-  AArch64 has no plain 16-bit high multiply.  `Kopis/Avx2/LaneArith.lean` can read `vpmulhw` as
+  AArch64 has no plain 16-bit high multiply.  `Proofs/Avx2/LaneArith.lean` can read `vpmulhw` as
   `⌊a·b / 2¹⁶⌋` and be done; here the nearest instruction is `sqdmulh`, which returns the
   *doubled* high half with signed saturation, and the backend's Montgomery multiply is
 
@@ -39,7 +39,7 @@
   never on the first (the data).  No constant in `src/arithmetic/ntt_crt.rs` is `−2¹⁵`, so every call
   site discharges it by evaluation — but it is a hypothesis, not an assumption.
 -/
-import Kopis.Neon.Model
+import Proofs.Neon.Model
 
 open Aeneas Aeneas.Std Result
 open RustKopisNeon

@@ -1,4 +1,4 @@
-import Kopis.Properties.GenMatrix
+import Proofs.Properties.GenMatrix
 open Aeneas Aeneas.Std Result RustKopisSerial
 open Kopis.TurboSHAKE (turboSHAKE256)
 namespace Kopis.Properties

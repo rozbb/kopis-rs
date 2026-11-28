@@ -1,5 +1,5 @@
 /-
-  # Kopis/Avx2/SecretBridge.lean — the AVX2 secret sampler against the spec.
+  # Proofs/Avx2/SecretBridge.lean — the AVX2 secret sampler against the spec.
 
   The same shape as `SampleBridge.lean`'s matrix path, one dimension lower: one lane per row, a
   one-byte suffix, `cbd` instead of `deserialize`, and `xof4` at rate 136 (TurboSHAKE256) rather
@@ -8,11 +8,11 @@
   Split from `SampleBridge.lean` only to break an import cycle: this needs `GenSecretSpec`, which
   transitively imports the `GenMatrix` twin, which imports `SampleBridge` for the matrix dispatch.
 -/
-import Kopis.Avx2.SampleBridge
-import Kopis.Avx2.CbdEq
-import Kopis.Avx2.Properties.GenSecretSpec
-import Kopis.Avx2.Properties.ZeroizeModel
-import Kopis.AeneasCompat
+import Proofs.Avx2.SampleBridge
+import Proofs.Avx2.CbdEq
+import Proofs.Avx2.Properties.GenSecretSpec
+import Proofs.Avx2.Properties.ZeroizeModel
+import Proofs.AeneasCompat
 
 open Aeneas Aeneas.Std Result
 open RustKopisAvx2

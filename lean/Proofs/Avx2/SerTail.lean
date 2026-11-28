@@ -1,5 +1,5 @@
 /-
-  # Kopis/Avx2/SerTail.lean — where each group's sixteen bytes come from.
+  # Proofs/Avx2/SerTail.lean — where each group's sixteen bytes come from.
 
   The vector deserializer reads a whole 16 bytes from every group's first byte, but a group is
   only `bits` bytes long, so the last `⌊15/bits⌋` groups would read past the end of a
@@ -19,7 +19,7 @@
   because `⌊15/bits⌋·bits ≥ 16 - bits`), and that the tail load stays inside the 32-byte
   scratch buffer.
 -/
-import Kopis.Avx2.SerPlan
+import Proofs.Avx2.SerPlan
 
 open Aeneas Aeneas.Std Result
 open RustKopisAvx2

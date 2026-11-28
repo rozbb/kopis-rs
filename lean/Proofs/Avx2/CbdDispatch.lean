@@ -1,5 +1,5 @@
 /-
-  # Kopis/Avx2/CbdDispatch.lean — the `gen_secret_from_seed_loop` dispatch point.
+  # Proofs/Avx2/CbdDispatch.lean — the `gen_secret_from_seed_loop` dispatch point.
 
   The second of the six runtime-dispatch points.  The AVX2
   extraction of `sample::gen_secret_from_seed_loop` has three reachable bodies:
@@ -16,8 +16,8 @@
   As with `SerDispatch.lean`, this lives outside the generated twin: the twin only has to hand
   over its portable-branch obligation.
 -/
-import Kopis.Avx2.CbdEq
-import Kopis.AeneasCompat
+import Proofs.Avx2.CbdEq
+import Proofs.AeneasCompat
 
 open Aeneas Aeneas.Std Result
 open RustKopisAvx2

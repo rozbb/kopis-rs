@@ -1,7 +1,7 @@
 /-
-  # Kopis/Properties/SerializeRoundtrip.lean — the *other* encoding round-trip.
+  # Proofs/Properties/SerializeRoundtrip.lean — the *other* encoding round-trip.
 
-  `Kopis/Properties/EncodeRoundtrip.lean` proves `deserialize_elem ∘ serialize_elem = id`
+  `Proofs/Properties/EncodeRoundtrip.lean` proves `deserialize_elem ∘ serialize_elem = id`
   (decoding recovers what was encoded).  This file proves the converse,
   `serialize ∘ deserialize = id`: re-encoding an arbitrary byte string that has been
   decoded gives that byte string back.  It is what ties `PkePublicKey::from_bytes`
@@ -17,7 +17,7 @@
   This requires `Fintype` instances for `BitVec` and `Vector`, which are not in scope
   here; they are declared as file-local instances, so nothing leaks to importers.
 -/
-import Kopis.Properties.EncodeRoundtrip
+import Proofs.Properties.EncodeRoundtrip
 open Aeneas Aeneas.Std Result
 
 namespace Kopis.Properties

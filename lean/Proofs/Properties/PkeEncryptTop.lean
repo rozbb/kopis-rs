@@ -1,15 +1,15 @@
-import Kopis.Properties.CompressRt
-import Kopis.Properties.ProdBridgeNT
-import Kopis.Properties.InnerProduct
-import Kopis.Properties.EncryptGlue
-import Kopis.Properties.DeserializeMsg
-import Kopis.Properties.MatrixArith
-import Kopis.Properties.MatrixSerialize
-import Kopis.Properties.SerializeTop
-import Kopis.Properties.RingArith
-import Kopis.Properties.GenSecretTop
-import Kopis.Properties.ExpandSecretKey
-import Kopis.Properties.PkeHelpers
+import Proofs.Properties.CompressRt
+import Proofs.Properties.ProdBridgeNT
+import Proofs.Properties.InnerProduct
+import Proofs.Properties.EncryptGlue
+import Proofs.Properties.DeserializeMsg
+import Proofs.Properties.MatrixArith
+import Proofs.Properties.MatrixSerialize
+import Proofs.Properties.SerializeTop
+import Proofs.Properties.RingArith
+import Proofs.Properties.GenSecretTop
+import Proofs.Properties.ExpandSecretKey
+import Proofs.Properties.PkeHelpers
 open Aeneas Aeneas.Std Result RustKopisSerial
 open scoped Wychelean.Notations
 namespace Kopis.Properties

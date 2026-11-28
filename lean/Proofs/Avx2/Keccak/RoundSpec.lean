@@ -1,5 +1,5 @@
 /-
-  # Kopis/Avx2/Keccak/RoundSpec.lean — `keccak::round` is one Keccak-p round.
+  # Proofs/Avx2/Keccak/RoundSpec.lean — `keccak::round` is one Keccak-p round.
 
   This is the theorem the rest of the AVX2 Keccak proof rests on: the 208 intrinsic operations
   `src/backend/avx2/keccak.rs::round` performs compute, in each of the four 64-bit lanes
@@ -29,7 +29,7 @@
 
   Nothing here does AC normalisation, and that is deliberate — see the note in `State.lean`.
 -/
-import Kopis.Avx2.Keccak.State
+import Proofs.Avx2.Keccak.State
 
 open Aeneas Aeneas.Std Result
 open RustKopisAvx2

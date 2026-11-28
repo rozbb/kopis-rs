@@ -1,9 +1,9 @@
 module
 
 /-
-  # Kopis/Crt/NttAlgebra.lean — the transform algebra, over any modulus (plan phase F4).
+  # Proofs/Crt/NttAlgebra.lean — the transform algebra, over any modulus (plan phase F4).
 
-  `Kopis/Properties/NttMath.lean` develops the Cooley-Tukey / Gentleman-Sande algebra for the
+  `Proofs/Properties/NttMath.lean` develops the Cooley-Tukey / Gentleman-Sande algebra for the
   portable backend's single prime `p = 50330113`, and it is specialised to it throughout: `Zp`,
   `zetaP`, `cst` and the `decide`d table checks all name `p`.  The AVX2 backend runs the *same*
   network twice, over `q₁ = 7681` and `q₂ = 10753`, so phase F4 needs that algebra at two other

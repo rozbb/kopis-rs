@@ -1,11 +1,11 @@
 module
 
 /-
-  # Kopis/Crt/Scheme.lean — why the two backends agree at the endpoints (plan phase F4).
+  # Proofs/Crt/Scheme.lean — why the two backends agree at the endpoints (plan phase F4).
 
   The vector NTT does not compute the same intermediate values as the portable one: it carries two
   16-bit residues per coefficient, mod `q₁ = 7681` and `q₂ = 10753`, where the portable code
-  carries one residue mod `p = 50330113`.  `Kopis/Avx2/NttMulLane.lean` makes that concrete —
+  carries one residue mod `p = 50330113`.  `Proofs/Avx2/NttMulLane.lean` makes that concrete —
   `pointwise_mul_acc` multiplies the two halves of each `i32` independently, which is a different
   function of the same bits from the portable `i32 × i32 → i64`.
 

@@ -1,5 +1,5 @@
 /-
-  # Kopis/Avx2/Transpose.lean — `transpose16` is a permutation (plan phase F2).
+  # Proofs/Avx2/Transpose.lean — `transpose16` is a permutation (plan phase F2).
 
   `backend::avx2::ntt::transpose16` reads a 256-coefficient block as a 16×16 matrix of `i16` and
   transposes it, so that afterwards vector `k` lane `m` holds coefficient `16m + k`.  That is what
@@ -7,7 +7,7 @@
   how the transform gets back into coefficient order.
 
   There is no prior art for this: libcrux does not model the `vpunpck`/`vperm2i128` family at all.
-  So it is done here from the lane algebra of `Kopis/Avx2/Lanes.lean`, in two steps that mirror
+  So it is done here from the lane algebra of `Proofs/Avx2/Lanes.lean`, in two steps that mirror
   the Rust:
 
   * `inlane8` — three interleave levels (`wd`, `dq`, `qdq`) transpose an 8×8 `i16` matrix inside
@@ -17,7 +17,7 @@
   Everything here is about *bits*: no value ever changes, only which lane holds it, so the whole
   file is index bookkeeping over `laneOf`.
 -/
-import Kopis.Avx2.Model
+import Proofs.Avx2.Model
 
 open Aeneas Aeneas.Std Result
 open RustKopisAvx2

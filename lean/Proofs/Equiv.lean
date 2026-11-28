@@ -1,4 +1,4 @@
-import Kopis.SpecLemmas
+import Proofs.SpecLemmas
 
 /-! # `Kopis-2b94c7c.lean` agrees with `Explicit.lean`
 

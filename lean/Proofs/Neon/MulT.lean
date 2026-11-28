@@ -1,5 +1,5 @@
 /-
-  # Kopis/Neon/MulT.lean — the accumulate loop of `mul_transpose`, on the NEON branch.
+  # Proofs/Neon/MulT.lean — the accumulate loop of `mul_transpose`, on the NEON branch.
 
   `NttMatrix::mul_transpose`'s innermost loop is `mul`'s with the outer index of `self` playing
   the role of the inner one: entry `(j,k)` of `Aᵀ·s` accumulates over `ii`, reading `A[ii][j]`
@@ -7,7 +7,7 @@
   `arithmetic.ntt_arith.pointwise_mul_acc`, so it needs the dispatch theorem first — and on this
   backend that is free, because `backend::neon::cpu::available` extracts as `ok true`.
 -/
-import Kopis.Neon.Reduce
+import Proofs.Neon.Reduce
 
 open Aeneas Aeneas.Std Result
 open RustKopisNeon

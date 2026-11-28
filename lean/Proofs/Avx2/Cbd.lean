@@ -1,5 +1,5 @@
 /-
-  # Kopis/Avx2/Cbd.lean — the AVX2 centred-binomial sampler.
+  # Proofs/Avx2/Cbd.lean — the AVX2 centred-binomial sampler.
 
   `src/backend/avx2/sample.rs` is short because it reuses the deserializer: it pulls the `MU`-bit
   field for each coefficient out with `ser::deserialize` — which Phase C characterises exactly —
@@ -13,8 +13,8 @@
 
   and `cbdX` is the same definition the portable sampler is proved against.
 -/
-import Kopis.Avx2.Ser
-import Kopis.AeneasCompat
+import Proofs.Avx2.Ser
+import Proofs.AeneasCompat
 
 open Aeneas Aeneas.Std Result
 open RustKopisAvx2

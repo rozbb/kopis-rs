@@ -1,16 +1,16 @@
 /-
-  # Kopis/Avx2/Crt.lean — the CRT scheme, in the AVX2 namespace.
+  # Proofs/Avx2/Crt.lean — the CRT scheme, in the AVX2 namespace.
 
-  Nothing here.  `Kopis/Crt/Scheme.lean` holds the whole of it, because the two-prime CRT
+  Nothing here.  `Proofs/Crt/Scheme.lean` holds the whole of it, because the two-prime CRT
   transform is `src/arithmetic/ntt_crt.rs` and is shared by both vector backends — the file mentions no
   register width, no extracted constant and no instruction, which is exactly the test
-  `Kopis/Bits/Lanes.lean` and `Kopis/Bits/Stream.lean` already pass.
+  `Proofs/Bits/Lanes.lean` and `Proofs/Bits/Stream.lean` already pass.
   What is genuinely new on a second backend is the lane arrangement, not the mathematics.
 
-  This file re-exports it under `Kopis.Avx2` so that no proof below `Kopis/Avx2/` changes.  The
+  This file re-exports it under `Kopis.Avx2` so that no proof below `Proofs/Avx2/` changes.  The
   NEON stack has no such history to preserve and should `import Kopis.Crt.Scheme` directly.
 -/
-import Kopis.Crt.Scheme
+import Proofs.Crt.Scheme
 
 namespace Kopis.Avx2
 

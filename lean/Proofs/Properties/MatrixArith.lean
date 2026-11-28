@@ -1,5 +1,5 @@
 /-
-  # Kopis/Properties/MatrixArith.lean — Correspondence proofs for matrix-level
+  # Proofs/Properties/MatrixArith.lean — Correspondence proofs for matrix-level
   arithmetic (`Matrix X Y = [[RingElem; Y]; X]`).
 
   Each matrix op is a *nested* `IterMut` loop (outer over rows, inner over the
@@ -12,7 +12,7 @@
   which equals what a directly-applied 1-D loop returns — so the inner spec is a
   `RingElem`-valued copy of the 1-D `IterMut` framing from `RingArith`.
 -/
-import Kopis.Properties.RingArith
+import Proofs.Properties.RingArith
 open Aeneas Aeneas.Std Result RustKopisSerial
 namespace Kopis.Properties
 

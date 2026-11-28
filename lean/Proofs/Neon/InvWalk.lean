@@ -1,7 +1,7 @@
 /-
-  # Kopis/Neon/InvWalk.lean — the inverse transform's levels, as residues (plan phase F4).
+  # Proofs/Neon/InvWalk.lean — the inverse transform's levels, as residues (plan phase F4).
 
-  The mirror of `Kopis/Neon/NttWalk.lean`.  Same coordinates, same loop shapes, same bound
+  The mirror of `Proofs/Neon/NttWalk.lean`.  Same coordinates, same loop shapes, same bound
   hypotheses; what changes is the butterfly — `gs_butterfly_val` instead of `ct_butterfly_val` —
   and with it the layer, `gsLvl` instead of `ctLvl`.
 
@@ -10,9 +10,9 @@
   inverse tables already hold `−ζ`, which is exactly the sign `State_gs` asks for, so no negation
   is inserted anywhere below: the ψ that appears *is* `−ζ(2·nb − 1 − b)`.
 -/
-import Kopis.Neon.NttWalk
-import Kopis.Neon.InvNttLevel
-import Kopis.AeneasCompat
+import Proofs.Neon.NttWalk
+import Proofs.Neon.InvNttLevel
+import Proofs.AeneasCompat
 
 open Aeneas Aeneas.Std Result
 open RustKopisNeon
@@ -28,7 +28,7 @@ set_option maxHeartbeats 1000000
 
 
 /-- **`neg_zeta` broadcasts `−ζ(k)`, as a residue.**  The bound half is
-`Kopis/Neon/InvNttLevel.lean`'s; what is new is the twiddle the layer sees. -/
+`Proofs/Neon/InvNttLevel.lean`'s; what is new is the twiddle the layer sees. -/
 theorem neg_zeta_val (SECOND : Bool) (q : ℕ) (Zb : ℤ) (Rinv : ZMod q) (ζ : ℕ → ZMod q)
     (kk : Usize) (zi : I16) (hzie : arithmetic.ntt_crt.zeta SECOND kk = ok zi) (hzib : |zi.val| ≤ Zb)
     (hzv : ((zi.val : ℤ) : ZMod q) * Rinv = ζ kk.val) (hZb : Zb ≤ 2 ^ 14)
@@ -1268,7 +1268,7 @@ theorem psiFull_inv1 (SECOND : Bool) (q : ℕ) (Zb : ℤ) (Rinv : ZMod q)
 
 /-! ## The re-centring pass between the inverse transposed levels
 
-Character for character `Kopis/Neon/NttWalk.lean`'s `ntt_barrett_iter_val`, over
+Character for character `Proofs/Neon/NttWalk.lean`'s `ntt_barrett_iter_val`, over
 `invntt_block_loop0_loop2` instead of `ntt_block_loop1_loop1`.  aeneas gives the two passes
 distinct names because they are distinct loops in the Rust, so the proof cannot be shared. -/
 

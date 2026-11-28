@@ -1,20 +1,20 @@
 /-
-  # Kopis/Neon/SerGeneric.lean — the portable unpacker, in the NEON namespace.
+  # Proofs/Neon/SerGeneric.lean — the portable unpacker, in the NEON namespace.
 
   `neon_deserialize_eq` compares two functions that live in the *same* extraction, so it needs
   no theorem about the serial backend — but it does need this one, because
   `RustKopisNeon.ser.deserialize_generic` is a different Lean constant from
   `RustKopisSerial.ser.deserialize_generic` even though the two have byte-identical bodies.
 
-  The proofs below are `Kopis/Properties/DeserializeCm.lean`'s `deserialize_{refill,outer}_spec_gen`
-  (widths 1..=12) and `Kopis/Properties/Serialize.lean`'s `deserialize_{refill,outer}_spec`
+  The proofs below are `Proofs/Properties/DeserializeCm.lean`'s `deserialize_{refill,outer}_spec_gen`
+  (widths 1..=12) and `Proofs/Properties/Serialize.lean`'s `deserialize_{refill,outer}_spec`
   (width 13) with `RustKopisSerial` replaced by `RustKopisNeon`, and nothing else: they mention
   no backend-specific constant apart from the extracted loop they are about.  This is Phase E's
   mechanical twin-generation, arriving early for the two files Phase C needs.  When Phase E
   automates that generation, this file should become one of its outputs rather than a hand copy.
 -/
 import AeneasOutput.ExtractedRustNeon
-import Kopis.Bits.Stream
+import Proofs.Bits.Stream
 
 open Aeneas Aeneas.Std Result
 open RustKopisNeon

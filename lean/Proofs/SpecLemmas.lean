@@ -1,4 +1,4 @@
-import Kopis.Explicit
+import Proofs.Explicit
 
 /-! # Facts about the Kopis spec's helpers
 

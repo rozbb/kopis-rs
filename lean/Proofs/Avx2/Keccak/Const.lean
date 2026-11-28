@@ -1,5 +1,5 @@
 /-
-  # Kopis/Avx2/Keccak/Const.lean — the round constants are the ones in the table.
+  # Proofs/Avx2/Keccak/Const.lean — the round constants are the ones in the table.
 
   FIPS 202 does not hand you the round constants; it *derives* them.  `ι.RC iᵣ` sets bit `2^j - 1`
   of a zero lane to `rc(j + 7iᵣ)` for `j = 0..6`, and `rc t` is an 8-bit LFSR run `t mod 255`
@@ -23,11 +23,11 @@
   `Decidable` evaluator does not reduce — plain `decide` gets stuck.  Kernel reduction handles
   them, and unlike `native_decide` it introduces no axiom: each theorem below has the standard
   `propext`/`Classical.choice`/`Quot.sound` footprint.  The reduction is done once, in
-  `Kopis/Keccak/Const.lean`; this stack's `rcWord` and `rustRC` unfold to the same terms as the
+  `Proofs/Keccak/Const.lean`; this stack's `rcWord` and `rustRC` unfold to the same terms as the
   shared ones, so each theorem below is that one, checked by unfolding.
 -/
-import Kopis.Avx2.Keccak.Round
-import Kopis.Keccak.Const
+import Proofs.Avx2.Keccak.Round
+import Proofs.Keccak.Const
 
 namespace Kopis.Avx2.Keccak
 

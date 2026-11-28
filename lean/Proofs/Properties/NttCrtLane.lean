@@ -1,5 +1,5 @@
 /-
-  # Kopis/Properties/NttCrtLane.lean — the two scalar routines the portable transform is built of.
+  # Proofs/Properties/NttCrtLane.lean — the two scalar routines the portable transform is built of.
 
   `src/arithmetic/ntt_crt.rs` has exactly two pieces of arithmetic: `mont_mul`, the signed
   Montgomery multiply every butterfly is made of, and `barrett`, the centred reduction that
@@ -7,7 +7,7 @@
   with a `>> 16` in the middle, and both are *exactly* what the vector backends compute in
   sixteen lanes at a time.
 
-  So the mathematics is not here — it is in `Kopis/CrtArith.lean`, shared with the AVX2 proof.
+  So the mathematics is not here — it is in `Proofs/CrtArith.lean`, shared with the AVX2 proof.
   What is here is the bridge from aeneas's value semantics to the integers those lemmas talk
   about: `IScalar.cast` is `Int.bmod`, `wrapping_mul` is `Int.bmod` of the product, and the two
   checked shifts are `Int.shiftRight` once their shift amounts are seen to be in range.
@@ -17,8 +17,8 @@
   the enclosing spec rather than something established in passing — because in `mont_mul` the
   intermediate products genuinely do overflow and wrap, and only the final answer is small.
 -/
-import Kopis.CrtArith
-import Kopis.Properties.NttCrtZeta
+import Proofs.CrtArith
+import Proofs.Properties.NttCrtZeta
 
 open Aeneas Aeneas.Std Result
 open RustKopisSerial

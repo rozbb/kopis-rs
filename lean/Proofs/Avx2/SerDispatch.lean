@@ -1,5 +1,5 @@
 /-
-  # Kopis/Avx2/SerDispatch.lean — the `RingElem::deserialize` dispatch point.
+  # Proofs/Avx2/SerDispatch.lean — the `RingElem::deserialize` dispatch point.
 
   This is the first of the six runtime-dispatch points.  The
   AVX2 extraction guards the vector path with
@@ -13,14 +13,14 @@
 
   ## Why this lives in its own module
 
-  The obvious home for this argument is the generated twin of `Kopis/Properties/Serialize.lean`,
+  The obvious home for this argument is the generated twin of `Proofs/Properties/Serialize.lean`,
   next to `from_bytes_spec`.  It cannot go there: unfolding `RingElem::deserialize` (whose AVX2
   body nests three copies of the portable path) and case-splitting it takes that file from 106 s
   to over thirty minutes, which makes the proof impossible to iterate on.  Here the width-13
   spec is a *hypothesis*, so the expensive work happens in a module that builds in seconds and
   the twin needs only to supply `deserialize_13_spec` and apply this.
 -/
-import Kopis.Avx2.Ser
+import Proofs.Avx2.Ser
 
 open Aeneas Aeneas.Std Result
 open RustKopisAvx2

@@ -1,5 +1,5 @@
 /-
-  # Kopis/Neon/SerPlan.lean — the constant tables the NEON deserializer indexes.
+  # Proofs/Neon/SerPlan.lean — the constant tables the NEON deserializer indexes.
 
   `src/backend/neon/ser.rs` builds, at compile time, one `Plan` per coefficient width: a `tbl`
   control naming, for 32-bit lane `k`, the four bytes starting at that coefficient's first byte,
@@ -14,10 +14,10 @@
   * `plan_outer_spec`   — all eight lanes, control and count together;
   * `plans_loop_spec`   — every width.
 
-  **The one difference from `Kopis/Avx2/SerPlan.lean` is the sign of the count.**  `vpsrlvd`
+  **The one difference from `Proofs/Avx2/SerPlan.lean` is the sign of the count.**  `vpsrlvd`
   takes an unsigned right-shift count; `ushl` takes a signed *left*-shift count, so the Rust
   writes `-(((k * bits) % 8) as i32)` where the AVX2 version writes the bit offset itself.  The
-  spec below therefore says `-(planShift w m)`, and `Kopis/Neon/SerLane.lean`'s `ushlLane_neg`
+  spec below therefore says `-(planShift w m)`, and `Proofs/Neon/SerLane.lean`'s `ushlLane_neg`
   is what turns that back into a right shift.  Everything else transfers with a change of
   namespace.
 
@@ -26,7 +26,7 @@
   symbolic here rather than being case-split thirteen ways, which keeps everything downstream
   symbolic too.
 -/
-import Kopis.Neon.SerLane
+import Proofs.Neon.SerLane
 
 open Aeneas Aeneas.Std Result
 open RustKopisNeon

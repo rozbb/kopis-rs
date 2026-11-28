@@ -1,5 +1,5 @@
 /-
-  # Kopis/Avx2/SerLane.lean — one `vpshufb`/`vpsrlvd`/`vpand` lane is one coefficient.
+  # Proofs/Avx2/SerLane.lean — one `vpshufb`/`vpsrlvd`/`vpand` lane is one coefficient.
 
   This is the mathematical core of the AVX2 deserializer's correctness, isolated from the loops
   and from the construction of the constant tables so that it can be read on its own.
@@ -24,8 +24,8 @@
   The lane is stated over `streamByte`, which reads out of range as zero — which is what makes
   the head path and the zero-padded tail path the same argument rather than two.
 -/
-import Kopis.Avx2.Model
-import Kopis.Bits.Stream
+import Proofs.Avx2.Model
+import Proofs.Bits.Stream
 
 open Aeneas Aeneas.Std Result
 
@@ -60,7 +60,7 @@ theorem toNat_and_mask {n : ℕ} (x y : BitVec n) (w : ℕ) (hy : y.toNat = 2 ^ 
 
 /-! ## The plan entries
 
-`src/backend/avx2/ser.rs` computes these in a `const fn`; `Kopis/Avx2/SerPlan.lean` proves the
+`src/backend/avx2/ser.rs` computes these in a `const fn`; `Proofs/Avx2/SerPlan.lean` proves the
 extracted table holds exactly them.  They are defined here because the lane lemma below is
 stated through them. -/
 
@@ -84,7 +84,7 @@ theorem planShuffle_lt (w k b : ℕ) (hw : w ≤ 13) (hk : k < 8) (hb : b < 4) :
 The three instructions `vpshufb`, `vpsrlvd`, `vpand`, applied to a register holding a group's
 bytes in both halves, put coefficient `8·group + k` of the bit stream in 32-bit lane `k`.
 
-The hypotheses are the *model* equations, which `Kopis/Avx2/Model.lean` derives from the
+The hypotheses are the *model* equations, which `Proofs/Avx2/Model.lean` derives from the
 intrinsic axioms — so this lemma consumes the trust base exactly once, in the form that was
 differential-tested. -/
 

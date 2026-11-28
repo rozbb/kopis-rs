@@ -1,11 +1,11 @@
 /-
-  # Kopis/Keccak/Bits.lean — index helpers for the 25-word Keccak state.
+  # Proofs/Keccak/Bits.lean — index helpers for the 25-word Keccak state.
 
   `keccak.rs` stores lane `(x, y)` at `state[5 * y + x]`, the flat index FIPS 202 §3.1.2 uses for
   the 1600-bit string.  This file fixes that index, and the `getElem!` reader for `List.set` the
   register proofs use.
 -/
-import Kopis.Bits.Lanes
+import Proofs.Bits.Lanes
 
 namespace Kopis.Keccak
 set_option maxHeartbeats 1000000

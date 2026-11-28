@@ -1,5 +1,5 @@
 /-
-  # Kopis/Avx2/SerPlan.lean — the constant tables the AVX2 deserializer indexes.
+  # Proofs/Avx2/SerPlan.lean — the constant tables the AVX2 deserializer indexes.
 
   `src/backend/avx2/ser.rs` builds, at compile time, one `Plan` per coefficient width: a
   `vpshufb` control naming, for 32-bit lane `k`, the four bytes starting at that coefficient's
@@ -19,7 +19,7 @@
   symbolic here rather than being case-split thirteen ways, which keeps everything downstream
   symbolic too.
 -/
-import Kopis.Avx2.SerLane
+import Proofs.Avx2.SerLane
 
 open Aeneas Aeneas.Std Result
 open RustKopisAvx2

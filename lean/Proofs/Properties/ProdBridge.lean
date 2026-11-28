@@ -1,7 +1,7 @@
-import Kopis.Properties.MatVecMul
-import Kopis.Properties.CoerceBridge
-import Kopis.Properties.MatrixArith
-import Kopis.Properties.GenSecretTop
+import Proofs.Properties.MatVecMul
+import Proofs.Properties.CoerceBridge
+import Proofs.Properties.MatrixArith
+import Proofs.Properties.GenSecretTop
 open Aeneas Aeneas.Std Result RustKopisSerial
 open scoped BigOperators
 namespace Kopis.Properties

@@ -1,5 +1,5 @@
 /-
-  # Kopis/Avx2/Keccak/Permute.lean — `keccak::permute` is Keccak-p[1600, 12].
+  # Proofs/Avx2/Keccak/Permute.lean — `keccak::permute` is Keccak-p[1600, 12].
 
   `RoundSpec.lean` gives one round; this iterates it.  `keccak.rs::permute` runs the 12 rounds
   two at a time, ping-ponging between `state` and a zeroed `scratch` so neither array is ever
@@ -14,7 +14,7 @@
   Everything is stated per lane, at a fixed `l < 4`: the four sponges never interact, so the
   whole file carries one lane index and says nothing about the other three.
 -/
-import Kopis.Avx2.Keccak.RoundSpec
+import Proofs.Avx2.Keccak.RoundSpec
 
 open Aeneas Aeneas.Std Result
 open RustKopisAvx2

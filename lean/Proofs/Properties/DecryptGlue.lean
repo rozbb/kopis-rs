@@ -1,4 +1,4 @@
-import Kopis.Properties.InnerProduct
+import Proofs.Properties.InnerProduct
 open Aeneas Aeneas.Std Result RustKopisSerial
 namespace Kopis.Properties
 

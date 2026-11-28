@@ -1,5 +1,5 @@
 /-
-  # Kopis/Neon/Cbd.lean — the NEON centred-binomial sampler.
+  # Proofs/Neon/Cbd.lean — the NEON centred-binomial sampler.
 
   `src/backend/neon/sample.rs` is short because it reuses the deserializer: it pulls the `MU`-bit
   field for each coefficient out with `ser::deserialize` — which Phase C characterises exactly —
@@ -22,7 +22,7 @@
   `shiftAmount16_neg` and `ushlLane_neg` from `SerLane.lean` do that work and there is no
   counterpart to `shift_right_dynamic_spec` here.
 -/
-import Kopis.Neon.Ser
+import Proofs.Neon.Ser
 
 open Aeneas Aeneas.Std Result
 open RustKopisNeon

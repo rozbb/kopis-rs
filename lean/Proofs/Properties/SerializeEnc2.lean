@@ -1,4 +1,4 @@
-import Kopis.Properties.SerializeEnc
+import Proofs.Properties.SerializeEnc
 open Aeneas Aeneas.Std Result RustKopisSerial
 open scoped BigOperators
 namespace Kopis.Properties

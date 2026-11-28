@@ -1,5 +1,5 @@
 /-
-  # Kopis/Keccak/Conform.lean — the register squeeze stream is TurboSHAKE's.
+  # Proofs/Keccak/Conform.lean — the register squeeze stream is TurboSHAKE's.
 
   Two statements are proved elsewhere and are completely independent of each other:
 
@@ -12,8 +12,8 @@
   the byte readouts agree (`wordByte_leWordB`).  Nothing here touches an extraction, so both
   backends share it; each one only supplies its own `xofN` half.
 -/
-import Kopis.Keccak.KPBridge
-import Kopis.Keccak.Squeeze
+import Proofs.Keccak.KPBridge
+import Proofs.Keccak.Squeeze
 
 open Aeneas Aeneas.Std
 open Kopis.Bits

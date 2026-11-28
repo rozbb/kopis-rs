@@ -1,5 +1,5 @@
 /-
-  # Kopis/Neon/SerTail.lean — where each group's sixteen bytes come from.
+  # Proofs/Neon/SerTail.lean — where each group's sixteen bytes come from.
 
   The vector deserializer reads a whole 16 bytes from every group's first byte, but a group is
   only `bits` bytes long, so the last `⌊15/bits⌋` groups would read past the end of a
@@ -24,7 +24,7 @@
   What is *not* here is `broadcast_bytes`: there is no broadcast, so the loaded register's bytes
   are the group's bytes outright rather than its bytes modulo 16.
 -/
-import Kopis.Neon.SerPlan
+import Proofs.Neon.SerPlan
 
 open Aeneas Aeneas.Std Result
 open RustKopisNeon

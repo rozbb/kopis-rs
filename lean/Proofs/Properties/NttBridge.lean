@@ -1,5 +1,5 @@
 /-
-  # Kopis/Properties/NttBridge.lean — the NTT multiplier, as a drop-in for the schoolbook one.
+  # Proofs/Properties/NttBridge.lean — the NTT multiplier, as a drop-in for the schoolbook one.
 
   `from_uniform_matrix` / `from_secret_matrix` map a coefficient matrix into the NTT domain and
   `mul` / `mul_transpose` multiply there; this file says the round trip computes the schoolbook
@@ -18,11 +18,11 @@
   walk does not run at all.  That one has to be threaded, and `SecretSmall` is what threads it.
   Every call site already carries `SecretBounded`, so `secretSmall_of_bounded` discharges it.
 -/
-import Kopis.Properties.Ntt
-import Kopis.Properties.NttCrtMul
-import Kopis.CrtConv
-import Kopis.Bits.Stream
-import Kopis.AeneasCompat
+import Proofs.Properties.Ntt
+import Proofs.Properties.NttCrtMul
+import Proofs.CrtConv
+import Proofs.Bits.Stream
+import Proofs.AeneasCompat
 
 open Aeneas Aeneas.Std Result RustKopisSerial
 open scoped BigOperators

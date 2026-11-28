@@ -1,7 +1,7 @@
 /-
-  # Kopis/CrtConv.lean — the negacyclic convolution as a single sum.
+  # Proofs/CrtConv.lean — the negacyclic convolution as a single sum.
 
-  `Kopis/Avx2/NttAlgebra.lean`'s `nconv` is a double sum, which is the shape the evaluation
+  `Proofs/Avx2/NttAlgebra.lean`'s `nconv` is a double sum, which is the shape the evaluation
   homomorphism produces.  For everything downstream — the exactness bound over ℤ, and reading the
   same convolution in `ZMod q₁`, `ZMod q₂` and `ZMod 2¹⁶` — the *single* sum below is what is
   wanted: the partner index is forced, so one of the two loops collapses.
@@ -10,7 +10,7 @@
   same convolution in four different rings, and doing that through one definition plus a transport
   lemma is what keeps it from being four separate derivations.  Nothing here mentions a modulus.
 -/
-import Kopis.Avx2.NttAlgebra
+import Proofs.Avx2.NttAlgebra
 
 namespace Kopis.CrtConv
 

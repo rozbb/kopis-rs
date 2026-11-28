@@ -1,5 +1,5 @@
 /-
-  # Kopis/Neon/SerDispatch.lean — the `RingElem::deserialize` dispatch point.
+  # Proofs/Neon/SerDispatch.lean — the `RingElem::deserialize` dispatch point.
 
   This is the first of the eight runtime-dispatch points.  The
   NEON extraction guards the vector path with
@@ -15,19 +15,19 @@
   because charon does not lower it, and nothing is assumed about what it returns: *both* of the
   reachable paths are shown to compute the same bit stream.
 
-  That is the whole of §1(a)'s promised simplification here.  Where `Kopis/Avx2/SerDispatch.lean`
+  That is the whole of §1(a)'s promised simplification here.  Where `Proofs/Avx2/SerDispatch.lean`
   has three reachable paths and case-splits on `available_ok`, this file has two.
 
   ## Why this lives in its own module
 
-  The obvious home for this argument is the generated twin of `Kopis/Properties/Serialize.lean`,
+  The obvious home for this argument is the generated twin of `Proofs/Properties/Serialize.lean`,
   next to `from_bytes_spec`.  It cannot go there: unfolding `RingElem::deserialize` (whose body
   nests two copies of the portable path) and case-splitting it makes that file's build time
   explode — the AVX2 sibling measured 106 s to over thirty minutes.  Here the width-13 spec is a
   *hypothesis*, so the expensive work happens in a module that builds in seconds and the twin
   needs only to supply `deserialize_13_spec` and apply this.
 -/
-import Kopis.Neon.Ser
+import Proofs.Neon.Ser
 
 open Aeneas Aeneas.Std Result
 open RustKopisNeon

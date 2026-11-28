@@ -1,5 +1,5 @@
 /-
-  # Kopis/Neon/NttGroupLoop.lean — the four groups, and the whole forward transform.
+  # Proofs/Neon/NttGroupLoop.lean — the four groups, and the whole forward transform.
 
   `ntt_block`'s second half runs over `g < 4`, and each iteration carries one group of eight
   vectors through *six* levels without touching memory: load the eight vectors in coefficient
@@ -10,14 +10,14 @@
 
   The only unusual plumbing is the round trip each re-centring pass needs — `Array.to_slice_mut`,
   `Slice::iter_mut`, and the two `back` closures that reassemble the array.  It is the same
-  pattern `Kopis/Properties/MatrixArith.lean` uses, and it is what lets
-  `Kopis/Neon/NttBarrettIter.lean`'s slice-level statement be read back as a statement about the
+  pattern `Proofs/Properties/MatrixArith.lean` uses, and it is what lets
+  `Proofs/Neon/NttBarrettIter.lean`'s slice-level statement be read back as a statement about the
   group's vectors.
 
   `fromVec` on the window and `VecBnd` on the group's vectors meet at the load prologue's and
   `store_vecs_spec`'s `8·base + 64g + 8j + m` indexing.
 -/
-import Kopis.Neon.NttBarrettIter
+import Proofs.Neon.NttBarrettIter
 
 open Aeneas Aeneas.Std Result
 open RustKopisNeon
@@ -59,7 +59,7 @@ levels 4–7, with a re-centring pass between and after. -/
 
 Each of the three transposed levels wants its ψ pair to be centred and Montgomery-paired.  Both
 follow from facts already proved about the *literal* ζ arrays — `zetas_q1_centred_idx` and
-`q1_inv_unit` in `Kopis/Neon/Tables.lean` — plus `tblZq_mont`, without touching the 512 entries
+`q1_inv_unit` in `Proofs/Neon/Tables.lean` — plus `tblZq_mont`, without touching the 512 entries
 again.  The only per-level content is that the index stays inside the array, which is the closed
 form `fwd4Idx` / `fwd2Idx` / `fwd1Idx` gives. -/
 

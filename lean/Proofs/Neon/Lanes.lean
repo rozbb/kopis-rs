@@ -1,27 +1,27 @@
 /-
-  # Kopis/Neon/Lanes.lean — the lane algebra at NEON's widths.
+  # Proofs/Neon/Lanes.lean — the lane algebra at NEON's widths.
 
   The generic part — `laneOf`, `concatLanes`, `eq_of_laneOf_eq`, `laneOf_split`, `laneOf_laneOf`,
   `laneOf_and` — is about `BitVec` and mentions no register width, so it lives in
-  `Kopis/Bits/Lanes.lean` and is shared with the AVX2 stack; this file re-exports it under
-  `Kopis.Neon` so that every proof below `Kopis/Neon/` sees one vocabulary.
+  `Proofs/Bits/Lanes.lean` and is shared with the AVX2 stack; this file re-exports it under
+  `Kopis.Neon` so that every proof below `Proofs/Neon/` sees one vocabulary.
 
   What is left is what is NEON's: a register is 128 bits, so there are four widths rather than
   AVX2's seven and no 128-bit-half view at all — which is the whole reason the permute proofs
   here are shorter than their AVX2 counterparts.
 
   `vec_eq_of_lane*`, which turned "agrees on every lane" into "is the same register" through the
-  `bits_inj` axiom, is gone along with that axiom — see the note in `Kopis/Neon/Intrinsics.lean`.
+  `bits_inj` axiom, is gone along with that axiom — see the note in `Proofs/Neon/Intrinsics.lean`.
   Goals that read as register equality are really `BitVec` equality, which `eq_of_laneOf_eq`
   settles outright.
 -/
-import Kopis.Neon.Intrinsics
+import Proofs.Neon.Intrinsics
 
 namespace Kopis.Neon
 
 /-! ## The generic lane algebra, shared with the AVX2 backend
 
-Re-exported rather than re-proved.  See `Kopis/Bits/Lanes.lean`. -/
+Re-exported rather than re-proved.  See `Proofs/Bits/Lanes.lean`. -/
 
 export Kopis.Bits (concatLanes laneOf_concatLanes getLsbD_laneOf getElem_laneOf eq_of_laneOf_eq
   laneOf_split laneOf_laneOf laneOf_and laneOf_xor lane16_eq_bytes lane32_eq_lane16

@@ -1,14 +1,14 @@
 /-
-  # Kopis/Neon/NttReduce.lean — the two lane-level reductions the NEON NTT is built from.
+  # Proofs/Neon/NttReduce.lean — the two lane-level reductions the NEON NTT is built from.
 
   Every butterfly in `src/backend/neon/ntt.rs` is a `mont_mul`, and every re-centring pass is a
   `barrett`.  Both are specified here in the same shape as the serial `mont_reduce_spec` and
   `barrett_reduce_spec` — a congruence and a magnitude bound — at 16-bit lane width, through
-  `Kopis/Neon/LaneArith.lean`'s signed reading of the lanes.
+  `Proofs/Neon/LaneArith.lean`'s signed reading of the lanes.
 
   ## `mont_mul`
 
-  `Kopis/Neon/LaneArith.lean` already did the hard half: `mont_mul_lane` says
+  `Proofs/Neon/LaneArith.lean` already did the hard half: `mont_mul_lane` says
 
       c · 2¹⁶  =  a·z − t·q
 
@@ -33,15 +33,15 @@
 
       2²⁷·r  =  x·(2²⁷ − qM) + q·A + q·2¹⁶·(B − 2¹⁰)
 
-  is exact, and every bound comes from it.  This is `Kopis/Avx2/NttReduce.lean`'s argument
+  is exact, and every bound comes from it.  This is `Proofs/Avx2/NttReduce.lean`'s argument
   unchanged; the only difference on this backend is that `mulhi` is two instructions rather than
-  one, which `Kopis/Neon/LaneArith.lean` has already absorbed.
+  one, which `Proofs/Neon/LaneArith.lean` has already absorbed.
 
   `hD` is the accuracy of the Barrett multiplier: `M = ⌊(2²⁷ + q/2)/q⌋` gives `|2²⁷ − qM| = 66`
   for `q₁ = 7681` and `1218` for `q₂ = 10753`, both well inside the `2047` assumed here.
 -/
-import Kopis.Neon.LaneArith
-import Kopis.CrtArith
+import Proofs.Neon.LaneArith
+import Proofs.CrtArith
 
 open Aeneas Aeneas.Std Result
 open RustKopisNeon

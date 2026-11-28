@@ -1,27 +1,27 @@
 /-
-  # Kopis/Avx2/Lanes.lean — the lane algebra at AVX2's widths.
+  # Proofs/Avx2/Lanes.lean — the lane algebra at AVX2's widths.
 
   The generic part — `laneOf`, `concatLanes`, `eq_of_laneOf_eq`, `laneOf_split`, `laneOf_laneOf`,
   `laneOf_and` — is about `BitVec` and mentions no register width, so it lives in
-  `Kopis/Bits/Lanes.lean` and is shared with the NEON stack; this file re-exports it under
-  `Kopis.Avx2` so that every proof below `Kopis/Avx2/` sees one vocabulary.
+  `Proofs/Bits/Lanes.lean` and is shared with the NEON stack; this file re-exports it under
+  `Kopis.Avx2` so that every proof below `Proofs/Avx2/` sees one vocabulary.
 
   What is left here is what genuinely is AVX2's: the seven `ofLanes*` widths a 256-bit register
   (and the 128-bit halves the shuffles produce) decomposes into.
 
   There used to be a second half — `vec_eq_of_lane*`, turning "agrees on every lane" into "is
-  the same register" through the `bits_inj` axiom in `Kopis/Avx2/Intrinsics.lean`.  Both are
+  the same register" through the `bits_inj` axiom in `Proofs/Avx2/Intrinsics.lean`.  Both are
   gone.  Nothing used them: a register is only ever observed through `bits`, so every goal that
   looked like it wanted them is really an equality of `BitVec`s, which `eq_of_laneOf_eq` below
   discharges with no assumption at all.  This file now mentions no extracted constant.
 -/
-import Kopis.Avx2.Intrinsics
+import Proofs.Avx2.Intrinsics
 
 namespace Kopis.Avx2
 
 /-! ## The generic lane algebra, shared with the NEON backend
 
-Re-exported rather than re-proved.  See `Kopis/Bits/Lanes.lean`. -/
+Re-exported rather than re-proved.  See `Proofs/Bits/Lanes.lean`. -/
 
 export Kopis.Bits (concatLanes laneOf_concatLanes getLsbD_laneOf getElem_laneOf eq_of_laneOf_eq
   laneOf_split laneOf_laneOf laneOf_and laneOf_xor lane16_eq_bytes lane32_eq_lane16

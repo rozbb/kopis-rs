@@ -1,5 +1,5 @@
-import Kopis.Properties.PkeSerialize
-import Kopis.Properties.GenSecretTop
+import Proofs.Properties.PkeSerialize
+import Proofs.Properties.GenSecretTop
 open Aeneas Aeneas.Std Result RustKopisSerial
 open scoped Wychelean.Notations
 open Kopis.TurboSHAKE (turboSHAKE256)

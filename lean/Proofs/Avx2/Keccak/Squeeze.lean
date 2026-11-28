@@ -1,5 +1,5 @@
 /-
-  # Kopis/Avx2/Keccak/Squeeze.lean — getting the permuted state back out.
+  # Proofs/Avx2/Keccak/Squeeze.lean — getting the permuted state back out.
 
   The squeeze is the absorb run backwards.  `keccak.rs` reads four registers, transposes them so
   each output register carries four consecutive words of one sponge, and stores 32 bytes into
@@ -10,7 +10,7 @@
   word in register `k / 8` — and it is the mirror of `Absorb.lean`'s `leWord64`.  The two agree
   because `SpecState.lean` identifies both with the spec's byte-level sponge state.
 -/
-import Kopis.Avx2.Keccak.SpecState
+import Proofs.Avx2.Keccak.SpecState
 
 open Aeneas Aeneas.Std Result
 open RustKopisAvx2

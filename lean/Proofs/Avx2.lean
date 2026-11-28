@@ -1,5 +1,5 @@
 /-
-  # Kopis/Avx2.lean — the AVX2 backend's aggregator.
+  # Proofs/Avx2.lean — the AVX2 backend's aggregator.
 
   Importing this pulls in the AVX2 extraction, the assumed intrinsic semantics, the lane algebra
   they are composed with, the computable models the differential test evaluates, and the
@@ -9,51 +9,51 @@
   The generated twin proof stack (`Kopis.Avx2.Properties.*`) is a separate
   `lean_lib KopisAvx2Properties`; `TopLevelTheoremsAvx2` imports it.
 -/
-import Kopis.Avx2.Intrinsics
-import Kopis.Avx2.Lanes
-import Kopis.Avx2.Model
-import Kopis.Avx2.LaneArith
-import Kopis.Avx2.NttReduce
-import Kopis.Avx2.NttGrowth
-import Kopis.Avx2.Tables
-import Kopis.Avx2.NttAlgebra
-import Kopis.Avx2.NttZeta
-import Kopis.Avx2.NttValue
-import Kopis.Avx2.NttWalk
-import Kopis.Avx2.InvWalk
-import Kopis.Avx2.Reduce
-import Kopis.Avx2.Crt
-import Kopis.Avx2.Transpose
-import Kopis.Avx2.TransposeSpec
-import Kopis.Avx2.NttMulLane
-import Kopis.Avx2.SerLane
-import Kopis.Avx2.SerPlan
-import Kopis.Avx2.SerTail
-import Kopis.Avx2.Ser
-import Kopis.Avx2.SerGeneric
-import Kopis.Avx2.SerEq
-import Kopis.Avx2.SerDispatch
-import Kopis.Avx2.Cbd
-import Kopis.Avx2.CbdGeneric
-import Kopis.Avx2.CbdEq
-import Kopis.Avx2.CbdDispatch
-import Kopis.Avx2.MulT
+import Proofs.Avx2.Intrinsics
+import Proofs.Avx2.Lanes
+import Proofs.Avx2.Model
+import Proofs.Avx2.LaneArith
+import Proofs.Avx2.NttReduce
+import Proofs.Avx2.NttGrowth
+import Proofs.Avx2.Tables
+import Proofs.Avx2.NttAlgebra
+import Proofs.Avx2.NttZeta
+import Proofs.Avx2.NttValue
+import Proofs.Avx2.NttWalk
+import Proofs.Avx2.InvWalk
+import Proofs.Avx2.Reduce
+import Proofs.Avx2.Crt
+import Proofs.Avx2.Transpose
+import Proofs.Avx2.TransposeSpec
+import Proofs.Avx2.NttMulLane
+import Proofs.Avx2.SerLane
+import Proofs.Avx2.SerPlan
+import Proofs.Avx2.SerTail
+import Proofs.Avx2.Ser
+import Proofs.Avx2.SerGeneric
+import Proofs.Avx2.SerEq
+import Proofs.Avx2.SerDispatch
+import Proofs.Avx2.Cbd
+import Proofs.Avx2.CbdGeneric
+import Proofs.Avx2.CbdEq
+import Proofs.Avx2.CbdDispatch
+import Proofs.Avx2.MulT
 
 -- The four-way TurboSHAKE (`src/backend/avx2/keccak.rs`).  In progress: the spec-side bridge
 -- from FIPS 202's bit-level state to the 64-bit word view the SIMD code computes on.
-import Kopis.Avx2.Keccak.Bits
-import Kopis.Avx2.Keccak.Round
-import Kopis.Avx2.Keccak.Fused
-import Kopis.Avx2.Keccak.State
-import Kopis.Avx2.Keccak.Const
-import Kopis.Avx2.Keccak.Ops
-import Kopis.Avx2.Keccak.RoundSpec
-import Kopis.Avx2.Keccak.Permute
-import Kopis.Avx2.Keccak.Absorb
-import Kopis.Avx2.Keccak.SpecState
-import Kopis.Avx2.Keccak.KPBridge
-import Kopis.Avx2.Keccak.Squeeze
-import Kopis.Avx2.Keccak.Xof4
-import Kopis.Avx2.Keccak.Conform
-import Kopis.Avx2.SampleBridge
-import Kopis.Avx2.SecretBridge
+import Proofs.Avx2.Keccak.Bits
+import Proofs.Avx2.Keccak.Round
+import Proofs.Avx2.Keccak.Fused
+import Proofs.Avx2.Keccak.State
+import Proofs.Avx2.Keccak.Const
+import Proofs.Avx2.Keccak.Ops
+import Proofs.Avx2.Keccak.RoundSpec
+import Proofs.Avx2.Keccak.Permute
+import Proofs.Avx2.Keccak.Absorb
+import Proofs.Avx2.Keccak.SpecState
+import Proofs.Avx2.Keccak.KPBridge
+import Proofs.Avx2.Keccak.Squeeze
+import Proofs.Avx2.Keccak.Xof4
+import Proofs.Avx2.Keccak.Conform
+import Proofs.Avx2.SampleBridge
+import Proofs.Avx2.SecretBridge

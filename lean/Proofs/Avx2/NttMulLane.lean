@@ -1,5 +1,5 @@
 /-
-  # Kopis/Avx2/NttMulLane.lean — what `pointwise_mul_acc` actually computes.
+  # Proofs/Avx2/NttMulLane.lean — what `pointwise_mul_acc` actually computes.
 
   The AVX2 `pointwise_mul_acc` does **not** compute the same function as the portable loop it
   sits next to, and it is not meant to.  The portable branch multiplies whole `i32`s into an
@@ -15,7 +15,7 @@
   `vpmulhw` give the low and high halves of each 16×16 product, and the `vpunpck`/`vperm2i128`
   pair rejoins them into 32-bit products *in coefficient order*.
 -/
-import Kopis.Avx2.Transpose
+import Proofs.Avx2.Transpose
 
 open Aeneas Aeneas.Std Result
 open RustKopisAvx2

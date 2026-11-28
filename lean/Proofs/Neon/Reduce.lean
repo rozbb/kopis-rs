@@ -1,5 +1,5 @@
 /-
-  # Kopis/Neon/Reduce.lean — `reduce_block`, the inverse NTT's entry point (plan phase F4).
+  # Proofs/Neon/Reduce.lean — `reduce_block`, the inverse NTT's entry point (plan phase F4).
 
   `reduce_invntt` starts by Montgomery-reducing the `i32` accumulator down to two `i16` blocks,
   one per prime.  That is `reduce_block`, and it is where 32-bit lane algebra meets the 16-bit
@@ -19,11 +19,11 @@
       r = hi − ⌊t·q / 2¹⁶⌋        with        r·2¹⁶ = x − t·q
 
   *exactly*, with no correction term.  That is `mont32_lane`, and it is the 32-bit twin of
-  `Kopis/Neon/LaneArith.lean`'s `mont_mul_lane`.
+  `Proofs/Neon/LaneArith.lean`'s `mont_mul_lane`.
 -/
-import Kopis.Neon.InvWalk
-import Kopis.Crt.Scheme
-import Kopis.AeneasCompat
+import Proofs.Neon.InvWalk
+import Proofs.Crt.Scheme
+import Proofs.AeneasCompat
 
 open Aeneas Aeneas.Std Result
 open RustKopisNeon
@@ -1386,7 +1386,7 @@ theorem crt_sub_iter (iter : core.slice.iter.IterMut Vec128)
 
 One vector per iteration: canonicalise both residues, solve Garner's congruence with a Montgomery
 multiply by `CRT_Q1_INV_MONT`, canonicalise that too, widen `a₁ + t·q₁` into two 32-bit halves,
-centre them, and narrow back to `u16`.  `Kopis/Crt/Scheme.lean`'s `garner_value` and `garner_mult`
+centre them, and narrow back to `u16`.  `Proofs/Crt/Scheme.lean`'s `garner_value` and `garner_mult`
 carry the arithmetic; everything here is the lane bookkeeping. -/
 
 open Kopis.CrtScheme in

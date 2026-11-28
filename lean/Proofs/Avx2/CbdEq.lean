@@ -1,5 +1,5 @@
 /-
-  # Kopis/Avx2/CbdEq.lean — Phase D's target.
+  # Proofs/Avx2/CbdEq.lean — Phase D's target.
 
   The AVX2 centred-binomial sampler and the portable one produce the same ring element:
 
@@ -13,9 +13,9 @@
   is small-signed with bound `b` is determined by its residue mod `2¹³` as soon as `2b < 2¹³`,
   and here `b = MU/2 ≤ 5`, so the two characterisations pin down the same word.
 -/
-import Kopis.Avx2.Cbd
-import Kopis.Avx2.CbdGeneric
-import Kopis.AeneasCompat
+import Proofs.Avx2.Cbd
+import Proofs.Avx2.CbdGeneric
+import Proofs.AeneasCompat
 
 open Aeneas Aeneas.Std Result
 open RustKopisAvx2

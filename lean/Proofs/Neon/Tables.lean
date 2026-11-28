@@ -1,5 +1,5 @@
 /-
-  # Kopis/Neon/Tables.lean — the per-lane ψ tables (plan phase F4).
+  # Proofs/Neon/Tables.lean — the per-lane ψ tables (plan phase F4).
 
   The last three NTT levels run on a transposed group, so lane `m` of vector `k` owns a different
   coefficient block from lane `m+1` and each lane needs its *own* twiddle.  `lane_tbl` in
@@ -17,7 +17,7 @@
   of `mont_mul_lane_spec`, and the only property of `zq` any butterfly ever uses — and the two
   loop specs say the extracted table holds exactly those entries.
 
-  It is the NEON counterpart of `Kopis/Avx2/Tables.lean` and nothing transfers: AVX2's tables are
+  It is the NEON counterpart of `Proofs/Avx2/Tables.lean` and nothing transfers: AVX2's tables are
   indexed by a 16-lane arrangement and this one by a six-parameter stride scheme.  That is what
   §1(c) of the plan means when it lists `Tables.lean` among the files about the shared scheme but
   the lane arrangement as the new work.
@@ -34,8 +34,8 @@
   `0 ≤ base ≤ 255` and a `g` below 16, so each discharges them by evaluation.  `hzne` is the same
   kind of thing: negating a `zetas` entry is fallible at `−2¹⁵`, and no ψ is anywhere near.
 -/
-import Kopis.Neon.NttGrowth
-import Kopis.AeneasCompat
+import Proofs.Neon.NttGrowth
+import Proofs.AeneasCompat
 
 open Aeneas Aeneas.Std Result
 open RustKopisNeon

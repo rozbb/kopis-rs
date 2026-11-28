@@ -1,4 +1,4 @@
-import Kopis.Properties.Serialize
+import Proofs.Properties.Serialize
 open Aeneas Aeneas.Std Result RustKopisSerial
 namespace Kopis.Properties
 

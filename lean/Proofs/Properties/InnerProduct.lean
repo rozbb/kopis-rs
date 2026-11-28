@@ -1,6 +1,6 @@
-import Kopis.Properties.CoerceBridge10
-import Kopis.Properties.MatrixSerialize
-import Kopis.Properties.GenSecretTop
+import Proofs.Properties.CoerceBridge10
+import Proofs.Properties.MatrixSerialize
+import Proofs.Properties.GenSecretTop
 open Aeneas Aeneas.Std Result RustKopisSerial
 open scoped BigOperators
 namespace Kopis.Properties

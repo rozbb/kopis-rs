@@ -1,6 +1,6 @@
-import Kopis.Properties.CompressRt
-import Kopis.Properties.DecodeMsg
-import Kopis.Properties.Ntt
+import Proofs.Properties.CompressRt
+import Proofs.Properties.DecodeMsg
+import Proofs.Properties.Ntt
 open Aeneas Aeneas.Std Result RustKopisSerial
 namespace Kopis.Properties
 

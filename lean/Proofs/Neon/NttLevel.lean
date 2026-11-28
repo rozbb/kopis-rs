@@ -1,5 +1,5 @@
 /-
-  # Kopis/Neon/NttLevel.lean — one whole-vector level of the forward transform, as a bound.
+  # Proofs/Neon/NttLevel.lean — one whole-vector level of the forward transform, as a bound.
 
   The first two forward levels pair vectors 16 and 8 apart, which crosses the group of eight
   vectors the rest of the transform is blocked over, so they — and only they — walk the whole
@@ -29,7 +29,7 @@
   is `pending` below, and it is the same shape every store loop in this stack uses, just with a
   two-interval range instead of one.
 -/
-import Kopis.Neon.Group
+import Proofs.Neon.Group
 
 open Aeneas Aeneas.Std Result
 open RustKopisNeon
@@ -63,7 +63,7 @@ def fromVec (base start p : ℕ) : Prop := 8 * base + 8 * start ≤ p ∧ p < 8 
 instance (base start p : ℕ) : Decidable (fromVec base start p) := by
   unfold fromVec; infer_instance
 
-/-- The small index side goals of the group proofs (`Kopis/Neon/NttWalk.lean` and its inverse
+/-- The small index side goals of the group proofs (`Proofs/Neon/NttWalk.lean` and its inverse
 twins).  `scalar_tac` costs seconds apiece there, as it preprocesses the whole (large) context. -/
 scoped macro "idx_tac" : tactic => `(tactic| ((try simp only [UScalar.ofNatCore_val_eq]); omega))
 

@@ -1,5 +1,5 @@
 /-
-  # Kopis/Neon/NttGrowth.lean — how big a lane gets (plan phase F3).
+  # Proofs/Neon/NttGrowth.lean — how big a lane gets (plan phase F3).
 
   `src/backend/neon/ntt.rs` re-centres the forward transform after levels 3 and 7 — two runs of
   four Cooley-Tukey levels — and the inverse after levels 2, 4 and 6.  Both reductions of the
@@ -10,7 +10,7 @@
   that is the point of stating the growth of a butterfly in the *compounding* form the sharp
   Montgomery bound gives — `2¹⁶·|t| ≤ B·Zb + 2¹⁵·q`.  A level maps `|a|` to
   `|a|·(1 + q/2^17) + q/2` rather than to `|a| + 0.75q`, so from a centered start four levels
-  reach 2.95q of the 3.05q an `i16` lane holds for `q₂ = 10753`.  `Kopis/Avx2/NttGrowth.lean`
+  reach 2.95q of the 3.05q an `i16` lane holds for `q₂ = 10753`.  `Proofs/Avx2/NttGrowth.lean`
   still does not port — AVX2's bound is table-dependent where this one is not — but the *shape*
   of the argument is now the same on both backends, and for the same reason.
 
@@ -18,9 +18,9 @@
 
   What is here: the bound predicates, the load/store bridge between a block and its vectors, and
   the Montgomery and butterfly bounds.  The re-centring pass itself is a loop over the eight
-  vectors of a group, and lives with the group loop in `Kopis/Neon/NttBarrettIter.lean`.
+  vectors of a group, and lives with the group loop in `Proofs/Neon/NttBarrettIter.lean`.
 -/
-import Kopis.Neon.NttReduce
+import Proofs.Neon.NttReduce
 
 open Aeneas Aeneas.Std Result
 open RustKopisNeon
