@@ -81,7 +81,7 @@ noncomputable def decap : (s : Size) →
 
 /-- The two ways a caller obtains a public key -/
 inductive PkSource (s : Size)
-  /-- From the secret key `sk`, via `KemSecretKey::from` then `public_key` -/
+  /-- From the secret key `sk`, via `KemSecretKey::from -> public_key` -/
   | keygen (sk : Array U8 32#usize)
   /-- From the serialized key `pk_bytes`, via `KemPublicKey::from_bytes` -/
   | fromBytes (pk_bytes : Array U8 s.pkLen)
