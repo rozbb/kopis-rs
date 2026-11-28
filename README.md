@@ -7,8 +7,8 @@ This crate is a pure-Rust, no-std implementation of the [Kopis](https://eprint.i
 Kopis implements the [`kem`](https://docs.rs/kem) traits.
 
 ```rust
-use kem::{Decapsulate, Encapsulate, FromSeed, Kem, KeyExport, TryKeyInit};
-use kopis::kopis768::{EncapsulationKey, Kopis768};
+use kem::{Decapsulate, Encapsulate, FromSeed, Kem, KeyExport, KeyInit};
+use kopis::kopis768::{EncapsulationKey, DecapsulationKey, Kopis768};
 
 fn main() {
     // Alice generates a keypair
@@ -19,13 +19,13 @@ fn main() {
 
     // Alice serializes her encapsulation key and sends to Bob, who deserializes it
     let ek_bytes = ek.to_bytes();
-    let ek = EncapsulationKey::new_from_slice(&ek_bytes).unwrap();
+    let ek = EncapsulationKey::new(&ek_bytes);
 
     // Bob encapsulates to Alice and gets a shared secret ss1
     let (ct, ss1) = ek.encapsulate();
 
     // Alice receives the ciphertext. She reconstructs her decap key from her saved seed
-    let (dk, _) = Kopis768::from_seed(&dk_bytes);
+    let dk = DecapsulationKey::new(&dk_bytes);
     let ss2 = dk.decapsulate_slice(&ct).unwrap();
 
     // Check the shared secrets are equal

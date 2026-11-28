@@ -6,7 +6,8 @@ use crate::{
     pke::{ciphertext_len, expand_secret_key},
 };
 
-/// Defines a Kopis variant: the Lean-verified inherent API, and the `kem` trait impls that wrap it
+// Defines a Kopis variant. There's the core implementation, which is verified by Lean. Wrapping
+// that is the `kem_traits` module, which is what we expose to users.
 macro_rules! variant_impl {
     (
         $variant_name:ident,
@@ -238,15 +239,14 @@ macro_rules! variant_impl {
                 /// Basic test that keygen, encap, decap, ser, and deser work via the `kem` traits
                 #[test]
                 fn test_api() {
-                    use kem::FromSeed;
-
                     let (dk, ek) = $kem_name::generate_keypair();
 
                     // Round-trip both keys through their serializations
                     let dk_bytes = KeyExport::to_bytes(&dk);
-                    let (dk, ek2) = $kem_name::from_seed(&dk_bytes);
+                    let dk2 = DecapsulationKey::new(&dk_bytes);
+                    let ek2 = dk2.encapsulation_key();
                     let ek_bytes = KeyExport::to_bytes(&ek);
-                    assert_eq!(<EncapsulationKey as TryKeyInit>::new(&ek_bytes), Ok(ek2));
+                    assert_eq!(&<EncapsulationKey as KeyInit>::new(&ek_bytes), ek2);
 
                     let (ct, ss) = ek.encapsulate();
                     assert_eq!(Decapsulate::decapsulate(&dk, &ct), ss);
