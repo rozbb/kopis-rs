@@ -9,4 +9,4 @@ description = "Instantiates every kopis operation so the instruction scanner has
 crate-type = ["rlib"]
 
 [dependencies]
-kopis = { path = "../.." }
+kopis = { path = "../..", default-features = false }
