@@ -89,7 +89,8 @@ jobs:
         with:
           toolchain: stable
           targets: ${{ matrix.target }}
-      - run: cargo build --target ${{ matrix.target }} --release
+      # `getrandom` (a default feature) has no backend on bare-metal targets
+      - run: cargo build --target ${{ matrix.target }} --release --no-default-features
         env:
           RUSTFLAGS: '-D warnings ${{ matrix.flags }}'
 

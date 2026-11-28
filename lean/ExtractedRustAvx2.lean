@@ -4299,7 +4299,7 @@ def arithmetic.plain_arith.Matrix.wrapping_add_to_all
   ok a
 
 /-- [kopis::arithmetic::plain_arith::{kopis::arithmetic::plain_arith::Matrix<X, Y>}::serialize]: loop 1:
-    Source: 'src/arithmetic/plain_arith.rs', lines 209:12-213:13 -/
+    Source: 'src/arithmetic/plain_arith.rs', lines 211:12-215:13 -/
 @[rust_loop]
 def arithmetic.plain_arith.Matrix.serialize_loop0_loop0
   {X : Std.Usize} {Y : Std.Usize} (BITS_PER_ELEM : Std.Usize)
@@ -4332,7 +4332,7 @@ def arithmetic.plain_arith.Matrix.serialize_loop0_loop0
 partial_fixpoint
 
 /-- [kopis::arithmetic::plain_arith::{kopis::arithmetic::plain_arith::Matrix<X, Y>}::serialize]: loop 0:
-    Source: 'src/arithmetic/plain_arith.rs', lines 208:8-214:9 -/
+    Source: 'src/arithmetic/plain_arith.rs', lines 210:8-216:9 -/
 @[rust_loop]
 def arithmetic.plain_arith.Matrix.serialize_loop0
   {X : Std.Usize} {Y : Std.Usize} (BITS_PER_ELEM : Std.Usize)
@@ -4354,7 +4354,7 @@ def arithmetic.plain_arith.Matrix.serialize_loop0
 partial_fixpoint
 
 /-- [kopis::arithmetic::plain_arith::{kopis::arithmetic::plain_arith::Matrix<X, Y>}::serialize]:
-    Source: 'src/arithmetic/plain_arith.rs', lines 194:4-215:5 -/
+    Source: 'src/arithmetic/plain_arith.rs', lines 196:4-217:5 -/
 def arithmetic.plain_arith.Matrix.serialize
   {X : Std.Usize} {Y : Std.Usize} (BITS_PER_ELEM : Std.Usize)
   (self : arithmetic.plain_arith.Matrix X Y) (out_buf : Slice Std.U8) :
@@ -4372,7 +4372,7 @@ def arithmetic.plain_arith.Matrix.serialize
     { start := 0#usize, «end» := X } self out_buf chunk_len
 
 /-- [kopis::arithmetic::plain_arith::{kopis::arithmetic::plain_arith::Matrix<X, Y>}::deserialize_10]: loop 1:
-    Source: 'src/arithmetic/plain_arith.rs', lines 236:12-240:13 -/
+    Source: 'src/arithmetic/plain_arith.rs', lines 240:12-244:13 -/
 @[rust_loop]
 def arithmetic.plain_arith.Matrix.deserialize_10_loop0_loop0
   {X : Std.Usize} {Y : Std.Usize} (iter : core.ops.range.Range Std.Usize)
@@ -4402,7 +4402,7 @@ def arithmetic.plain_arith.Matrix.deserialize_10_loop0_loop0
 partial_fixpoint
 
 /-- [kopis::arithmetic::plain_arith::{kopis::arithmetic::plain_arith::Matrix<X, Y>}::deserialize_10]: loop 0:
-    Source: 'src/arithmetic/plain_arith.rs', lines 235:8-241:9 -/
+    Source: 'src/arithmetic/plain_arith.rs', lines 239:8-245:9 -/
 @[rust_loop]
 def arithmetic.plain_arith.Matrix.deserialize_10_loop0
   {X : Std.Usize} {Y : Std.Usize} (iter : core.ops.range.Range Std.Usize)
@@ -4423,7 +4423,7 @@ def arithmetic.plain_arith.Matrix.deserialize_10_loop0
 partial_fixpoint
 
 /-- [kopis::arithmetic::plain_arith::{kopis::arithmetic::plain_arith::Matrix<X, Y>}::deserialize_10]:
-    Source: 'src/arithmetic/plain_arith.rs', lines 218:4-244:5 -/
+    Source: 'src/arithmetic/plain_arith.rs', lines 222:4-248:5 -/
 def arithmetic.plain_arith.Matrix.deserialize_10
   (X : Std.Usize) (Y : Std.Usize) (bytes : Slice Std.U8) :
   Result (arithmetic.plain_arith.Matrix X Y)
@@ -5700,7 +5700,7 @@ structure kem.KemSecretKey (L : Std.Usize) where
 def impls.kopis512.Kopis512 := Unit
 
 /-- [kopis::sample::gen_matrix_from_seed]: loop 1:
-    Source: 'src/sample.rs', lines 165:8-175:9 -/
+    Source: 'src/sample.rs', lines 169:8-179:9 -/
 @[rust_loop]
 def sample.gen_matrix_from_seed_loop0_loop0
   {L : Std.Usize} (iter : core.ops.range.Range Std.Usize)
@@ -5739,7 +5739,7 @@ def sample.gen_matrix_from_seed_loop0_loop0
 partial_fixpoint
 
 /-- [kopis::sample::gen_matrix_from_seed]: loop 0:
-    Source: 'src/sample.rs', lines 164:4-176:5 -/
+    Source: 'src/sample.rs', lines 168:4-180:5 -/
 @[rust_loop]
 def sample.gen_matrix_from_seed_loop0
   {L : Std.Usize} (iter : core.ops.range.Range Std.Usize)
@@ -5759,7 +5759,7 @@ def sample.gen_matrix_from_seed_loop0
 partial_fixpoint
 
 /-- [kopis::sample::gen_matrix_from_seed]:
-    Source: 'src/sample.rs', lines 141:0-179:1 -/
+    Source: 'src/sample.rs', lines 145:0-183:1 -/
 def sample.gen_matrix_from_seed
   (L : Std.Usize) (seed : Array Std.U8 32#usize) :
   Result (arithmetic.plain_arith.Matrix L L)
@@ -5983,7 +5983,7 @@ def sample.cbd
         fail panic
 
 /-- [kopis::sample::gen_secret_from_seed]: loop 0:
-    Source: 'src/sample.rs', lines 126:4-134:5 -/
+    Source: 'src/sample.rs', lines 128:4-136:5 -/
 @[rust_loop]
 def sample.gen_secret_from_seed_loop
   {L : Std.Usize} (MU : Std.Usize) (iter : core.ops.range.Range Std.Usize)
@@ -6017,7 +6017,7 @@ def sample.gen_secret_from_seed_loop
 partial_fixpoint
 
 /-- [kopis::sample::gen_secret_from_seed]:
-    Source: 'src/sample.rs', lines 99:0-137:1 -/
+    Source: 'src/sample.rs', lines 101:0-139:1 -/
 def sample.gen_secret_from_seed
   (L : Std.Usize) (MU : Std.Usize) (seed : Array Std.U8 32#usize) :
   Result (arithmetic.plain_arith.Matrix L 1#usize)

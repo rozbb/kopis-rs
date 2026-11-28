@@ -191,6 +191,8 @@ impl<const X: usize, const Y: usize> Matrix<X, Y> {
 
     /// Serializes this matrix, ring element by ring element, treating each ring element
     /// coefficient as having only `BITS_PER_ELEM` bits.
+    // `needless_range_loop`: explicit index loop kept for aeneas-extraction friendliness.
+    #[allow(clippy::needless_range_loop)]
     pub(crate) fn serialize<const BITS_PER_ELEM: usize>(&self, out_buf: &mut [u8]) {
         assert!(out_buf.len() == X * Y * BITS_PER_ELEM * RING_DEG / 8);
 
@@ -215,6 +217,8 @@ impl<const X: usize, const Y: usize> Matrix<X, Y> {
     }
 
     /// Deserializes a matrix of R10 values, element by element
+    // `needless_range_loop`: explicit index loop kept for aeneas-extraction friendliness.
+    #[allow(clippy::needless_range_loop)]
     pub(crate) fn deserialize_10(bytes: &[u8]) -> Self {
         assert!(bytes.len() == X * Y * 10 * RING_DEG / 8);
         let mut result = Matrix::default();

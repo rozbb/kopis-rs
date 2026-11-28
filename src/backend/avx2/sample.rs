@@ -239,8 +239,8 @@ mod test {
             // SAFETY: guarded by the `available()` check above.
             let actual = unsafe { gen_matrix_from_seed::<L>(seed) };
 
-            for i in 0..L {
-                for j in 0..L {
+            for (i, row) in actual.0.iter().enumerate() {
+                for (j, entry) in row.iter().enumerate() {
                     let mut buf = [0u8; MATRIX_ELEM_BYTES];
                     let mut hasher = CTurboShake128::<DOMSEP_GENMAT>::default();
                     hasher.update(seed);
@@ -248,7 +248,7 @@ mod test {
                     hasher.update(&[j as u8]);
                     hasher.finalize_xof().read(&mut buf);
                     let expected = RingElem::deserialize::<13>(&buf);
-                    assert_eq!(actual.0[i][j], expected, "L = {L}, entry ({i}, {j})");
+                    assert_eq!(*entry, expected, "L = {L}, entry ({i}, {j})");
                 }
             }
         }
@@ -273,7 +273,7 @@ mod test {
             // SAFETY: guarded by the `available()` check above.
             let actual = unsafe { gen_secret_from_seed::<L, MU>(seed) };
 
-            for i in 0..L {
+            for (i, row) in actual.0.iter().enumerate() {
                 let mut backing = [0u8; RING_DEG * MAX_MU / 8];
                 let buf = &mut backing[..RING_DEG * MU / 8];
                 let mut hasher = CTurboShake256::<DOMSEP_GENSEC>::default();
@@ -282,7 +282,7 @@ mod test {
                 hasher.finalize_xof().read(buf);
                 let mut expected = RingElem::default();
                 crate::sample::cbd::<MU>(buf, &mut expected);
-                assert_eq!(actual.0[i][0], expected, "L = {L}, MU = {MU}, entry {i}");
+                assert_eq!(row[0], expected, "L = {L}, MU = {MU}, entry {i}");
             }
         }
 

@@ -96,6 +96,8 @@ pub(crate) fn cbd<const MU: usize>(buf: &[u8], out: &mut RingElem) {
 
 /// Uses a random seed to generate an MLWR secret, i.e., an element in R^ℓ whose entries are
 /// sampled according to a binomial distribution.
+// `needless_range_loop`: explicit index loop kept for aeneas-extraction friendliness.
+#[allow(clippy::needless_range_loop)]
 pub(crate) fn gen_secret_from_seed<const L: usize, const MU: usize>(
     seed: &[u8; 32],
 ) -> Matrix<L, 1> {
@@ -138,6 +140,8 @@ pub(crate) fn gen_secret_from_seed<const L: usize, const MU: usize>(
 
 /// Uses a random seed to generate a uniform matrix in R^{ℓ×ℓ}.
 ///
+// `needless_range_loop`: explicit index loop kept for aeneas-extraction friendliness.
+#[allow(clippy::needless_range_loop)]
 pub(crate) fn gen_matrix_from_seed<const L: usize>(seed: &[u8; 32]) -> Matrix<L, L> {
     // The ℓ² entries are independent XOF calls, so they batch four to a vector.
     #[cfg(kopis_avx2)]
