@@ -1,10 +1,15 @@
 name: CI
 
+# PR branches are covered by `pull_request`, so pushes only need to run on main
 on:
   push:
-    branches: [ '**' ]
+    branches: [ main ]
   pull_request:
-    branches: [ '**' ]
+
+# A newer push to the same branch or PR cancels the run it supersedes
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
   CARGO_TERM_COLOR: always
