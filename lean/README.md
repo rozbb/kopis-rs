@@ -22,6 +22,7 @@ We prove that the public-facing functions of this crate, in all backends, adhere
 Everything in `ForHumans/` is intended to be verified by humans. This includes:
 
 * `AxiomCheck.lean` — Checks that no unexpected axioms are used
+* `TurboSHAKE.lean` — Wychelean's TurboSHAKE, restated over the `BitVec 8` bytes the proofs use. The `turboshake` axioms below are stated in terms of these definitions.
 * `TopLevelTheoremsSerial.lean` — States all the theorems necessary to fully constrain the KEM. This is stated in terms of the `serial` backend of Kopis. This file is automatically copied with string substitutions to apply to the AVX2 and NEON backends, generating `TopLevelTheoremsAvx2.lean` and `TopLevelTheoremsNeon.lean`, respectively.
 * `Axioms/` — Contains all the axioms we need
   * `SubtleModel.lean` — Axioms for how the `subtle` crate behaves

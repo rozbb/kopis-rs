@@ -1,5 +1,5 @@
 import AeneasOutput.ExtractedRustSerial
-import Proofs.TurboSHAKE
+import ForHumans.TurboSHAKE
 open Aeneas Aeneas.Std Result
 open RustKopisSerial
 open Kopis.TurboSHAKE (turboSHAKE128)

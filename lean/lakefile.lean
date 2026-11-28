@@ -79,9 +79,10 @@ lean_lib «TopLevelTheoremsNeon» where
 lean_lib «AxiomCheck» where
   roots := #[`ForHumans.AxiomCheck]
 
--- The crate models and SIMD intrinsics we assume, with each backend's copies
+-- The crate models and SIMD intrinsics we assume, with each backend's copies, and the
+-- TurboSHAKE definitions the models are stated with
 lean_lib «Axioms» where
-  globs := #[.submodules `ForHumans.Axioms]
+  globs := #[.submodules `ForHumans.Axioms, .one `ForHumans.TurboSHAKE]
 
 -- Runs known-answer tests for AVX2 intrinsics
 lean_exe avx2Tests where

@@ -10,9 +10,9 @@ public import ForHumans.TurboSHAKE
 
 /-! # TurboSHAKE on `BitVec 8` bytes
 
-The proofs model bytes as `BitVec 8`, the spec as `UInt8`. This file restates Wychelean's
-TurboSHAKE (RFC 9861) on `BitVec 8` byte vectors and proves the squeeze-stream facts the hash
-bridges use. -/
+The proofs model bytes as `BitVec 8`, the spec as `UInt8`. `ForHumans/TurboSHAKE.lean` restates
+Wychelean's TurboSHAKE (RFC 9861) on `BitVec 8` byte vectors. This file proves the squeeze-stream
+facts the hash bridges use. -/
 
 namespace Kopis
 
