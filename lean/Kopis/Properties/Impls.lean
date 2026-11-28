@@ -335,7 +335,7 @@ theorem kopis512_from_bytes_to_bytes_spec (pk_bytes : Array U8 672#usize) :
   apply WP.spec_bind (from_bytes_inner_bytes_spec (L := 2#usize) (Array.to_slice pk_bytes)
     (by simp only [Slice.length, Array.val_to_slice]; exact pk_bytes.property)
     (by scalar_tac) (by scalar_tac))
-  rintro kpk hparts
+  rintro kpk ⟨hparts, -⟩
   apply WP.spec_mono (kopis512_to_bytes_spec kpk)
   rintro r hbytes
   rw [arrayToSpecBytes_eq, arrayToSpecBytes_eq]
@@ -355,7 +355,7 @@ theorem kopis768_from_bytes_to_bytes_spec (pk_bytes : Array U8 992#usize) :
   apply WP.spec_bind (from_bytes_inner_bytes_spec (L := 3#usize) (Array.to_slice pk_bytes)
     (by simp only [Slice.length, Array.val_to_slice]; exact pk_bytes.property)
     (by scalar_tac) (by scalar_tac))
-  rintro kpk hparts
+  rintro kpk ⟨hparts, -⟩
   apply WP.spec_mono (kopis768_to_bytes_spec kpk)
   rintro r hbytes
   rw [arrayToSpecBytes_eq, arrayToSpecBytes_eq]
@@ -375,7 +375,7 @@ theorem kopis1024_from_bytes_to_bytes_spec (pk_bytes : Array U8 1312#usize) :
   apply WP.spec_bind (from_bytes_inner_bytes_spec (L := 4#usize) (Array.to_slice pk_bytes)
     (by simp only [Slice.length, Array.val_to_slice]; exact pk_bytes.property)
     (by scalar_tac) (by scalar_tac))
-  rintro kpk hparts
+  rintro kpk ⟨hparts, -⟩
   apply WP.spec_mono (kopis1024_to_bytes_spec kpk)
   rintro r hbytes
   rw [arrayToSpecBytes_eq, arrayToSpecBytes_eq]

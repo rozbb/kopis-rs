@@ -79,6 +79,19 @@ noncomputable def decap : (s : Size) →
   | .k768 => RustKopisAvx2.impls.kopis768.KemSecretKey3.decapsulate
   | .k1024 => RustKopisAvx2.impls.kopis1024.KemSecretKey4.decapsulate
 
+/-- The two ways a caller obtains a public key -/
+inductive PkSource (s : Size)
+  /-- From the secret key `sk`, via `KemSecretKey::from` then `public_key` -/
+  | keygen (sk : Array U8 32#usize)
+  /-- From the serialized key `pk_bytes`, via `KemPublicKey::from_bytes` -/
+  | fromBytes (pk_bytes : Array U8 s.pkLen)
+
+/-- The public key a `PkSource` describes -/
+noncomputable def mkPk (s : Size) : PkSource s → Result (RustKopisAvx2.kem.KemPublicKey s.L)
+  | .keygen sk => do let ksk ← s.skFrom sk
+                     s.publicKey ksk
+  | .fromBytes pk_bytes => s.fromBytes pk_bytes
+
 -- The spec's sizes are the Rust ones
 theorem pkSize (s : Size) : s.ps.PK_SIZE = s.pkLen.val := by cases s <;> rfl
 theorem ctSize (s : Size) : s.ps.CT_SIZE = s.ctLen.val := by cases s <;> rfl
@@ -135,6 +148,25 @@ theorem pk_from_bytes_then_to_bytes : ∀ (s : Size) (pk_bytes : Array U8 s.pkLe
   | .k512, pk => Kopis.Avx2.Properties.kopis512_from_bytes_to_bytes_spec pk
   | .k768, pk => Kopis.Avx2.Properties.kopis768_from_bytes_to_bytes_spec pk
   | .k1024, pk => Kopis.Avx2.Properties.kopis1024_from_bytes_to_bytes_spec pk
+
+/-- pk == pk' exactly when their to_bytes outputs are equal, wherever each key came from. Keygen and
+from_bytes build different internal representations of the same key, so this checks that `==`
+looks only at the parts that determine the bytes. -/
+theorem pk_eq_iff_bytes_eq : ∀ (s : Size) (a b : s.PkSource),
+    (do let x ← s.mkPk a
+        let y ← s.mkPk b
+        let e ← RustKopisAvx2.kem.KemPublicKey.Insts.CoreCmpPartialEqKemPublicKey.eq x y
+        let xb ← s.toBytes x
+        let yb ← s.toBytes y
+        ok (e, xb, yb))
+      ⦃ (e : Bool) (xb : Array U8 s.pkLen) (yb : Array U8 s.pkLen) =>
+          (e = true ↔ arrayToBytes xb = arrayToBytes yb) ⦄
+  | .k512, a, b => Kopis.Avx2.Properties.kopis512_pk_eq_iff_bytes_eq _
+      (fun | .keygen sk => .keygen sk | .fromBytes pk => .fromBytes pk) a b
+  | .k768, a, b => Kopis.Avx2.Properties.kopis768_pk_eq_iff_bytes_eq _
+      (fun | .keygen sk => .keygen sk | .fromBytes pk => .fromBytes pk) a b
+  | .k1024, a, b => Kopis.Avx2.Properties.kopis1024_pk_eq_iff_bytes_eq _
+      (fun | .keygen sk => .keygen sk | .fromBytes pk => .fromBytes pk) a b
 
 /-- sk from_bytes → to_bytes is the identity on bytes. Similar to above, this doesn't make any
 reference to the spec because the spec only ever represents sk as a 32B bytestring. -/

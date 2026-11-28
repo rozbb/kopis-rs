@@ -23,6 +23,7 @@ import Kopis.Neon.Properties.InnerProduct
 import Kopis.Neon.Properties.KemDecap
 import Kopis.Neon.Properties.KemEncap
 import Kopis.Neon.Properties.KemFromBytes
+import Kopis.Neon.Properties.KemPublicKeyEq
 import Kopis.Neon.Properties.KeyGen
 import Kopis.Neon.Properties.KeyGenCapstone
 import Kopis.Neon.Properties.KeyGenHyps

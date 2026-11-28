@@ -11,4 +11,4 @@
 
 * Modify as few things as possible
 * If you must write prose, write it using the style of the rest of the file
-* Keep all proofs to one line, moving proof bodies into other files as needed
+* Keep all proofs to one line, moving proof bodies into other files as needed. You may use multiple lines if you need to express match arms.

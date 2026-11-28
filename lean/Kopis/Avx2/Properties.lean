@@ -23,6 +23,7 @@ import Kopis.Avx2.Properties.InnerProduct
 import Kopis.Avx2.Properties.KemDecap
 import Kopis.Avx2.Properties.KemEncap
 import Kopis.Avx2.Properties.KemFromBytes
+import Kopis.Avx2.Properties.KemPublicKeyEq
 import Kopis.Avx2.Properties.KeyGen
 import Kopis.Avx2.Properties.KeyGenCapstone
 import Kopis.Avx2.Properties.KeyGenHyps

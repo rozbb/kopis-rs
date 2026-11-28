@@ -55,3 +55,4 @@ import Kopis.Properties.KeyGenCapstone
 import Kopis.Properties.PkeFromBytes
 import Kopis.Properties.SerializeRoundtrip
 import Kopis.Properties.KemFromBytes
+import Kopis.Properties.KemPublicKeyEq

@@ -271,7 +271,8 @@ theorem pke_from_bytes_spec {L : Usize} (bytes : Slice U8)
 
 /-! ## `to_bytes ∘ from_bytes = id`, through the public entry points -/
 
-/-- The parsed key's two byte components are the input's, so re-serializing them reproduces it.
+/-- The parsed key's two byte components are the input's, so re-serializing them reproduces it,
+and its stored hash is the hash of those components.
 `_hsq` is unused here and carried only to keep this lemma's arity the same in all three
 backends: the AVX2 and NEON twins of `pke_from_bytes_spec` need it, and
 `scripts/gen_*_twins.py` patches it into the call below. -/
@@ -281,12 +282,16 @@ theorem from_bytes_inner_bytes_spec {L : Usize} (b : Slice U8)
     kem.KemPublicKey.from_bytes_inner L b
       ⦃ (kpk : kem.KemPublicKey L) =>
           (vecBytesFlat kpk.pke_pk).toList ++ (arrayToBytes kpk.pke_pk.matrix_seed).toList
-            = b.val.map (·.bv) ⦄ := by
+            = b.val.map (·.bv) ∧
+          arrayToBytes kpk.hash_pke_pk
+            = Kopis.TurboSHAKE.turboSHAKE256
+                (Vector.append (vecBytesFlat kpk.pke_pk) (matSeedBytes kpk.pke_pk))
+                Kopis.DOMSEP_PKHASH.toBitVec 32 ⦄ := by
   unfold kem.KemPublicKey.from_bytes_inner
   apply WP.spec_bind (pke_from_bytes_spec b hb hf hsq)
   rintro pke_pk ⟨_, hseed, _, hvecbytes⟩
   apply WP.spec_bind (pke_hash_spec pke_pk)
-  rintro h _
+  rintro h hh
   have hmat : (arrayToBytes pke_pk.matrix_seed).toList = (matSeedBytes pke_pk).toList := by
     simp only [matSeedBytes, Vector.toList_cast]
   have hlenB : (sliceToBytes b (320 * L.val + 32) hb).toList.length = 320 * L.val + 32 := by
@@ -294,7 +299,7 @@ theorem from_bytes_inner_bytes_spec {L : Usize} (b : Slice U8)
   have hdrop : ((sliceToBytes b (320 * L.val + 32) hb).toList.drop (32 * 10 * L.val)).take 32
       = (sliceToBytes b (320 * L.val + 32) hb).toList.drop (32 * 10 * L.val) :=
     List.take_of_length_le (by rw [List.length_drop, hlenB]; omega)
-  refine (WP.spec_ok _).mpr ?_
+  refine (WP.spec_ok _).mpr ⟨?_, hh⟩
   show (vecBytesFlat pke_pk).toList ++ (arrayToBytes pke_pk.matrix_seed).toList = _
   rw [hmat, hvecbytes, hseed, Vector.toList_cast, slice_toList, slice_toList,
     List.drop_zero, hdrop, List.take_append_drop, sliceToBytes_toList]
