@@ -17,7 +17,7 @@
 import Proofs.Neon.SampleBridge
 import Proofs.Neon.CbdDispatch
 import Proofs.Neon.Properties.GenSecretSpec
-import Proofs.Neon.Properties.ZeroizeModel
+import ForHumans.Axioms.ZeroizeModelNeon
 import Proofs.AeneasCompat
 
 open Aeneas Aeneas.Std Result

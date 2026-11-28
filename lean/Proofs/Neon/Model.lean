@@ -2,7 +2,7 @@
   # Proofs/Neon/Model.lean — a computable model of every intrinsic, and its equivalence with the
   # assumed semantics.
 
-  `Proofs/Neon/Intrinsics.lean` states what each SIMD wrapper does as an axiom of the shape
+  `ForHumans/Axioms/NeonIntrinsics.lean` states what each SIMD wrapper does as an axiom of the shape
   `∃ c, f args = ok c ∧ <every lane of c is …>`.  Those axioms are the NEON trust base, they are
   written by reading the Arm ARM, and nothing checks them.  This file is the first half of
   checking them.

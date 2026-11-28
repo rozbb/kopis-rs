@@ -8,7 +8,7 @@
   The generated twin proof stack (`Kopis.Neon.Properties.*`) is a separate
   `lean_lib KopisNeonProperties`, as the AVX2 one is; `TopLevelTheoremsNeon` imports it.
 -/
-import Proofs.Neon.Intrinsics
+import ForHumans.Axioms.NeonIntrinsics
 import Proofs.Neon.Lanes
 import Proofs.Neon.Model
 import Proofs.Neon.SerLane

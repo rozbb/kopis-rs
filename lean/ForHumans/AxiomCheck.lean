@@ -1,6 +1,6 @@
-import TopLevelTheoremsSerial
-import TopLevelTheoremsAvx2
-import TopLevelTheoremsNeon
+import ForHumans.TopLevelTheoremsSerial
+import ForHumans.TopLevelTheoremsAvx2
+import ForHumans.TopLevelTheoremsNeon
 
 /-!
 # The trusted Lean base of our proofs

@@ -55,5 +55,3 @@ import Proofs.Avx2.Properties.SerializeRoundtrip
 import Proofs.Avx2.Properties.SerializeSpec
 import Proofs.Avx2.Properties.SerializeSpec2
 import Proofs.Avx2.Properties.SerializeTop
-import Proofs.Avx2.Properties.SubtleModel
-import Proofs.Avx2.Properties.ZeroizeModel

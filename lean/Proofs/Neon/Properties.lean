@@ -55,5 +55,3 @@ import Proofs.Neon.Properties.SerializeRoundtrip
 import Proofs.Neon.Properties.SerializeSpec
 import Proofs.Neon.Properties.SerializeSpec2
 import Proofs.Neon.Properties.SerializeTop
-import Proofs.Neon.Properties.SubtleModel
-import Proofs.Neon.Properties.ZeroizeModel

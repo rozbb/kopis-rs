@@ -1,4 +1,4 @@
-import Proofs.Properties.GenMatrix
+import AeneasOutput.ExtractedRustSerial
 open Aeneas Aeneas.Std Result RustKopisSerial
 namespace Kopis.Properties
 

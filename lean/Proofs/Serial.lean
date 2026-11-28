@@ -4,7 +4,7 @@ import AeneasOutput.ExtractedRustSerial
 import Proofs.Properties.RingArith
 import Proofs.Properties.Serialize
 import Proofs.Properties.GenMatrix
-import Proofs.Properties.ZeroizeModel
+import ForHumans.Axioms.ZeroizeModel
 import Proofs.Properties.MatrixArith
 import Proofs.Properties.Ntt
 import Proofs.Properties.NttCrtZeta
@@ -45,7 +45,7 @@ import Proofs.Properties.DeserializeCm
 import Proofs.Properties.PkeDecryptTop
 import Proofs.Properties.KemEncap
 import Proofs.Properties.Hash
-import Proofs.Properties.SubtleModel
+import ForHumans.Axioms.SubtleModel
 import Proofs.Properties.KemDecap
 import Proofs.Properties.Impls
 import Proofs.Properties.EncodeRoundtrip

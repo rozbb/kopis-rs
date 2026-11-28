@@ -5,7 +5,7 @@ import Proofs.Bits.Stream
 import Proofs.Avx2.Properties.KemEncap
 import Proofs.Avx2.Properties.PkeDecryptTop
 import Proofs.Avx2.Properties.Hash
-import Proofs.Avx2.Properties.SubtleModel
+import ForHumans.Axioms.SubtleModelAvx2
 open Aeneas Aeneas.Std Result RustKopisAvx2
 open scoped Wychelean.Notations
 open Kopis.TurboSHAKE (turboSHAKE256)

@@ -1,5 +1,5 @@
 import Proofs.Properties.GenSecretSpec
-import Proofs.Properties.ZeroizeModel
+import ForHumans.Axioms.ZeroizeModel
 open Aeneas Aeneas.Std Result RustKopisSerial
 open scoped BigOperators
 open scoped Wychelean.Notations

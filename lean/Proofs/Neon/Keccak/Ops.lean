@@ -24,7 +24,7 @@
   order.  `bcax_lane` below is stated so that getting this wrong cannot typecheck.
 -/
 import Proofs.Keccak.Fused
-import Proofs.Neon.Intrinsics
+import ForHumans.Axioms.NeonIntrinsics
 
 open Aeneas Aeneas.Std Result
 open RustKopisNeon

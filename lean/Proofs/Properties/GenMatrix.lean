@@ -6,11 +6,8 @@
 
   * **(A) TurboSHAKE — trust boundary.**  The `turboshake` crate is an external
     crates.io dependency, so Aeneas axiomatizes its entire stateful API
-    (`default`/`update`/`finalize_xof`/`read`) as opaque constants.  We model that
-    API abstractly (`hasherAbsorbed` / `readerModel`) and state its RFC-9861
-    contract as `@[step]` axioms — the single assumed correspondence to
-    `Kopis.TurboSHAKE.turboSHAKE128`.  This is what a separate verification of the
-    `turboshake` crate would eventually discharge.
+    (`default`/`update`/`finalize_xof`/`read`) as opaque constants.  The abstract
+    model and its RFC-9861 contract axioms are in `ForHumans/Axioms/TurboSHAKEModel.lean`.
   * **(B) `deserialize` / `from_bytes`** — proved elsewhere; imported here.
   * **(C) the nested matrix-assembly loop** — proved here.
 -/

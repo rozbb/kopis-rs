@@ -3,7 +3,7 @@
 -- and nothing else changed.
 import Proofs.Bits.Stream
 import Proofs.Neon.Properties.KeyGenCapstone
-import Proofs.Neon.Properties.SubtleModel
+import ForHumans.Axioms.SubtleModelNeon
 open Aeneas Aeneas.Std Result RustKopisNeon
 open Kopis.TurboSHAKE (turboSHAKE256)
 open Kopis (DOMSEP_PKHASH)

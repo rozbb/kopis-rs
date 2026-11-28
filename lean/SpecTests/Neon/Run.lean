@@ -4,7 +4,7 @@ import Lean.Data.Json
 /-!
 # The NEON intrinsic model, checked against silicon
 
-`Proofs/Neon/Intrinsics.lean` *assumes* what 46 AArch64 instructions do; `Proofs/Neon/Model.lean`
+`ForHumans/Axioms/NeonIntrinsics.lean` *assumes* what 46 AArch64 instructions do; `Proofs/Neon/Model.lean`
 turns each assumption into a computable `BitVec` function and **proves** the two agree — so a
 model that matched hardware would leave the axiom in the same position, and a model that did not
 would convict it.  This runner is the second half: it replays

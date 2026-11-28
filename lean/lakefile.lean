@@ -63,17 +63,25 @@ lean_lib «Kopis-2b94c7c»
 
 -- Contains all the main theorems we prove about our Rust impl with serial backend
 @[default_target]
-lean_lib «TopLevelTheoremsSerial»
+lean_lib «TopLevelTheoremsSerial» where
+  roots := #[`ForHumans.TopLevelTheoremsSerial]
 
 -- Contains all the main theorems we prove about our Rust impl with AVX2 backend
-lean_lib «TopLevelTheoremsAvx2»
+lean_lib «TopLevelTheoremsAvx2» where
+  roots := #[`ForHumans.TopLevelTheoremsAvx2]
 
 -- Contains all the main theorems we prove about our Rust impl with NEON backend
-lean_lib «TopLevelTheoremsNeon»
+lean_lib «TopLevelTheoremsNeon» where
+  roots := #[`ForHumans.TopLevelTheoremsNeon]
 
--- Contains all the axioms we need in our proofs
+-- Checks that the top-level theorems use no axioms beyond the audited list
 @[default_target]
-lean_lib «AxiomCheck»
+lean_lib «AxiomCheck» where
+  roots := #[`ForHumans.AxiomCheck]
+
+-- The crate models and SIMD intrinsics we assume, with each backend's copies
+lean_lib «Axioms» where
+  globs := #[.submodules `ForHumans.Axioms]
 
 -- Runs known-answer tests for AVX2 intrinsics
 lean_exe avx2Tests where

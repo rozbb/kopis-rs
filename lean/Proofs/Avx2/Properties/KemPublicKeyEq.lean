@@ -3,7 +3,7 @@
 -- and nothing else changed.
 import Proofs.Bits.Stream
 import Proofs.Avx2.Properties.KeyGenCapstone
-import Proofs.Avx2.Properties.SubtleModel
+import ForHumans.Axioms.SubtleModelAvx2
 open Aeneas Aeneas.Std Result RustKopisAvx2
 open Kopis.TurboSHAKE (turboSHAKE256)
 open Kopis (DOMSEP_PKHASH)

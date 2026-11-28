@@ -11,11 +11,11 @@
   here are shorter than their AVX2 counterparts.
 
   `vec_eq_of_lane*`, which turned "agrees on every lane" into "is the same register" through the
-  `bits_inj` axiom, is gone along with that axiom — see the note in `Proofs/Neon/Intrinsics.lean`.
+  `bits_inj` axiom, is gone along with that axiom — see the note in `ForHumans/Axioms/NeonIntrinsics.lean`.
   Goals that read as register equality are really `BitVec` equality, which `eq_of_laneOf_eq`
   settles outright.
 -/
-import Proofs.Neon.Intrinsics
+import ForHumans.Axioms.NeonIntrinsics
 
 namespace Kopis.Neon
 

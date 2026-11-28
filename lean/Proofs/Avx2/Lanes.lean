@@ -10,12 +10,12 @@
   (and the 128-bit halves the shuffles produce) decomposes into.
 
   There used to be a second half — `vec_eq_of_lane*`, turning "agrees on every lane" into "is
-  the same register" through the `bits_inj` axiom in `Proofs/Avx2/Intrinsics.lean`.  Both are
+  the same register" through the `bits_inj` axiom in `ForHumans/Axioms/Avx2Intrinsics.lean`.  Both are
   gone.  Nothing used them: a register is only ever observed through `bits`, so every goal that
   looked like it wanted them is really an equality of `BitVec`s, which `eq_of_laneOf_eq` below
   discharges with no assumption at all.  This file now mentions no extracted constant.
 -/
-import Proofs.Avx2.Intrinsics
+import ForHumans.Axioms.Avx2Intrinsics
 
 namespace Kopis.Avx2
 

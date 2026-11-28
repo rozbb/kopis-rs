@@ -195,7 +195,7 @@ jobs:
       - name: Generated twins match the committed ones
         run: |
           make -C lean twins
-          git diff --exit-code -- lean/Proofs/Avx2/Properties lean/Proofs/Neon/Properties
+          git diff --exit-code -- lean/Proofs/Avx2/Properties lean/Proofs/Neon/Properties lean/ForHumans/Axioms
       # Proves all three backends and runs AxiomCheck, which fails if the axiom footprint is not
       # exactly the audited list. Also fails if the generated audit surfaces are out of date.
       - name: Prove

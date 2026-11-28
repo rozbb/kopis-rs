@@ -67,7 +67,7 @@ mathlib-cache:
 # rebuilding takes 1.5 s.  Keep the `cmp` for the failure; do not re-add the
 # performance claim.)
 
-GENERATED_AUDIT := TopLevelTheoremsAvx2.lean TopLevelTheoremsNeon.lean
+GENERATED_AUDIT := ForHumans/TopLevelTheoremsAvx2.lean ForHumans/TopLevelTheoremsNeon.lean
 
 # The recipe is shared rather than copied per backend: every backend-bearing identifier is
 # derived from $(1), the backend's camel-case name, so a third copy of these six `sed` rules
@@ -89,10 +89,10 @@ define audit_copy
 	fi
 endef
 
-TopLevelTheoremsAvx2.lean: TopLevelTheoremsSerial.lean Makefile
+ForHumans/TopLevelTheoremsAvx2.lean: ForHumans/TopLevelTheoremsSerial.lean Makefile
 	$(call audit_copy,Avx2)
 
-TopLevelTheoremsNeon.lean: TopLevelTheoremsSerial.lean Makefile
+ForHumans/TopLevelTheoremsNeon.lean: ForHumans/TopLevelTheoremsSerial.lean Makefile
 	$(call audit_copy,Neon)
 
 .PHONY: generated
@@ -156,7 +156,7 @@ prove-kopis-serial: mathlib-cache $(GENERATED_AUDIT) twins
 	$(LAKE) build KopisSerial TopLevelTheoremsSerial AxiomCheck
 
 # The AVX2 backend.  This builds the second extraction (ExtractedRustAvx2.lean,
-# from an `--cfg kopis_backend="avx2"` build), Proofs/Avx2/Intrinsics.lean — which
+# from an `--cfg kopis_backend="avx2"` build), ForHumans/Axioms/Avx2Intrinsics.lean — which
 # *assumes* the semantics of the opaque SIMD wrappers — and the AVX2 proofs
 # themselves.
 #
@@ -177,7 +177,7 @@ prove-kopis-avx2: mathlib-cache $(GENERATED_AUDIT) twins
 
 # The NEON backend.  This builds the third extraction (ExtractedRustNeon.lean, from an
 # `--cfg kopis_backend="neon" -C target-feature=+sha3` build cross-compiled for
-# aarch64-unknown-linux-gnu) and Proofs/Neon/Intrinsics.lean, which *assumes* the semantics of the
+# aarch64-unknown-linux-gnu) and ForHumans/Axioms/NeonIntrinsics.lean, which *assumes* the semantics of the
 # opaque SIMD wrappers.
 #
 # The twin proof stack exists and every twin is discharged, so this target is no longer
@@ -196,7 +196,7 @@ prove-kopis-neon: mathlib-cache $(GENERATED_AUDIT) twins
 
 # Check the assumed AVX2 intrinsic semantics against real silicon.
 #
-# `Proofs/Avx2/Intrinsics.lean` is 50 axioms about what Intel instructions do; nothing in the
+# `ForHumans/Axioms/Avx2Intrinsics.lean` is 50 axioms about what Intel instructions do; nothing in the
 # proof checks them, and a wrong one makes every AVX2 theorem worthless without any error.
 # `Proofs/Avx2/Model.lean` gives each a computable model and *proves* the axiom pins the result
 # down to exactly that model, so testing the model tests the axiom.  This target replays
@@ -211,7 +211,7 @@ test-avx2-model: mathlib-cache
 	$(LAKE) exe avx2Tests
 
 # The same for NEON, against `Proofs/Neon/Model.lean` and the 46 axioms of
-# `Proofs/Neon/Intrinsics.lean`.  ../tests/neon_intrinsics_vectors.jsonl is committed — 50 176
+# `ForHumans/Axioms/NeonIntrinsics.lean`.  ../tests/neon_intrinsics_vectors.jsonl is committed — 50 176
 # vectors recorded on an Apple M1 — so this replays anywhere.  To re-record it, on Apple silicon
 # (or another FEAT_SHA3 AArch64 machine):
 #

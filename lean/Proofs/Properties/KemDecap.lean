@@ -1,7 +1,7 @@
 import Proofs.Properties.KemEncap
 import Proofs.Properties.PkeDecryptTop
 import Proofs.Properties.Hash
-import Proofs.Properties.SubtleModel
+import ForHumans.Axioms.SubtleModel
 open Aeneas Aeneas.Std Result RustKopisSerial
 open scoped Wychelean.Notations
 open Kopis.TurboSHAKE (turboSHAKE256)

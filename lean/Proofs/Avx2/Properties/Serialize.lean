@@ -42,6 +42,26 @@ theorem sliceToBytes_toList {s : Slice U8} {n : ℕ} (h : s.length = n) :
   · intro k h1 h2
     simp only [sliceToBytes, Vector.getElem_toList, Vector.getElem_ofFn, List.getElem_map]
 
+/-- `·.bv : U8 → BitVec 8` is injective (a `UScalar` is determined by its bit-vector). -/
+theorem u8_bv_injective : Function.Injective (fun (x : U8) => x.bv) := by
+  intro x y h
+  apply UScalar.eq_of_val_eq
+  have h2 := congrArg BitVec.toNat h
+  rwa [U8.bv_toNat, U8.bv_toNat] at h2
+
+/-- `sliceToBytes` is injective on equal-length `U8` slices: two byte-vectors coincide iff
+the underlying `U8` slices do. -/
+theorem sliceToBytes_inj (a b : Slice U8) (n : ℕ) (ha : a.length = n) (hb : b.length = n) :
+    sliceToBytes a n ha = sliceToBytes b n hb ↔ a.val = b.val := by
+  constructor
+  · intro h
+    have h2 := congrArg Vector.toList h
+    rw [sliceToBytes_toList, sliceToBytes_toList] at h2
+    exact List.map_injective_iff.mpr u8_bv_injective h2
+  · intro h
+    apply Vector.toList_inj.mp
+    rw [sliceToBytes_toList, sliceToBytes_toList, h]
+
 /-- Interpret a Rust `RingElem` as a spec ring element over `ZMod (2¹³)` (the
 modulus `deserialize_elem 13` targets; each decoded coefficient is `< 2¹³`). -/
 def toRingElem13 (a : RingElem) : Kopis.Poly (2 ^ 13) :=

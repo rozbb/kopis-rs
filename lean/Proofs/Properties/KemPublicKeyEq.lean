@@ -1,5 +1,5 @@
 import Proofs.Properties.KeyGenCapstone
-import Proofs.Properties.SubtleModel
+import ForHumans.Axioms.SubtleModel
 open Aeneas Aeneas.Std Result RustKopisSerial
 open Kopis.TurboSHAKE (turboSHAKE256)
 open Kopis (DOMSEP_PKHASH)

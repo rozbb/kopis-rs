@@ -4,7 +4,7 @@
   `Bits.lean`, `Round.lean` and `Fused.lean` are pure spec: they say what the round *is* as an
   operation on 64-bit words.  This file is the first that mentions the extraction.  It gives
   each small `keccak.rs` helper its lane-level specification, discharged from
-  `Proofs/Avx2/Intrinsics.lean`'s axioms.
+  `ForHumans/Axioms/Avx2Intrinsics.lean`'s axioms.
 
   `rotl` is the interesting one.  It is `or(slli_epi64::<L>(v), srli_epi64::<R>(v))` with
   `L + R = 64` asserted, and it is a genuine rotation only because the shifts *saturate to zero*

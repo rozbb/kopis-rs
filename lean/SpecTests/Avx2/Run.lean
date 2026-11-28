@@ -4,7 +4,7 @@ import Lean.Data.Json
 /-!
 # The AVX2 intrinsic model, checked against silicon
 
-`Proofs/Avx2/Intrinsics.lean` *assumes* what 50 SIMD instructions do; `Proofs/Avx2/Model.lean`
+`ForHumans/Axioms/Avx2Intrinsics.lean` *assumes* what 50 SIMD instructions do; `Proofs/Avx2/Model.lean`
 turns each assumption into a computable `BitVec` function and **proves** the two agree — so a
 model that matched hardware would leave the axiom in the same position, and a model that did not
 would convict it.  This runner is the second half: it replays

@@ -9,7 +9,7 @@
   The generated twin proof stack (`Kopis.Avx2.Properties.*`) is a separate
   `lean_lib KopisAvx2Properties`; `TopLevelTheoremsAvx2` imports it.
 -/
-import Proofs.Avx2.Intrinsics
+import ForHumans.Axioms.Avx2Intrinsics
 import Proofs.Avx2.Lanes
 import Proofs.Avx2.Model
 import Proofs.Avx2.LaneArith

@@ -4,7 +4,7 @@
 import Proofs.Bits.Stream
 import Proofs.Neon.Properties.GenSecretSpec
 import Proofs.Neon.SecretBridge
-import Proofs.Neon.Properties.ZeroizeModel
+import ForHumans.Axioms.ZeroizeModelNeon
 open Aeneas Aeneas.Std Result RustKopisNeon
 open scoped BigOperators
 open scoped Wychelean.Notations

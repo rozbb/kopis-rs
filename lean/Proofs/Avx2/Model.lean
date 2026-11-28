@@ -2,7 +2,7 @@
   # Proofs/Avx2/Model.lean — a computable model of every intrinsic, and its equivalence with the
   # assumed semantics.
 
-  `Proofs/Avx2/Intrinsics.lean` states what each SIMD wrapper does as an axiom of the shape
+  `ForHumans/Axioms/Avx2Intrinsics.lean` states what each SIMD wrapper does as an axiom of the shape
   `∃ c, f args = ok c ∧ <every lane of c is …>`.  Those axioms are the AVX2 trust base, they are
   written by reading the Intel SDM, and nothing checks them.  This file is the first half of
   checking them.

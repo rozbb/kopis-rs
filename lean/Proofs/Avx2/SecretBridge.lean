@@ -11,7 +11,7 @@
 import Proofs.Avx2.SampleBridge
 import Proofs.Avx2.CbdEq
 import Proofs.Avx2.Properties.GenSecretSpec
-import Proofs.Avx2.Properties.ZeroizeModel
+import ForHumans.Axioms.ZeroizeModelAvx2
 import Proofs.AeneasCompat
 
 open Aeneas Aeneas.Std Result

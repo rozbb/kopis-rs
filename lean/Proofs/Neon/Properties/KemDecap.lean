@@ -5,7 +5,7 @@ import Proofs.Bits.Stream
 import Proofs.Neon.Properties.KemEncap
 import Proofs.Neon.Properties.PkeDecryptTop
 import Proofs.Neon.Properties.Hash
-import Proofs.Neon.Properties.SubtleModel
+import ForHumans.Axioms.SubtleModelNeon
 open Aeneas Aeneas.Std Result RustKopisNeon
 open scoped Wychelean.Notations
 open Kopis.TurboSHAKE (turboSHAKE256)

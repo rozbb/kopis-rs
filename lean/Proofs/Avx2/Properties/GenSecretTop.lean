@@ -4,7 +4,7 @@
 import Proofs.Bits.Stream
 import Proofs.Avx2.Properties.GenSecretSpec
 import Proofs.Avx2.SecretBridge
-import Proofs.Avx2.Properties.ZeroizeModel
+import ForHumans.Axioms.ZeroizeModelAvx2
 open Aeneas Aeneas.Std Result RustKopisAvx2
 open scoped BigOperators
 open scoped Wychelean.Notations

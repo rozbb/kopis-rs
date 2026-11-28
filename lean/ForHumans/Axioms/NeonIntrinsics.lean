@@ -71,7 +71,7 @@ they recur below.
 
 ## Prior art
 
-The AVX2 sibling (`Proofs/Avx2/Intrinsics.lean`) is the model for the architecture and for the
+The AVX2 sibling (`ForHumans/Axioms/Avx2Intrinsics.lean`) is the model for the architecture and for the
 memory accessors' shape; its arithmetic specifications follow libcrux's
 `crates/utils/intrinsics/src/avx2_extract.rs`. libcrux has no NEON-with-FEAT_SHA3 model and no
 model of the `TRN`/`XTN`/`SHRN` family, so everything below is written fresh against the Arm ARM.
