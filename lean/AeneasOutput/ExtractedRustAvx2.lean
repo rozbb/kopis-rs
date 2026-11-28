@@ -5694,13 +5694,13 @@ structure kem.KemSecretKey (L : Std.Usize) where
   kem_pk : kem.KemPublicKey L
 
 /-- [kopis::impls::kopis512::Kopis512]
-    Source: 'src/impls.rs', lines 118:12-118:33; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1
+    Source: 'src/impls.rs', lines 126:12-126:33; this code is generated from a macro invocation at: 'src/impls.rs', lines 267:0-278:1
     Visibility: public -/
 @[reducible]
 def impls.kopis512.Kopis512 := Unit
 
 /-- [kopis::impls::kopis512::{impl core::fmt::Debug for kopis::impls::kopis512::Kopis512}::fmt]:
-    Source: 'src/impls.rs', lines 117:21-117:26; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1
+    Source: 'src/impls.rs', lines 125:21-125:26; this code is generated from a macro invocation at: 'src/impls.rs', lines 267:0-278:1
     Visibility: public -/
 def impls.kopis512.Kopis512.Insts.CoreFmtDebug.fmt
   (self : impls.kopis512.Kopis512) (f : core.fmt.Formatter) :
@@ -5709,7 +5709,7 @@ def impls.kopis512.Kopis512.Insts.CoreFmtDebug.fmt
   core.fmt.Formatter.write_str f (toStr "Kopis512")
 
 /-- Trait implementation: [kopis::impls::kopis512::{impl core::fmt::Debug for kopis::impls::kopis512::Kopis512}]
-    Source: 'src/impls.rs', lines 117:21-117:26; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1 -/
+    Source: 'src/impls.rs', lines 125:21-125:26; this code is generated from a macro invocation at: 'src/impls.rs', lines 267:0-278:1 -/
 @[reducible]
 def impls.kopis512.Kopis512.Insts.CoreFmtDebug : core.fmt.Debug
   impls.kopis512.Kopis512 := {
@@ -5717,14 +5717,14 @@ def impls.kopis512.Kopis512.Insts.CoreFmtDebug : core.fmt.Debug
 }
 
 /-- [kopis::impls::kopis512::{impl core::default::Default for kopis::impls::kopis512::Kopis512}::default]:
-    Source: 'src/impls.rs', lines 117:28-117:35; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1
+    Source: 'src/impls.rs', lines 125:28-125:35; this code is generated from a macro invocation at: 'src/impls.rs', lines 267:0-278:1
     Visibility: public -/
 def impls.kopis512.Kopis512.Insts.CoreDefaultDefault.default
   : Result impls.kopis512.Kopis512 := do
   ok ()
 
 /-- Trait implementation: [kopis::impls::kopis512::{impl core::default::Default for kopis::impls::kopis512::Kopis512}]
-    Source: 'src/impls.rs', lines 117:28-117:35; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1 -/
+    Source: 'src/impls.rs', lines 125:28-125:35; this code is generated from a macro invocation at: 'src/impls.rs', lines 267:0-278:1 -/
 @[reducible]
 def impls.kopis512.Kopis512.Insts.CoreDefaultDefault : core.default.Default
   impls.kopis512.Kopis512 := {
@@ -5732,14 +5732,14 @@ def impls.kopis512.Kopis512.Insts.CoreDefaultDefault : core.default.Default
 }
 
 /-- [kopis::impls::kopis512::{impl core::clone::Clone for kopis::impls::kopis512::Kopis512}::clone]:
-    Source: 'src/impls.rs', lines 117:37-117:42; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1
+    Source: 'src/impls.rs', lines 125:37-125:42; this code is generated from a macro invocation at: 'src/impls.rs', lines 267:0-278:1
     Visibility: public -/
 def impls.kopis512.Kopis512.Insts.CoreCloneClone.clone
   (self : impls.kopis512.Kopis512) : Result impls.kopis512.Kopis512 := do
   ok self
 
 /-- Trait implementation: [kopis::impls::kopis512::{impl core::clone::Clone for kopis::impls::kopis512::Kopis512}]
-    Source: 'src/impls.rs', lines 117:37-117:42; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1 -/
+    Source: 'src/impls.rs', lines 125:37-125:42; this code is generated from a macro invocation at: 'src/impls.rs', lines 267:0-278:1 -/
 @[reducible]
 def impls.kopis512.Kopis512.Insts.CoreCloneClone : core.clone.Clone
   impls.kopis512.Kopis512 := {
@@ -5747,7 +5747,7 @@ def impls.kopis512.Kopis512.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- Trait implementation: [kopis::impls::kopis512::{impl core::marker::Copy for kopis::impls::kopis512::Kopis512}]
-    Source: 'src/impls.rs', lines 117:44-117:48; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1 -/
+    Source: 'src/impls.rs', lines 125:44-125:48; this code is generated from a macro invocation at: 'src/impls.rs', lines 267:0-278:1 -/
 @[reducible]
 def impls.kopis512.Kopis512.Insts.CoreMarkerCopy : core.marker.Copy
   impls.kopis512.Kopis512 := {
@@ -5755,14 +5755,14 @@ def impls.kopis512.Kopis512.Insts.CoreMarkerCopy : core.marker.Copy
 }
 
 /-- Trait implementation: [kopis::impls::kopis512::{impl core::marker::StructuralPartialEq for kopis::impls::kopis512::Kopis512}]
-    Source: 'src/impls.rs', lines 117:50-117:59; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1 -/
+    Source: 'src/impls.rs', lines 125:50-125:59; this code is generated from a macro invocation at: 'src/impls.rs', lines 267:0-278:1 -/
 @[reducible]
 def impls.kopis512.Kopis512.Insts.CoreMarkerStructuralPartialEq :
   core.marker.StructuralPartialEq impls.kopis512.Kopis512 := {
 }
 
 /-- [kopis::impls::kopis512::{impl core::cmp::PartialEq<kopis::impls::kopis512::Kopis512> for kopis::impls::kopis512::Kopis512}::eq]:
-    Source: 'src/impls.rs', lines 117:50-117:59; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1
+    Source: 'src/impls.rs', lines 125:50-125:59; this code is generated from a macro invocation at: 'src/impls.rs', lines 267:0-278:1
     Visibility: public -/
 def impls.kopis512.Kopis512.Insts.CoreCmpPartialEqKopis512.eq
   (self : impls.kopis512.Kopis512) (other : impls.kopis512.Kopis512) :
@@ -5771,7 +5771,7 @@ def impls.kopis512.Kopis512.Insts.CoreCmpPartialEqKopis512.eq
   ok true
 
 /-- Trait implementation: [kopis::impls::kopis512::{impl core::cmp::PartialEq<kopis::impls::kopis512::Kopis512> for kopis::impls::kopis512::Kopis512}]
-    Source: 'src/impls.rs', lines 117:50-117:59; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1 -/
+    Source: 'src/impls.rs', lines 125:50-125:59; this code is generated from a macro invocation at: 'src/impls.rs', lines 267:0-278:1 -/
 @[reducible]
 def impls.kopis512.Kopis512.Insts.CoreCmpPartialEqKopis512 : core.cmp.PartialEq
   impls.kopis512.Kopis512 impls.kopis512.Kopis512 := {
@@ -5779,14 +5779,14 @@ def impls.kopis512.Kopis512.Insts.CoreCmpPartialEqKopis512 : core.cmp.PartialEq
 }
 
 /-- [kopis::impls::kopis512::{impl core::cmp::Eq for kopis::impls::kopis512::Kopis512}::assert_fields_are_eq]:
-    Source: 'src/impls.rs', lines 117:61-117:63; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1
+    Source: 'src/impls.rs', lines 125:61-125:63; this code is generated from a macro invocation at: 'src/impls.rs', lines 267:0-278:1
     Visibility: public -/
 def impls.kopis512.Kopis512.Insts.CoreCmpEq.assert_fields_are_eq
   (self : impls.kopis512.Kopis512) : Result Unit := do
   ok ()
 
 /-- Trait implementation: [kopis::impls::kopis512::{impl core::cmp::Eq for kopis::impls::kopis512::Kopis512}]
-    Source: 'src/impls.rs', lines 117:61-117:63; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1 -/
+    Source: 'src/impls.rs', lines 125:61-125:63; this code is generated from a macro invocation at: 'src/impls.rs', lines 267:0-278:1 -/
 @[reducible]
 def impls.kopis512.Kopis512.Insts.CoreCmpEq : core.cmp.Eq
   impls.kopis512.Kopis512 := {
@@ -5796,7 +5796,7 @@ def impls.kopis512.Kopis512.Insts.CoreCmpEq : core.cmp.Eq
 }
 
 /-- [kopis::impls::kopis512::{impl core::cmp::PartialOrd<kopis::impls::kopis512::Kopis512> for kopis::impls::kopis512::Kopis512}::partial_cmp]:
-    Source: 'src/impls.rs', lines 117:65-117:75; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1
+    Source: 'src/impls.rs', lines 125:65-125:75; this code is generated from a macro invocation at: 'src/impls.rs', lines 267:0-278:1
     Visibility: public -/
 def impls.kopis512.Kopis512.Insts.CoreCmpPartialOrdKopis512.partial_cmp
   (self : impls.kopis512.Kopis512) (other : impls.kopis512.Kopis512) :
@@ -5805,7 +5805,7 @@ def impls.kopis512.Kopis512.Insts.CoreCmpPartialOrdKopis512.partial_cmp
   ok (some Ordering.eq)
 
 /-- Trait implementation: [kopis::impls::kopis512::{impl core::cmp::PartialOrd<kopis::impls::kopis512::Kopis512> for kopis::impls::kopis512::Kopis512}]
-    Source: 'src/impls.rs', lines 117:65-117:75; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1 -/
+    Source: 'src/impls.rs', lines 125:65-125:75; this code is generated from a macro invocation at: 'src/impls.rs', lines 267:0-278:1 -/
 @[reducible]
 def impls.kopis512.Kopis512.Insts.CoreCmpPartialOrdKopis512 :
   core.cmp.PartialOrd impls.kopis512.Kopis512 impls.kopis512.Kopis512 := {
@@ -5815,7 +5815,7 @@ def impls.kopis512.Kopis512.Insts.CoreCmpPartialOrdKopis512 :
 }
 
 /-- [kopis::impls::kopis512::{impl core::cmp::Ord for kopis::impls::kopis512::Kopis512}::cmp]:
-    Source: 'src/impls.rs', lines 117:77-117:80; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1
+    Source: 'src/impls.rs', lines 125:77-125:80; this code is generated from a macro invocation at: 'src/impls.rs', lines 267:0-278:1
     Visibility: public -/
 def impls.kopis512.Kopis512.Insts.CoreCmpOrd.cmp
   (self : impls.kopis512.Kopis512) (other : impls.kopis512.Kopis512) :
@@ -5824,7 +5824,7 @@ def impls.kopis512.Kopis512.Insts.CoreCmpOrd.cmp
   ok Ordering.eq
 
 /-- Trait implementation: [kopis::impls::kopis512::{impl core::cmp::Ord for kopis::impls::kopis512::Kopis512}]
-    Source: 'src/impls.rs', lines 117:77-117:80; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1 -/
+    Source: 'src/impls.rs', lines 125:77-125:80; this code is generated from a macro invocation at: 'src/impls.rs', lines 267:0-278:1 -/
 @[reducible]
 def impls.kopis512.Kopis512.Insts.CoreCmpOrd : core.cmp.Ord
   impls.kopis512.Kopis512 := {
@@ -6370,7 +6370,7 @@ def pke.expand_secret_key
     }, pkh)
 
 /-- [kopis::impls::kopis512::{kopis::kem::KemSecretKey<2usize>}::from_bytes]:
-    Source: 'src/impls.rs', lines 50:16-64:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1 -/
+    Source: 'src/impls.rs', lines 50:16-64:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 267:0-278:1 -/
 def impls.kopis512.KemSecretKey2.from_bytes
   (sk : Array Std.U8 32#usize) : Result (kem.KemSecretKey 2#usize) := do
   let (pke_sk, z, pke_pk, hash_pke_pk) ←
@@ -6378,7 +6378,7 @@ def impls.kopis512.KemSecretKey2.from_bytes
   ok { seed := sk, z, pke_sk, kem_pk := { pke_pk, hash_pke_pk } }
 
 /-- [kopis::impls::kopis512::{kopis::kem::KemSecretKey<2usize>}::public_key]:
-    Source: 'src/impls.rs', lines 69:16-71:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1 -/
+    Source: 'src/impls.rs', lines 77:16-79:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 267:0-278:1 -/
 def impls.kopis512.KemSecretKey2.public_key
   (self : kem.KemSecretKey 2#usize) : Result (kem.KemPublicKey 2#usize) := do
   ok self.kem_pk
@@ -6629,7 +6629,7 @@ def kem.decap
   ok ss
 
 /-- [kopis::impls::kopis512::{kopis::kem::KemSecretKey<2usize>}::decapsulate]:
-    Source: 'src/impls.rs', lines 76:16-84:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1 -/
+    Source: 'src/impls.rs', lines 84:16-92:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 267:0-278:1 -/
 def impls.kopis512.KemSecretKey2.decapsulate
   (self : kem.KemSecretKey 2#usize) (encapsulated_key : Array Std.U8 736#usize)
   :
@@ -6703,7 +6703,7 @@ def kem.KemPublicKey.serialize
   pke.PkePublicKey.serialize self.pke_pk out_buf
 
 /-- [kopis::impls::kopis512::{kopis::kem::KemPublicKey<2usize>}::to_bytes]:
-    Source: 'src/impls.rs', lines 89:16-93:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1 -/
+    Source: 'src/impls.rs', lines 97:16-101:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 267:0-278:1 -/
 def impls.kopis512.KemPublicKey2.to_bytes
   (self : kem.KemPublicKey 2#usize) : Result (Array Std.U8 672#usize) := do
   let buf := Array.repeat 672#usize 0#u8
@@ -6771,7 +6771,7 @@ def kem.KemPublicKey.from_bytes_inner
   ok { pke_pk, hash_pke_pk }
 
 /-- [kopis::impls::kopis512::{kopis::kem::KemPublicKey<2usize>}::from_bytes]:
-    Source: 'src/impls.rs', lines 96:16-98:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1 -/
+    Source: 'src/impls.rs', lines 104:16-106:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 267:0-278:1 -/
 def impls.kopis512.KemPublicKey2.from_bytes
   (bytes : Array Std.U8 672#usize) : Result (kem.KemPublicKey 2#usize) := do
   let s ← lift (Array.to_slice bytes)
@@ -6842,7 +6842,7 @@ def kem.SharedSecret.Insts.CoreOpsDropDrop.drop
   ok __zeroize_field_0
 
 /-- [kopis::impls::kopis512::{kopis::kem::KemPublicKey<2usize>}::encapsulate_deterministic_inner]:
-    Source: 'src/impls.rs', lines 101:16-113:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1 -/
+    Source: 'src/impls.rs', lines 109:16-121:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 267:0-278:1 -/
 def impls.kopis512.KemPublicKey2.encapsulate_deterministic_inner
   (self : kem.KemPublicKey 2#usize) (randomness : Array Std.U8 32#usize) :
   Result ((Array Std.U8 736#usize) × kem.SharedSecret)
@@ -6854,7 +6854,7 @@ def impls.kopis512.KemPublicKey2.encapsulate_deterministic_inner
   ok (ct1, ss)
 
 /-- [kopis::impls::kopis512::_]
-    Source: 'src/impls.rs', lines 30:12-33:14; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1 -/
+    Source: 'src/impls.rs', lines 30:12-33:14; this code is generated from a macro invocation at: 'src/impls.rs', lines 267:0-278:1 -/
 @[global_simps, irreducible]
 def impls.kopis512._ : Result Unit := do
   let i ← consts.KOPIS512_L * consts.RING_DEG
@@ -6867,25 +6867,25 @@ def impls.kopis512._ : Result Unit := do
   massert (i5 <= i6)
 
 /-- [kopis::impls::kopis512::KOPIS512_CIPHERTEXT_LEN]
-    Source: 'src/impls.rs', lines 42:12-43:69; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1 -/
+    Source: 'src/impls.rs', lines 42:12-43:69; this code is generated from a macro invocation at: 'src/impls.rs', lines 267:0-278:1 -/
 @[global_simps, irreducible]
 def impls.kopis512.KOPIS512_CIPHERTEXT_LEN : Result Std.Usize :=
   pke.ciphertext_len 2#usize 3#usize
 
 /-- [kopis::impls::kopis512::KOPIS512_PUBKEY_LEN]
-    Source: 'src/impls.rs', lines 46:12-46:100; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1 -/
+    Source: 'src/impls.rs', lines 46:12-46:100; this code is generated from a macro invocation at: 'src/impls.rs', lines 267:0-278:1 -/
 @[global_simps, irreducible]
 def impls.kopis512.KOPIS512_PUBKEY_LEN : Result Std.Usize :=
   kem.KemPublicKey.SERIALIZED_LEN 2#usize
 
 /-- [kopis::impls::kopis768::Kopis768]
-    Source: 'src/impls.rs', lines 118:12-118:33; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1
+    Source: 'src/impls.rs', lines 126:12-126:33; this code is generated from a macro invocation at: 'src/impls.rs', lines 280:0-291:1
     Visibility: public -/
 @[reducible]
 def impls.kopis768.Kopis768 := Unit
 
 /-- [kopis::impls::kopis768::{impl core::fmt::Debug for kopis::impls::kopis768::Kopis768}::fmt]:
-    Source: 'src/impls.rs', lines 117:21-117:26; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1
+    Source: 'src/impls.rs', lines 125:21-125:26; this code is generated from a macro invocation at: 'src/impls.rs', lines 280:0-291:1
     Visibility: public -/
 def impls.kopis768.Kopis768.Insts.CoreFmtDebug.fmt
   (self : impls.kopis768.Kopis768) (f : core.fmt.Formatter) :
@@ -6894,7 +6894,7 @@ def impls.kopis768.Kopis768.Insts.CoreFmtDebug.fmt
   core.fmt.Formatter.write_str f (toStr "Kopis768")
 
 /-- Trait implementation: [kopis::impls::kopis768::{impl core::fmt::Debug for kopis::impls::kopis768::Kopis768}]
-    Source: 'src/impls.rs', lines 117:21-117:26; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1 -/
+    Source: 'src/impls.rs', lines 125:21-125:26; this code is generated from a macro invocation at: 'src/impls.rs', lines 280:0-291:1 -/
 @[reducible]
 def impls.kopis768.Kopis768.Insts.CoreFmtDebug : core.fmt.Debug
   impls.kopis768.Kopis768 := {
@@ -6902,14 +6902,14 @@ def impls.kopis768.Kopis768.Insts.CoreFmtDebug : core.fmt.Debug
 }
 
 /-- [kopis::impls::kopis768::{impl core::default::Default for kopis::impls::kopis768::Kopis768}::default]:
-    Source: 'src/impls.rs', lines 117:28-117:35; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1
+    Source: 'src/impls.rs', lines 125:28-125:35; this code is generated from a macro invocation at: 'src/impls.rs', lines 280:0-291:1
     Visibility: public -/
 def impls.kopis768.Kopis768.Insts.CoreDefaultDefault.default
   : Result impls.kopis768.Kopis768 := do
   ok ()
 
 /-- Trait implementation: [kopis::impls::kopis768::{impl core::default::Default for kopis::impls::kopis768::Kopis768}]
-    Source: 'src/impls.rs', lines 117:28-117:35; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1 -/
+    Source: 'src/impls.rs', lines 125:28-125:35; this code is generated from a macro invocation at: 'src/impls.rs', lines 280:0-291:1 -/
 @[reducible]
 def impls.kopis768.Kopis768.Insts.CoreDefaultDefault : core.default.Default
   impls.kopis768.Kopis768 := {
@@ -6917,14 +6917,14 @@ def impls.kopis768.Kopis768.Insts.CoreDefaultDefault : core.default.Default
 }
 
 /-- [kopis::impls::kopis768::{impl core::clone::Clone for kopis::impls::kopis768::Kopis768}::clone]:
-    Source: 'src/impls.rs', lines 117:37-117:42; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1
+    Source: 'src/impls.rs', lines 125:37-125:42; this code is generated from a macro invocation at: 'src/impls.rs', lines 280:0-291:1
     Visibility: public -/
 def impls.kopis768.Kopis768.Insts.CoreCloneClone.clone
   (self : impls.kopis768.Kopis768) : Result impls.kopis768.Kopis768 := do
   ok self
 
 /-- Trait implementation: [kopis::impls::kopis768::{impl core::clone::Clone for kopis::impls::kopis768::Kopis768}]
-    Source: 'src/impls.rs', lines 117:37-117:42; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1 -/
+    Source: 'src/impls.rs', lines 125:37-125:42; this code is generated from a macro invocation at: 'src/impls.rs', lines 280:0-291:1 -/
 @[reducible]
 def impls.kopis768.Kopis768.Insts.CoreCloneClone : core.clone.Clone
   impls.kopis768.Kopis768 := {
@@ -6932,7 +6932,7 @@ def impls.kopis768.Kopis768.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- Trait implementation: [kopis::impls::kopis768::{impl core::marker::Copy for kopis::impls::kopis768::Kopis768}]
-    Source: 'src/impls.rs', lines 117:44-117:48; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1 -/
+    Source: 'src/impls.rs', lines 125:44-125:48; this code is generated from a macro invocation at: 'src/impls.rs', lines 280:0-291:1 -/
 @[reducible]
 def impls.kopis768.Kopis768.Insts.CoreMarkerCopy : core.marker.Copy
   impls.kopis768.Kopis768 := {
@@ -6940,14 +6940,14 @@ def impls.kopis768.Kopis768.Insts.CoreMarkerCopy : core.marker.Copy
 }
 
 /-- Trait implementation: [kopis::impls::kopis768::{impl core::marker::StructuralPartialEq for kopis::impls::kopis768::Kopis768}]
-    Source: 'src/impls.rs', lines 117:50-117:59; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1 -/
+    Source: 'src/impls.rs', lines 125:50-125:59; this code is generated from a macro invocation at: 'src/impls.rs', lines 280:0-291:1 -/
 @[reducible]
 def impls.kopis768.Kopis768.Insts.CoreMarkerStructuralPartialEq :
   core.marker.StructuralPartialEq impls.kopis768.Kopis768 := {
 }
 
 /-- [kopis::impls::kopis768::{impl core::cmp::PartialEq<kopis::impls::kopis768::Kopis768> for kopis::impls::kopis768::Kopis768}::eq]:
-    Source: 'src/impls.rs', lines 117:50-117:59; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1
+    Source: 'src/impls.rs', lines 125:50-125:59; this code is generated from a macro invocation at: 'src/impls.rs', lines 280:0-291:1
     Visibility: public -/
 def impls.kopis768.Kopis768.Insts.CoreCmpPartialEqKopis768.eq
   (self : impls.kopis768.Kopis768) (other : impls.kopis768.Kopis768) :
@@ -6956,7 +6956,7 @@ def impls.kopis768.Kopis768.Insts.CoreCmpPartialEqKopis768.eq
   ok true
 
 /-- Trait implementation: [kopis::impls::kopis768::{impl core::cmp::PartialEq<kopis::impls::kopis768::Kopis768> for kopis::impls::kopis768::Kopis768}]
-    Source: 'src/impls.rs', lines 117:50-117:59; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1 -/
+    Source: 'src/impls.rs', lines 125:50-125:59; this code is generated from a macro invocation at: 'src/impls.rs', lines 280:0-291:1 -/
 @[reducible]
 def impls.kopis768.Kopis768.Insts.CoreCmpPartialEqKopis768 : core.cmp.PartialEq
   impls.kopis768.Kopis768 impls.kopis768.Kopis768 := {
@@ -6964,14 +6964,14 @@ def impls.kopis768.Kopis768.Insts.CoreCmpPartialEqKopis768 : core.cmp.PartialEq
 }
 
 /-- [kopis::impls::kopis768::{impl core::cmp::Eq for kopis::impls::kopis768::Kopis768}::assert_fields_are_eq]:
-    Source: 'src/impls.rs', lines 117:61-117:63; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1
+    Source: 'src/impls.rs', lines 125:61-125:63; this code is generated from a macro invocation at: 'src/impls.rs', lines 280:0-291:1
     Visibility: public -/
 def impls.kopis768.Kopis768.Insts.CoreCmpEq.assert_fields_are_eq
   (self : impls.kopis768.Kopis768) : Result Unit := do
   ok ()
 
 /-- Trait implementation: [kopis::impls::kopis768::{impl core::cmp::Eq for kopis::impls::kopis768::Kopis768}]
-    Source: 'src/impls.rs', lines 117:61-117:63; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1 -/
+    Source: 'src/impls.rs', lines 125:61-125:63; this code is generated from a macro invocation at: 'src/impls.rs', lines 280:0-291:1 -/
 @[reducible]
 def impls.kopis768.Kopis768.Insts.CoreCmpEq : core.cmp.Eq
   impls.kopis768.Kopis768 := {
@@ -6981,7 +6981,7 @@ def impls.kopis768.Kopis768.Insts.CoreCmpEq : core.cmp.Eq
 }
 
 /-- [kopis::impls::kopis768::{impl core::cmp::PartialOrd<kopis::impls::kopis768::Kopis768> for kopis::impls::kopis768::Kopis768}::partial_cmp]:
-    Source: 'src/impls.rs', lines 117:65-117:75; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1
+    Source: 'src/impls.rs', lines 125:65-125:75; this code is generated from a macro invocation at: 'src/impls.rs', lines 280:0-291:1
     Visibility: public -/
 def impls.kopis768.Kopis768.Insts.CoreCmpPartialOrdKopis768.partial_cmp
   (self : impls.kopis768.Kopis768) (other : impls.kopis768.Kopis768) :
@@ -6990,7 +6990,7 @@ def impls.kopis768.Kopis768.Insts.CoreCmpPartialOrdKopis768.partial_cmp
   ok (some Ordering.eq)
 
 /-- Trait implementation: [kopis::impls::kopis768::{impl core::cmp::PartialOrd<kopis::impls::kopis768::Kopis768> for kopis::impls::kopis768::Kopis768}]
-    Source: 'src/impls.rs', lines 117:65-117:75; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1 -/
+    Source: 'src/impls.rs', lines 125:65-125:75; this code is generated from a macro invocation at: 'src/impls.rs', lines 280:0-291:1 -/
 @[reducible]
 def impls.kopis768.Kopis768.Insts.CoreCmpPartialOrdKopis768 :
   core.cmp.PartialOrd impls.kopis768.Kopis768 impls.kopis768.Kopis768 := {
@@ -7000,7 +7000,7 @@ def impls.kopis768.Kopis768.Insts.CoreCmpPartialOrdKopis768 :
 }
 
 /-- [kopis::impls::kopis768::{impl core::cmp::Ord for kopis::impls::kopis768::Kopis768}::cmp]:
-    Source: 'src/impls.rs', lines 117:77-117:80; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1
+    Source: 'src/impls.rs', lines 125:77-125:80; this code is generated from a macro invocation at: 'src/impls.rs', lines 280:0-291:1
     Visibility: public -/
 def impls.kopis768.Kopis768.Insts.CoreCmpOrd.cmp
   (self : impls.kopis768.Kopis768) (other : impls.kopis768.Kopis768) :
@@ -7009,7 +7009,7 @@ def impls.kopis768.Kopis768.Insts.CoreCmpOrd.cmp
   ok Ordering.eq
 
 /-- Trait implementation: [kopis::impls::kopis768::{impl core::cmp::Ord for kopis::impls::kopis768::Kopis768}]
-    Source: 'src/impls.rs', lines 117:77-117:80; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1 -/
+    Source: 'src/impls.rs', lines 125:77-125:80; this code is generated from a macro invocation at: 'src/impls.rs', lines 280:0-291:1 -/
 @[reducible]
 def impls.kopis768.Kopis768.Insts.CoreCmpOrd : core.cmp.Ord
   impls.kopis768.Kopis768 := {
@@ -7019,7 +7019,7 @@ def impls.kopis768.Kopis768.Insts.CoreCmpOrd : core.cmp.Ord
 }
 
 /-- [kopis::impls::kopis768::{kopis::kem::KemSecretKey<3usize>}::from_bytes]:
-    Source: 'src/impls.rs', lines 50:16-64:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1 -/
+    Source: 'src/impls.rs', lines 50:16-64:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 280:0-291:1 -/
 def impls.kopis768.KemSecretKey3.from_bytes
   (sk : Array Std.U8 32#usize) : Result (kem.KemSecretKey 3#usize) := do
   let (pke_sk, z, pke_pk, hash_pke_pk) ←
@@ -7027,13 +7027,13 @@ def impls.kopis768.KemSecretKey3.from_bytes
   ok { seed := sk, z, pke_sk, kem_pk := { pke_pk, hash_pke_pk } }
 
 /-- [kopis::impls::kopis768::{kopis::kem::KemSecretKey<3usize>}::public_key]:
-    Source: 'src/impls.rs', lines 69:16-71:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1 -/
+    Source: 'src/impls.rs', lines 77:16-79:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 280:0-291:1 -/
 def impls.kopis768.KemSecretKey3.public_key
   (self : kem.KemSecretKey 3#usize) : Result (kem.KemPublicKey 3#usize) := do
   ok self.kem_pk
 
 /-- [kopis::impls::kopis768::{kopis::kem::KemSecretKey<3usize>}::decapsulate]:
-    Source: 'src/impls.rs', lines 76:16-84:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1 -/
+    Source: 'src/impls.rs', lines 84:16-92:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 280:0-291:1 -/
 def impls.kopis768.KemSecretKey3.decapsulate
   (self : kem.KemSecretKey 3#usize)
   (encapsulated_key : Array Std.U8 1088#usize) :
@@ -7043,7 +7043,7 @@ def impls.kopis768.KemSecretKey3.decapsulate
   kem.decap 8#usize 4#usize self s
 
 /-- [kopis::impls::kopis768::{kopis::kem::KemPublicKey<3usize>}::to_bytes]:
-    Source: 'src/impls.rs', lines 89:16-93:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1 -/
+    Source: 'src/impls.rs', lines 97:16-101:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 280:0-291:1 -/
 def impls.kopis768.KemPublicKey3.to_bytes
   (self : kem.KemPublicKey 3#usize) : Result (Array Std.U8 992#usize) := do
   let buf := Array.repeat 992#usize 0#u8
@@ -7052,14 +7052,14 @@ def impls.kopis768.KemPublicKey3.to_bytes
   ok (to_slice_mut_back s1)
 
 /-- [kopis::impls::kopis768::{kopis::kem::KemPublicKey<3usize>}::from_bytes]:
-    Source: 'src/impls.rs', lines 96:16-98:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1 -/
+    Source: 'src/impls.rs', lines 104:16-106:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 280:0-291:1 -/
 def impls.kopis768.KemPublicKey3.from_bytes
   (bytes : Array Std.U8 992#usize) : Result (kem.KemPublicKey 3#usize) := do
   let s ← lift (Array.to_slice bytes)
   kem.KemPublicKey.from_bytes_inner 3#usize s
 
 /-- [kopis::impls::kopis768::{kopis::kem::KemPublicKey<3usize>}::encapsulate_deterministic_inner]:
-    Source: 'src/impls.rs', lines 101:16-113:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1 -/
+    Source: 'src/impls.rs', lines 109:16-121:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 280:0-291:1 -/
 def impls.kopis768.KemPublicKey3.encapsulate_deterministic_inner
   (self : kem.KemPublicKey 3#usize) (randomness : Array Std.U8 32#usize) :
   Result ((Array Std.U8 1088#usize) × kem.SharedSecret)
@@ -7071,7 +7071,7 @@ def impls.kopis768.KemPublicKey3.encapsulate_deterministic_inner
   ok (ct1, ss)
 
 /-- [kopis::impls::kopis768::_]
-    Source: 'src/impls.rs', lines 30:12-33:14; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1 -/
+    Source: 'src/impls.rs', lines 30:12-33:14; this code is generated from a macro invocation at: 'src/impls.rs', lines 280:0-291:1 -/
 @[global_simps, irreducible]
 def impls.kopis768._ : Result Unit := do
   let i ← consts.KOPIS768_L * consts.RING_DEG
@@ -7084,25 +7084,25 @@ def impls.kopis768._ : Result Unit := do
   massert (i5 <= i6)
 
 /-- [kopis::impls::kopis768::KOPIS768_CIPHERTEXT_LEN]
-    Source: 'src/impls.rs', lines 42:12-43:69; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1 -/
+    Source: 'src/impls.rs', lines 42:12-43:69; this code is generated from a macro invocation at: 'src/impls.rs', lines 280:0-291:1 -/
 @[global_simps, irreducible]
 def impls.kopis768.KOPIS768_CIPHERTEXT_LEN : Result Std.Usize :=
   pke.ciphertext_len 3#usize 4#usize
 
 /-- [kopis::impls::kopis768::KOPIS768_PUBKEY_LEN]
-    Source: 'src/impls.rs', lines 46:12-46:100; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1 -/
+    Source: 'src/impls.rs', lines 46:12-46:100; this code is generated from a macro invocation at: 'src/impls.rs', lines 280:0-291:1 -/
 @[global_simps, irreducible]
 def impls.kopis768.KOPIS768_PUBKEY_LEN : Result Std.Usize :=
   kem.KemPublicKey.SERIALIZED_LEN 3#usize
 
 /-- [kopis::impls::kopis1024::Kopis1024]
-    Source: 'src/impls.rs', lines 118:12-118:33; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1
+    Source: 'src/impls.rs', lines 126:12-126:33; this code is generated from a macro invocation at: 'src/impls.rs', lines 293:0-304:1
     Visibility: public -/
 @[reducible]
 def impls.kopis1024.Kopis1024 := Unit
 
 /-- [kopis::impls::kopis1024::{impl core::fmt::Debug for kopis::impls::kopis1024::Kopis1024}::fmt]:
-    Source: 'src/impls.rs', lines 117:21-117:26; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1
+    Source: 'src/impls.rs', lines 125:21-125:26; this code is generated from a macro invocation at: 'src/impls.rs', lines 293:0-304:1
     Visibility: public -/
 def impls.kopis1024.Kopis1024.Insts.CoreFmtDebug.fmt
   (self : impls.kopis1024.Kopis1024) (f : core.fmt.Formatter) :
@@ -7111,7 +7111,7 @@ def impls.kopis1024.Kopis1024.Insts.CoreFmtDebug.fmt
   core.fmt.Formatter.write_str f (toStr "Kopis1024")
 
 /-- Trait implementation: [kopis::impls::kopis1024::{impl core::fmt::Debug for kopis::impls::kopis1024::Kopis1024}]
-    Source: 'src/impls.rs', lines 117:21-117:26; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1 -/
+    Source: 'src/impls.rs', lines 125:21-125:26; this code is generated from a macro invocation at: 'src/impls.rs', lines 293:0-304:1 -/
 @[reducible]
 def impls.kopis1024.Kopis1024.Insts.CoreFmtDebug : core.fmt.Debug
   impls.kopis1024.Kopis1024 := {
@@ -7119,14 +7119,14 @@ def impls.kopis1024.Kopis1024.Insts.CoreFmtDebug : core.fmt.Debug
 }
 
 /-- [kopis::impls::kopis1024::{impl core::default::Default for kopis::impls::kopis1024::Kopis1024}::default]:
-    Source: 'src/impls.rs', lines 117:28-117:35; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1
+    Source: 'src/impls.rs', lines 125:28-125:35; this code is generated from a macro invocation at: 'src/impls.rs', lines 293:0-304:1
     Visibility: public -/
 def impls.kopis1024.Kopis1024.Insts.CoreDefaultDefault.default
   : Result impls.kopis1024.Kopis1024 := do
   ok ()
 
 /-- Trait implementation: [kopis::impls::kopis1024::{impl core::default::Default for kopis::impls::kopis1024::Kopis1024}]
-    Source: 'src/impls.rs', lines 117:28-117:35; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1 -/
+    Source: 'src/impls.rs', lines 125:28-125:35; this code is generated from a macro invocation at: 'src/impls.rs', lines 293:0-304:1 -/
 @[reducible]
 def impls.kopis1024.Kopis1024.Insts.CoreDefaultDefault : core.default.Default
   impls.kopis1024.Kopis1024 := {
@@ -7134,14 +7134,14 @@ def impls.kopis1024.Kopis1024.Insts.CoreDefaultDefault : core.default.Default
 }
 
 /-- [kopis::impls::kopis1024::{impl core::clone::Clone for kopis::impls::kopis1024::Kopis1024}::clone]:
-    Source: 'src/impls.rs', lines 117:37-117:42; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1
+    Source: 'src/impls.rs', lines 125:37-125:42; this code is generated from a macro invocation at: 'src/impls.rs', lines 293:0-304:1
     Visibility: public -/
 def impls.kopis1024.Kopis1024.Insts.CoreCloneClone.clone
   (self : impls.kopis1024.Kopis1024) : Result impls.kopis1024.Kopis1024 := do
   ok self
 
 /-- Trait implementation: [kopis::impls::kopis1024::{impl core::clone::Clone for kopis::impls::kopis1024::Kopis1024}]
-    Source: 'src/impls.rs', lines 117:37-117:42; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1 -/
+    Source: 'src/impls.rs', lines 125:37-125:42; this code is generated from a macro invocation at: 'src/impls.rs', lines 293:0-304:1 -/
 @[reducible]
 def impls.kopis1024.Kopis1024.Insts.CoreCloneClone : core.clone.Clone
   impls.kopis1024.Kopis1024 := {
@@ -7149,7 +7149,7 @@ def impls.kopis1024.Kopis1024.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- Trait implementation: [kopis::impls::kopis1024::{impl core::marker::Copy for kopis::impls::kopis1024::Kopis1024}]
-    Source: 'src/impls.rs', lines 117:44-117:48; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1 -/
+    Source: 'src/impls.rs', lines 125:44-125:48; this code is generated from a macro invocation at: 'src/impls.rs', lines 293:0-304:1 -/
 @[reducible]
 def impls.kopis1024.Kopis1024.Insts.CoreMarkerCopy : core.marker.Copy
   impls.kopis1024.Kopis1024 := {
@@ -7157,14 +7157,14 @@ def impls.kopis1024.Kopis1024.Insts.CoreMarkerCopy : core.marker.Copy
 }
 
 /-- Trait implementation: [kopis::impls::kopis1024::{impl core::marker::StructuralPartialEq for kopis::impls::kopis1024::Kopis1024}]
-    Source: 'src/impls.rs', lines 117:50-117:59; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1 -/
+    Source: 'src/impls.rs', lines 125:50-125:59; this code is generated from a macro invocation at: 'src/impls.rs', lines 293:0-304:1 -/
 @[reducible]
 def impls.kopis1024.Kopis1024.Insts.CoreMarkerStructuralPartialEq :
   core.marker.StructuralPartialEq impls.kopis1024.Kopis1024 := {
 }
 
 /-- [kopis::impls::kopis1024::{impl core::cmp::PartialEq<kopis::impls::kopis1024::Kopis1024> for kopis::impls::kopis1024::Kopis1024}::eq]:
-    Source: 'src/impls.rs', lines 117:50-117:59; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1
+    Source: 'src/impls.rs', lines 125:50-125:59; this code is generated from a macro invocation at: 'src/impls.rs', lines 293:0-304:1
     Visibility: public -/
 def impls.kopis1024.Kopis1024.Insts.CoreCmpPartialEqKopis1024.eq
   (self : impls.kopis1024.Kopis1024) (other : impls.kopis1024.Kopis1024) :
@@ -7173,7 +7173,7 @@ def impls.kopis1024.Kopis1024.Insts.CoreCmpPartialEqKopis1024.eq
   ok true
 
 /-- Trait implementation: [kopis::impls::kopis1024::{impl core::cmp::PartialEq<kopis::impls::kopis1024::Kopis1024> for kopis::impls::kopis1024::Kopis1024}]
-    Source: 'src/impls.rs', lines 117:50-117:59; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1 -/
+    Source: 'src/impls.rs', lines 125:50-125:59; this code is generated from a macro invocation at: 'src/impls.rs', lines 293:0-304:1 -/
 @[reducible]
 def impls.kopis1024.Kopis1024.Insts.CoreCmpPartialEqKopis1024 :
   core.cmp.PartialEq impls.kopis1024.Kopis1024 impls.kopis1024.Kopis1024 := {
@@ -7181,14 +7181,14 @@ def impls.kopis1024.Kopis1024.Insts.CoreCmpPartialEqKopis1024 :
 }
 
 /-- [kopis::impls::kopis1024::{impl core::cmp::Eq for kopis::impls::kopis1024::Kopis1024}::assert_fields_are_eq]:
-    Source: 'src/impls.rs', lines 117:61-117:63; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1
+    Source: 'src/impls.rs', lines 125:61-125:63; this code is generated from a macro invocation at: 'src/impls.rs', lines 293:0-304:1
     Visibility: public -/
 def impls.kopis1024.Kopis1024.Insts.CoreCmpEq.assert_fields_are_eq
   (self : impls.kopis1024.Kopis1024) : Result Unit := do
   ok ()
 
 /-- Trait implementation: [kopis::impls::kopis1024::{impl core::cmp::Eq for kopis::impls::kopis1024::Kopis1024}]
-    Source: 'src/impls.rs', lines 117:61-117:63; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1 -/
+    Source: 'src/impls.rs', lines 125:61-125:63; this code is generated from a macro invocation at: 'src/impls.rs', lines 293:0-304:1 -/
 @[reducible]
 def impls.kopis1024.Kopis1024.Insts.CoreCmpEq : core.cmp.Eq
   impls.kopis1024.Kopis1024 := {
@@ -7198,7 +7198,7 @@ def impls.kopis1024.Kopis1024.Insts.CoreCmpEq : core.cmp.Eq
 }
 
 /-- [kopis::impls::kopis1024::{impl core::cmp::PartialOrd<kopis::impls::kopis1024::Kopis1024> for kopis::impls::kopis1024::Kopis1024}::partial_cmp]:
-    Source: 'src/impls.rs', lines 117:65-117:75; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1
+    Source: 'src/impls.rs', lines 125:65-125:75; this code is generated from a macro invocation at: 'src/impls.rs', lines 293:0-304:1
     Visibility: public -/
 def impls.kopis1024.Kopis1024.Insts.CoreCmpPartialOrdKopis1024.partial_cmp
   (self : impls.kopis1024.Kopis1024) (other : impls.kopis1024.Kopis1024) :
@@ -7207,7 +7207,7 @@ def impls.kopis1024.Kopis1024.Insts.CoreCmpPartialOrdKopis1024.partial_cmp
   ok (some Ordering.eq)
 
 /-- Trait implementation: [kopis::impls::kopis1024::{impl core::cmp::PartialOrd<kopis::impls::kopis1024::Kopis1024> for kopis::impls::kopis1024::Kopis1024}]
-    Source: 'src/impls.rs', lines 117:65-117:75; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1 -/
+    Source: 'src/impls.rs', lines 125:65-125:75; this code is generated from a macro invocation at: 'src/impls.rs', lines 293:0-304:1 -/
 @[reducible]
 def impls.kopis1024.Kopis1024.Insts.CoreCmpPartialOrdKopis1024 :
   core.cmp.PartialOrd impls.kopis1024.Kopis1024 impls.kopis1024.Kopis1024 := {
@@ -7217,7 +7217,7 @@ def impls.kopis1024.Kopis1024.Insts.CoreCmpPartialOrdKopis1024 :
 }
 
 /-- [kopis::impls::kopis1024::{impl core::cmp::Ord for kopis::impls::kopis1024::Kopis1024}::cmp]:
-    Source: 'src/impls.rs', lines 117:77-117:80; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1
+    Source: 'src/impls.rs', lines 125:77-125:80; this code is generated from a macro invocation at: 'src/impls.rs', lines 293:0-304:1
     Visibility: public -/
 def impls.kopis1024.Kopis1024.Insts.CoreCmpOrd.cmp
   (self : impls.kopis1024.Kopis1024) (other : impls.kopis1024.Kopis1024) :
@@ -7226,7 +7226,7 @@ def impls.kopis1024.Kopis1024.Insts.CoreCmpOrd.cmp
   ok Ordering.eq
 
 /-- Trait implementation: [kopis::impls::kopis1024::{impl core::cmp::Ord for kopis::impls::kopis1024::Kopis1024}]
-    Source: 'src/impls.rs', lines 117:77-117:80; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1 -/
+    Source: 'src/impls.rs', lines 125:77-125:80; this code is generated from a macro invocation at: 'src/impls.rs', lines 293:0-304:1 -/
 @[reducible]
 def impls.kopis1024.Kopis1024.Insts.CoreCmpOrd : core.cmp.Ord
   impls.kopis1024.Kopis1024 := {
@@ -7236,7 +7236,7 @@ def impls.kopis1024.Kopis1024.Insts.CoreCmpOrd : core.cmp.Ord
 }
 
 /-- [kopis::impls::kopis1024::{kopis::kem::KemSecretKey<4usize>}::from_bytes]:
-    Source: 'src/impls.rs', lines 50:16-64:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1 -/
+    Source: 'src/impls.rs', lines 50:16-64:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 293:0-304:1 -/
 def impls.kopis1024.KemSecretKey4.from_bytes
   (sk : Array Std.U8 32#usize) : Result (kem.KemSecretKey 4#usize) := do
   let (pke_sk, z, pke_pk, hash_pke_pk) ←
@@ -7244,13 +7244,13 @@ def impls.kopis1024.KemSecretKey4.from_bytes
   ok { seed := sk, z, pke_sk, kem_pk := { pke_pk, hash_pke_pk } }
 
 /-- [kopis::impls::kopis1024::{kopis::kem::KemSecretKey<4usize>}::public_key]:
-    Source: 'src/impls.rs', lines 69:16-71:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1 -/
+    Source: 'src/impls.rs', lines 77:16-79:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 293:0-304:1 -/
 def impls.kopis1024.KemSecretKey4.public_key
   (self : kem.KemSecretKey 4#usize) : Result (kem.KemPublicKey 4#usize) := do
   ok self.kem_pk
 
 /-- [kopis::impls::kopis1024::{kopis::kem::KemSecretKey<4usize>}::decapsulate]:
-    Source: 'src/impls.rs', lines 76:16-84:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1 -/
+    Source: 'src/impls.rs', lines 84:16-92:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 293:0-304:1 -/
 def impls.kopis1024.KemSecretKey4.decapsulate
   (self : kem.KemSecretKey 4#usize)
   (encapsulated_key : Array Std.U8 1472#usize) :
@@ -7260,7 +7260,7 @@ def impls.kopis1024.KemSecretKey4.decapsulate
   kem.decap 6#usize 6#usize self s
 
 /-- [kopis::impls::kopis1024::{kopis::kem::KemPublicKey<4usize>}::to_bytes]:
-    Source: 'src/impls.rs', lines 89:16-93:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1 -/
+    Source: 'src/impls.rs', lines 97:16-101:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 293:0-304:1 -/
 def impls.kopis1024.KemPublicKey4.to_bytes
   (self : kem.KemPublicKey 4#usize) : Result (Array Std.U8 1312#usize) := do
   let buf := Array.repeat 1312#usize 0#u8
@@ -7269,14 +7269,14 @@ def impls.kopis1024.KemPublicKey4.to_bytes
   ok (to_slice_mut_back s1)
 
 /-- [kopis::impls::kopis1024::{kopis::kem::KemPublicKey<4usize>}::from_bytes]:
-    Source: 'src/impls.rs', lines 96:16-98:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1 -/
+    Source: 'src/impls.rs', lines 104:16-106:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 293:0-304:1 -/
 def impls.kopis1024.KemPublicKey4.from_bytes
   (bytes : Array Std.U8 1312#usize) : Result (kem.KemPublicKey 4#usize) := do
   let s ← lift (Array.to_slice bytes)
   kem.KemPublicKey.from_bytes_inner 4#usize s
 
 /-- [kopis::impls::kopis1024::{kopis::kem::KemPublicKey<4usize>}::encapsulate_deterministic_inner]:
-    Source: 'src/impls.rs', lines 101:16-113:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1 -/
+    Source: 'src/impls.rs', lines 109:16-121:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 293:0-304:1 -/
 def impls.kopis1024.KemPublicKey4.encapsulate_deterministic_inner
   (self : kem.KemPublicKey 4#usize) (randomness : Array Std.U8 32#usize) :
   Result ((Array Std.U8 1472#usize) × kem.SharedSecret)
@@ -7288,7 +7288,7 @@ def impls.kopis1024.KemPublicKey4.encapsulate_deterministic_inner
   ok (ct1, ss)
 
 /-- [kopis::impls::kopis1024::_]
-    Source: 'src/impls.rs', lines 30:12-33:14; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1 -/
+    Source: 'src/impls.rs', lines 30:12-33:14; this code is generated from a macro invocation at: 'src/impls.rs', lines 293:0-304:1 -/
 @[global_simps, irreducible]
 def impls.kopis1024._ : Result Unit := do
   let i ← consts.KOPIS1024_L * consts.RING_DEG
@@ -7301,13 +7301,13 @@ def impls.kopis1024._ : Result Unit := do
   massert (i5 <= i6)
 
 /-- [kopis::impls::kopis1024::KOPIS1024_CIPHERTEXT_LEN]
-    Source: 'src/impls.rs', lines 42:12-43:69; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1 -/
+    Source: 'src/impls.rs', lines 42:12-43:69; this code is generated from a macro invocation at: 'src/impls.rs', lines 293:0-304:1 -/
 @[global_simps, irreducible]
 def impls.kopis1024.KOPIS1024_CIPHERTEXT_LEN : Result Std.Usize :=
   pke.ciphertext_len 4#usize 6#usize
 
 /-- [kopis::impls::kopis1024::KOPIS1024_PUBKEY_LEN]
-    Source: 'src/impls.rs', lines 46:12-46:100; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1 -/
+    Source: 'src/impls.rs', lines 46:12-46:100; this code is generated from a macro invocation at: 'src/impls.rs', lines 293:0-304:1 -/
 @[global_simps, irreducible]
 def impls.kopis1024.KOPIS1024_PUBKEY_LEN : Result Std.Usize :=
   kem.KemPublicKey.SERIALIZED_LEN 4#usize

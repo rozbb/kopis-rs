@@ -64,6 +64,14 @@ macro_rules! variant_impl {
                 }
             }
 
+            // Lets tests generic over `L` construct keys, via a trait bound
+            #[cfg(test)]
+            impl From<&[u8; 32]> for DecapsulationKey {
+                fn from(sk: &[u8; 32]) -> Self {
+                    Self::from_bytes(sk)
+                }
+            }
+
             impl DecapsulationKey {
                 /// Returns the public key corresponding to this secret key
                 pub(crate) fn public_key(&self) -> &EncapsulationKey {
