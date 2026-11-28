@@ -20,7 +20,7 @@
   ## The other half of the check
 
   This file makes the NEON axioms *testable*; it does not by itself test them.  The other half is
-  `SpecTests/Neon/Run.lean` (`make test-neon-model`), which replays
+  `SpecTests/NeonIntrinsics.lean` (`make test-neon-model`), which replays
   `../tests/neon_intrinsics_vectors.jsonl` — 50 176 input/output pairs recorded by executing the
   real instructions on a real core (`src/backend/neon/intrinsics_vectors.rs`) — through the models
   below.  Both halves have now run, on an Apple M1: all 46 wrappers agree on every vector.

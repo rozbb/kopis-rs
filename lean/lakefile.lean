@@ -86,8 +86,8 @@ lean_lib «Axioms» where
 
 -- Runs known-answer tests for AVX2 intrinsics
 lean_exe avx2Tests where
-  root := `SpecTests.Avx2.Run
+  root := `SpecTests.Avx2Intrinsics
 
 -- Runs known-answer tests for NEON intrinsics
 lean_exe neonTests where
-  root := `SpecTests.Neon.Run
+  root := `SpecTests.NeonIntrinsics

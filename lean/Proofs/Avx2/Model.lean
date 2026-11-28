@@ -15,7 +15,7 @@
   from the axiom.  Two things follow.  First, each axiom pins its result down completely: it
   determines *the* 256-bit word, not merely a family of lane constraints, which is what lets the
   correspondence proofs rewrite with it.  Second — and this is the point — the model is now
-  interchangeable with the axiom, and unlike the axiom it runs.  `SpecTests/Avx2/Run.lean`
+  interchangeable with the axiom, and unlike the axiom it runs.  `SpecTests/Avx2Intrinsics.lean`
   evaluates these definitions on vectors produced by the real instructions on real silicon
   (`src/backend/avx2/intrinsics_vectors.rs` writes `tests/intrinsics_vectors.jsonl`), so a wrong
   axiom shows up as a failing test rather than as a silently worthless proof.
@@ -282,7 +282,7 @@ end Model
 Each theorem below says the axiom determines the result's 256 bits exactly, and that they are
 the model's.  These are the statements the correspondence proofs actually use — a whole-register
 equation rewrites, a per-lane conjunction does not — and they are what makes the differential
-test in `SpecTests/Avx2/` a test *of the axioms*.
+test in `SpecTests/Avx2Intrinsics.lean` a test *of the axioms*.
 
 Every proof is the same three steps: take the axiom's witness, apply the lane-to-word bridge
 from `Lanes.lean`, and evaluate the model's lane at the index.  Where the axiom quantifies over
