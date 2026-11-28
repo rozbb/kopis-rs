@@ -34,7 +34,7 @@ fn main() {
 
     // Alice receives the ciphertext. She reconstructs her decap key from her saved seed
     let dk_slice = dk_bytes.as_slice();
-    // Cast the slice into a &kopis::kem_traits::crypto_common::array::Array
+    // Cast the slice into a &kopis::kem_traits::common::array::Array
     let dk_arr = dk_slice.try_into().expect("dk_slice is 32B");
     let dk = DecapsulationKey::new(dk_arr);
     let ss2 = dk.decapsulate_slice(&ct).unwrap();
@@ -87,7 +87,7 @@ Unlike ML-KEM, Kopis algorithms are constant time in _all_ inputs, not just the 
 
 We can only guarantee constant-timeness for optimized builds on CPUs whose multipliers are constant-time. For example, debug builds are NOT constant time (`subtle` has debug assertions), nor are builds for Cortex-M3 and below, since they have multipliers that early-exit.
 
-Finally, technically, constant-timeness is only guaranteed if DOITM or PSTATE.DIT is enabled for x84 or AArch64, respectively. So if you really want to make sure that your instructions are constant-time, you need to enable those processor modes yourself.
+Finally, technically, constant-timeness is only guaranteed if DOITM or PSTATE.DIT is enabled for x86 or AArch64, respectively. So if you really want to make sure that your instructions are constant-time, you need to enable those processor modes yourself.
 
 # License
 
