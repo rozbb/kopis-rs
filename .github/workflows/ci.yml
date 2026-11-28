@@ -62,6 +62,22 @@ jobs:
           components: clippy
       - run: cargo clippy -- -D warnings
 
+  # Builds with the MSRV (`rust-version` in Cargo.toml) against the oldest dependency versions
+  # Cargo.toml allows. This checks that it compiles, not lints: old `zeroize_derive` trips
+  # `non_local_definitions`, so warnings are allowed here. On x86-64 the default build includes AVX2
+  msrv:
+    name: MSRV (1.87) with minimal dependency versions
+    runs-on: ubuntu-latest
+    env:
+      RUSTFLAGS: ''
+    steps:
+      - uses: actions/checkout@v3
+      - uses: dtolnay/rust-toolchain@nightly
+      - run: cargo update -Z minimal-versions
+      - uses: dtolnay/rust-toolchain@1.87.0
+      - run: cargo build --lib --no-default-features
+      - run: cargo build --lib
+
   # Fail on any RustSec advisory against a crate in Cargo.lock
   advisories:
     runs-on: ubuntu-latest
