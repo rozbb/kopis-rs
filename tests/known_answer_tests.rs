@@ -8,7 +8,7 @@ use std::{
     path::Path,
 };
 
-use kem::{
+use kopis::kem_traits::{
     Ciphertext, Decapsulate, DecapsulationKey, Decapsulator, EncapsulationKey, KeyExport, KeyInit,
     TryKeyInit,
 };

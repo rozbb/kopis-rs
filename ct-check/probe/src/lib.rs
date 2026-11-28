@@ -13,7 +13,7 @@ macro_rules! probe {
     ($f:ident, $m:ident) => {
         #[unsafe(no_mangle)]
         pub extern "C" fn $f(sk_bytes: &[u8; 32], randomness: &[u8; 32], out: &mut [u8; 32]) {
-            use kem::{Decapsulate, Decapsulator, KeyInit};
+            use kopis::kem_traits::{Decapsulate, Decapsulator, KeyInit};
             use kopis::$m::DecapsulationKey;
 
             let sk = DecapsulationKey::new(&(*sk_bytes).into());

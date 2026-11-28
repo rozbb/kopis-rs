@@ -7,7 +7,6 @@ description = "Valgrind-based constant-time validation harness for the kopis cra
 
 [dependencies]
 kopis = { path = ".." }
-kem = "0.3.0"
 
 [build-dependencies]
 cc = "1"

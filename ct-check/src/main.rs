@@ -29,7 +29,9 @@ macro_rules! variant_checks {
     ($modname:ident, $kem:ident) => {
         mod $modname {
             use super::{black_box, classify, declassify, fill};
-            use kem::{Ciphertext, Decapsulate, Decapsulator, Key, KeyExport, KeyInit};
+            use kopis::kem_traits::{
+                Ciphertext, Decapsulate, Decapsulator, Key, KeyExport, KeyInit,
+            };
             use kopis::$modname::{DecapsulationKey as Dk, EncapsulationKey as Ek, $kem};
 
             /// Key generation from a **secret** 32-byte sk. Checks constant-timeness wrt `sk_bytes`

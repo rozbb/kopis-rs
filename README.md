@@ -4,11 +4,13 @@ This crate is a pure-Rust, no-std implementation of the [Kopis](https://eprint.i
 
 # Example code
 
-Kopis implements the [`kem`](https://docs.rs/kem) traits.
+Kopis implements the [`kem`](https://docs.rs/kem) traits, re-exported as `kopis::kem_traits`. This example uses the OS RNG, which needs the `getrandom` feature.
 
 ```rust
-use kem::{Decapsulate, Encapsulate, FromSeed, Kem, KeyExport, KeyInit};
-use kopis::kopis768::{EncapsulationKey, DecapsulationKey, Kopis768};
+use kopis::{
+    kem_traits::{Decapsulate, Encapsulate, Kem, KeyExport, KeyInit},
+    kopis768::{EncapsulationKey, DecapsulationKey, Kopis768},
+};
 
 fn main() {
     // Alice generates a keypair
@@ -25,7 +27,10 @@ fn main() {
     let (ct, ss1) = ek.encapsulate();
 
     // Alice receives the ciphertext. She reconstructs her decap key from her saved seed
-    let dk = DecapsulationKey::new(&dk_bytes);
+    let dk_slice = dk_bytes.as_slice();
+    // Cast the slice into a &kopis::kem_traits::crypto_common::array::Array
+    let dk_arr = dk_slice.try_into().expect("dk_slice is 32B");
+    let dk = DecapsulationKey::new(dk_arr);
     let ss2 = dk.decapsulate_slice(&ct).unwrap();
 
     // Check the shared secrets are equal

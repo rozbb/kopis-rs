@@ -1,4 +1,4 @@
-use kem::{Decapsulate, Decapsulator, KeyInit};
+use kopis::kem_traits::{Decapsulate, Decapsulator, KeyInit};
 use kopis::{kopis512, kopis768, kopis1024};
 
 use criterion::{Criterion, criterion_group, criterion_main};
