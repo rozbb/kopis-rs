@@ -2,7 +2,7 @@
 -- The serial model, with the extracted constants and namespace renamed, and nothing
 -- else changed.
 import AeneasOutput.ExtractedRustAvx2
-import ForHumans.TurboSHAKE
+import Proofs.TurboSHAKE
 open Aeneas Aeneas.Std Result
 open RustKopisAvx2
 open Kopis.TurboSHAKE (turboSHAKE128)
