@@ -52,7 +52,7 @@ fn main() {
 
 This crate supports three backends. By default, this crate will look at the target architecture, pick the right backend, and do CPU feature support testing at runtime as needed. The backends are:
 
-* Portable — No special hardware necessary
+* Serial — No special hardware necessary
 * AVX2 — x86-64 CPUs with AVX2
 * NEON — aarch64 CPUs with NEON and SHA3. Feature detection on aarch64 is OS-dependent, so it only works on Linux, Android, and Apple platforms. Elsewhere, NEON will only build if `+sha3` in the target features.
 
@@ -70,7 +70,7 @@ RUSTFLAGS='--cfg kopis_backend="neon"' cargo build
 
 # Benchmarks
 
-We have implemented benchmarks for key generation, encapsulation, and decapsulation for all variants. Simply run `cargo bench`.
+We have implemented benchmarks for key generation, encapsulation, and decapsulation for all variants. Simply run `./bench.sh auto` for autodetected backend, and `./bench.sh serial` for the serial (portable) backend.
 
 # Formal verification
 

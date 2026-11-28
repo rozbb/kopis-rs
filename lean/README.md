@@ -1,33 +1,36 @@
-# Kopis formal verification
+# Kopis Formal Verification
 
-This folder contains the machinery necessary to formally verify the `kopis-rs` crate against a Lean specification of Kopis. The pipeline is as follows:
+This folder contains the machinery necessary to formally verify the `kopis-rs` crate against a Lean specification of Kopis.
 
-1. Transpile the Rust to Lean, using all three backends. This outputs to `ExtractedRustSerial.lean`, `ExtractedRustAvx2.lean`, and `ExtractedRustNeon.lean`
-2. Prove the top-level theorems, showing that the Rust implementation matches the Lean implementation. These are in `TopLevelTheoremsSerial.lean`, `TopLevelTheoremsAvx2.lean`, and `TopLevelTheoremsNeon.lean`. The only one that matters is `TopLevelTheoremsSerial.lean`. The other two are copies of the first, with find-replace substitutions to point at other backends.
+## Building
 
-# Transpiling Rust to Lean
+This requires [elan](https://github.com/leanprover/elan), the Lean toolchain manager.
 
-In order to prove correctness of Rust, it must first be translated to Lean. This is already done for you, and stored in the `ExtractedRust*.lean` files. But if you made code changes and want to re-transpile, then simply run `./extract_rust_to_lean.sh` in this directory.
+2. Run `make prove-kopis`. This proves the top-level theorems, showing that the Rust implementation matches the Lean implementation. These are in `TopLevelTheoremsSerial.lean`, `TopLevelTheoremsAvx2.lean`, and `TopLevelTheoremsNeon.lean`. The only one that matters is `TopLevelTheoremsSerial.lean`. The other two are copies of the first, with find-replace substitutions to point at other backends. This command will take a while. If you want to increase the number of threads (default is 8), then run `make prove-kopis LEAN_NUM_THREADS=16` or whatever you want.
+3. Extra: Run `make test-avx2-model` and `make test-neon-model`. These run unit tests on the Lean formalizations of AVX2 and NEON SIMD instructions. aeneas doesn't know how to extract Rust SIMD intrinsics, so we had to axiomatize them.
 
-# Building Lean
+### When Editing the Rust
 
-To verify the theorems, you need to build the Lean project. To do this, follow these steps:
+If you edit the Rust, you will have to re-extract the Rust to Lean on all three backends. Do this by running `./extract_rust_to_lean.sh`. This outputs to `ExtractedRustSerial.lean`, `ExtractedRustAvx2.lean`, and `ExtractedRustNeon.lean`
 
-1. Install [elan](https://github.com/leanprover/elan), the Lean toolchain manager
-2. `cd lean`
-3. Run `lake exe cache get`. This will fetch the Mathlib cache and reduce build times by a lot.
-4. Run `make prove-kopis` to prove the top-level theorems and check that all axioms have been audited. This will take a while. If you want to increase the number of threads (default is 8), then run `make prove-kopis LEAN_NUM_THREAD=16` or whatever you want.
-5. Extra: Run `make test-avx2-model` and `make test-neon-model` to run unit tests on the Lean formalizations of AVX2 and NEON SIMD instructions. aeneas doesn't know how to extract these, so we had to axiomatize them.
+## What is Proved
 
-# What is not proved
+We prove that the public-facing functions of this crate, in all backends, adhere to the official Kopis Lean [specification](https://github.com/C2SP/C2SP/blob/2b94c7c947c59a6fd8e96c58e0fa1a9ee346c351/kopis/Kopis.lean). We prove this assuming that aeneas correctly extracted our Rust, and assuming various axioms on `subtle`, `zeroize`, `turboshake`, and some Rust intrinsics that aeneas does not know how to extract. We also rely on aeneas axioms. In the next section we list where to find the axioms.
 
-Some details are outside our formalization:
+## Things that Humans Audit
 
-1. Rust SIMD intrinsics are not currently supported by aeneas. Thus, we axiomatize them and use test vectors to ensure equivalence (see `src/backend/{neon,avx2}/intrinsics_vectors.rs`).
-2. `turboshake` and `subtle` are dependencies, and thus cannot be directly extracted. We axiomatize their behavior using a TurboSHAKE Lean specification. We also have our own parallelized TurboSHAKE impl for AVX2, which we prove matches the Lean spec.
-3. We cannot prove in Lean that anything operates in constant-time. For this, see "Checking for constant-time" below
+Everything in `ForHumans/` is intended to be verified by humans. This includes:
 
-You can regenerate the SIMD test vectors as follows:
+* `AxiomCheck.lean` — Checks that no unexpected axioms are used
+* `TopLevelTheoremsSerial.lean` — States all the theorems necessary to fully constrain the KEM. This is stated in terms of the `serial` backend of Kopis. This file is automatically copied with string substitutions to apply to the AVX2 and NEON backends, generating `TopLevelTheoremsAvx2.lean` and `TopLevelTheoremsNeon.lean`, respectively.
+* `Axioms/` — Contains all the axioms we need
+  * `SubtleModel.lean` — Axioms for how the `subtle` crate behaves
+  * `ZeroizeModel.lean` — Axioms for how the `zeroize` crate behaves
+  * `TurboSHAKEModel.lean` — Axioms for how the `turboshake` crate behaves
+  * `Avx2Intrinsics.lean` — Axioms for the intrinsics used in the AVX2 backend.
+  * `NeonIntrinsics.lean` — Axioms for the intrinsics used in the NEON backend.
+
+The SIMD intrinsics are also unit-tested against known-answers. You can view how these known-answer tests are generated in `../src/backend/{avx2,neon}/intrinsics_vectors.rs`, and how they are run in `SpecTests/{Avx2,Neon}Intrinsics.lean`. You can regenerate the test vectors as follows:
 ```sh
 # on an AVX2 x86-64 machine
 KOPIS_REGEN_VECTORS=1 cargo test --lib intrinsics_vectors
@@ -39,25 +42,9 @@ RUSTFLAGS='-C target-feature=+sha3' KOPIS_REGEN_VECTORS=1 \
 
 Running `cargo test` on either arch will automatically check test vectors.
 
-# File layout
+## Other Files
 
-| Path                         | Contents                                                                                         |
-| -----------------------------|--------------------------------------------------------------------------------------------------|
-| `TopLevelTheoremsSerial.lean`| The set of theorems we prove about the serial backend of `kopis-rs` |
-| `TopLevelTheoremsAvx2.lean`  | **Autogenerated. Do not edit.** The set of theorems we prove about the AVX2 backend of `kopis-rs`. These are identical to `TopLevelTheoremsSerial.lean`, just with the backend names swapped out. |
-| `TopLevelTheoremsNeon.lean`  | **Autogenerated. Do not edit.** The set of theorems we prove about the NEON backend of `kopis-rs`. These are identical to `TopLevelTheoremsSerial.lean`, just with the backend names swapped out. |
-| `Kopis-2b94c7c.lean`         | The Kopis spec, copied verbatim from C2SP commit 2b94c7c |
-| `Kopis/Explicit.lean`        | The spec restated over `BitVec 8` bytes for the proofs. `Kopis/Equiv.lean` proves it agrees with `Kopis-2b94c7c.lean` |
-| `Kopis/TurboSHAKE.lean`      | Wychelean's TurboSHAKE restated over `BitVec 8` bytes, and the squeeze-stream lemmas the proofs use |
-| `AxiomCheck.lean`            | Every axiom we use in our proofs. This is executed automatically by `make prove-kopis`, and will error out if any unexpected axiom is found. |
-| `Kopis/Avx2/Intrinsics.lean` | Definitions of AVX2 intrinsics that aeneas doesn't yet support. These are tested with `make test-avx2-model` |
-| `Kopis/Neon/Intrinsics.lean` | Definitions of NEON intrinsics that aeneas doesn't yet support. These are tested with `make test-neon-model` |
-| `ExtractedRustSerial.lean`   | **Autogenerated. Do not edit.** This is the Aeneas output. Run `./extract_rust_to_lean.sh`       |
-| `ExtractedRustAvx2.lean`     | Ditto |
-| `ExtractedRustNeon.lean`     | Ditto |
-| `Kopis/Properties/`          | All the stuff needed for proving top-level theorems. |
-| `SpecTests/`                 | Runners for `make test-avx2-model` / `make test-neon-model` |
-| `Kopis/Avx2/Properties/`     | **Autogenerated. Do not edit.** `Kopis/Properties/` with the backend renamed, plus patches for the runtime-dispatch points. Checked in, but `make twins` regenerates it, so edits here are lost. |
-| `Kopis/Neon/Properties/`     | **Autogenerated. Do not edit.** Ditto, for NEON. |
-| `scripts/gen_avx2_twins.py`  | Generates `Kopis/Avx2/Properties/`. Run by `make twins`, which every `make prove-*` target depends on. |
-| `scripts/gen_neon_twins.py`  | Generates `Kopis/Neon/Properties/`. Derives its patch list from the AVX2 generator rather than repeating it, so a patch added there applies to both. Also run by `make twins`. |
+* `Kopis-<commit_id>` — A copy of the the official Kopis spec from [C2SP](https://github.com/C2SP/C2SP/blob/main/kopis), at commit `commit_id`.
+* `Proofs/` — Contains all the proof files.
+* `AeneasOutput/` — Contains all the Lean that aeneas extracted from the Rust.
+* `scripts/` — Contains Python scripts that autogenerate some Lean files whose structure repeats across backends.
