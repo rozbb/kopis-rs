@@ -5,8 +5,8 @@ open Lake DSL
 require Wychelean from git "https://github.com/rozbb/wychelean"
   @ "ec2ac4d18d2969f19f22291020f9e5552bd1e6d1"
 
--- We use the aeneas library version given by AENEAS_VERSION.txt in the root of this crate
-def aeneasRev : String := (include_str "../AENEAS_VERSION.txt").trimAscii.toString
+-- We use the aeneas library version given by AENEAS_VERSION.txt
+def aeneasRev : String := (include_str "AENEAS_VERSION.txt").trimAscii.toString
 require aeneas from git "https://github.com/AeneasVerif/aeneas.git"
   @ aeneasRev / "backends/lean"
 

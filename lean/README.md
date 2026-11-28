@@ -51,4 +51,5 @@ Running `cargo test` on either arch will automatically check test vectors.
 * `Kopis-<commit_id>` — A copy of the the official Kopis spec from [C2SP](https://github.com/C2SP/C2SP/blob/main/kopis), at commit `commit_id`.
 * `Proofs/` — Contains all the proof files.
 * `AeneasOutput/` — Contains all the Lean that aeneas extracted from the Rust.
+* `AENEAS_VERSION.txt` — The aeneas release we use. It pins both the aeneas/charon binaries that `extract_rust_to_lean.sh` downloads and the aeneas Lean library in `lakefile.lean`, so the extraction and the library it is checked against always match. CI fails if `lake-manifest.json` pins a different aeneas.
 * `scripts/` — Contains Python scripts that autogenerate some Lean files whose structure repeats across backends.

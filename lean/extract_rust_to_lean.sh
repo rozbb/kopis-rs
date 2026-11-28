@@ -6,8 +6,8 @@ set -eux
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "${REPO_ROOT}"
 
-# The aeneas version we use is dictated by AENEAS_VERSION.txt in the crate root
-AENEAS_VERSION="$(tr -d '[:space:]' < "${REPO_ROOT}/AENEAS_VERSION.txt")"
+# The aeneas version we use is dictated by lean/AENEAS_VERSION.txt
+AENEAS_VERSION="$(tr -d '[:space:]' < "${REPO_ROOT}/lean/AENEAS_VERSION.txt")"
 # Place to save aeneas and charon prebuilt binaries
 BIN_DIR="${REPO_ROOT}/.aeneas-bin/${AENEAS_VERSION}"
 

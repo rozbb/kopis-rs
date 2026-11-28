@@ -136,14 +136,14 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .aeneas-bin
-          key: aeneas-${{ hashFiles('AENEAS_VERSION.txt') }}
+          key: aeneas-${{ hashFiles('lean/AENEAS_VERSION.txt') }}
       # charon compiles core/std with full MIR, then the crate and every dependency against
       # them, into its own target dir. Caching it is the difference between minutes and tens.
       - name: Cache charon target dir
         uses: actions/cache@v4
         with:
           path: target/charon
-          key: charon-${{ hashFiles('AENEAS_VERSION.txt', 'Cargo.lock') }}
+          key: charon-${{ hashFiles('lean/AENEAS_VERSION.txt', 'Cargo.lock') }}
           restore-keys: charon-
       - run: lean/extract_rust_to_lean.sh
       - name: Committed extraction matches
@@ -181,12 +181,12 @@ jobs:
           key: lean-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}-${{ hashFiles('lean/**/*.lean') }}
           restore-keys: |
             lean-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}-
-      - name: Pinned aeneas matches AENEAS_VERSION.txt
+      - name: Pinned aeneas matches lean/AENEAS_VERSION.txt
         run: |
-          want=$(tr -d '[:space:]' < AENEAS_VERSION.txt)
+          want=$(tr -d '[:space:]' < lean/AENEAS_VERSION.txt)
           got=$(python3 -c "import json;print([p['inputRev'] for p in json.load(open('lean/lake-manifest.json'))['packages'] if p['name']=='aeneas'][0])")
           if [ "$want" != "$got" ]; then
-            echo "AENEAS_VERSION.txt is '$want' but lean/lake-manifest.json pins '$got'."
+            echo "lean/AENEAS_VERSION.txt is '$want' but lean/lake-manifest.json pins '$got'."
             echo "Refresh it with:  cd lean && rm -rf .lake/config && lake update aeneas"
             exit 1
           fi
