@@ -4,6 +4,7 @@ public import Mathlib.Logic.Function.Iterate
 public import Mathlib.Tactic.IntervalCases
 public import Mathlib.Tactic.Ring
 public import Wychelean.Hashes.TurboSHAKE
+public import ForHumans.TurboSHAKE
 
 @[expose] public section
 
@@ -15,18 +16,9 @@ bridges use. -/
 
 namespace Kopis
 
-/-- A byte string, with `BitVec 8` bytes. The spec's `Bytes` has `UInt8` bytes. -/
-abbrev Bytes (n : ℕ) := Vector (BitVec 8) n
-
 /-- The bits of a byte string, least significant first within each byte (FIPS 202 §B.1). -/
 def bytesToBits {ℓ : ℕ} (B : Bytes ℓ) : Vector Bool (8 * ℓ) :=
   Vector.ofFn fun ⟨i, _⟩ => B[i / 8].toNat.testBit (i % 8)
-
-/-- `UInt8` bytes from `BitVec 8` bytes. -/
-def Bytes.toU8 {n : ℕ} (v : Bytes n) : Wychelean.ByteVec n := v.map UInt8.ofBitVec
-
-/-- `BitVec 8` bytes from `UInt8` bytes. -/
-def Bytes.ofU8 {n : ℕ} (v : Wychelean.ByteVec n) : Bytes n := v.map UInt8.toBitVec
 
 @[simp] theorem Bytes.ofU8_toU8 {n : ℕ} (v : Bytes n) : Bytes.ofU8 v.toU8 = v := by
   apply Vector.ext; intro i hi; simp [Bytes.ofU8, Bytes.toU8]
@@ -41,20 +33,6 @@ open Wychelean Wychelean.Hashes.SHA3.Internal
 /-- Keccak-p[1600, 12] on a 200-byte state. -/
 def KP_bytes (s : Bytes 200) : Bytes 200 :=
   Bytes.ofU8 (BitVec.toBytesLE (n := 200) (Hashes.TurboSHAKE.Internal.KP (BitVec.ofBytesLE s.toU8)))
-
-/-- TurboSHAKE with a `rate`-byte rate, i.e. capacity `1600 - 8 * rate` bits. -/
-def turboSHAKE {m : ℕ} (rate : ℕ) (msg : Bytes m) (D : BitVec 8) (L : ℕ)
-    (hrate : 0 < rate ∧ rate < 200 := by omega) : Bytes L :=
-  Bytes.ofU8 (Hashes.TurboSHAKE.Internal.turboShake (1600 - 8 * rate) msg.toU8 (UInt8.ofBitVec D) L
-    (by omega))
-
-/-- TurboSHAKE128: rate 168 bytes. -/
-def turboSHAKE128 {m : ℕ} (msg : Bytes m) (D : BitVec 8) (L : ℕ) : Bytes L :=
-  turboSHAKE 168 msg D L
-
-/-- TurboSHAKE256: rate 136 bytes. -/
-def turboSHAKE256 {m : ℕ} (msg : Bytes m) (D : BitVec 8) (L : ℕ) : Bytes L :=
-  turboSHAKE 136 msg D L
 
 /-! ## The squeeze stream
 
