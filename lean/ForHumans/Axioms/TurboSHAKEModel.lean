@@ -16,7 +16,11 @@ def u8ListToBytes (l : List U8) : Bytes l.length :=
 externals.  We give them an abstract model: `hasherAbsorbed h` is the byte string
 absorbed into `h` so far, and `readerModel r = (DS, absorbed)` records the domain
 separator and absorbed message captured at `finalize_xof`.  The axioms below are
-the RFC-9861 contract of the `turboshake` crate — the effort's trust boundary. -/
+the RFC-9861 contract of the `turboshake` crate — the effort's trust boundary.
+
+The `turboSHAKE128`/`turboSHAKE256` they mention need no review: `Kopis.Equiv.TurboSHAKE128_eq`
+and `TurboSHAKE256_eq` prove them equal to the spec's own TurboSHAKE. What to audit here is the
+stateful model: what is absorbed, and which window of the stream each `read` returns. -/
 
 /-- Abstract state: the bytes absorbed into a hasher so far. -/
 opaque hasherAbsorbed {RATE : Usize} {DS : U8} : turboshake.TurboShake RATE DS → List U8
