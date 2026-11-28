@@ -30,6 +30,10 @@ Everything in `ForHumans/` is intended to be verified by humans. This includes:
   * `Avx2Intrinsics.lean` — Axioms for the intrinsics used in the AVX2 backend.
   * `NeonIntrinsics.lean` — Axioms for the intrinsics used in the NEON backend.
 
+  Each backend's extraction has its own copy of the `subtle`, `zeroize`, and `turboshake` types, so the three crate models exist once per backend. They are stated against the serial backend, and, like the top-level theorems, copied with string substitutions to generate the `…Avx2.lean` and `…Neon.lean` files next to them.
+
+  These files say how the crates' functions *behave*. The functions themselves (e.g., `turboshake.TurboShake.Insts.DigestUpdate.update`) are declared as opaque axioms by aeneas, in `AeneasOutput/`. The complete list of assumptions, from both places, is the audited list in `AxiomCheck.lean`.
+
 The SIMD intrinsics are also unit-tested against known-answers. You can view how these known-answer tests are generated in `../src/backend/{avx2,neon}/intrinsics_vectors.rs`, and how they are run in `SpecTests/{Avx2,Neon}Intrinsics.lean`. You can regenerate the test vectors as follows:
 ```sh
 # on an AVX2 x86-64 machine
