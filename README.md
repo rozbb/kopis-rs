@@ -2,9 +2,15 @@
 
 This crate is a pure-Rust, no-std implementation of the [Kopis](https://eprint.iacr.org/2026/2268) key encapsulation mechanism (KEM). Kopis is a lattice-based KEM that is designed to be secure against classical and quantum adversaries. Kopis has three security levels: Kopis-512, Kopis-768, and Kopis-1024. If you don't know what to use, just use Kopis-768.
 
+# Features
+
+The following feature flags are supported
+
+* `getrandom` (default) — Enables the functions `KopisXXX::generate_keypair()` and `EncapsulationKey::encapsulate()` functions (i.e., taking 0 arguments, and using the OS random number generator)
+
 # Example code
 
-Kopis implements the [`kem`](https://docs.rs/kem) traits, re-exported as `kopis::kem_traits`. This example uses the OS RNG, which needs the `getrandom` feature.
+Kopis implements the [`kem`](https://docs.rs/kem) traits, re-exported as `kopis::kem_traits`:
 
 ```rust
 use kopis::{
@@ -40,10 +46,6 @@ fn main() {
 }
 ```
 
-# Benchmarks
-
-We have implemented benchmarks for key generation, encapsulation, and decapsulation for all variants. Simply run `cargo bench`.
-
 # Backend selection
 
 This crate supports three backends. By default, this crate will look at the target architecture, pick the right backend, and do CPU feature support testing at runtime as needed. The backends are:
@@ -63,6 +65,10 @@ RUSTFLAGS='--cfg kopis_backend="avx2" -C target-feature=+avx2' cargo build
 # likewise NEON; needs +sha3, which aarch64-apple-darwin has by default
 RUSTFLAGS='--cfg kopis_backend="neon"' cargo build
 ```
+
+# Benchmarks
+
+We have implemented benchmarks for key generation, encapsulation, and decapsulation for all variants. Simply run `cargo bench`.
 
 # Formal verification
 
