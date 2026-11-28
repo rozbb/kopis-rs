@@ -30,7 +30,7 @@
   products now go through the NTT.  `NttBridge.lean` proves that path
   (`ntt_mul_spec` / `ntt_mul_transpose_spec`).
 -/
-import ExtractedRustSerial
+import AeneasOutput.ExtractedRustSerial
 import Kopis.SpecLemmas
 
 open Aeneas Aeneas.Std Result

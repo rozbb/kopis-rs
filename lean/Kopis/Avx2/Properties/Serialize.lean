@@ -14,7 +14,7 @@
   This mirrors MLKEM's verified `decode` bit-pump (`Encoding/DecompressInner`).
 -/
 import Kopis.Avx2.SerDispatch
-import ExtractedRustAvx2
+import AeneasOutput.ExtractedRustAvx2
 import Kopis.Bits.Stream
 import Kopis.SpecLemmas
 

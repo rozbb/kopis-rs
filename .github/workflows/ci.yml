@@ -148,7 +148,7 @@ jobs:
       - run: lean/extract_rust_to_lean.sh
       - name: Committed extraction matches
         run: |
-          if ! git diff --exit-code -- lean/ExtractedRust*.lean; then
+          if ! git diff --exit-code -- lean/AeneasOutput/ExtractedRust*.lean; then
             echo
             echo "The committed extraction is stale. Run lean/extract_rust_to_lean.sh and commit"
             echo "the result alongside the src/ change that caused this."

@@ -24,7 +24,7 @@
 -/
 import Kopis.Bits.Stream
 import Kopis.CrtZeta
-import ExtractedRustNeon
+import AeneasOutput.ExtractedRustNeon
 import Kopis.AeneasCompat
 
 open Aeneas Aeneas.Std Result

@@ -18,7 +18,7 @@
   * **(C) the nested matrix-assembly loop** — proved here.
 -/
 import Kopis.Bits.Stream
-import ExtractedRustNeon
+import AeneasOutput.ExtractedRustNeon
 import Kopis.SpecLemmas
 import Kopis.Neon.Properties.Serialize
 import Kopis.Neon.SampleBridge

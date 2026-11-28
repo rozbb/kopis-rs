@@ -11,7 +11,7 @@ This requires [elan](https://github.com/leanprover/elan), the Lean toolchain man
 
 ### When Editing the Rust
 
-If you edit the Rust, you will have to re-extract the Rust to Lean on all three backends. Do this by running `./extract_rust_to_lean.sh`. This outputs to `ExtractedRustSerial.lean`, `ExtractedRustAvx2.lean`, and `ExtractedRustNeon.lean`
+If you edit the Rust, you will have to re-extract the Rust to Lean on all three backends. Do this by running `./extract_rust_to_lean.sh`. This outputs to `AeneasOutput/ExtractedRust{Serial,Avx2,Neon}.lean`
 
 ## What is Proved
 

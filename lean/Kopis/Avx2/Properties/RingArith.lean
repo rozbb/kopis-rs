@@ -34,7 +34,7 @@
   (`ntt_mul_spec` / `ntt_mul_transpose_spec`).
 -/
 import Kopis.Bits.Stream
-import ExtractedRustAvx2
+import AeneasOutput.ExtractedRustAvx2
 import Kopis.SpecLemmas
 
 open Aeneas Aeneas.Std Result

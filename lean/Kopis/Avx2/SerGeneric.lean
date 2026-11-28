@@ -13,7 +13,7 @@
   mechanical twin-generation, arriving early for the two files Phase C needs.  When Phase E
   automates that generation, this file should become one of its outputs rather than a hand copy.
 -/
-import ExtractedRustAvx2
+import AeneasOutput.ExtractedRustAvx2
 import Kopis.Bits.Stream
 
 open Aeneas Aeneas.Std Result

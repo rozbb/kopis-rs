@@ -20,7 +20,7 @@
   avoid while there are two extractions.
 -/
 import Kopis.CrtZeta
-import ExtractedRustSerial
+import AeneasOutput.ExtractedRustSerial
 import Kopis.AeneasCompat
 
 open Aeneas Aeneas.Std Result

@@ -15,7 +15,7 @@
   Like `SerGeneric.lean`, this should become an output of Phase E's twin generation rather than
   a hand copy.
 -/
-import ExtractedRustNeon
+import AeneasOutput.ExtractedRustNeon
 import Kopis.Bits.Stream
 
 open Aeneas Aeneas.Std Result RustKopisNeon

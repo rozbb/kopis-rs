@@ -18,7 +18,7 @@
   * **(C) the nested matrix-assembly loop** — proved here.
 -/
 import Kopis.Bits.Stream
-import ExtractedRustAvx2
+import AeneasOutput.ExtractedRustAvx2
 import Kopis.SpecLemmas
 import Kopis.Avx2.Properties.Serialize
 import Kopis.Avx2.SampleBridge

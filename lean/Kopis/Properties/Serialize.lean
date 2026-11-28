@@ -10,7 +10,7 @@
   `bits_per_elem` bits of the window as one coefficient and shifts them out.
   This mirrors MLKEM's verified `decode` bit-pump (`Encoding/DecompressInner`).
 -/
-import ExtractedRustSerial
+import AeneasOutput.ExtractedRustSerial
 import Kopis.Bits.Stream
 import Kopis.SpecLemmas
 

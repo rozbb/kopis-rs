@@ -14,7 +14,7 @@
   * **(B) `deserialize` / `from_bytes`** — proved elsewhere; imported here.
   * **(C) the nested matrix-assembly loop** — proved here.
 -/
-import ExtractedRustSerial
+import AeneasOutput.ExtractedRustSerial
 import Kopis.SpecLemmas
 import Kopis.Properties.Serialize
 

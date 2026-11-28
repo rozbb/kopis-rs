@@ -1,4 +1,4 @@
-import ExtractedRustAvx2
+import AeneasOutput.ExtractedRustAvx2
 import Kopis.Bits.Lanes
 /-!
 # AVX2 intrinsics: the assumed semantics
