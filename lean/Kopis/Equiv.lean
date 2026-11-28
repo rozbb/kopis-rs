@@ -1,10 +1,10 @@
 import Kopis.SpecLemmas
 
-/-! # `KopisSpec.lean` agrees with `Explicit.lean`
+/-! # `Kopis-2b94c7c.lean` agrees with `Explicit.lean`
 
 The correspondence proofs are stated against `Explicit.lean`. This file proves that each function
-of `KopisSpec.lean` computes the same thing as its `Explicit` counterpart, so that the top-level
-theorems can be stated against `KopisSpec.lean`.  The spec's bytes are `UInt8`s and `Explicit`'s
+of `Kopis-2b94c7c.lean` computes the same thing as its `Explicit` counterpart, so that the top-level
+theorems can be stated against `Kopis-2b94c7c.lean`.  The spec's bytes are `UInt8`s and `Explicit`'s
 are `BitVec 8`s; `Bytes.ofU8` and `Bytes.toU8` convert between them. -/
 
 namespace Kopis.Equiv
@@ -443,7 +443,7 @@ theorem append_cast {α : Type} {n n' m m' k : ℕ} (a : Vector α n) (b : Vecto
     ((a.cast h1).append (b.cast h2)).cast h3 = (a.append b).cast h4 := by
   subst h1 h2; rfl
 
-/-- Removes the casts and coercion wrappers that `KopisSpec.lean` and `Explicit.lean` differ by. -/
+/-- Removes the casts and coercion wrappers that `Kopis-2b94c7c.lean` and `Explicit.lean` differ by. -/
 macro "uncast" : tactic => `(tactic|
   ((try simp only [Vector.cast_rfl, PolyVector.as_vecn, Poly.as_rn, append_cast]) <;> rfl))
 

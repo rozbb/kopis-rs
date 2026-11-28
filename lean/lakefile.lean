@@ -3,7 +3,7 @@ open Lake DSL
 
 -- TurboSHAKE and Keccak-p specs
 require Wychelean from git "https://github.com/rozbb/wychelean"
-  @ "6024573ddc91d1d1c4a3ca0db240d207887cd58c"
+  @ "ec2ac4d18d2969f19f22291020f9e5552bd1e6d1"
 
 -- We use the aeneas library version given by AENEAS_VERSION.txt in the root of this crate
 def aeneasRev : String := (include_str "../AENEAS_VERSION.txt").trimAscii.toString
@@ -55,8 +55,8 @@ lean_lib «KopisNeonProperties» where
   roots := #[`Kopis.Neon.Properties]
   globs := #[.andSubmodules `Kopis.Neon.Properties]
 
--- The Kopis spec, copied from C2SP. TurboSHAKE and Keccak come from Wychelean
-lean_lib «KopisSpec»
+-- The Kopis spec, copied from C2SP commit 2b94c7c. TurboSHAKE and Keccak come from Wychelean
+lean_lib «Kopis-2b94c7c»
 
 -- Contains all the main theorems we prove about our Rust impl with serial backend
 @[default_target]

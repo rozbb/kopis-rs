@@ -17,6 +17,9 @@
 #[cfg(test)]
 extern crate std;
 
+// Can't call it kem because we already have a kem module
+pub use ::kem as kem_traits;
+
 mod arithmetic;
 mod backend;
 mod consts;
@@ -27,8 +30,6 @@ mod sample;
 mod ser;
 
 pub use impls::*;
-pub use kem::SharedSecret;
-pub use subtle;
 
 use turboshake::{
     CTurboShake256,

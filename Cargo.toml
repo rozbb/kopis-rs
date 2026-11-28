@@ -8,15 +8,24 @@ keywords = ["cryptography", "crypto", "post-quantum", "encapsulation", "kem"]
 categories = ["cryptography", "no-std"]
 
 [dependencies]
-rand_core = "0.9"
 turboshake = { version = "0.7", default-features = false, features = ["zeroize"] }
 subtle = { version = "2.6", default-features = false, features = [
     "const-generics",
 ] }
 zeroize = { version = "1", default-features = false, features = ["derive"] }
+kem = "0.3.0"
+# For the U1088, U1312, and U1472 sizes
+hybrid-array = { version = "0.4", features = ["extra-sizes"] }
+
+[features]
+default = ["getrandom"]
+# Enables the OS-RNG conveniences `Kem::generate_keypair` and `Encapsulate::encapsulate`
+getrandom = ["kem/getrandom"]
 
 [dev-dependencies]
 rand = "0.9"
+rand_core = "0.9"
+kem = { version = "0.3.0", features = ["getrandom"] }
 criterion = "0.5"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

@@ -10,34 +10,20 @@
 /// One `extern "C"` entry point per parameter set, exercising keygen, encapsulation and
 /// decapsulation so that every generic instance is codegen'd.
 macro_rules! probe {
-    ($f:ident, $m:ident, $sk:ident, $ct_len:ident) => {
+    ($f:ident, $m:ident) => {
         #[unsafe(no_mangle)]
         pub extern "C" fn $f(sk_bytes: &[u8; 32], randomness: &[u8; 32], out: &mut [u8; 32]) {
-            use kopis::$m::{$ct_len, $sk};
+            use kopis::kem_traits::{Decapsulate, Decapsulator, KeyInit};
+            use kopis::$m::DecapsulationKey;
 
-            let sk = $sk::from(sk_bytes);
-            let (ct, _): ([u8; $ct_len], _) = sk.public_key().encapsulate_deterministic(randomness);
+            let sk = DecapsulationKey::new(&(*sk_bytes).into());
+            let (ct, _) = sk.encapsulation_key().encapsulate_deterministic(randomness);
             let ss = sk.decapsulate(&ct);
-            out.copy_from_slice(ss.as_bytes());
+            out.copy_from_slice(&ss);
         }
     };
 }
 
-probe!(
-    probe512,
-    kopis512,
-    Kopis512SecretKey,
-    KOPIS512_CIPHERTEXT_LEN
-);
-probe!(
-    probe768,
-    kopis768,
-    Kopis768SecretKey,
-    KOPIS768_CIPHERTEXT_LEN
-);
-probe!(
-    probe1024,
-    kopis1024,
-    Kopis1024SecretKey,
-    KOPIS1024_CIPHERTEXT_LEN
-);
+probe!(probe512, kopis512);
+probe!(probe768, kopis768);
+probe!(probe1024, kopis1024);

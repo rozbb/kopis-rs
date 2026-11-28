@@ -26,10 +26,13 @@ fn fill(byte: u8) -> [u8; 32] {
 /// Each variant is a distinct set of monomorphised functions — different `L`, `MU` and `T` mean
 /// different NTT and serialisation code paths — so every one has to be exercised separately.
 macro_rules! variant_checks {
-    ($modname:ident, $sk:ident, $pk:ident, $ct_len:ident, $pk_len:ident) => {
+    ($modname:ident, $kem:ident) => {
         mod $modname {
             use super::{black_box, classify, declassify, fill};
-            use kopis::$modname::{$ct_len, $pk, $pk_len, $sk};
+            use kopis::kem_traits::{
+                Ciphertext, Decapsulate, Decapsulator, Key, KeyExport, KeyInit,
+            };
+            use kopis::$modname::{DecapsulationKey as Dk, EncapsulationKey as Ek, $kem};
 
             /// Key generation from a **secret** 32-byte sk. Checks constant-timeness wrt `sk_bytes`
             pub fn keygen() -> Vec<u8> {
@@ -38,12 +41,12 @@ macro_rules! variant_checks {
                     let mut sk_bytes = fill(v);
                     classify(&mut sk_bytes);
 
-                    let sk = $sk::from(&sk_bytes);
+                    let sk = Dk::new(&sk_bytes.into());
 
                     declassify(&sk);
                     declassify(&sk_bytes);
-                    out.extend_from_slice(sk.as_bytes());
-                    out.extend_from_slice(&sk.public_key().to_bytes());
+                    out.extend_from_slice(&sk.to_bytes());
+                    out.extend_from_slice(&sk.encapsulation_key().to_bytes());
                 }
                 out
             }
@@ -53,8 +56,8 @@ macro_rules! variant_checks {
             pub fn encap() -> Vec<u8> {
                 let mut out = Vec::new();
                 for (ks, rs) in [(0x11u8, 0x22u8), (0x00, 0xff), (0x5c, 0x01)] {
-                    let sk = $sk::from(&fill(ks));
-                    let pk = sk.public_key();
+                    let sk = Dk::new(&fill(ks).into());
+                    let pk = sk.encapsulation_key();
 
                     let mut randomness = fill(rs);
                     classify(&mut randomness);
@@ -63,9 +66,9 @@ macro_rules! variant_checks {
 
                     declassify(&randomness);
                     declassify(&ct);
-                    declassify(ss.as_bytes());
+                    declassify(&ss);
                     out.extend_from_slice(&ct);
-                    out.extend_from_slice(ss.as_bytes());
+                    out.extend_from_slice(&ss);
                 }
                 out
             }
@@ -75,13 +78,13 @@ macro_rules! variant_checks {
             pub fn import_encap() -> Vec<u8> {
                 let mut out = Vec::new();
                 for (ps, rs) in [(0x3du8, 0x22u8), (0x00, 0xff), (0xff, 0x5c)] {
-                    let mut pk_bytes = [0u8; $pk_len];
+                    let mut pk_bytes = Key::<Ek>::default();
                     for (i, b) in pk_bytes.iter_mut().enumerate() {
                         *b = (i as u8).wrapping_mul(ps).wrapping_add(ps);
                     }
                     classify(&mut pk_bytes);
 
-                    let pk = $pk::from_bytes(&pk_bytes);
+                    let pk = <Ek as KeyInit>::new(&pk_bytes);
 
                     let mut randomness = fill(rs);
                     classify(&mut randomness);
@@ -95,9 +98,9 @@ macro_rules! variant_checks {
                     declassify(&pk_bytes);
                     declassify(&randomness);
                     declassify(&ct);
-                    declassify(ss.as_bytes());
+                    declassify(&ss);
                     out.extend_from_slice(&ct);
-                    out.extend_from_slice(ss.as_bytes());
+                    out.extend_from_slice(&ss);
                 }
                 out
             }
@@ -110,13 +113,14 @@ macro_rules! variant_checks {
                     // Test wrt a correct ciphertext, a bit-flipped ciphertext, and a random
                     // ciphertext
 
-                    let mut sk = $sk::from(&fill(ks));
-                    let (valid_ct, expected) = sk.public_key().encapsulate_deterministic(&fill(rs));
+                    let mut sk = Dk::new(&fill(ks).into());
+                    let (valid_ct, expected) =
+                        sk.encapsulation_key().encapsulate_deterministic(&fill(rs));
 
                     let mut one_bit_off = valid_ct;
                     one_bit_off[0] ^= 1;
 
-                    let mut garbage = [0u8; $ct_len];
+                    let mut garbage = Ciphertext::<$kem>::default();
                     for (i, b) in garbage.iter_mut().enumerate() {
                         *b = (i as u8).wrapping_mul(31).wrapping_add(ks);
                     }
@@ -132,20 +136,20 @@ macro_rules! variant_checks {
 
                         declassify(&sk);
                         declassify(&ct);
-                        declassify(ss.as_bytes());
+                        declassify(&ss);
 
                         // Both sides are declassified, so comparing them is not itself a leak.
                         // This is here to notice if the operation under test ever stops actually
                         // running: a decapsulation the optimiser deleted, or one left broken by a
                         // refactor, would report zero errors and look exactly like a clean pass.
                         assert_eq!(
-                            ss.as_bytes() == expected.as_bytes(),
+                            ss == expected,
                             should_agree,
                             "{}/decap produced the wrong shared secret",
                             stringify!($modname),
                         );
 
-                        out.extend_from_slice(ss.as_bytes());
+                        out.extend_from_slice(&ss);
                     }
                 }
                 out
@@ -154,27 +158,9 @@ macro_rules! variant_checks {
     };
 }
 
-variant_checks!(
-    kopis512,
-    Kopis512SecretKey,
-    Kopis512PublicKey,
-    KOPIS512_CIPHERTEXT_LEN,
-    KOPIS512_PUBKEY_LEN
-);
-variant_checks!(
-    kopis768,
-    Kopis768SecretKey,
-    Kopis768PublicKey,
-    KOPIS768_CIPHERTEXT_LEN,
-    KOPIS768_PUBKEY_LEN
-);
-variant_checks!(
-    kopis1024,
-    Kopis1024SecretKey,
-    Kopis1024PublicKey,
-    KOPIS1024_CIPHERTEXT_LEN,
-    KOPIS1024_PUBKEY_LEN
-);
+variant_checks!(kopis512, Kopis512);
+variant_checks!(kopis768, Kopis768);
+variant_checks!(kopis1024, Kopis1024);
 
 /// Should-panic test. Make a data-dependent for loop bound and see if Valgrind catches it
 fn selftest() -> u8 {

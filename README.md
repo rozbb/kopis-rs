@@ -2,56 +2,49 @@
 
 This crate is a pure-Rust, no-std implementation of the [Kopis](https://eprint.iacr.org/2026/2268) key encapsulation mechanism (KEM). Kopis is a lattice-based KEM that is designed to be secure against classical and quantum adversaries. Kopis has three security levels: Kopis-512, Kopis-768, and Kopis-1024. If you don't know what to use, just use Kopis-768.
 
+# Features
+
+The following feature flags are supported
+
+* `getrandom` (default) — Enables the functions `KopisXXX::generate_keypair()` and `EncapsulationKey::encapsulate()` functions (i.e., taking 0 arguments, and using the OS random number generator)
+
 # Example code
+
+Kopis implements the [`kem`](https://docs.rs/kem) traits, re-exported as `kopis::kem_traits`:
 
 ```rust
 use kopis::{
-    SharedSecret,
-    kopis768::{
-        KOPIS768_CIPHERTEXT_LEN, KOPIS768_PUBKEY_LEN, Kopis768Ciphertext, Kopis768PublicKey,
-        Kopis768SecretKey,
-    },
-    subtle::ConstantTimeEq,
+    kem_traits::{Decapsulate, Encapsulate, Kem, KeyExport, KeyInit},
+    kopis768::{EncapsulationKey, DecapsulationKey, Kopis768},
 };
 
 fn main() {
-    let mut rng = rand::rng();
-
     // Alice generates a keypair
-    let sk = Kopis768SecretKey::generate_from_rng(&mut rng);
-    let pk = sk.public_key();
+    let (dk, ek) = Kopis768::generate_keypair();
 
-    // Alice serializes the secret key, and saves to disk
-    let sk_bytes = sk.as_bytes();
+    // Alice serializes her decapsulation key (a 32-byte seed), and saves to disk
+    let dk_bytes = dk.to_bytes();
 
-    // Alice serializes her pubkey and sends to bob
-    let _pk_bytes = pk.to_bytes();
-    let pk_bytes = _pk_bytes.as_slice();
-
-    // Bob receives the public key and deserializes
-    // The API only accepts fixed-len slices, so we have to cast it first
-    let pk_arr: &[u8; KOPIS768_PUBKEY_LEN] = pk_bytes.try_into().unwrap();
-    let pk = Kopis768PublicKey::from_bytes(pk_arr);
+    // Alice serializes her encapsulation key and sends to Bob, who deserializes it
+    let ek_bytes = ek.to_bytes();
+    let ek = EncapsulationKey::new(&ek_bytes);
 
     // Bob encapsulates to Alice and gets a shared secret ss1
-    let (_ct, ss1): (Kopis768Ciphertext, SharedSecret) = pk.encapsulate_with_rng(&mut rng);
-    let ct = _ct.as_slice();
+    let (ct, ss1) = ek.encapsulate();
 
-    // Alice receives the ciphertext. She reconstructs her decap key from her saved sk
-    let sk = Kopis768SecretKey::from(sk_bytes);
-    let ct_arr: &[u8; KOPIS768_CIPHERTEXT_LEN] = ct.try_into().unwrap();
-    let ss2 = sk.decapsulate(ct_arr);
+    // Alice receives the ciphertext. She reconstructs her decap key from her saved seed
+    let dk_slice = dk_bytes.as_slice();
+    // Cast the slice into a &kopis::kem_traits::crypto_common::array::Array
+    let dk_arr = dk_slice.try_into().expect("dk_slice is 32B");
+    let dk = DecapsulationKey::new(dk_arr);
+    let ss2 = dk.decapsulate_slice(&ct).unwrap();
 
     // Check the shared secrets are equal
-    assert!(bool::from(ss1.ct_eq(&ss2)));
+    assert_eq!(ss1, ss2);
 
     println!("KEM ran successfully");
 }
 ```
-
-# Benchmarks
-
-We have implemented benchmarks for key generation, encapsulation, and decapsulation for all variants. Simply run `cargo bench`.
 
 # Backend selection
 
@@ -73,9 +66,13 @@ RUSTFLAGS='--cfg kopis_backend="avx2" -C target-feature=+avx2' cargo build
 RUSTFLAGS='--cfg kopis_backend="neon"' cargo build
 ```
 
+# Benchmarks
+
+We have implemented benchmarks for key generation, encapsulation, and decapsulation for all variants. Simply run `cargo bench`.
+
 # Formal verification
 
-We formally verify that this Rust crate matches the Lean specification in [`lean/Spec/Kopis/Spec.lean`](lean/Spec/Kopis/Spec.lean). Specifically, we check that the public KEM API matches the spec, for all supported backends. We use [aeneas](https://github.com/AeneasVerif/aeneas) to lift the Rust implementation to Lean.
+We formally verify that this Rust crate matches the Lean specification in [C2SP's `Kopis.lean`](https://github.com/C2SP/C2SP/blob/2b94c7c947c59a6fd8e96c58e0fa1a9ee346c351/kopis/Kopis.lean). Specifically, we check that the public KEM API matches the spec, for all supported backends. We use [aeneas](https://github.com/AeneasVerif/aeneas) to lift the Rust implementation to Lean.
 
 Read [`lean/README.md`](lean/README.md) for more info on what is proved, what is not proved, and how to run proofs.
 

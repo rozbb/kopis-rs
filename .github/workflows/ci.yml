@@ -1,10 +1,15 @@
 name: CI
 
+# PR branches are covered by `pull_request`, so pushes only need to run on main
 on:
   push:
-    branches: [ '**' ]
+    branches: [ main ]
   pull_request:
-    branches: [ '**' ]
+
+# A newer push to the same branch or PR cancels the run it supersedes
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
   CARGO_TERM_COLOR: always
@@ -66,7 +71,8 @@ jobs:
         with:
           command: check advisories
 
-  # Build every backend for a nostd target
+  # Build the serial and NEON backends for a nostd target. We can't do AVX2 because it has no
+  # hard-float bare-metal target, and Rust now denies enabling SSE on soft-float targets.
   build-nostd:
     name: Build no_std (${{ matrix.backend }}, ${{ matrix.target }})
     runs-on: ubuntu-latest
@@ -80,16 +86,14 @@ jobs:
           - backend: neon
             target: aarch64-unknown-none
             flags: '-C target-feature=+sha3 --cfg kopis_backend="neon"'
-          - backend: avx2
-            target: x86_64-unknown-none
-            flags: '-C target-feature=-soft-float,+sse,+sse2,+avx,+avx2 --cfg kopis_backend="avx2"'
     steps:
       - uses: actions/checkout@v3
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: stable
           targets: ${{ matrix.target }}
-      - run: cargo build --target ${{ matrix.target }} --release
+      # `getrandom` (a default feature) has no backend on bare-metal targets
+      - run: cargo build --target ${{ matrix.target }} --release --no-default-features
         env:
           RUSTFLAGS: '-D warnings ${{ matrix.flags }}'
 

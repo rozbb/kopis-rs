@@ -23,6 +23,16 @@ noncomputable section
 
 namespace RustKopisNeon
 
+/-- Trait implementation: [core::array::equality::{impl core::cmp::PartialEq<[U; N]> for [T; N]}]
+    Source: '/rustc/library/core/src/array/equality.rs', lines 5:0-7:28
+    Name pattern: [core::cmp::PartialEq<[@T; @N], [@U; @N]>] -/
+@[reducible, rust_trait_impl "core::cmp::PartialEq<[@T; @N], [@U; @N]>"]
+def Array.Insts.CoreCmpPartialEqArray {T : Type _} {U : Type _} (N : Std.Usize)
+  (cmpPartialEqInst : core.cmp.PartialEq T U) : core.cmp.PartialEq (Array T N)
+  (Array U N) := {
+  eq := core.array.equality.PartialEqArray.eq cmpPartialEqInst
+}
+
 /-- Trait implementation: [core::fmt::num::imp::{impl core::fmt::Display for usize}]
     Source: '/rustc/library/core/src/fmt/num.rs', lines 134:8-134:39; this code is generated from a macro invocation at: '/rustc/library/core/src/fmt/num.rs', lines 606:4-606:94
     Name pattern: [core::fmt::Display<usize>] -/
@@ -78,24 +88,6 @@ axiom core.sync.atomic.AtomicU8Align1U8.new
   :
   Std.U8 → Result (core.sync.atomic.Atomic Std.U8
     (core.sync.atomic.private.Align1 Std.U8))
-
-/-- Trait declaration: [rand_core::RngCore]
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rand_core-0.9.5/src/lib.rs', lines 130:0-130:17
-    Name pattern: [rand_core::RngCore]
-    Visibility: public -/
-@[rust_trait "rand_core::RngCore"]
-structure rand_core.RngCore (Self : Type _) where
-  next_u32 : Self → Result (Std.U32 × Self)
-  next_u64 : Self → Result (Std.U64 × Self)
-  fill_bytes : Self → Slice Std.U8 → Result (Self × (Slice Std.U8))
-
-/-- Trait declaration: [rand_core::CryptoRng]
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rand_core-0.9.5/src/lib.rs', lines 204:0-204:28
-    Name pattern: [rand_core::CryptoRng]
-    Visibility: public -/
-@[rust_trait "rand_core::CryptoRng" (parentClauses := ["RngCoreInst"])]
-structure rand_core.CryptoRng (Self : Type _) where
-  RngCoreInst : rand_core.RngCore Self
 
 /-- [subtle::Choice]
     Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/subtle-2.6.1/src/lib.rs', lines 120:0-120:17
@@ -4551,7 +4543,7 @@ def arithmetic.plain_arith.Matrix.wrapping_add_to_all
   ok a
 
 /-- [kopis::arithmetic::plain_arith::{kopis::arithmetic::plain_arith::Matrix<X, Y>}::serialize]: loop 1:
-    Source: 'src/arithmetic/plain_arith.rs', lines 209:12-213:13 -/
+    Source: 'src/arithmetic/plain_arith.rs', lines 211:12-215:13 -/
 @[rust_loop]
 def arithmetic.plain_arith.Matrix.serialize_loop0_loop0
   {X : Std.Usize} {Y : Std.Usize} (BITS_PER_ELEM : Std.Usize)
@@ -4584,7 +4576,7 @@ def arithmetic.plain_arith.Matrix.serialize_loop0_loop0
 partial_fixpoint
 
 /-- [kopis::arithmetic::plain_arith::{kopis::arithmetic::plain_arith::Matrix<X, Y>}::serialize]: loop 0:
-    Source: 'src/arithmetic/plain_arith.rs', lines 208:8-214:9 -/
+    Source: 'src/arithmetic/plain_arith.rs', lines 210:8-216:9 -/
 @[rust_loop]
 def arithmetic.plain_arith.Matrix.serialize_loop0
   {X : Std.Usize} {Y : Std.Usize} (BITS_PER_ELEM : Std.Usize)
@@ -4606,7 +4598,7 @@ def arithmetic.plain_arith.Matrix.serialize_loop0
 partial_fixpoint
 
 /-- [kopis::arithmetic::plain_arith::{kopis::arithmetic::plain_arith::Matrix<X, Y>}::serialize]:
-    Source: 'src/arithmetic/plain_arith.rs', lines 194:4-215:5 -/
+    Source: 'src/arithmetic/plain_arith.rs', lines 196:4-217:5 -/
 def arithmetic.plain_arith.Matrix.serialize
   {X : Std.Usize} {Y : Std.Usize} (BITS_PER_ELEM : Std.Usize)
   (self : arithmetic.plain_arith.Matrix X Y) (out_buf : Slice Std.U8) :
@@ -4624,7 +4616,7 @@ def arithmetic.plain_arith.Matrix.serialize
     { start := 0#usize, «end» := X } self out_buf chunk_len
 
 /-- [kopis::arithmetic::plain_arith::{kopis::arithmetic::plain_arith::Matrix<X, Y>}::deserialize_10]: loop 1:
-    Source: 'src/arithmetic/plain_arith.rs', lines 236:12-240:13 -/
+    Source: 'src/arithmetic/plain_arith.rs', lines 240:12-244:13 -/
 @[rust_loop]
 def arithmetic.plain_arith.Matrix.deserialize_10_loop0_loop0
   {X : Std.Usize} {Y : Std.Usize} (iter : core.ops.range.Range Std.Usize)
@@ -4654,7 +4646,7 @@ def arithmetic.plain_arith.Matrix.deserialize_10_loop0_loop0
 partial_fixpoint
 
 /-- [kopis::arithmetic::plain_arith::{kopis::arithmetic::plain_arith::Matrix<X, Y>}::deserialize_10]: loop 0:
-    Source: 'src/arithmetic/plain_arith.rs', lines 235:8-241:9 -/
+    Source: 'src/arithmetic/plain_arith.rs', lines 239:8-245:9 -/
 @[rust_loop]
 def arithmetic.plain_arith.Matrix.deserialize_10_loop0
   {X : Std.Usize} {Y : Std.Usize} (iter : core.ops.range.Range Std.Usize)
@@ -4675,7 +4667,7 @@ def arithmetic.plain_arith.Matrix.deserialize_10_loop0
 partial_fixpoint
 
 /-- [kopis::arithmetic::plain_arith::{kopis::arithmetic::plain_arith::Matrix<X, Y>}::deserialize_10]:
-    Source: 'src/arithmetic/plain_arith.rs', lines 218:4-244:5 -/
+    Source: 'src/arithmetic/plain_arith.rs', lines 222:4-248:5 -/
 def arithmetic.plain_arith.Matrix.deserialize_10
   (X : Std.Usize) (Y : Std.Usize) (bytes : Slice Std.U8) :
   Result (arithmetic.plain_arith.Matrix X Y)
@@ -6011,14 +6003,14 @@ structure pke.PkePublicKey (L : Std.Usize) where
   vec_bytes : Array (Array Std.U8 320#usize) L
 
 /-- [kopis::kem::KemPublicKey]
-    Source: 'src/kem.rs', lines 19:0-24:1
+    Source: 'src/kem.rs', lines 16:0-21:1
     Visibility: public -/
 structure kem.KemPublicKey (L : Std.Usize) where
   pke_pk : pke.PkePublicKey L
   hash_pke_pk : Array Std.U8 32#usize
 
 /-- [kopis::kem::KemSecretKey]
-    Source: 'src/kem.rs', lines 68:0-78:1
+    Source: 'src/kem.rs', lines 65:0-75:1
     Visibility: public -/
 structure kem.KemSecretKey (L : Std.Usize) where
   seed : Array Std.U8 32#usize
@@ -6026,8 +6018,14 @@ structure kem.KemSecretKey (L : Std.Usize) where
   pke_sk : pke.PkeSecretKey L
   kem_pk : kem.KemPublicKey L
 
+/-- [kopis::impls::kopis512::Kopis512]
+    Source: 'src/impls.rs', lines 118:12-118:33; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1
+    Visibility: public -/
+@[reducible]
+def impls.kopis512.Kopis512 := Unit
+
 /-- [kopis::sample::gen_matrix_from_seed]: loop 1:
-    Source: 'src/sample.rs', lines 165:8-175:9 -/
+    Source: 'src/sample.rs', lines 169:8-179:9 -/
 @[rust_loop]
 def sample.gen_matrix_from_seed_loop0_loop0
   {L : Std.Usize} (iter : core.ops.range.Range Std.Usize)
@@ -6066,7 +6064,7 @@ def sample.gen_matrix_from_seed_loop0_loop0
 partial_fixpoint
 
 /-- [kopis::sample::gen_matrix_from_seed]: loop 0:
-    Source: 'src/sample.rs', lines 164:4-176:5 -/
+    Source: 'src/sample.rs', lines 168:4-180:5 -/
 @[rust_loop]
 def sample.gen_matrix_from_seed_loop0
   {L : Std.Usize} (iter : core.ops.range.Range Std.Usize)
@@ -6086,7 +6084,7 @@ def sample.gen_matrix_from_seed_loop0
 partial_fixpoint
 
 /-- [kopis::sample::gen_matrix_from_seed]:
-    Source: 'src/sample.rs', lines 141:0-179:1 -/
+    Source: 'src/sample.rs', lines 145:0-183:1 -/
 def sample.gen_matrix_from_seed
   (L : Std.Usize) (seed : Array Std.U8 32#usize) :
   Result (arithmetic.plain_arith.Matrix L L)
@@ -6102,7 +6100,7 @@ def sample.gen_matrix_from_seed
       mat buf
 
 /-- [kopis::sample::gen_secret_from_seed]: loop 0:
-    Source: 'src/sample.rs', lines 126:4-134:5 -/
+    Source: 'src/sample.rs', lines 128:4-136:5 -/
 @[rust_loop]
 def sample.gen_secret_from_seed_loop
   {L : Std.Usize} (MU : Std.Usize) (iter : core.ops.range.Range Std.Usize)
@@ -6136,7 +6134,7 @@ def sample.gen_secret_from_seed_loop
 partial_fixpoint
 
 /-- [kopis::sample::gen_secret_from_seed]:
-    Source: 'src/sample.rs', lines 99:0-137:1 -/
+    Source: 'src/sample.rs', lines 101:0-139:1 -/
 def sample.gen_secret_from_seed
   (L : Std.Usize) (MU : Std.Usize) (seed : Array Std.U8 32#usize) :
   Result (arithmetic.plain_arith.Matrix L 1#usize)
@@ -6165,7 +6163,7 @@ def sample.gen_secret_from_seed
       secret buf
 
 /-- [kopis::pke::compress_to_r10]:
-    Source: 'src/pke.rs', lines 273:0-277:1 -/
+    Source: 'src/pke.rs', lines 282:0-286:1 -/
 def pke.compress_to_r10
   {L : Std.Usize} (v : arithmetic.plain_arith.Matrix L 1#usize) :
   Result (arithmetic.plain_arith.Matrix L 1#usize)
@@ -6174,7 +6172,7 @@ def pke.compress_to_r10
   arithmetic.plain_arith.Matrix.shift_right v1 3#usize
 
 /-- [kopis::pke::{kopis::pke::PkePublicKey<L>}::hash]: loop 0:
-    Source: 'src/pke.rs', lines 98:8-100:9 -/
+    Source: 'src/pke.rs', lines 107:8-109:9 -/
 @[rust_loop]
 def pke.PkePublicKey.hash_loop
   {L : Std.Usize} (iter : core.ops.range.Range Std.Usize)
@@ -6193,7 +6191,7 @@ def pke.PkePublicKey.hash_loop
 partial_fixpoint
 
 /-- [kopis::pke::{kopis::pke::PkePublicKey<L>}::hash]:
-    Source: 'src/pke.rs', lines 96:4-107:5 -/
+    Source: 'src/pke.rs', lines 105:4-116:5 -/
 def pke.PkePublicKey.hash
   {L : Std.Usize} (self : pke.PkePublicKey L) :
   Result (Array Std.U8 32#usize)
@@ -6226,7 +6224,7 @@ def pke.PkeSecretKey.Insts.CoreOpsDropDrop.drop
   ok __zeroize_field_0
 
 /-- [kopis::pke::expand_secret_key]: loop 0:
-    Source: 'src/pke.rs', lines 176:4-178:5 -/
+    Source: 'src/pke.rs', lines 185:4-187:5 -/
 @[rust_loop]
 def pke.expand_secret_key_loop
   {L : Std.Usize} (iter : core.ops.range.Range Std.Usize)
@@ -6250,7 +6248,7 @@ def pke.expand_secret_key_loop
 partial_fixpoint
 
 /-- [kopis::pke::expand_secret_key]:
-    Source: 'src/pke.rs', lines 148:0-189:1 -/
+    Source: 'src/pke.rs', lines 157:0-198:1 -/
 def pke.expand_secret_key
   (L : Std.Usize) (MU : Std.Usize) (sk : Array Std.U8 32#usize) :
   Result ((pke.PkeSecretKey L) × (Array Std.U8 32#usize) × (pke.PkePublicKey
@@ -6327,32 +6325,159 @@ def pke.expand_secret_key
       vec_bytes := vec_b_bytes1
     }, pkh)
 
-/-- [kopis::kem::{kopis::kem::KemSecretKey<L>}::expand_from_seed]:
-    Source: 'src/kem.rs', lines 82:4-95:5 -/
-def kem.KemSecretKey.expand_from_seed
-  (L : Std.Usize) (MU : Std.Usize) (seed : Array Std.U8 32#usize) :
-  Result (kem.KemSecretKey L)
-  := do
-  let (pke_sk, z, pke_pk, hash_pke_pk) ← pke.expand_secret_key L MU seed
-  ok { seed, z, pke_sk, kem_pk := { pke_pk, hash_pke_pk } }
-
 /-- [kopis::impls::kopis512::{impl core::convert::From<&'_0 [u8; 32usize]> for kopis::kem::KemSecretKey<2usize>}::from]:
-    Source: 'src/impls.rs', lines 69:16-71:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 159:0-170:1
+    Source: 'src/impls.rs', lines 50:16-64:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1
     Visibility: public -/
 def kem.KemSecretKey2.Insts.CoreConvertFromShared0ArrayU832.from
-  (bytes : Array Std.U8 32#usize) : Result (kem.KemSecretKey 2#usize) := do
-  kem.KemSecretKey.expand_from_seed 2#usize 10#usize bytes
+  (sk : Array Std.U8 32#usize) : Result (kem.KemSecretKey 2#usize) := do
+  let (pke_sk, z, pke_pk, hash_pke_pk) ←
+    pke.expand_secret_key 2#usize 10#usize sk
+  ok { seed := sk, z, pke_sk, kem_pk := { pke_pk, hash_pke_pk } }
 
 /-- Trait implementation: [kopis::impls::kopis512::{impl core::convert::From<&'_0 [u8; 32usize]> for kopis::kem::KemSecretKey<2usize>}]
-    Source: 'src/impls.rs', lines 68:12-72:13; this code is generated from a macro invocation at: 'src/impls.rs', lines 159:0-170:1 -/
+    Source: 'src/impls.rs', lines 48:12-65:13; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1 -/
 @[reducible]
 def kem.KemSecretKey2.Insts.CoreConvertFromShared0ArrayU832 : core.convert.From
   (kem.KemSecretKey 2#usize) (Array Std.U8 32#usize) := {
   «from» := kem.KemSecretKey2.Insts.CoreConvertFromShared0ArrayU832.from
 }
 
+/-- [kopis::impls::kopis512::{impl core::fmt::Debug for kopis::impls::kopis512::Kopis512}::fmt]:
+    Source: 'src/impls.rs', lines 117:21-117:26; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1
+    Visibility: public -/
+def impls.kopis512.Kopis512.Insts.CoreFmtDebug.fmt
+  (self : impls.kopis512.Kopis512) (f : core.fmt.Formatter) :
+  Result ((core.result.Result Unit core.fmt.Error) × core.fmt.Formatter)
+  := do
+  core.fmt.Formatter.write_str f (toStr "Kopis512")
+
+/-- Trait implementation: [kopis::impls::kopis512::{impl core::fmt::Debug for kopis::impls::kopis512::Kopis512}]
+    Source: 'src/impls.rs', lines 117:21-117:26; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1 -/
+@[reducible]
+def impls.kopis512.Kopis512.Insts.CoreFmtDebug : core.fmt.Debug
+  impls.kopis512.Kopis512 := {
+  fmt := impls.kopis512.Kopis512.Insts.CoreFmtDebug.fmt
+}
+
+/-- [kopis::impls::kopis512::{impl core::default::Default for kopis::impls::kopis512::Kopis512}::default]:
+    Source: 'src/impls.rs', lines 117:28-117:35; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1
+    Visibility: public -/
+def impls.kopis512.Kopis512.Insts.CoreDefaultDefault.default
+  : Result impls.kopis512.Kopis512 := do
+  ok ()
+
+/-- Trait implementation: [kopis::impls::kopis512::{impl core::default::Default for kopis::impls::kopis512::Kopis512}]
+    Source: 'src/impls.rs', lines 117:28-117:35; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1 -/
+@[reducible]
+def impls.kopis512.Kopis512.Insts.CoreDefaultDefault : core.default.Default
+  impls.kopis512.Kopis512 := {
+  default := impls.kopis512.Kopis512.Insts.CoreDefaultDefault.default
+}
+
+/-- [kopis::impls::kopis512::{impl core::clone::Clone for kopis::impls::kopis512::Kopis512}::clone]:
+    Source: 'src/impls.rs', lines 117:37-117:42; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1
+    Visibility: public -/
+def impls.kopis512.Kopis512.Insts.CoreCloneClone.clone
+  (self : impls.kopis512.Kopis512) : Result impls.kopis512.Kopis512 := do
+  ok self
+
+/-- Trait implementation: [kopis::impls::kopis512::{impl core::clone::Clone for kopis::impls::kopis512::Kopis512}]
+    Source: 'src/impls.rs', lines 117:37-117:42; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1 -/
+@[reducible]
+def impls.kopis512.Kopis512.Insts.CoreCloneClone : core.clone.Clone
+  impls.kopis512.Kopis512 := {
+  clone := impls.kopis512.Kopis512.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [kopis::impls::kopis512::{impl core::marker::Copy for kopis::impls::kopis512::Kopis512}]
+    Source: 'src/impls.rs', lines 117:44-117:48; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1 -/
+@[reducible]
+def impls.kopis512.Kopis512.Insts.CoreMarkerCopy : core.marker.Copy
+  impls.kopis512.Kopis512 := {
+  cloneInst := impls.kopis512.Kopis512.Insts.CoreCloneClone
+}
+
+/-- Trait implementation: [kopis::impls::kopis512::{impl core::marker::StructuralPartialEq for kopis::impls::kopis512::Kopis512}]
+    Source: 'src/impls.rs', lines 117:50-117:59; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1 -/
+@[reducible]
+def impls.kopis512.Kopis512.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq impls.kopis512.Kopis512 := {
+}
+
+/-- [kopis::impls::kopis512::{impl core::cmp::PartialEq<kopis::impls::kopis512::Kopis512> for kopis::impls::kopis512::Kopis512}::eq]:
+    Source: 'src/impls.rs', lines 117:50-117:59; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1
+    Visibility: public -/
+def impls.kopis512.Kopis512.Insts.CoreCmpPartialEqKopis512.eq
+  (self : impls.kopis512.Kopis512) (other : impls.kopis512.Kopis512) :
+  Result Bool
+  := do
+  ok true
+
+/-- Trait implementation: [kopis::impls::kopis512::{impl core::cmp::PartialEq<kopis::impls::kopis512::Kopis512> for kopis::impls::kopis512::Kopis512}]
+    Source: 'src/impls.rs', lines 117:50-117:59; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1 -/
+@[reducible]
+def impls.kopis512.Kopis512.Insts.CoreCmpPartialEqKopis512 : core.cmp.PartialEq
+  impls.kopis512.Kopis512 impls.kopis512.Kopis512 := {
+  eq := impls.kopis512.Kopis512.Insts.CoreCmpPartialEqKopis512.eq
+}
+
+/-- [kopis::impls::kopis512::{impl core::cmp::Eq for kopis::impls::kopis512::Kopis512}::assert_fields_are_eq]:
+    Source: 'src/impls.rs', lines 117:61-117:63; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1
+    Visibility: public -/
+def impls.kopis512.Kopis512.Insts.CoreCmpEq.assert_fields_are_eq
+  (self : impls.kopis512.Kopis512) : Result Unit := do
+  ok ()
+
+/-- Trait implementation: [kopis::impls::kopis512::{impl core::cmp::Eq for kopis::impls::kopis512::Kopis512}]
+    Source: 'src/impls.rs', lines 117:61-117:63; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1 -/
+@[reducible]
+def impls.kopis512.Kopis512.Insts.CoreCmpEq : core.cmp.Eq
+  impls.kopis512.Kopis512 := {
+  partialEqInst := impls.kopis512.Kopis512.Insts.CoreCmpPartialEqKopis512
+  assert_fields_are_eq :=
+    impls.kopis512.Kopis512.Insts.CoreCmpEq.assert_fields_are_eq
+}
+
+/-- [kopis::impls::kopis512::{impl core::cmp::PartialOrd<kopis::impls::kopis512::Kopis512> for kopis::impls::kopis512::Kopis512}::partial_cmp]:
+    Source: 'src/impls.rs', lines 117:65-117:75; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1
+    Visibility: public -/
+def impls.kopis512.Kopis512.Insts.CoreCmpPartialOrdKopis512.partial_cmp
+  (self : impls.kopis512.Kopis512) (other : impls.kopis512.Kopis512) :
+  Result (Option Ordering)
+  := do
+  ok (some Ordering.eq)
+
+/-- Trait implementation: [kopis::impls::kopis512::{impl core::cmp::PartialOrd<kopis::impls::kopis512::Kopis512> for kopis::impls::kopis512::Kopis512}]
+    Source: 'src/impls.rs', lines 117:65-117:75; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1 -/
+@[reducible]
+def impls.kopis512.Kopis512.Insts.CoreCmpPartialOrdKopis512 :
+  core.cmp.PartialOrd impls.kopis512.Kopis512 impls.kopis512.Kopis512 := {
+  partialEqInst := impls.kopis512.Kopis512.Insts.CoreCmpPartialEqKopis512
+  partial_cmp :=
+    impls.kopis512.Kopis512.Insts.CoreCmpPartialOrdKopis512.partial_cmp
+}
+
+/-- [kopis::impls::kopis512::{impl core::cmp::Ord for kopis::impls::kopis512::Kopis512}::cmp]:
+    Source: 'src/impls.rs', lines 117:77-117:80; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1
+    Visibility: public -/
+def impls.kopis512.Kopis512.Insts.CoreCmpOrd.cmp
+  (self : impls.kopis512.Kopis512) (other : impls.kopis512.Kopis512) :
+  Result Ordering
+  := do
+  ok Ordering.eq
+
+/-- Trait implementation: [kopis::impls::kopis512::{impl core::cmp::Ord for kopis::impls::kopis512::Kopis512}]
+    Source: 'src/impls.rs', lines 117:77-117:80; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1 -/
+@[reducible]
+def impls.kopis512.Kopis512.Insts.CoreCmpOrd : core.cmp.Ord
+  impls.kopis512.Kopis512 := {
+  eqInst := impls.kopis512.Kopis512.Insts.CoreCmpEq
+  partialOrdInst := impls.kopis512.Kopis512.Insts.CoreCmpPartialOrdKopis512
+  cmp := impls.kopis512.Kopis512.Insts.CoreCmpOrd.cmp
+}
+
 /-- [kopis::pke::ciphertext_len]:
-    Source: 'src/pke.rs', lines 118:0-120:1
+    Source: 'src/pke.rs', lines 127:0-129:1
     Visibility: public -/
 def pke.ciphertext_len (L : Std.Usize) (T : Std.Usize) : Result Std.Usize := do
   let i ← 256#usize * L
@@ -6363,7 +6488,7 @@ def pke.ciphertext_len (L : Std.Usize) (T : Std.Usize) : Result Std.Usize := do
   i2 + i4
 
 /-- [kopis::pke::{kopis::pke::PkePublicKey<L>}::SERIALIZED_LEN]
-    Source: 'src/pke.rs', lines 39:4-39:60
+    Source: 'src/pke.rs', lines 48:4-48:60
     Visibility: public -/
 @[global_simps, irreducible]
 def pke.PkePublicKey.SERIALIZED_LEN (L : Std.Usize) : Result Std.Usize := do
@@ -6373,233 +6498,19 @@ def pke.PkePublicKey.SERIALIZED_LEN (L : Std.Usize) : Result Std.Usize := do
   i2 + 32#usize
 
 /-- [kopis::kem::{kopis::kem::KemPublicKey<L>}::SERIALIZED_LEN]
-    Source: 'src/kem.rs', lines 27:4-27:72
-    Visibility: public -/
+    Source: 'src/kem.rs', lines 24:4-24:79 -/
 @[global_simps, irreducible]
 def kem.KemPublicKey.SERIALIZED_LEN (L : Std.Usize) : Result Std.Usize :=
   pke.PkePublicKey.SERIALIZED_LEN L
 
-/-- [kopis::pke::{impl zeroize::Zeroize for kopis::pke::PkeSecretKey<L>}::zeroize]:
-    Source: 'src/pke.rs', lines 19:9-19:16
-    Visibility: public -/
-def pke.PkeSecretKey.Insts.ZeroizeZeroize.zeroize
-  {L : Std.Usize} (self : pke.PkeSecretKey L) :
-  Result (pke.PkeSecretKey L)
-  := do
-  let __zeroize_field_0 ←
-    arithmetic.ntt_arith.NttMatrix.Insts.ZeroizeZeroize.zeroize self
-  ok __zeroize_field_0
-
-/-- Trait implementation: [kopis::pke::{impl zeroize::Zeroize for kopis::pke::PkeSecretKey<L>}]
-    Source: 'src/pke.rs', lines 19:9-19:16 -/
-@[reducible]
-def pke.PkeSecretKey.Insts.ZeroizeZeroize (L : Std.Usize) : zeroize.Zeroize
-  (pke.PkeSecretKey L) := {
-  zeroize := pke.PkeSecretKey.Insts.ZeroizeZeroize.zeroize
-}
-
-/-- [kopis::kem::{impl core::ops::drop::Drop for kopis::kem::KemSecretKey<L>}::drop]:
-    Source: 'src/kem.rs', lines 67:9-67:22
-    Visibility: public -/
-def kem.KemSecretKey.Insts.CoreOpsDropDrop.drop
-  {L : Std.Usize} (self : kem.KemSecretKey L) :
-  Result (kem.KemSecretKey L)
-  := do
-  let seed ←
-    zeroize.__internal.AssertZeroize.Blanket.zeroize_or_on_drop
-      (Array.Insts.ZeroizeZeroize 32#usize (zeroize.Zeroize.Blanket
-      U8.Insts.ZeroizeDefaultIsZeroes)) self.seed
-  let z ←
-    zeroize.__internal.AssertZeroize.Blanket.zeroize_or_on_drop
-      (Array.Insts.ZeroizeZeroize 32#usize (zeroize.Zeroize.Blanket
-      U8.Insts.ZeroizeDefaultIsZeroes)) self.z
-  let pke_sk ←
-    zeroize.__internal.AssertZeroize.Blanket.zeroize_or_on_drop
-      (pke.PkeSecretKey.Insts.ZeroizeZeroize L) self.pke_sk
-  ok { self with seed, z, pke_sk }
-
-/-- [kopis::kem::{kopis::kem::KemSecretKey<L>}::generate_inner]:
-    Source: 'src/kem.rs', lines 98:4-105:5 -/
-def kem.KemSecretKey.generate_inner
-  {T2 : Type _} (L : Std.Usize) (MU : Std.Usize) (rand_coreCryptoRngInst :
-  rand_core.CryptoRng T2) (rng : T2) :
-  Result ((kem.KemSecretKey L) × T2)
-  := do
-  let seed := Array.repeat 32#usize 0#u8
-  let (s, to_slice_mut_back) ← lift (Array.to_slice_mut seed)
-  let (rng1, s1) ← rand_coreCryptoRngInst.RngCoreInst.fill_bytes rng s
-  let seed1 := to_slice_mut_back s1
-  let out ← kem.KemSecretKey.expand_from_seed L MU seed1
-  let _ ←
-    Array.Insts.ZeroizeZeroize.zeroize (zeroize.Zeroize.Blanket
-      U8.Insts.ZeroizeDefaultIsZeroes) seed1
-  ok (out, rng1)
-
-/-- [kopis::impls::kopis512::{kopis::kem::KemSecretKey<2usize>}::generate_from_rng]:
-    Source: 'src/impls.rs', lines 58:16-60:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 159:0-170:1
-    Visibility: public -/
-def impls.kopis512.KemSecretKey2.generate_from_rng
-  {T0 : Type _} (rand_coreCryptoRngInst : rand_core.CryptoRng T0) (rng : T0) :
-  Result ((kem.KemSecretKey 2#usize) × T0)
-  := do
-  kem.KemSecretKey.generate_inner 2#usize 10#usize rand_coreCryptoRngInst rng
-
 /-- [kopis::impls::kopis512::{kopis::kem::KemSecretKey<2usize>}::public_key]:
-    Source: 'src/impls.rs', lines 63:16-65:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 159:0-170:1
-    Visibility: public -/
+    Source: 'src/impls.rs', lines 69:16-71:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1 -/
 def impls.kopis512.KemSecretKey2.public_key
   (self : kem.KemSecretKey 2#usize) : Result (kem.KemPublicKey 2#usize) := do
   ok self.kem_pk
 
-/-- [kopis::pke::PK_VEC_ELEM_BYTES]
-    Source: 'src/pke.rs', lines 16:0-16:46 -/
-@[global_simps, irreducible]
-def pke.PK_VEC_ELEM_BYTES : Result Std.Usize := do
-  let i ← 256#usize * 10#usize
-  i / 8#usize
-
-/-- [kopis::pke::{kopis::pke::PkePublicKey<L>}::serialize]: loop 0:
-    Source: 'src/pke.rs', lines 50:8-53:9 -/
-@[rust_loop]
-def pke.PkePublicKey.serialize_loop
-  {L : Std.Usize} (iter : core.ops.range.Range Std.Usize)
-  (self : pke.PkePublicKey L) (out_buf : Slice Std.U8) :
-  Result ((pke.PkePublicKey L) × (Slice Std.U8))
-  := do
-  let (o, iter1) ←
-    core.iter.range.IteratorRange.next core.iter.range.StepUsize iter
-  match o with
-  | none => ok (self, out_buf)
-  | some i =>
-    let i1 ← pke.PK_VEC_ELEM_BYTES
-    let start ← i * i1
-    let i2 ← start + i1
-    let (s, index_mut_back) ←
-      core.slice.index.Slice.index_mut
-        (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) out_buf
-        { start, «end» := i2 }
-    let a ← Array.index_usize self.vec_bytes i
-    let s1 ← lift (Array.to_slice a)
-    let s2 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s s1
-    let out_buf1 := index_mut_back s2
-    pke.PkePublicKey.serialize_loop iter1 self out_buf1
-partial_fixpoint
-
-/-- [kopis::pke::{kopis::pke::PkePublicKey<L>}::serialize]:
-    Source: 'src/pke.rs', lines 45:4-55:5 -/
-def pke.PkePublicKey.serialize
-  {L : Std.Usize} (self : pke.PkePublicKey L) (out_buf : Slice Std.U8) :
-  Result (Slice Std.U8)
-  := do
-  let left_val := Slice.len out_buf
-  let i ← pke.PkePublicKey.SERIALIZED_LEN L
-  massert (left_val = i)
-  let (self1, out_buf1) ←
-    pke.PkePublicKey.serialize_loop { start := 0#usize, «end» := L } self
-      out_buf
-  let i1 ← pke.PK_VEC_ELEM_BYTES
-  let i2 ← L * i1
-  let (s, index_mut_back) ←
-    core.slice.index.Slice.index_mut
-      (core.slice.index.SliceIndexRangeFromUsizeSlice Std.U8) out_buf1
-      { start := i2 }
-  let s1 ← lift (Array.to_slice self1.matrix_seed)
-  let s2 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s s1
-  ok (index_mut_back s2)
-
-/-- [kopis::kem::{kopis::kem::KemPublicKey<L>}::serialize]:
-    Source: 'src/kem.rs', lines 30:4-32:5 -/
-def kem.KemPublicKey.serialize
-  {L : Std.Usize} (self : kem.KemPublicKey L) (out_buf : Slice Std.U8) :
-  Result (Slice Std.U8)
-  := do
-  pke.PkePublicKey.serialize self.pke_pk out_buf
-
-/-- [kopis::impls::kopis512::{kopis::kem::KemPublicKey<2usize>}::to_bytes]:
-    Source: 'src/impls.rs', lines 76:16-80:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 159:0-170:1
-    Visibility: public -/
-def impls.kopis512.KemPublicKey2.to_bytes
-  (self : kem.KemPublicKey 2#usize) : Result (Array Std.U8 672#usize) := do
-  let buf := Array.repeat 672#usize 0#u8
-  let (s, to_slice_mut_back) ← lift (Array.to_slice_mut buf)
-  let s1 ← kem.KemPublicKey.serialize self s
-  ok (to_slice_mut_back s1)
-
-/-- [kopis::pke::{kopis::pke::PkePublicKey<L>}::from_bytes]: loop 0:
-    Source: 'src/pke.rs', lines 73:8-76:9 -/
-@[rust_loop]
-def pke.PkePublicKey.from_bytes_loop
-  {L : Std.Usize} (iter : core.ops.range.Range Std.Usize)
-  (vec_slice : Slice Std.U8) (vec_bytes : Array (Array Std.U8 320#usize) L) :
-  Result (Array (Array Std.U8 320#usize) L)
-  := do
-  let (o, iter1) ←
-    core.iter.range.IteratorRange.next core.iter.range.StepUsize iter
-  match o with
-  | none => ok vec_bytes
-  | some i =>
-    let i1 ← pke.PK_VEC_ELEM_BYTES
-    let start ← i * i1
-    let (a, index_mut_back) ← Array.index_mut_usize vec_bytes i
-    let (s, to_slice_mut_back) ← lift (Array.to_slice_mut a)
-    let i2 ← start + i1
-    let s1 ←
-      core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice
-        Std.U8) vec_slice { start, «end» := i2 }
-    let s2 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s s1
-    let a1 := to_slice_mut_back s2
-    let a2 := index_mut_back a1
-    pke.PkePublicKey.from_bytes_loop iter1 vec_slice a2
-partial_fixpoint
-
-/-- [kopis::pke::{kopis::pke::PkePublicKey<L>}::from_bytes]:
-    Source: 'src/pke.rs', lines 59:4-86:5 -/
-def pke.PkePublicKey.from_bytes
-  (L : Std.Usize) (bytes : Slice Std.U8) : Result (pke.PkePublicKey L) := do
-  let left_val := Slice.len bytes
-  let i ← pke.PkePublicKey.SERIALIZED_LEN L
-  massert (left_val = i)
-  let i1 ← i - 32#usize
-  let (vec_slice, seed) ← core.slice.Slice.split_at bytes i1
-  let r ←
-    core.array.TryFromArrayCopySlice.try_from 32#usize core.marker.CopyU8 seed
-  let matrix_seed ←
-    core.result.Result.unwrap core.fmt.DebugTryFromSliceError r
-  let vec ← arithmetic.plain_arith.Matrix.deserialize_10 L 1#usize vec_slice
-  let vec_ntt ← arithmetic.ntt_arith.NttMatrix.from_uniform_matrix vec
-  let a := Array.repeat 320#usize 0#u8
-  let vec_bytes := Array.repeat L a
-  let vec_bytes1 ←
-    pke.PkePublicKey.from_bytes_loop { start := 0#usize, «end» := L }
-      vec_slice vec_bytes
-  let mat_a ← sample.gen_matrix_from_seed L matrix_seed
-  let mat_a_ntt ← arithmetic.ntt_arith.NttMatrix.from_uniform_matrix mat_a
-  ok { matrix_seed, mat_a_ntt, vec_ntt, vec_bytes := vec_bytes1 }
-
-/-- [kopis::kem::{kopis::kem::KemPublicKey<L>}::from_bytes_inner]:
-    Source: 'src/kem.rs', lines 35:4-43:5 -/
-def kem.KemPublicKey.from_bytes_inner
-  (L : Std.Usize) (bytes : Slice Std.U8) : Result (kem.KemPublicKey L) := do
-  let pke_pk ← pke.PkePublicKey.from_bytes L bytes
-  let hash_pke_pk ← pke.PkePublicKey.hash pke_pk
-  ok { pke_pk, hash_pke_pk }
-
-/-- [kopis::impls::kopis512::{kopis::kem::KemPublicKey<2usize>}::from_bytes]:
-    Source: 'src/impls.rs', lines 84:16-86:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 159:0-170:1
-    Visibility: public -/
-def impls.kopis512.KemPublicKey2.from_bytes
-  (bytes : Array Std.U8 672#usize) : Result (kem.KemPublicKey 2#usize) := do
-  let s ← lift (Array.to_slice bytes)
-  kem.KemPublicKey.from_bytes_inner 2#usize s
-
-/-- [kopis::kem::SharedSecret]
-    Source: 'src/kem.rs', lines 49:0-49:34
-    Visibility: public -/
-@[reducible]
-def kem.SharedSecret := Array Std.U8 32#usize
-
 /-- [kopis::pke::compress_to_rt]:
-    Source: 'src/pke.rs', lines 284:0-288:1 -/
+    Source: 'src/pke.rs', lines 293:0-297:1 -/
 def pke.compress_to_rt
   (T : Std.Usize) (r : arithmetic.plain_arith.RingElem) :
   Result arithmetic.plain_arith.RingElem
@@ -6609,7 +6520,7 @@ def pke.compress_to_rt
   arithmetic.plain_arith.RingElem.shift_right r1 i
 
 /-- [kopis::pke::encrypt_deterministic]:
-    Source: 'src/pke.rs', lines 241:0-265:1 -/
+    Source: 'src/pke.rs', lines 250:0-274:1 -/
 def pke.encrypt_deterministic
   {L : Std.Usize} (MU : Std.Usize) (T : Std.Usize)
   (randomness : Array Std.U8 32#usize) (pk : pke.PkePublicKey L)
@@ -6666,104 +6577,8 @@ def pke.encrypt_deterministic
   let cm_buf1 ← arithmetic.plain_arith.RingElem.serialize T cm cm_buf
   ok (split_at_mut_back (bprime_buf1, cm_buf1))
 
-/-- [kopis::kem::encap_deterministic]:
-    Source: 'src/kem.rs', lines 129:0-152:1 -/
-def kem.encap_deterministic
-  {L : Std.Usize} (MU : Std.Usize) (T : Std.Usize)
-  (randomness : Array Std.U8 32#usize) (kem_pk : kem.KemPublicKey L)
-  (out_buf : Slice Std.U8) :
-  Result (kem.SharedSecret × (Slice Std.U8))
-  := do
-  let a := Array.repeat 32#usize 0#u8
-  let k ←
-    zeroize.Zeroizing.new (Array.Insts.ZeroizeZeroize 32#usize
-      (zeroize.Zeroize.Blanket U8.Insts.ZeroizeDefaultIsZeroes)) a
-  let a1 := Array.repeat 32#usize 0#u8
-  let r ←
-    zeroize.Zeroizing.new (Array.Insts.ZeroizeZeroize 32#usize
-      (zeroize.Zeroize.Blanket U8.Insts.ZeroizeDefaultIsZeroes)) a1
-  let hasher ←
-    turboshake.TurboShake.Insts.CoreDefaultDefault.default 136#usize 5#u8
-  let s ← lift (Array.to_slice randomness)
-  let hasher1 ← turboshake.TurboShake.Insts.DigestUpdate.update hasher s
-  let s1 ← lift (Array.to_slice kem_pk.hash_pke_pk)
-  let hasher2 ← turboshake.TurboShake.Insts.DigestUpdate.update hasher1 s1
-  let xof ←
-    turboshake.TurboShake.Insts.DigestExtendableOutputTurboShakeReader.finalize_xof
-      hasher2
-  let (a2, deref_mut_back) ←
-    zeroize.Zeroizing.Insts.CoreOpsDerefDerefMut.deref_mut
-      (Array.Insts.ZeroizeZeroize 32#usize (zeroize.Zeroize.Blanket
-      U8.Insts.ZeroizeDefaultIsZeroes)) k
-  let (s2, to_slice_mut_back) ← lift (Array.to_slice_mut a2)
-  let (xof1, s3) ←
-    turboshake.TurboShakeReader.Insts.DigestXofReader.read xof s2
-  let (a3, deref_mut_back1) ←
-    zeroize.Zeroizing.Insts.CoreOpsDerefDerefMut.deref_mut
-      (Array.Insts.ZeroizeZeroize 32#usize (zeroize.Zeroize.Blanket
-      U8.Insts.ZeroizeDefaultIsZeroes)) r
-  let (s4, to_slice_mut_back1) ← lift (Array.to_slice_mut a3)
-  let (_, s5) ←
-    turboshake.TurboShakeReader.Insts.DigestXofReader.read xof1 s4
-  let a4 := to_slice_mut_back1 s5
-  let r1 := deref_mut_back1 a4
-  let a5 ←
-    zeroize.Zeroizing.Insts.CoreOpsDerefDeref.deref (Array.Insts.ZeroizeZeroize
-      32#usize (zeroize.Zeroize.Blanket U8.Insts.ZeroizeDefaultIsZeroes)) r1
-  let out_buf1 ←
-    pke.encrypt_deterministic MU T a5 kem_pk.pke_pk randomness out_buf
-  let a6 := to_slice_mut_back s3
-  let k1 := deref_mut_back a6
-  let a7 ←
-    zeroize.Zeroizing.Insts.CoreOpsDerefDeref.deref (Array.Insts.ZeroizeZeroize
-      32#usize (zeroize.Zeroize.Blanket U8.Insts.ZeroizeDefaultIsZeroes)) k1
-  ok (a7, out_buf1)
-
-/-- [kopis::kem::{impl core::ops::drop::Drop for kopis::kem::SharedSecret}::drop]:
-    Source: 'src/kem.rs', lines 48:9-48:22
-    Visibility: public -/
-def kem.SharedSecret.Insts.CoreOpsDropDrop.drop
-  (self : kem.SharedSecret) : Result kem.SharedSecret := do
-  let __zeroize_field_0 ←
-    zeroize.__internal.AssertZeroize.Blanket.zeroize_or_on_drop
-      (Array.Insts.ZeroizeZeroize 32#usize (zeroize.Zeroize.Blanket
-      U8.Insts.ZeroizeDefaultIsZeroes)) self
-  ok __zeroize_field_0
-
-/-- [kopis::impls::kopis512::{kopis::kem::KemPublicKey<2usize>}::encapsulate_deterministic]:
-    Source: 'src/impls.rs', lines 104:16-116:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 159:0-170:1
-    Visibility: public -/
-def impls.kopis512.KemPublicKey2.encapsulate_deterministic
-  (self : kem.KemPublicKey 2#usize) (randomness : Array Std.U8 32#usize) :
-  Result ((Array Std.U8 736#usize) × kem.SharedSecret)
-  := do
-  let ct := Array.repeat 736#usize 0#u8
-  let (s, to_slice_mut_back) ← lift (Array.to_slice_mut ct)
-  let (ss, s1) ← kem.encap_deterministic 10#usize 3#usize randomness self s
-  let ct1 := to_slice_mut_back s1
-  ok (ct1, ss)
-
-/-- [kopis::impls::kopis512::{kopis::kem::KemPublicKey<2usize>}::encapsulate_with_rng]:
-    Source: 'src/impls.rs', lines 89:16-99:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 159:0-170:1
-    Visibility: public -/
-def impls.kopis512.KemPublicKey2.encapsulate_with_rng
-  {T0 : Type _} (rand_coreCryptoRngInst : rand_core.CryptoRng T0)
-  (self : kem.KemPublicKey 2#usize) (rng : T0) :
-  Result (((Array Std.U8 736#usize) × kem.SharedSecret) × T0)
-  := do
-  let randomness := Array.repeat 32#usize 0#u8
-  let (s, to_slice_mut_back) ← lift (Array.to_slice_mut randomness)
-  let (rng1, s1) ← rand_coreCryptoRngInst.RngCoreInst.fill_bytes rng s
-  let randomness1 := to_slice_mut_back s1
-  let out ←
-    impls.kopis512.KemPublicKey2.encapsulate_deterministic self randomness1
-  let _ ←
-    Array.Insts.ZeroizeZeroize.zeroize (zeroize.Zeroize.Blanket
-      U8.Insts.ZeroizeDefaultIsZeroes) randomness1
-  ok (out, rng1)
-
 /-- [kopis::pke::decode_msg]:
-    Source: 'src/pke.rs', lines 295:0-300:1 -/
+    Source: 'src/pke.rs', lines 304:0-309:1 -/
 def pke.decode_msg
   (T : Std.Usize) (r : arithmetic.plain_arith.RingElem) :
   Result arithmetic.plain_arith.RingElem
@@ -6778,7 +6593,7 @@ def pke.decode_msg
   arithmetic.plain_arith.RingElem.shift_right r1 9#usize
 
 /-- [kopis::pke::decrypt]:
-    Source: 'src/pke.rs', lines 202:0-219:1 -/
+    Source: 'src/pke.rs', lines 211:0-228:1 -/
 def pke.decrypt
   {L : Std.Usize} (T : Std.Usize) (sk : pke.PkeSecretKey L) (ct : Slice Std.U8)
   :
@@ -6823,7 +6638,7 @@ def pke.decrypt
   ok (to_slice_mut_back s1)
 
 /-- [kopis::turboshake256_hash]:
-    Source: 'src/lib.rs', lines 43:0-53:1 -/
+    Source: 'src/lib.rs', lines 44:0-54:1 -/
 def turboshake256_hash
   (DS : Std.U8) (input0 : Slice Std.U8) (input1 : Slice Std.U8) :
   Result (Array Std.U8 32#usize)
@@ -6842,8 +6657,14 @@ def turboshake256_hash
     turboshake.TurboShakeReader.Insts.DigestXofReader.read reader s
   ok (to_slice_mut_back s1)
 
+/-- [kopis::kem::SharedSecret]
+    Source: 'src/kem.rs', lines 46:0-46:34
+    Visibility: public -/
+@[reducible]
+def kem.SharedSecret := Array Std.U8 32#usize
+
 /-- [kopis::kem::decap]:
-    Source: 'src/kem.rs', lines 170:0-204:1
+    Source: 'src/kem.rs', lines 141:0-175:1
     Visibility: public -/
 def kem.decap
   {L : Std.Usize} (MU : Std.Usize) (T : Std.Usize) (sk : kem.KemSecretKey L)
@@ -6934,8 +6755,7 @@ def kem.decap
   ok ss
 
 /-- [kopis::impls::kopis512::{kopis::kem::KemSecretKey<2usize>}::decapsulate]:
-    Source: 'src/impls.rs', lines 123:16-128:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 159:0-170:1
-    Visibility: public -/
+    Source: 'src/impls.rs', lines 76:16-84:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1 -/
 def impls.kopis512.KemSecretKey2.decapsulate
   (self : kem.KemSecretKey 2#usize) (encapsulated_key : Array Std.U8 736#usize)
   :
@@ -6944,8 +6764,223 @@ def impls.kopis512.KemSecretKey2.decapsulate
   let s ← lift (Array.to_slice encapsulated_key)
   kem.decap 10#usize 3#usize self s
 
+/-- [kopis::pke::PK_VEC_ELEM_BYTES]
+    Source: 'src/pke.rs', lines 16:0-16:46 -/
+@[global_simps, irreducible]
+def pke.PK_VEC_ELEM_BYTES : Result Std.Usize := do
+  let i ← 256#usize * 10#usize
+  i / 8#usize
+
+/-- [kopis::pke::{kopis::pke::PkePublicKey<L>}::serialize]: loop 0:
+    Source: 'src/pke.rs', lines 59:8-62:9 -/
+@[rust_loop]
+def pke.PkePublicKey.serialize_loop
+  {L : Std.Usize} (iter : core.ops.range.Range Std.Usize)
+  (self : pke.PkePublicKey L) (out_buf : Slice Std.U8) :
+  Result ((pke.PkePublicKey L) × (Slice Std.U8))
+  := do
+  let (o, iter1) ←
+    core.iter.range.IteratorRange.next core.iter.range.StepUsize iter
+  match o with
+  | none => ok (self, out_buf)
+  | some i =>
+    let i1 ← pke.PK_VEC_ELEM_BYTES
+    let start ← i * i1
+    let i2 ← start + i1
+    let (s, index_mut_back) ←
+      core.slice.index.Slice.index_mut
+        (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) out_buf
+        { start, «end» := i2 }
+    let a ← Array.index_usize self.vec_bytes i
+    let s1 ← lift (Array.to_slice a)
+    let s2 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s s1
+    let out_buf1 := index_mut_back s2
+    pke.PkePublicKey.serialize_loop iter1 self out_buf1
+partial_fixpoint
+
+/-- [kopis::pke::{kopis::pke::PkePublicKey<L>}::serialize]:
+    Source: 'src/pke.rs', lines 54:4-64:5 -/
+def pke.PkePublicKey.serialize
+  {L : Std.Usize} (self : pke.PkePublicKey L) (out_buf : Slice Std.U8) :
+  Result (Slice Std.U8)
+  := do
+  let left_val := Slice.len out_buf
+  let i ← pke.PkePublicKey.SERIALIZED_LEN L
+  massert (left_val = i)
+  let (self1, out_buf1) ←
+    pke.PkePublicKey.serialize_loop { start := 0#usize, «end» := L } self
+      out_buf
+  let i1 ← pke.PK_VEC_ELEM_BYTES
+  let i2 ← L * i1
+  let (s, index_mut_back) ←
+    core.slice.index.Slice.index_mut
+      (core.slice.index.SliceIndexRangeFromUsizeSlice Std.U8) out_buf1
+      { start := i2 }
+  let s1 ← lift (Array.to_slice self1.matrix_seed)
+  let s2 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s s1
+  ok (index_mut_back s2)
+
+/-- [kopis::kem::{kopis::kem::KemPublicKey<L>}::serialize]:
+    Source: 'src/kem.rs', lines 27:4-29:5 -/
+def kem.KemPublicKey.serialize
+  {L : Std.Usize} (self : kem.KemPublicKey L) (out_buf : Slice Std.U8) :
+  Result (Slice Std.U8)
+  := do
+  pke.PkePublicKey.serialize self.pke_pk out_buf
+
+/-- [kopis::impls::kopis512::{kopis::kem::KemPublicKey<2usize>}::to_bytes]:
+    Source: 'src/impls.rs', lines 89:16-93:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1 -/
+def impls.kopis512.KemPublicKey2.to_bytes
+  (self : kem.KemPublicKey 2#usize) : Result (Array Std.U8 672#usize) := do
+  let buf := Array.repeat 672#usize 0#u8
+  let (s, to_slice_mut_back) ← lift (Array.to_slice_mut buf)
+  let s1 ← kem.KemPublicKey.serialize self s
+  ok (to_slice_mut_back s1)
+
+/-- [kopis::pke::{kopis::pke::PkePublicKey<L>}::from_bytes]: loop 0:
+    Source: 'src/pke.rs', lines 82:8-85:9 -/
+@[rust_loop]
+def pke.PkePublicKey.from_bytes_loop
+  {L : Std.Usize} (iter : core.ops.range.Range Std.Usize)
+  (vec_slice : Slice Std.U8) (vec_bytes : Array (Array Std.U8 320#usize) L) :
+  Result (Array (Array Std.U8 320#usize) L)
+  := do
+  let (o, iter1) ←
+    core.iter.range.IteratorRange.next core.iter.range.StepUsize iter
+  match o with
+  | none => ok vec_bytes
+  | some i =>
+    let i1 ← pke.PK_VEC_ELEM_BYTES
+    let start ← i * i1
+    let (a, index_mut_back) ← Array.index_mut_usize vec_bytes i
+    let (s, to_slice_mut_back) ← lift (Array.to_slice_mut a)
+    let i2 ← start + i1
+    let s1 ←
+      core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice
+        Std.U8) vec_slice { start, «end» := i2 }
+    let s2 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s s1
+    let a1 := to_slice_mut_back s2
+    let a2 := index_mut_back a1
+    pke.PkePublicKey.from_bytes_loop iter1 vec_slice a2
+partial_fixpoint
+
+/-- [kopis::pke::{kopis::pke::PkePublicKey<L>}::from_bytes]:
+    Source: 'src/pke.rs', lines 68:4-95:5 -/
+def pke.PkePublicKey.from_bytes
+  (L : Std.Usize) (bytes : Slice Std.U8) : Result (pke.PkePublicKey L) := do
+  let left_val := Slice.len bytes
+  let i ← pke.PkePublicKey.SERIALIZED_LEN L
+  massert (left_val = i)
+  let i1 ← i - 32#usize
+  let (vec_slice, seed) ← core.slice.Slice.split_at bytes i1
+  let r ←
+    core.array.TryFromArrayCopySlice.try_from 32#usize core.marker.CopyU8 seed
+  let matrix_seed ←
+    core.result.Result.unwrap core.fmt.DebugTryFromSliceError r
+  let vec ← arithmetic.plain_arith.Matrix.deserialize_10 L 1#usize vec_slice
+  let vec_ntt ← arithmetic.ntt_arith.NttMatrix.from_uniform_matrix vec
+  let a := Array.repeat 320#usize 0#u8
+  let vec_bytes := Array.repeat L a
+  let vec_bytes1 ←
+    pke.PkePublicKey.from_bytes_loop { start := 0#usize, «end» := L }
+      vec_slice vec_bytes
+  let mat_a ← sample.gen_matrix_from_seed L matrix_seed
+  let mat_a_ntt ← arithmetic.ntt_arith.NttMatrix.from_uniform_matrix mat_a
+  ok { matrix_seed, mat_a_ntt, vec_ntt, vec_bytes := vec_bytes1 }
+
+/-- [kopis::kem::{kopis::kem::KemPublicKey<L>}::from_bytes_inner]:
+    Source: 'src/kem.rs', lines 32:4-40:5 -/
+def kem.KemPublicKey.from_bytes_inner
+  (L : Std.Usize) (bytes : Slice Std.U8) : Result (kem.KemPublicKey L) := do
+  let pke_pk ← pke.PkePublicKey.from_bytes L bytes
+  let hash_pke_pk ← pke.PkePublicKey.hash pke_pk
+  ok { pke_pk, hash_pke_pk }
+
+/-- [kopis::impls::kopis512::{kopis::kem::KemPublicKey<2usize>}::from_bytes]:
+    Source: 'src/impls.rs', lines 96:16-98:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1 -/
+def impls.kopis512.KemPublicKey2.from_bytes
+  (bytes : Array Std.U8 672#usize) : Result (kem.KemPublicKey 2#usize) := do
+  let s ← lift (Array.to_slice bytes)
+  kem.KemPublicKey.from_bytes_inner 2#usize s
+
+/-- [kopis::kem::encap_deterministic]:
+    Source: 'src/kem.rs', lines 100:0-123:1 -/
+def kem.encap_deterministic
+  {L : Std.Usize} (MU : Std.Usize) (T : Std.Usize)
+  (randomness : Array Std.U8 32#usize) (kem_pk : kem.KemPublicKey L)
+  (out_buf : Slice Std.U8) :
+  Result (kem.SharedSecret × (Slice Std.U8))
+  := do
+  let a := Array.repeat 32#usize 0#u8
+  let k ←
+    zeroize.Zeroizing.new (Array.Insts.ZeroizeZeroize 32#usize
+      (zeroize.Zeroize.Blanket U8.Insts.ZeroizeDefaultIsZeroes)) a
+  let a1 := Array.repeat 32#usize 0#u8
+  let r ←
+    zeroize.Zeroizing.new (Array.Insts.ZeroizeZeroize 32#usize
+      (zeroize.Zeroize.Blanket U8.Insts.ZeroizeDefaultIsZeroes)) a1
+  let hasher ←
+    turboshake.TurboShake.Insts.CoreDefaultDefault.default 136#usize 5#u8
+  let s ← lift (Array.to_slice randomness)
+  let hasher1 ← turboshake.TurboShake.Insts.DigestUpdate.update hasher s
+  let s1 ← lift (Array.to_slice kem_pk.hash_pke_pk)
+  let hasher2 ← turboshake.TurboShake.Insts.DigestUpdate.update hasher1 s1
+  let xof ←
+    turboshake.TurboShake.Insts.DigestExtendableOutputTurboShakeReader.finalize_xof
+      hasher2
+  let (a2, deref_mut_back) ←
+    zeroize.Zeroizing.Insts.CoreOpsDerefDerefMut.deref_mut
+      (Array.Insts.ZeroizeZeroize 32#usize (zeroize.Zeroize.Blanket
+      U8.Insts.ZeroizeDefaultIsZeroes)) k
+  let (s2, to_slice_mut_back) ← lift (Array.to_slice_mut a2)
+  let (xof1, s3) ←
+    turboshake.TurboShakeReader.Insts.DigestXofReader.read xof s2
+  let (a3, deref_mut_back1) ←
+    zeroize.Zeroizing.Insts.CoreOpsDerefDerefMut.deref_mut
+      (Array.Insts.ZeroizeZeroize 32#usize (zeroize.Zeroize.Blanket
+      U8.Insts.ZeroizeDefaultIsZeroes)) r
+  let (s4, to_slice_mut_back1) ← lift (Array.to_slice_mut a3)
+  let (_, s5) ←
+    turboshake.TurboShakeReader.Insts.DigestXofReader.read xof1 s4
+  let a4 := to_slice_mut_back1 s5
+  let r1 := deref_mut_back1 a4
+  let a5 ←
+    zeroize.Zeroizing.Insts.CoreOpsDerefDeref.deref (Array.Insts.ZeroizeZeroize
+      32#usize (zeroize.Zeroize.Blanket U8.Insts.ZeroizeDefaultIsZeroes)) r1
+  let out_buf1 ←
+    pke.encrypt_deterministic MU T a5 kem_pk.pke_pk randomness out_buf
+  let a6 := to_slice_mut_back s3
+  let k1 := deref_mut_back a6
+  let a7 ←
+    zeroize.Zeroizing.Insts.CoreOpsDerefDeref.deref (Array.Insts.ZeroizeZeroize
+      32#usize (zeroize.Zeroize.Blanket U8.Insts.ZeroizeDefaultIsZeroes)) k1
+  ok (a7, out_buf1)
+
+/-- [kopis::kem::{impl core::ops::drop::Drop for kopis::kem::SharedSecret}::drop]:
+    Source: 'src/kem.rs', lines 45:9-45:22
+    Visibility: public -/
+def kem.SharedSecret.Insts.CoreOpsDropDrop.drop
+  (self : kem.SharedSecret) : Result kem.SharedSecret := do
+  let __zeroize_field_0 ←
+    zeroize.__internal.AssertZeroize.Blanket.zeroize_or_on_drop
+      (Array.Insts.ZeroizeZeroize 32#usize (zeroize.Zeroize.Blanket
+      U8.Insts.ZeroizeDefaultIsZeroes)) self
+  ok __zeroize_field_0
+
+/-- [kopis::impls::kopis512::{kopis::kem::KemPublicKey<2usize>}::encapsulate_deterministic_inner]:
+    Source: 'src/impls.rs', lines 101:16-113:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1 -/
+def impls.kopis512.KemPublicKey2.encapsulate_deterministic_inner
+  (self : kem.KemPublicKey 2#usize) (randomness : Array Std.U8 32#usize) :
+  Result ((Array Std.U8 736#usize) × kem.SharedSecret)
+  := do
+  let ct := Array.repeat 736#usize 0#u8
+  let (s, to_slice_mut_back) ← lift (Array.to_slice_mut ct)
+  let (ss, s1) ← kem.encap_deterministic 10#usize 3#usize randomness self s
+  let ct1 := to_slice_mut_back s1
+  ok (ct1, ss)
+
 /-- [kopis::impls::kopis512::_]
-    Source: 'src/impls.rs', lines 32:12-35:14; this code is generated from a macro invocation at: 'src/impls.rs', lines 159:0-170:1 -/
+    Source: 'src/impls.rs', lines 30:12-33:14; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1 -/
 @[global_simps, irreducible]
 def impls.kopis512._ : Result Unit := do
   let i ← consts.KOPIS512_L * consts.RING_DEG
@@ -6958,53 +6993,192 @@ def impls.kopis512._ : Result Unit := do
   massert (i5 <= i6)
 
 /-- [kopis::impls::kopis512::KOPIS512_CIPHERTEXT_LEN]
-    Source: 'src/impls.rs', lines 44:12-45:69; this code is generated from a macro invocation at: 'src/impls.rs', lines 159:0-170:1
-    Visibility: public -/
+    Source: 'src/impls.rs', lines 42:12-43:69; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1 -/
 @[global_simps, irreducible]
 def impls.kopis512.KOPIS512_CIPHERTEXT_LEN : Result Std.Usize :=
   pke.ciphertext_len 2#usize 3#usize
 
 /-- [kopis::impls::kopis512::KOPIS512_PUBKEY_LEN]
-    Source: 'src/impls.rs', lines 48:12-48:93; this code is generated from a macro invocation at: 'src/impls.rs', lines 159:0-170:1
-    Visibility: public -/
+    Source: 'src/impls.rs', lines 46:12-46:100; this code is generated from a macro invocation at: 'src/impls.rs', lines 259:0-270:1 -/
 @[global_simps, irreducible]
 def impls.kopis512.KOPIS512_PUBKEY_LEN : Result Std.Usize :=
   kem.KemPublicKey.SERIALIZED_LEN 2#usize
 
+/-- [kopis::impls::kopis768::Kopis768]
+    Source: 'src/impls.rs', lines 118:12-118:33; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1
+    Visibility: public -/
+@[reducible]
+def impls.kopis768.Kopis768 := Unit
+
 /-- [kopis::impls::kopis768::{impl core::convert::From<&'_0 [u8; 32usize]> for kopis::kem::KemSecretKey<3usize>}::from]:
-    Source: 'src/impls.rs', lines 69:16-71:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 172:0-183:1
+    Source: 'src/impls.rs', lines 50:16-64:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1
     Visibility: public -/
 def kem.KemSecretKey3.Insts.CoreConvertFromShared0ArrayU832.from
-  (bytes : Array Std.U8 32#usize) : Result (kem.KemSecretKey 3#usize) := do
-  kem.KemSecretKey.expand_from_seed 3#usize 8#usize bytes
+  (sk : Array Std.U8 32#usize) : Result (kem.KemSecretKey 3#usize) := do
+  let (pke_sk, z, pke_pk, hash_pke_pk) ←
+    pke.expand_secret_key 3#usize 8#usize sk
+  ok { seed := sk, z, pke_sk, kem_pk := { pke_pk, hash_pke_pk } }
 
 /-- Trait implementation: [kopis::impls::kopis768::{impl core::convert::From<&'_0 [u8; 32usize]> for kopis::kem::KemSecretKey<3usize>}]
-    Source: 'src/impls.rs', lines 68:12-72:13; this code is generated from a macro invocation at: 'src/impls.rs', lines 172:0-183:1 -/
+    Source: 'src/impls.rs', lines 48:12-65:13; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1 -/
 @[reducible]
 def kem.KemSecretKey3.Insts.CoreConvertFromShared0ArrayU832 : core.convert.From
   (kem.KemSecretKey 3#usize) (Array Std.U8 32#usize) := {
   «from» := kem.KemSecretKey3.Insts.CoreConvertFromShared0ArrayU832.from
 }
 
-/-- [kopis::impls::kopis768::{kopis::kem::KemSecretKey<3usize>}::generate_from_rng]:
-    Source: 'src/impls.rs', lines 58:16-60:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 172:0-183:1
+/-- [kopis::impls::kopis768::{impl core::fmt::Debug for kopis::impls::kopis768::Kopis768}::fmt]:
+    Source: 'src/impls.rs', lines 117:21-117:26; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1
     Visibility: public -/
-def impls.kopis768.KemSecretKey3.generate_from_rng
-  {T0 : Type _} (rand_coreCryptoRngInst : rand_core.CryptoRng T0) (rng : T0) :
-  Result ((kem.KemSecretKey 3#usize) × T0)
+def impls.kopis768.Kopis768.Insts.CoreFmtDebug.fmt
+  (self : impls.kopis768.Kopis768) (f : core.fmt.Formatter) :
+  Result ((core.result.Result Unit core.fmt.Error) × core.fmt.Formatter)
   := do
-  kem.KemSecretKey.generate_inner 3#usize 8#usize rand_coreCryptoRngInst rng
+  core.fmt.Formatter.write_str f (toStr "Kopis768")
+
+/-- Trait implementation: [kopis::impls::kopis768::{impl core::fmt::Debug for kopis::impls::kopis768::Kopis768}]
+    Source: 'src/impls.rs', lines 117:21-117:26; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1 -/
+@[reducible]
+def impls.kopis768.Kopis768.Insts.CoreFmtDebug : core.fmt.Debug
+  impls.kopis768.Kopis768 := {
+  fmt := impls.kopis768.Kopis768.Insts.CoreFmtDebug.fmt
+}
+
+/-- [kopis::impls::kopis768::{impl core::default::Default for kopis::impls::kopis768::Kopis768}::default]:
+    Source: 'src/impls.rs', lines 117:28-117:35; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1
+    Visibility: public -/
+def impls.kopis768.Kopis768.Insts.CoreDefaultDefault.default
+  : Result impls.kopis768.Kopis768 := do
+  ok ()
+
+/-- Trait implementation: [kopis::impls::kopis768::{impl core::default::Default for kopis::impls::kopis768::Kopis768}]
+    Source: 'src/impls.rs', lines 117:28-117:35; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1 -/
+@[reducible]
+def impls.kopis768.Kopis768.Insts.CoreDefaultDefault : core.default.Default
+  impls.kopis768.Kopis768 := {
+  default := impls.kopis768.Kopis768.Insts.CoreDefaultDefault.default
+}
+
+/-- [kopis::impls::kopis768::{impl core::clone::Clone for kopis::impls::kopis768::Kopis768}::clone]:
+    Source: 'src/impls.rs', lines 117:37-117:42; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1
+    Visibility: public -/
+def impls.kopis768.Kopis768.Insts.CoreCloneClone.clone
+  (self : impls.kopis768.Kopis768) : Result impls.kopis768.Kopis768 := do
+  ok self
+
+/-- Trait implementation: [kopis::impls::kopis768::{impl core::clone::Clone for kopis::impls::kopis768::Kopis768}]
+    Source: 'src/impls.rs', lines 117:37-117:42; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1 -/
+@[reducible]
+def impls.kopis768.Kopis768.Insts.CoreCloneClone : core.clone.Clone
+  impls.kopis768.Kopis768 := {
+  clone := impls.kopis768.Kopis768.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [kopis::impls::kopis768::{impl core::marker::Copy for kopis::impls::kopis768::Kopis768}]
+    Source: 'src/impls.rs', lines 117:44-117:48; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1 -/
+@[reducible]
+def impls.kopis768.Kopis768.Insts.CoreMarkerCopy : core.marker.Copy
+  impls.kopis768.Kopis768 := {
+  cloneInst := impls.kopis768.Kopis768.Insts.CoreCloneClone
+}
+
+/-- Trait implementation: [kopis::impls::kopis768::{impl core::marker::StructuralPartialEq for kopis::impls::kopis768::Kopis768}]
+    Source: 'src/impls.rs', lines 117:50-117:59; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1 -/
+@[reducible]
+def impls.kopis768.Kopis768.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq impls.kopis768.Kopis768 := {
+}
+
+/-- [kopis::impls::kopis768::{impl core::cmp::PartialEq<kopis::impls::kopis768::Kopis768> for kopis::impls::kopis768::Kopis768}::eq]:
+    Source: 'src/impls.rs', lines 117:50-117:59; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1
+    Visibility: public -/
+def impls.kopis768.Kopis768.Insts.CoreCmpPartialEqKopis768.eq
+  (self : impls.kopis768.Kopis768) (other : impls.kopis768.Kopis768) :
+  Result Bool
+  := do
+  ok true
+
+/-- Trait implementation: [kopis::impls::kopis768::{impl core::cmp::PartialEq<kopis::impls::kopis768::Kopis768> for kopis::impls::kopis768::Kopis768}]
+    Source: 'src/impls.rs', lines 117:50-117:59; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1 -/
+@[reducible]
+def impls.kopis768.Kopis768.Insts.CoreCmpPartialEqKopis768 : core.cmp.PartialEq
+  impls.kopis768.Kopis768 impls.kopis768.Kopis768 := {
+  eq := impls.kopis768.Kopis768.Insts.CoreCmpPartialEqKopis768.eq
+}
+
+/-- [kopis::impls::kopis768::{impl core::cmp::Eq for kopis::impls::kopis768::Kopis768}::assert_fields_are_eq]:
+    Source: 'src/impls.rs', lines 117:61-117:63; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1
+    Visibility: public -/
+def impls.kopis768.Kopis768.Insts.CoreCmpEq.assert_fields_are_eq
+  (self : impls.kopis768.Kopis768) : Result Unit := do
+  ok ()
+
+/-- Trait implementation: [kopis::impls::kopis768::{impl core::cmp::Eq for kopis::impls::kopis768::Kopis768}]
+    Source: 'src/impls.rs', lines 117:61-117:63; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1 -/
+@[reducible]
+def impls.kopis768.Kopis768.Insts.CoreCmpEq : core.cmp.Eq
+  impls.kopis768.Kopis768 := {
+  partialEqInst := impls.kopis768.Kopis768.Insts.CoreCmpPartialEqKopis768
+  assert_fields_are_eq :=
+    impls.kopis768.Kopis768.Insts.CoreCmpEq.assert_fields_are_eq
+}
+
+/-- [kopis::impls::kopis768::{impl core::cmp::PartialOrd<kopis::impls::kopis768::Kopis768> for kopis::impls::kopis768::Kopis768}::partial_cmp]:
+    Source: 'src/impls.rs', lines 117:65-117:75; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1
+    Visibility: public -/
+def impls.kopis768.Kopis768.Insts.CoreCmpPartialOrdKopis768.partial_cmp
+  (self : impls.kopis768.Kopis768) (other : impls.kopis768.Kopis768) :
+  Result (Option Ordering)
+  := do
+  ok (some Ordering.eq)
+
+/-- Trait implementation: [kopis::impls::kopis768::{impl core::cmp::PartialOrd<kopis::impls::kopis768::Kopis768> for kopis::impls::kopis768::Kopis768}]
+    Source: 'src/impls.rs', lines 117:65-117:75; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1 -/
+@[reducible]
+def impls.kopis768.Kopis768.Insts.CoreCmpPartialOrdKopis768 :
+  core.cmp.PartialOrd impls.kopis768.Kopis768 impls.kopis768.Kopis768 := {
+  partialEqInst := impls.kopis768.Kopis768.Insts.CoreCmpPartialEqKopis768
+  partial_cmp :=
+    impls.kopis768.Kopis768.Insts.CoreCmpPartialOrdKopis768.partial_cmp
+}
+
+/-- [kopis::impls::kopis768::{impl core::cmp::Ord for kopis::impls::kopis768::Kopis768}::cmp]:
+    Source: 'src/impls.rs', lines 117:77-117:80; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1
+    Visibility: public -/
+def impls.kopis768.Kopis768.Insts.CoreCmpOrd.cmp
+  (self : impls.kopis768.Kopis768) (other : impls.kopis768.Kopis768) :
+  Result Ordering
+  := do
+  ok Ordering.eq
+
+/-- Trait implementation: [kopis::impls::kopis768::{impl core::cmp::Ord for kopis::impls::kopis768::Kopis768}]
+    Source: 'src/impls.rs', lines 117:77-117:80; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1 -/
+@[reducible]
+def impls.kopis768.Kopis768.Insts.CoreCmpOrd : core.cmp.Ord
+  impls.kopis768.Kopis768 := {
+  eqInst := impls.kopis768.Kopis768.Insts.CoreCmpEq
+  partialOrdInst := impls.kopis768.Kopis768.Insts.CoreCmpPartialOrdKopis768
+  cmp := impls.kopis768.Kopis768.Insts.CoreCmpOrd.cmp
+}
 
 /-- [kopis::impls::kopis768::{kopis::kem::KemSecretKey<3usize>}::public_key]:
-    Source: 'src/impls.rs', lines 63:16-65:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 172:0-183:1
-    Visibility: public -/
+    Source: 'src/impls.rs', lines 69:16-71:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1 -/
 def impls.kopis768.KemSecretKey3.public_key
   (self : kem.KemSecretKey 3#usize) : Result (kem.KemPublicKey 3#usize) := do
   ok self.kem_pk
 
+/-- [kopis::impls::kopis768::{kopis::kem::KemSecretKey<3usize>}::decapsulate]:
+    Source: 'src/impls.rs', lines 76:16-84:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1 -/
+def impls.kopis768.KemSecretKey3.decapsulate
+  (self : kem.KemSecretKey 3#usize)
+  (encapsulated_key : Array Std.U8 1088#usize) :
+  Result kem.SharedSecret
+  := do
+  let s ← lift (Array.to_slice encapsulated_key)
+  kem.decap 8#usize 4#usize self s
+
 /-- [kopis::impls::kopis768::{kopis::kem::KemPublicKey<3usize>}::to_bytes]:
-    Source: 'src/impls.rs', lines 76:16-80:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 172:0-183:1
-    Visibility: public -/
+    Source: 'src/impls.rs', lines 89:16-93:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1 -/
 def impls.kopis768.KemPublicKey3.to_bytes
   (self : kem.KemPublicKey 3#usize) : Result (Array Std.U8 992#usize) := do
   let buf := Array.repeat 992#usize 0#u8
@@ -7013,17 +7187,15 @@ def impls.kopis768.KemPublicKey3.to_bytes
   ok (to_slice_mut_back s1)
 
 /-- [kopis::impls::kopis768::{kopis::kem::KemPublicKey<3usize>}::from_bytes]:
-    Source: 'src/impls.rs', lines 84:16-86:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 172:0-183:1
-    Visibility: public -/
+    Source: 'src/impls.rs', lines 96:16-98:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1 -/
 def impls.kopis768.KemPublicKey3.from_bytes
   (bytes : Array Std.U8 992#usize) : Result (kem.KemPublicKey 3#usize) := do
   let s ← lift (Array.to_slice bytes)
   kem.KemPublicKey.from_bytes_inner 3#usize s
 
-/-- [kopis::impls::kopis768::{kopis::kem::KemPublicKey<3usize>}::encapsulate_deterministic]:
-    Source: 'src/impls.rs', lines 104:16-116:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 172:0-183:1
-    Visibility: public -/
-def impls.kopis768.KemPublicKey3.encapsulate_deterministic
+/-- [kopis::impls::kopis768::{kopis::kem::KemPublicKey<3usize>}::encapsulate_deterministic_inner]:
+    Source: 'src/impls.rs', lines 101:16-113:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1 -/
+def impls.kopis768.KemPublicKey3.encapsulate_deterministic_inner
   (self : kem.KemPublicKey 3#usize) (randomness : Array Std.U8 32#usize) :
   Result ((Array Std.U8 1088#usize) × kem.SharedSecret)
   := do
@@ -7033,38 +7205,8 @@ def impls.kopis768.KemPublicKey3.encapsulate_deterministic
   let ct1 := to_slice_mut_back s1
   ok (ct1, ss)
 
-/-- [kopis::impls::kopis768::{kopis::kem::KemPublicKey<3usize>}::encapsulate_with_rng]:
-    Source: 'src/impls.rs', lines 89:16-99:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 172:0-183:1
-    Visibility: public -/
-def impls.kopis768.KemPublicKey3.encapsulate_with_rng
-  {T0 : Type _} (rand_coreCryptoRngInst : rand_core.CryptoRng T0)
-  (self : kem.KemPublicKey 3#usize) (rng : T0) :
-  Result (((Array Std.U8 1088#usize) × kem.SharedSecret) × T0)
-  := do
-  let randomness := Array.repeat 32#usize 0#u8
-  let (s, to_slice_mut_back) ← lift (Array.to_slice_mut randomness)
-  let (rng1, s1) ← rand_coreCryptoRngInst.RngCoreInst.fill_bytes rng s
-  let randomness1 := to_slice_mut_back s1
-  let out ←
-    impls.kopis768.KemPublicKey3.encapsulate_deterministic self randomness1
-  let _ ←
-    Array.Insts.ZeroizeZeroize.zeroize (zeroize.Zeroize.Blanket
-      U8.Insts.ZeroizeDefaultIsZeroes) randomness1
-  ok (out, rng1)
-
-/-- [kopis::impls::kopis768::{kopis::kem::KemSecretKey<3usize>}::decapsulate]:
-    Source: 'src/impls.rs', lines 123:16-128:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 172:0-183:1
-    Visibility: public -/
-def impls.kopis768.KemSecretKey3.decapsulate
-  (self : kem.KemSecretKey 3#usize)
-  (encapsulated_key : Array Std.U8 1088#usize) :
-  Result kem.SharedSecret
-  := do
-  let s ← lift (Array.to_slice encapsulated_key)
-  kem.decap 8#usize 4#usize self s
-
 /-- [kopis::impls::kopis768::_]
-    Source: 'src/impls.rs', lines 32:12-35:14; this code is generated from a macro invocation at: 'src/impls.rs', lines 172:0-183:1 -/
+    Source: 'src/impls.rs', lines 30:12-33:14; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1 -/
 @[global_simps, irreducible]
 def impls.kopis768._ : Result Unit := do
   let i ← consts.KOPIS768_L * consts.RING_DEG
@@ -7077,53 +7219,192 @@ def impls.kopis768._ : Result Unit := do
   massert (i5 <= i6)
 
 /-- [kopis::impls::kopis768::KOPIS768_CIPHERTEXT_LEN]
-    Source: 'src/impls.rs', lines 44:12-45:69; this code is generated from a macro invocation at: 'src/impls.rs', lines 172:0-183:1
-    Visibility: public -/
+    Source: 'src/impls.rs', lines 42:12-43:69; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1 -/
 @[global_simps, irreducible]
 def impls.kopis768.KOPIS768_CIPHERTEXT_LEN : Result Std.Usize :=
   pke.ciphertext_len 3#usize 4#usize
 
 /-- [kopis::impls::kopis768::KOPIS768_PUBKEY_LEN]
-    Source: 'src/impls.rs', lines 48:12-48:93; this code is generated from a macro invocation at: 'src/impls.rs', lines 172:0-183:1
-    Visibility: public -/
+    Source: 'src/impls.rs', lines 46:12-46:100; this code is generated from a macro invocation at: 'src/impls.rs', lines 272:0-283:1 -/
 @[global_simps, irreducible]
 def impls.kopis768.KOPIS768_PUBKEY_LEN : Result Std.Usize :=
   kem.KemPublicKey.SERIALIZED_LEN 3#usize
 
+/-- [kopis::impls::kopis1024::Kopis1024]
+    Source: 'src/impls.rs', lines 118:12-118:33; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1
+    Visibility: public -/
+@[reducible]
+def impls.kopis1024.Kopis1024 := Unit
+
 /-- [kopis::impls::kopis1024::{impl core::convert::From<&'_0 [u8; 32usize]> for kopis::kem::KemSecretKey<4usize>}::from]:
-    Source: 'src/impls.rs', lines 69:16-71:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 185:0-196:1
+    Source: 'src/impls.rs', lines 50:16-64:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1
     Visibility: public -/
 def kem.KemSecretKey4.Insts.CoreConvertFromShared0ArrayU832.from
-  (bytes : Array Std.U8 32#usize) : Result (kem.KemSecretKey 4#usize) := do
-  kem.KemSecretKey.expand_from_seed 4#usize 6#usize bytes
+  (sk : Array Std.U8 32#usize) : Result (kem.KemSecretKey 4#usize) := do
+  let (pke_sk, z, pke_pk, hash_pke_pk) ←
+    pke.expand_secret_key 4#usize 6#usize sk
+  ok { seed := sk, z, pke_sk, kem_pk := { pke_pk, hash_pke_pk } }
 
 /-- Trait implementation: [kopis::impls::kopis1024::{impl core::convert::From<&'_0 [u8; 32usize]> for kopis::kem::KemSecretKey<4usize>}]
-    Source: 'src/impls.rs', lines 68:12-72:13; this code is generated from a macro invocation at: 'src/impls.rs', lines 185:0-196:1 -/
+    Source: 'src/impls.rs', lines 48:12-65:13; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1 -/
 @[reducible]
 def kem.KemSecretKey4.Insts.CoreConvertFromShared0ArrayU832 : core.convert.From
   (kem.KemSecretKey 4#usize) (Array Std.U8 32#usize) := {
   «from» := kem.KemSecretKey4.Insts.CoreConvertFromShared0ArrayU832.from
 }
 
-/-- [kopis::impls::kopis1024::{kopis::kem::KemSecretKey<4usize>}::generate_from_rng]:
-    Source: 'src/impls.rs', lines 58:16-60:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 185:0-196:1
+/-- [kopis::impls::kopis1024::{impl core::fmt::Debug for kopis::impls::kopis1024::Kopis1024}::fmt]:
+    Source: 'src/impls.rs', lines 117:21-117:26; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1
     Visibility: public -/
-def impls.kopis1024.KemSecretKey4.generate_from_rng
-  {T0 : Type _} (rand_coreCryptoRngInst : rand_core.CryptoRng T0) (rng : T0) :
-  Result ((kem.KemSecretKey 4#usize) × T0)
+def impls.kopis1024.Kopis1024.Insts.CoreFmtDebug.fmt
+  (self : impls.kopis1024.Kopis1024) (f : core.fmt.Formatter) :
+  Result ((core.result.Result Unit core.fmt.Error) × core.fmt.Formatter)
   := do
-  kem.KemSecretKey.generate_inner 4#usize 6#usize rand_coreCryptoRngInst rng
+  core.fmt.Formatter.write_str f (toStr "Kopis1024")
+
+/-- Trait implementation: [kopis::impls::kopis1024::{impl core::fmt::Debug for kopis::impls::kopis1024::Kopis1024}]
+    Source: 'src/impls.rs', lines 117:21-117:26; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1 -/
+@[reducible]
+def impls.kopis1024.Kopis1024.Insts.CoreFmtDebug : core.fmt.Debug
+  impls.kopis1024.Kopis1024 := {
+  fmt := impls.kopis1024.Kopis1024.Insts.CoreFmtDebug.fmt
+}
+
+/-- [kopis::impls::kopis1024::{impl core::default::Default for kopis::impls::kopis1024::Kopis1024}::default]:
+    Source: 'src/impls.rs', lines 117:28-117:35; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1
+    Visibility: public -/
+def impls.kopis1024.Kopis1024.Insts.CoreDefaultDefault.default
+  : Result impls.kopis1024.Kopis1024 := do
+  ok ()
+
+/-- Trait implementation: [kopis::impls::kopis1024::{impl core::default::Default for kopis::impls::kopis1024::Kopis1024}]
+    Source: 'src/impls.rs', lines 117:28-117:35; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1 -/
+@[reducible]
+def impls.kopis1024.Kopis1024.Insts.CoreDefaultDefault : core.default.Default
+  impls.kopis1024.Kopis1024 := {
+  default := impls.kopis1024.Kopis1024.Insts.CoreDefaultDefault.default
+}
+
+/-- [kopis::impls::kopis1024::{impl core::clone::Clone for kopis::impls::kopis1024::Kopis1024}::clone]:
+    Source: 'src/impls.rs', lines 117:37-117:42; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1
+    Visibility: public -/
+def impls.kopis1024.Kopis1024.Insts.CoreCloneClone.clone
+  (self : impls.kopis1024.Kopis1024) : Result impls.kopis1024.Kopis1024 := do
+  ok self
+
+/-- Trait implementation: [kopis::impls::kopis1024::{impl core::clone::Clone for kopis::impls::kopis1024::Kopis1024}]
+    Source: 'src/impls.rs', lines 117:37-117:42; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1 -/
+@[reducible]
+def impls.kopis1024.Kopis1024.Insts.CoreCloneClone : core.clone.Clone
+  impls.kopis1024.Kopis1024 := {
+  clone := impls.kopis1024.Kopis1024.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [kopis::impls::kopis1024::{impl core::marker::Copy for kopis::impls::kopis1024::Kopis1024}]
+    Source: 'src/impls.rs', lines 117:44-117:48; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1 -/
+@[reducible]
+def impls.kopis1024.Kopis1024.Insts.CoreMarkerCopy : core.marker.Copy
+  impls.kopis1024.Kopis1024 := {
+  cloneInst := impls.kopis1024.Kopis1024.Insts.CoreCloneClone
+}
+
+/-- Trait implementation: [kopis::impls::kopis1024::{impl core::marker::StructuralPartialEq for kopis::impls::kopis1024::Kopis1024}]
+    Source: 'src/impls.rs', lines 117:50-117:59; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1 -/
+@[reducible]
+def impls.kopis1024.Kopis1024.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq impls.kopis1024.Kopis1024 := {
+}
+
+/-- [kopis::impls::kopis1024::{impl core::cmp::PartialEq<kopis::impls::kopis1024::Kopis1024> for kopis::impls::kopis1024::Kopis1024}::eq]:
+    Source: 'src/impls.rs', lines 117:50-117:59; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1
+    Visibility: public -/
+def impls.kopis1024.Kopis1024.Insts.CoreCmpPartialEqKopis1024.eq
+  (self : impls.kopis1024.Kopis1024) (other : impls.kopis1024.Kopis1024) :
+  Result Bool
+  := do
+  ok true
+
+/-- Trait implementation: [kopis::impls::kopis1024::{impl core::cmp::PartialEq<kopis::impls::kopis1024::Kopis1024> for kopis::impls::kopis1024::Kopis1024}]
+    Source: 'src/impls.rs', lines 117:50-117:59; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1 -/
+@[reducible]
+def impls.kopis1024.Kopis1024.Insts.CoreCmpPartialEqKopis1024 :
+  core.cmp.PartialEq impls.kopis1024.Kopis1024 impls.kopis1024.Kopis1024 := {
+  eq := impls.kopis1024.Kopis1024.Insts.CoreCmpPartialEqKopis1024.eq
+}
+
+/-- [kopis::impls::kopis1024::{impl core::cmp::Eq for kopis::impls::kopis1024::Kopis1024}::assert_fields_are_eq]:
+    Source: 'src/impls.rs', lines 117:61-117:63; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1
+    Visibility: public -/
+def impls.kopis1024.Kopis1024.Insts.CoreCmpEq.assert_fields_are_eq
+  (self : impls.kopis1024.Kopis1024) : Result Unit := do
+  ok ()
+
+/-- Trait implementation: [kopis::impls::kopis1024::{impl core::cmp::Eq for kopis::impls::kopis1024::Kopis1024}]
+    Source: 'src/impls.rs', lines 117:61-117:63; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1 -/
+@[reducible]
+def impls.kopis1024.Kopis1024.Insts.CoreCmpEq : core.cmp.Eq
+  impls.kopis1024.Kopis1024 := {
+  partialEqInst := impls.kopis1024.Kopis1024.Insts.CoreCmpPartialEqKopis1024
+  assert_fields_are_eq :=
+    impls.kopis1024.Kopis1024.Insts.CoreCmpEq.assert_fields_are_eq
+}
+
+/-- [kopis::impls::kopis1024::{impl core::cmp::PartialOrd<kopis::impls::kopis1024::Kopis1024> for kopis::impls::kopis1024::Kopis1024}::partial_cmp]:
+    Source: 'src/impls.rs', lines 117:65-117:75; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1
+    Visibility: public -/
+def impls.kopis1024.Kopis1024.Insts.CoreCmpPartialOrdKopis1024.partial_cmp
+  (self : impls.kopis1024.Kopis1024) (other : impls.kopis1024.Kopis1024) :
+  Result (Option Ordering)
+  := do
+  ok (some Ordering.eq)
+
+/-- Trait implementation: [kopis::impls::kopis1024::{impl core::cmp::PartialOrd<kopis::impls::kopis1024::Kopis1024> for kopis::impls::kopis1024::Kopis1024}]
+    Source: 'src/impls.rs', lines 117:65-117:75; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1 -/
+@[reducible]
+def impls.kopis1024.Kopis1024.Insts.CoreCmpPartialOrdKopis1024 :
+  core.cmp.PartialOrd impls.kopis1024.Kopis1024 impls.kopis1024.Kopis1024 := {
+  partialEqInst := impls.kopis1024.Kopis1024.Insts.CoreCmpPartialEqKopis1024
+  partial_cmp :=
+    impls.kopis1024.Kopis1024.Insts.CoreCmpPartialOrdKopis1024.partial_cmp
+}
+
+/-- [kopis::impls::kopis1024::{impl core::cmp::Ord for kopis::impls::kopis1024::Kopis1024}::cmp]:
+    Source: 'src/impls.rs', lines 117:77-117:80; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1
+    Visibility: public -/
+def impls.kopis1024.Kopis1024.Insts.CoreCmpOrd.cmp
+  (self : impls.kopis1024.Kopis1024) (other : impls.kopis1024.Kopis1024) :
+  Result Ordering
+  := do
+  ok Ordering.eq
+
+/-- Trait implementation: [kopis::impls::kopis1024::{impl core::cmp::Ord for kopis::impls::kopis1024::Kopis1024}]
+    Source: 'src/impls.rs', lines 117:77-117:80; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1 -/
+@[reducible]
+def impls.kopis1024.Kopis1024.Insts.CoreCmpOrd : core.cmp.Ord
+  impls.kopis1024.Kopis1024 := {
+  eqInst := impls.kopis1024.Kopis1024.Insts.CoreCmpEq
+  partialOrdInst := impls.kopis1024.Kopis1024.Insts.CoreCmpPartialOrdKopis1024
+  cmp := impls.kopis1024.Kopis1024.Insts.CoreCmpOrd.cmp
+}
 
 /-- [kopis::impls::kopis1024::{kopis::kem::KemSecretKey<4usize>}::public_key]:
-    Source: 'src/impls.rs', lines 63:16-65:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 185:0-196:1
-    Visibility: public -/
+    Source: 'src/impls.rs', lines 69:16-71:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1 -/
 def impls.kopis1024.KemSecretKey4.public_key
   (self : kem.KemSecretKey 4#usize) : Result (kem.KemPublicKey 4#usize) := do
   ok self.kem_pk
 
+/-- [kopis::impls::kopis1024::{kopis::kem::KemSecretKey<4usize>}::decapsulate]:
+    Source: 'src/impls.rs', lines 76:16-84:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1 -/
+def impls.kopis1024.KemSecretKey4.decapsulate
+  (self : kem.KemSecretKey 4#usize)
+  (encapsulated_key : Array Std.U8 1472#usize) :
+  Result kem.SharedSecret
+  := do
+  let s ← lift (Array.to_slice encapsulated_key)
+  kem.decap 6#usize 6#usize self s
+
 /-- [kopis::impls::kopis1024::{kopis::kem::KemPublicKey<4usize>}::to_bytes]:
-    Source: 'src/impls.rs', lines 76:16-80:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 185:0-196:1
-    Visibility: public -/
+    Source: 'src/impls.rs', lines 89:16-93:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1 -/
 def impls.kopis1024.KemPublicKey4.to_bytes
   (self : kem.KemPublicKey 4#usize) : Result (Array Std.U8 1312#usize) := do
   let buf := Array.repeat 1312#usize 0#u8
@@ -7132,17 +7413,15 @@ def impls.kopis1024.KemPublicKey4.to_bytes
   ok (to_slice_mut_back s1)
 
 /-- [kopis::impls::kopis1024::{kopis::kem::KemPublicKey<4usize>}::from_bytes]:
-    Source: 'src/impls.rs', lines 84:16-86:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 185:0-196:1
-    Visibility: public -/
+    Source: 'src/impls.rs', lines 96:16-98:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1 -/
 def impls.kopis1024.KemPublicKey4.from_bytes
   (bytes : Array Std.U8 1312#usize) : Result (kem.KemPublicKey 4#usize) := do
   let s ← lift (Array.to_slice bytes)
   kem.KemPublicKey.from_bytes_inner 4#usize s
 
-/-- [kopis::impls::kopis1024::{kopis::kem::KemPublicKey<4usize>}::encapsulate_deterministic]:
-    Source: 'src/impls.rs', lines 104:16-116:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 185:0-196:1
-    Visibility: public -/
-def impls.kopis1024.KemPublicKey4.encapsulate_deterministic
+/-- [kopis::impls::kopis1024::{kopis::kem::KemPublicKey<4usize>}::encapsulate_deterministic_inner]:
+    Source: 'src/impls.rs', lines 101:16-113:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1 -/
+def impls.kopis1024.KemPublicKey4.encapsulate_deterministic_inner
   (self : kem.KemPublicKey 4#usize) (randomness : Array Std.U8 32#usize) :
   Result ((Array Std.U8 1472#usize) × kem.SharedSecret)
   := do
@@ -7152,38 +7431,8 @@ def impls.kopis1024.KemPublicKey4.encapsulate_deterministic
   let ct1 := to_slice_mut_back s1
   ok (ct1, ss)
 
-/-- [kopis::impls::kopis1024::{kopis::kem::KemPublicKey<4usize>}::encapsulate_with_rng]:
-    Source: 'src/impls.rs', lines 89:16-99:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 185:0-196:1
-    Visibility: public -/
-def impls.kopis1024.KemPublicKey4.encapsulate_with_rng
-  {T0 : Type _} (rand_coreCryptoRngInst : rand_core.CryptoRng T0)
-  (self : kem.KemPublicKey 4#usize) (rng : T0) :
-  Result (((Array Std.U8 1472#usize) × kem.SharedSecret) × T0)
-  := do
-  let randomness := Array.repeat 32#usize 0#u8
-  let (s, to_slice_mut_back) ← lift (Array.to_slice_mut randomness)
-  let (rng1, s1) ← rand_coreCryptoRngInst.RngCoreInst.fill_bytes rng s
-  let randomness1 := to_slice_mut_back s1
-  let out ←
-    impls.kopis1024.KemPublicKey4.encapsulate_deterministic self randomness1
-  let _ ←
-    Array.Insts.ZeroizeZeroize.zeroize (zeroize.Zeroize.Blanket
-      U8.Insts.ZeroizeDefaultIsZeroes) randomness1
-  ok (out, rng1)
-
-/-- [kopis::impls::kopis1024::{kopis::kem::KemSecretKey<4usize>}::decapsulate]:
-    Source: 'src/impls.rs', lines 123:16-128:17; this code is generated from a macro invocation at: 'src/impls.rs', lines 185:0-196:1
-    Visibility: public -/
-def impls.kopis1024.KemSecretKey4.decapsulate
-  (self : kem.KemSecretKey 4#usize)
-  (encapsulated_key : Array Std.U8 1472#usize) :
-  Result kem.SharedSecret
-  := do
-  let s ← lift (Array.to_slice encapsulated_key)
-  kem.decap 6#usize 6#usize self s
-
 /-- [kopis::impls::kopis1024::_]
-    Source: 'src/impls.rs', lines 32:12-35:14; this code is generated from a macro invocation at: 'src/impls.rs', lines 185:0-196:1 -/
+    Source: 'src/impls.rs', lines 30:12-33:14; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1 -/
 @[global_simps, irreducible]
 def impls.kopis1024._ : Result Unit := do
   let i ← consts.KOPIS1024_L * consts.RING_DEG
@@ -7196,15 +7445,13 @@ def impls.kopis1024._ : Result Unit := do
   massert (i5 <= i6)
 
 /-- [kopis::impls::kopis1024::KOPIS1024_CIPHERTEXT_LEN]
-    Source: 'src/impls.rs', lines 44:12-45:69; this code is generated from a macro invocation at: 'src/impls.rs', lines 185:0-196:1
-    Visibility: public -/
+    Source: 'src/impls.rs', lines 42:12-43:69; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1 -/
 @[global_simps, irreducible]
 def impls.kopis1024.KOPIS1024_CIPHERTEXT_LEN : Result Std.Usize :=
   pke.ciphertext_len 4#usize 6#usize
 
 /-- [kopis::impls::kopis1024::KOPIS1024_PUBKEY_LEN]
-    Source: 'src/impls.rs', lines 48:12-48:93; this code is generated from a macro invocation at: 'src/impls.rs', lines 185:0-196:1
-    Visibility: public -/
+    Source: 'src/impls.rs', lines 46:12-46:100; this code is generated from a macro invocation at: 'src/impls.rs', lines 285:0-296:1 -/
 @[global_simps, irreducible]
 def impls.kopis1024.KOPIS1024_PUBKEY_LEN : Result Std.Usize :=
   kem.KemPublicKey.SERIALIZED_LEN 4#usize
@@ -7227,7 +7474,7 @@ def pke.PkePublicKey.Insts.CoreCloneClone.clone
   ok { matrix_seed := a, mat_a_ntt := nm, vec_ntt := nm1, vec_bytes := a1 }
 
 /-- [kopis::kem::{impl core::clone::Clone for kopis::kem::KemPublicKey<L>}::clone]:
-    Source: 'src/kem.rs', lines 18:9-18:14
+    Source: 'src/kem.rs', lines 15:9-15:14
     Visibility: public -/
 def kem.KemPublicKey.Insts.CoreCloneClone.clone
   {L : Std.Usize} (self : kem.KemPublicKey L) :
@@ -7238,15 +7485,78 @@ def kem.KemPublicKey.Insts.CoreCloneClone.clone
   ok { pke_pk := ppk, hash_pke_pk := a }
 
 /-- Trait implementation: [kopis::kem::{impl core::clone::Clone for kopis::kem::KemPublicKey<L>}]
-    Source: 'src/kem.rs', lines 18:9-18:14 -/
+    Source: 'src/kem.rs', lines 15:9-15:14 -/
 @[reducible]
 def kem.KemPublicKey.Insts.CoreCloneClone (L : Std.Usize) : core.clone.Clone
   (kem.KemPublicKey L) := {
   clone := kem.KemPublicKey.Insts.CoreCloneClone.clone
 }
 
+/-- Trait implementation: [kopis::kem::{impl core::marker::StructuralPartialEq for kopis::kem::KemPublicKey<L>}]
+    Source: 'src/kem.rs', lines 15:16-15:25 -/
+@[reducible]
+def kem.KemPublicKey.Insts.CoreMarkerStructuralPartialEq (L : Std.Usize) :
+  core.marker.StructuralPartialEq (kem.KemPublicKey L) := {
+}
+
+/-- [kopis::pke::{impl core::cmp::PartialEq<kopis::pke::PkePublicKey<L>> for kopis::pke::PkePublicKey<L>}::eq]:
+    Source: 'src/pke.rs', lines 40:4-42:5
+    Visibility: public -/
+def pke.PkePublicKey.Insts.CoreCmpPartialEqPkePublicKey.eq
+  {L : Std.Usize} (self : pke.PkePublicKey L) (other : pke.PkePublicKey L) :
+  Result Bool
+  := do
+  let b ←
+    core.array.equality.PartialEqArray.eq core.cmp.PartialEqU8 self.matrix_seed
+      other.matrix_seed
+  if b
+  then
+    core.array.equality.PartialEqArray.eq (Array.Insts.CoreCmpPartialEqArray
+      320#usize core.cmp.PartialEqU8) self.vec_bytes other.vec_bytes
+  else ok false
+
+/-- [kopis::kem::{impl core::cmp::PartialEq<kopis::kem::KemPublicKey<L>> for kopis::kem::KemPublicKey<L>}::eq]:
+    Source: 'src/kem.rs', lines 15:16-15:25
+    Visibility: public -/
+def kem.KemPublicKey.Insts.CoreCmpPartialEqKemPublicKey.eq
+  {L : Std.Usize} (self : kem.KemPublicKey L) (other : kem.KemPublicKey L) :
+  Result Bool
+  := do
+  let b ←
+    pke.PkePublicKey.Insts.CoreCmpPartialEqPkePublicKey.eq self.pke_pk
+      other.pke_pk
+  if b
+  then
+    core.array.equality.PartialEqArray.eq core.cmp.PartialEqU8 self.hash_pke_pk
+      other.hash_pke_pk
+  else ok false
+
+/-- Trait implementation: [kopis::kem::{impl core::cmp::PartialEq<kopis::kem::KemPublicKey<L>> for kopis::kem::KemPublicKey<L>}]
+    Source: 'src/kem.rs', lines 15:16-15:25 -/
+@[reducible]
+def kem.KemPublicKey.Insts.CoreCmpPartialEqKemPublicKey (L : Std.Usize) :
+  core.cmp.PartialEq (kem.KemPublicKey L) (kem.KemPublicKey L) := {
+  eq := kem.KemPublicKey.Insts.CoreCmpPartialEqKemPublicKey.eq
+}
+
+/-- [kopis::kem::{impl core::cmp::Eq for kopis::kem::KemPublicKey<L>}::assert_fields_are_eq]:
+    Source: 'src/kem.rs', lines 15:27-15:29
+    Visibility: public -/
+def kem.KemPublicKey.Insts.CoreCmpEq.assert_fields_are_eq
+  {L : Std.Usize} (self : kem.KemPublicKey L) : Result Unit := do
+  ok ()
+
+/-- Trait implementation: [kopis::kem::{impl core::cmp::Eq for kopis::kem::KemPublicKey<L>}]
+    Source: 'src/kem.rs', lines 15:27-15:29 -/
+@[reducible]
+def kem.KemPublicKey.Insts.CoreCmpEq (L : Std.Usize) : core.cmp.Eq
+  (kem.KemPublicKey L) := {
+  partialEqInst := kem.KemPublicKey.Insts.CoreCmpPartialEqKemPublicKey L
+  assert_fields_are_eq := kem.KemPublicKey.Insts.CoreCmpEq.assert_fields_are_eq
+}
+
 /-- Trait implementation: [kopis::kem::{impl core::ops::drop::Drop for kopis::kem::SharedSecret}]
-    Source: 'src/kem.rs', lines 48:9-48:22 -/
+    Source: 'src/kem.rs', lines 45:9-45:22 -/
 @[reducible]
 def kem.SharedSecret.Insts.CoreOpsDropDrop : core.ops.drop.Drop
   kem.SharedSecret := {
@@ -7254,21 +7564,21 @@ def kem.SharedSecret.Insts.CoreOpsDropDrop : core.ops.drop.Drop
 }
 
 /-- Trait implementation: [kopis::kem::{impl zeroize::ZeroizeOnDrop for kopis::kem::SharedSecret}]
-    Source: 'src/kem.rs', lines 48:9-48:22 -/
+    Source: 'src/kem.rs', lines 45:9-45:22 -/
 @[reducible]
 def kem.SharedSecret.Insts.ZeroizeZeroizeOnDrop : zeroize.ZeroizeOnDrop
   kem.SharedSecret := {
 }
 
 /-- [kopis::kem::{kopis::kem::SharedSecret}::as_bytes]:
-    Source: 'src/kem.rs', lines 53:4-55:5
+    Source: 'src/kem.rs', lines 50:4-52:5
     Visibility: public -/
 def kem.SharedSecret.as_bytes
   (self : kem.SharedSecret) : Result (Array Std.U8 32#usize) := do
   ok self
 
 /-- [kopis::kem::{impl subtle::ConstantTimeEq for kopis::kem::SharedSecret}::ct_eq]:
-    Source: 'src/kem.rs', lines 59:4-61:5
+    Source: 'src/kem.rs', lines 56:4-58:5
     Visibility: public -/
 def kem.SharedSecret.Insts.SubtleConstantTimeEq.ct_eq
   (self : kem.SharedSecret) (other : kem.SharedSecret) :
@@ -7279,15 +7589,54 @@ def kem.SharedSecret.Insts.SubtleConstantTimeEq.ct_eq
   Slice.Insts.SubtleConstantTimeEq.ct_eq U8.Insts.SubtleConstantTimeEq s s1
 
 /-- Trait implementation: [kopis::kem::{impl subtle::ConstantTimeEq for kopis::kem::SharedSecret}]
-    Source: 'src/kem.rs', lines 58:0-62:1 -/
+    Source: 'src/kem.rs', lines 55:0-59:1 -/
 @[reducible]
 def kem.SharedSecret.Insts.SubtleConstantTimeEq : subtle.ConstantTimeEq
   kem.SharedSecret := {
   ct_eq := kem.SharedSecret.Insts.SubtleConstantTimeEq.ct_eq
 }
 
+/-- [kopis::pke::{impl zeroize::Zeroize for kopis::pke::PkeSecretKey<L>}::zeroize]:
+    Source: 'src/pke.rs', lines 19:9-19:16
+    Visibility: public -/
+def pke.PkeSecretKey.Insts.ZeroizeZeroize.zeroize
+  {L : Std.Usize} (self : pke.PkeSecretKey L) :
+  Result (pke.PkeSecretKey L)
+  := do
+  let __zeroize_field_0 ←
+    arithmetic.ntt_arith.NttMatrix.Insts.ZeroizeZeroize.zeroize self
+  ok __zeroize_field_0
+
+/-- Trait implementation: [kopis::pke::{impl zeroize::Zeroize for kopis::pke::PkeSecretKey<L>}]
+    Source: 'src/pke.rs', lines 19:9-19:16 -/
+@[reducible]
+def pke.PkeSecretKey.Insts.ZeroizeZeroize (L : Std.Usize) : zeroize.Zeroize
+  (pke.PkeSecretKey L) := {
+  zeroize := pke.PkeSecretKey.Insts.ZeroizeZeroize.zeroize
+}
+
+/-- [kopis::kem::{impl core::ops::drop::Drop for kopis::kem::KemSecretKey<L>}::drop]:
+    Source: 'src/kem.rs', lines 64:9-64:22
+    Visibility: public -/
+def kem.KemSecretKey.Insts.CoreOpsDropDrop.drop
+  {L : Std.Usize} (self : kem.KemSecretKey L) :
+  Result (kem.KemSecretKey L)
+  := do
+  let seed ←
+    zeroize.__internal.AssertZeroize.Blanket.zeroize_or_on_drop
+      (Array.Insts.ZeroizeZeroize 32#usize (zeroize.Zeroize.Blanket
+      U8.Insts.ZeroizeDefaultIsZeroes)) self.seed
+  let z ←
+    zeroize.__internal.AssertZeroize.Blanket.zeroize_or_on_drop
+      (Array.Insts.ZeroizeZeroize 32#usize (zeroize.Zeroize.Blanket
+      U8.Insts.ZeroizeDefaultIsZeroes)) self.z
+  let pke_sk ←
+    zeroize.__internal.AssertZeroize.Blanket.zeroize_or_on_drop
+      (pke.PkeSecretKey.Insts.ZeroizeZeroize L) self.pke_sk
+  ok { self with seed, z, pke_sk }
+
 /-- Trait implementation: [kopis::kem::{impl core::ops::drop::Drop for kopis::kem::KemSecretKey<L>}]
-    Source: 'src/kem.rs', lines 67:9-67:22 -/
+    Source: 'src/kem.rs', lines 64:9-64:22 -/
 @[reducible]
 def kem.KemSecretKey.Insts.CoreOpsDropDrop (L : Std.Usize) : core.ops.drop.Drop
   (kem.KemSecretKey L) := {
@@ -7295,15 +7644,14 @@ def kem.KemSecretKey.Insts.CoreOpsDropDrop (L : Std.Usize) : core.ops.drop.Drop
 }
 
 /-- Trait implementation: [kopis::kem::{impl zeroize::ZeroizeOnDrop for kopis::kem::KemSecretKey<L>}]
-    Source: 'src/kem.rs', lines 67:9-67:22 -/
+    Source: 'src/kem.rs', lines 64:9-64:22 -/
 @[reducible]
 def kem.KemSecretKey.Insts.ZeroizeZeroizeOnDrop (L : Std.Usize) :
   zeroize.ZeroizeOnDrop (kem.KemSecretKey L) := {
 }
 
 /-- [kopis::kem::{kopis::kem::KemSecretKey<L>}::as_bytes]:
-    Source: 'src/kem.rs', lines 108:4-110:5
-    Visibility: public -/
+    Source: 'src/kem.rs', lines 79:4-81:5 -/
 def kem.KemSecretKey.as_bytes
   {L : Std.Usize} (self : kem.KemSecretKey L) :
   Result (Array Std.U8 32#usize)
@@ -7333,8 +7681,26 @@ def pke.PkePublicKey.Insts.CoreCloneClone (L : Std.Usize) : core.clone.Clone
   clone := pke.PkePublicKey.Insts.CoreCloneClone.clone
 }
 
+/-- Trait implementation: [kopis::pke::{impl core::cmp::PartialEq<kopis::pke::PkePublicKey<L>> for kopis::pke::PkePublicKey<L>}]
+    Source: 'src/pke.rs', lines 39:0-43:1 -/
+@[reducible]
+def pke.PkePublicKey.Insts.CoreCmpPartialEqPkePublicKey (L : Std.Usize) :
+  core.cmp.PartialEq (pke.PkePublicKey L) (pke.PkePublicKey L) := {
+  eq := pke.PkePublicKey.Insts.CoreCmpPartialEqPkePublicKey.eq
+}
+
+/-- Trait implementation: [kopis::pke::{impl core::cmp::Eq for kopis::pke::PkePublicKey<L>}]
+    Source: 'src/pke.rs', lines 45:0-45:46 -/
+@[reducible]
+impl_def pke.PkePublicKey.Insts.CoreCmpEq (L : Std.Usize) : core.cmp.Eq
+  (pke.PkePublicKey L) := {
+  partialEqInst := pke.PkePublicKey.Insts.CoreCmpPartialEqPkePublicKey L
+  assert_fields_are_eq := core.cmp.Eq.assert_fields_are_eq.default
+    (pke.PkePublicKey.Insts.CoreCmpEq L)
+}
+
 /-- [kopis::pke::max_ciphertext_len]:
-    Source: 'src/pke.rs', lines 112:0-114:1
+    Source: 'src/pke.rs', lines 121:0-123:1
     Visibility: public -/
 def pke.max_ciphertext_len : Result Std.Usize := do
   let i ← 256#usize * consts.MAX_L

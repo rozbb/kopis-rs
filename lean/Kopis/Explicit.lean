@@ -2,17 +2,17 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.RowCol
 public import Aeneas
-public import KopisSpec
+public import «Kopis-2b94c7c»
 public import Kopis.TurboSHAKE
 
 @[expose] public section
 
 /-! # The Kopis spec, with explicit parameters
 
-`KopisSpec.lean` restated for the correspondence proofs.  The helper functions take `ℓ`, `μ` and `t`
+`Kopis-2b94c7c.lean` restated for the correspondence proofs.  The helper functions take `ℓ`, `μ` and `t`
 as arguments rather than a `ParameterSet`, so that the proofs can instantiate them with the Rust
 const generics; they are written in the `Vector.ofFn` style those proofs are built on; and bytes are
-`BitVec 8` (`Bytes`) rather than `UInt8`.  `Equiv.lean` proves they agree with `KopisSpec.lean`.
+`BitVec 8` (`Bytes`) rather than `UInt8`.  `Equiv.lean` proves they agree with `Kopis-2b94c7c.lean`.
 -/
 
 namespace Kopis.Explicit
@@ -269,7 +269,7 @@ def KemDecap (p : ParameterSet) (sk : Bytes 32) (ct : Bytes (ctSize p)) : Bytes 
   else TurboSHAKE256 (z ‖ ct) 32 DOMSEP_NOREJECT.toBitVec
 
 
-/-- The `KopisSpec.lean` parameter set with this name. -/
+/-- The `Kopis-2b94c7c.lean` parameter set with this name. -/
 def ParameterSet.toSpec : ParameterSet → Kopis.ParameterSet
   | .Kopis_512  => .Kopis_512
   | .Kopis_768  => .Kopis_768
