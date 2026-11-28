@@ -184,30 +184,35 @@ mod test {
 
     #[test]
     fn kopis512_kem_roundtrip() {
-        test_encap_decap::<KOPIS512_L, KOPIS512_MU, KOPIS512_T>();
+        test_encap_decap::<KOPIS512_L, KOPIS512_MU, KOPIS512_T>(
+            crate::kopis512::DecapsulationKey::from_bytes,
+        );
     }
 
     #[test]
     fn kopis768_kem_rountrip() {
-        test_encap_decap::<KOPIS768_L, KOPIS768_MU, KOPIS768_T>();
+        test_encap_decap::<KOPIS768_L, KOPIS768_MU, KOPIS768_T>(
+            crate::kopis768::DecapsulationKey::from_bytes,
+        );
     }
 
     #[test]
     fn kopis1024_kem_roundtrip() {
-        test_encap_decap::<KOPIS1024_L, KOPIS1024_MU, KOPIS1024_T>();
+        test_encap_decap::<KOPIS1024_L, KOPIS1024_MU, KOPIS1024_T>(
+            crate::kopis1024::DecapsulationKey::from_bytes,
+        );
     }
 
     /// Tests that shared secrets of honest KEM exchanges are equal, and mauled
-    /// ciphertexts yield unequal shared secrets
-    fn test_encap_decap<const L: usize, const MU: usize, const T: usize>()
-    where
-        for<'a> KemSecretKey<L>: From<&'a [u8; 32]>,
-    {
+    /// ciphertexts yield unequal shared secrets. `sk_from_bytes` is the variant's key expansion.
+    fn test_encap_decap<const L: usize, const MU: usize, const T: usize>(
+        sk_from_bytes: fn(&[u8; 32]) -> KemSecretKey<L>,
+    ) {
         let mut rng = rand::rng();
         let mut backing_buf = [0u8; max_ciphertext_len()];
 
         for _ in 0..100 {
-            let sk = KemSecretKey::<L>::from(&rng.random());
+            let sk = sk_from_bytes(&rng.random());
             let pk = &sk.kem_pk;
             let ct_buf = &mut backing_buf[..ciphertext_len::<L, T>()];
 

@@ -3,7 +3,7 @@ open Aeneas Aeneas.Std Result RustKopisSerial
 namespace Kopis.Properties
 set_option maxHeartbeats 1000000
 
-/-- The body of each size's `From<&[u8; 32]>` impl for `KemSecretKey`, generic in `L` and `MU`.
+/-- The body of each size's `KemSecretKey::from_bytes`, generic in `L` and `MU`.
 Each impl unfolds to this at its own `L` and `MU`. -/
 noncomputable def expandSk (L MU : Usize) (sk : Array U8 32#usize) : Result (kem.KemSecretKey L) := do
   let (pke_sk, z, pke_pk, hash_pke_pk) ← pke.expand_secret_key L MU sk
@@ -46,7 +46,7 @@ theorem expandSk_spec (L MU : Usize) (seed : Array U8 32#usize)
 
 /-- **`expandSk` stores the secret key it was handed.**  `KemSecretKey`'s wire form
 is the 32-byte seed it stores, so this is what makes a generated key persistable: reloading those
-bytes (`as_bytes`) with `From<&[u8; 32]>` rebuilds the same key.  Nothing else in the development reads that field,
+bytes (`as_bytes`) with `from_bytes` rebuilds the same key.  Nothing else in the development reads that field,
 so nothing else pins it.
 
 The binder names are deliberately unlike `expandSk_spec`'s: `scripts/gen_*_twins.py`

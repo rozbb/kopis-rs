@@ -32,12 +32,12 @@ def pkLen : Size → Usize | .k512 => 672#usize | .k768 => 992#usize | .k1024 =>
 /-- Ciphertext, in bytes. -/
 def ctLen : Size → Usize | .k512 => 736#usize | .k768 => 1088#usize | .k1024 => 1472#usize
 
-/-- `KemSecretKey::from` at each size. -/
+/-- `KemSecretKey::from_bytes` at each size. -/
 noncomputable def skFrom : (s : Size) →
     Array U8 32#usize → Result (RustKopisSerial.kem.KemSecretKey s.L)
-  | .k512 => RustKopisSerial.kem.KemSecretKey2.Insts.CoreConvertFromShared0ArrayU832.from
-  | .k768 => RustKopisSerial.kem.KemSecretKey3.Insts.CoreConvertFromShared0ArrayU832.from
-  | .k1024 => RustKopisSerial.kem.KemSecretKey4.Insts.CoreConvertFromShared0ArrayU832.from
+  | .k512 => RustKopisSerial.impls.kopis512.KemSecretKey2.from_bytes
+  | .k768 => RustKopisSerial.impls.kopis768.KemSecretKey3.from_bytes
+  | .k1024 => RustKopisSerial.impls.kopis1024.KemSecretKey4.from_bytes
 
 /-- `KemSecretKey::public_key` at each size. -/
 noncomputable def publicKey : (s : Size) →
@@ -79,7 +79,7 @@ noncomputable def decap : (s : Size) →
 
 /-- The two ways a caller obtains a public key -/
 inductive PkSource (s : Size)
-  /-- From the secret key `sk`, via `KemSecretKey::from -> public_key` -/
+  /-- From the secret key `sk`, via `KemSecretKey::from_bytes -> public_key` -/
   | keygen (sk : Array U8 32#usize)
   /-- From the serialized key `pk_bytes`, via `KemPublicKey::from_bytes` -/
   | fromBytes (pk_bytes : Array U8 s.pkLen)
