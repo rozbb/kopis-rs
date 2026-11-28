@@ -6,8 +6,8 @@ This folder contains the machinery necessary to formally verify the `kopis-rs` c
 
 This requires [elan](https://github.com/leanprover/elan), the Lean toolchain manager.
 
-2. Run `make prove-kopis`. This proves the top-level theorems, showing that the Rust implementation matches the Lean implementation. These are in `TopLevelTheoremsSerial.lean`, `TopLevelTheoremsAvx2.lean`, and `TopLevelTheoremsNeon.lean`. The only one that matters is `TopLevelTheoremsSerial.lean`. The other two are copies of the first, with find-replace substitutions to point at other backends. This command will take a while. If you want to increase the number of threads (default is 8), then run `make prove-kopis LEAN_NUM_THREADS=16` or whatever you want.
-3. Extra: Run `make test-avx2-model` and `make test-neon-model`. These run unit tests on the Lean formalizations of AVX2 and NEON SIMD instructions. aeneas doesn't know how to extract Rust SIMD intrinsics, so we had to axiomatize them.
+1. Run `make prove-kopis`. This proves the top-level theorems, showing that the Rust implementation matches the Lean implementation. These are in `TopLevelTheoremsSerial.lean`, `TopLevelTheoremsAvx2.lean`, and `TopLevelTheoremsNeon.lean`. The only one that matters is `TopLevelTheoremsSerial.lean`. The other two are copies of the first, with find-replace substitutions to point at other backends. This command will take a while. By default, Lake uses one thread per core. To change that, run `make prove-kopis LEAN_NUM_THREADS=16` or whatever you want.
+2. Extra: Run `make test-avx2-model` and `make test-neon-model`. These run unit tests on the Lean formalizations of AVX2 and NEON SIMD instructions. aeneas doesn't know how to extract Rust SIMD intrinsics, so we had to axiomatize them.
 
 ### When Editing the Rust
 
@@ -15,7 +15,7 @@ If you edit the Rust, you will have to re-extract the Rust to Lean on all three 
 
 ## What is Proved
 
-We prove that the public-facing functions of this crate, in all backends, adhere to the official Kopis Lean [specification](https://github.com/C2SP/C2SP/blob/2b94c7c947c59a6fd8e96c58e0fa1a9ee346c351/kopis/Kopis.lean). We prove this assuming that aeneas correctly extracted our Rust, and assuming various axioms on `subtle`, `zeroize`, `turboshake`, and some Rust intrinsics that aeneas does not know how to extract. We also rely on aeneas axioms. In the next section we list where to find the axioms.
+We prove that the functions behind this crate's public `kem` trait impls, in all backends, adhere to the official Kopis Lean [specification](https://github.com/C2SP/C2SP/blob/2b94c7c947c59a6fd8e96c58e0fa1a9ee346c351/kopis/Kopis.lean). We prove this assuming that aeneas correctly extracted our Rust, and assuming various axioms on `subtle`, `zeroize`, `turboshake`, and some Rust intrinsics that aeneas does not know how to extract. We also rely on aeneas axioms. The trait impls themselves are thin wrappers, and are not extracted to Lean. In the next section we list where to find the axioms.
 
 ## Things that Humans Audit
 
