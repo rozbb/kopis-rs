@@ -21,8 +21,6 @@ hybrid-array = { version = "0.4", features = ["extra-sizes"] }
 default = ["getrandom"]
 # Enables the OS-RNG conveniences `Kem::generate_keypair` and `Encapsulate::encapsulate`
 getrandom = ["kem/getrandom"]
-# Used for Lean extraction. Omits the `kem` trait impls, which Aeneas can't extract
-expose-private-types-to-lean = []
 
 [dev-dependencies]
 rand = "0.9"

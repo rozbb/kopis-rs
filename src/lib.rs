@@ -11,8 +11,6 @@
     unused_qualifications
 )]
 #![doc = include_str!("../README.md")]
-// The Lean extraction build omits the `kem` trait impls, leaving the API they wrap without callers
-#![cfg_attr(feature = "expose-private-types-to-lean", allow(dead_code))]
 
 // The differential-test generator for the AVX2 intrinsics model writes a file; `std` is
 // available to tests even though the crate itself is `no_std`.

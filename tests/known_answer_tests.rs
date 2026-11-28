@@ -1,6 +1,4 @@
 //! Tests the main crate against the test vectors provided in `tests/`
-// The KATs go through the `kem` traits, which aren't compiled when extracting to Lean
-#![cfg(not(feature = "expose-private-types-to-lean"))]
 
 use std::{
     fs::File,

@@ -117,8 +117,7 @@ macro_rules! variant_impl {
             #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
             pub struct $kem_name;
 
-            // Aeneas can't extract the `kem` traits, so they're omitted when extracting to Lean
-            #[cfg(not(feature = "expose-private-types-to-lean"))]
+            // Aeneas can't extract the `kem` traits, so the Lean extraction excludes this module
             mod kem_impls {
                 use super::*;
                 use kem::{
