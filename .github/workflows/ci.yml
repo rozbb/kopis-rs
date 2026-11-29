@@ -66,6 +66,7 @@ jobs:
     name: Build on MSRV (1.87)
     runs-on: ubuntu-latest
     env:
+      # Override '-D warnings'. MSRV build produces ignorable warnings
       RUSTFLAGS: ''
     steps:
       - uses: actions/checkout@v3
