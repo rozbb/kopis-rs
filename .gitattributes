@@ -1,0 +1,4 @@
+# GitHub collapses these in PR diffs and leaves them out of language stats. Reviewers read
+# lean/ForHumans/ instead.
+lean/AeneasOutput/**/*.lean linguist-generated
+lean/Proofs/**/*.lean linguist-generated
