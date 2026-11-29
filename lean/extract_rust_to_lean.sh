@@ -6,8 +6,8 @@ set -eux
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "${REPO_ROOT}"
 
-# The aeneas version we use is dictated by AENEAS_VERSION.txt in the crate root
-AENEAS_VERSION="$(tr -d '[:space:]' < "${REPO_ROOT}/AENEAS_VERSION.txt")"
+# The aeneas version we use is dictated by lean/AENEAS_VERSION.txt
+AENEAS_VERSION="$(tr -d '[:space:]' < "${REPO_ROOT}/lean/AENEAS_VERSION.txt")"
 # Place to save aeneas and charon prebuilt binaries
 BIN_DIR="${REPO_ROOT}/.aeneas-bin/${AENEAS_VERSION}"
 
@@ -47,7 +47,7 @@ EXCLUDE="--exclude kopis::impls::_::kem_impls"
 export RUSTFLAGS='--cfg kopis_backend="serial"'
 $CHARON cargo --preset=aeneas $EXCLUDE
 $AENEAS kopis.llbc -backend lean -loops-to-rec -max-recdepth 4096 -namespace RustKopisSerial
-mv Kopis.lean ./lean/ExtractedRustSerial.lean
+mv Kopis.lean ./lean/AeneasOutput/ExtractedRustSerial.lean
 rm kopis.llbc
 
 # Extract the AVX2 backend. We omit extraction of our AVX2 intrinsics, since
@@ -57,7 +57,7 @@ $CHARON cargo --preset=aeneas \
     --opaque 'kopis::backend::avx2::intrinsics' $EXCLUDE \
     -- --target x86_64-unknown-linux-gnu
 $AENEAS kopis.llbc -backend lean -loops-to-rec -max-recdepth 4096 -namespace RustKopisAvx2
-mv Kopis.lean ./lean/ExtractedRustAvx2.lean
+mv Kopis.lean ./lean/AeneasOutput/ExtractedRustAvx2.lean
 rm kopis.llbc
 
 # Extract the NEON backend. We omit extraction of our NEON intrinsics, since
@@ -67,5 +67,5 @@ $CHARON cargo --preset=aeneas \
     --opaque 'kopis::backend::neon::intrinsics' $EXCLUDE \
     -- --target aarch64-unknown-linux-gnu
 $AENEAS kopis.llbc -backend lean -loops-to-rec -max-recdepth 4096 -namespace RustKopisNeon
-mv Kopis.lean ./lean/ExtractedRustNeon.lean
+mv Kopis.lean ./lean/AeneasOutput/ExtractedRustNeon.lean
 rm kopis.llbc

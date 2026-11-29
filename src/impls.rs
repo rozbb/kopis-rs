@@ -45,9 +45,9 @@ macro_rules! variant_impl {
             /// The length of a public key, or "encapsulation key", for this KEM
             pub(crate) const $pubkey_len_name: usize = KemPublicKey::<$variant_ell>::SERIALIZED_LEN;
 
-            impl From<&[u8; 32]> for DecapsulationKey {
+            impl DecapsulationKey {
                 /// Expands a secret key from its 32-byte serialization
-                fn from(sk: &[u8; 32]) -> Self {
+                pub(crate) fn from_bytes(sk: &[u8; 32]) -> Self {
                     let (pke_sk, z, pke_pk, hash_pke_pk) =
                         expand_secret_key::<$variant_ell, $variant_mu>(sk);
                     let kem_pk = KemPublicKey {
@@ -61,6 +61,14 @@ macro_rules! variant_impl {
                         pke_sk,
                         kem_pk,
                     }
+                }
+            }
+
+            // Lets tests generic over `L` construct keys, via a trait bound
+            #[cfg(test)]
+            impl From<&[u8; 32]> for DecapsulationKey {
+                fn from(sk: &[u8; 32]) -> Self {
+                    Self::from_bytes(sk)
                 }
             }
 
@@ -158,7 +166,7 @@ macro_rules! variant_impl {
 
                 impl KeyInit for DecapsulationKey {
                     fn new(seed: &Key<Self>) -> Self {
-                        Self::from(&seed.0)
+                        Self::from_bytes(&seed.0)
                     }
                 }
 
@@ -174,7 +182,7 @@ macro_rules! variant_impl {
                     ) -> Result<Self, R::Error> {
                         let mut seed = Zeroizing::new([0u8; 32]);
                         rng.try_fill_bytes(&mut *seed)?;
-                        Ok(Self::from(&*seed))
+                        Ok(Self::from_bytes(&seed))
                     }
                 }
 

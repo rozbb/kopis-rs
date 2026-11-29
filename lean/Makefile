@@ -3,8 +3,8 @@
 # Run from this directory (kopis-rs/lean).  These wrap the `lake` invocations
 # for the Kopis KEM correspondence proofs and the spec test-vector runner.
 # Extraction (Rust -> Lean) lives in `extract_rust_to_lean.sh`, which
-# regenerates `ExtractedRustSerial.lean`, `ExtractedRustAvx2.lean` and
-# `ExtractedRustNeon.lean`; this file only builds/checks what is already
+# regenerates `AeneasOutput/ExtractedRust{Serial,Avx2,Neon}.lean`;
+# this file only builds/checks what is already
 # extracted, plus the files it generates itself (see "Generated audit files"
 # below).
 
@@ -19,6 +19,25 @@ LAKE ?= lake
 #export LEAN_NUM_THREADS
 
 .DEFAULT_GOAL := help
+
+# ---------------------------------------------------------------------------
+# Mathlib cache
+# ---------------------------------------------------------------------------
+#
+# Fetches prebuilt Mathlib so the proof targets don't build it from source.  `lake exe
+# cache get` only consults ~/.cache/mathlib, so it would re-download even when .lake
+# already holds the build (as when CI restores it).  We instead fetch only when Mathlib's
+# revision differs from the one recorded at the last fetch: a fresh clone, or a
+# `lake update` that moved Mathlib.
+MATHLIB_DIR := .lake/packages/mathlib
+MATHLIB_STAMP := $(MATHLIB_DIR)/.lake/cache-fetched-rev
+
+.PHONY: mathlib-cache
+mathlib-cache:
+	@rev=$$(git -C $(MATHLIB_DIR) rev-parse HEAD 2>/dev/null); \
+	if [ -z "$$rev" ] || [ "$$(cat $(MATHLIB_STAMP) 2>/dev/null)" != "$$rev" ]; then \
+	  $(LAKE) exe cache get && git -C $(MATHLIB_DIR) rev-parse HEAD > $(MATHLIB_STAMP); \
+	fi
 
 # ---------------------------------------------------------------------------
 # Generated audit files
@@ -48,7 +67,7 @@ LAKE ?= lake
 # rebuilding takes 1.5 s.  Keep the `cmp` for the failure; do not re-add the
 # performance claim.)
 
-GENERATED_AUDIT := TopLevelTheoremsAvx2.lean TopLevelTheoremsNeon.lean
+GENERATED_AUDIT := ForHumans/TopLevelTheoremsAvx2.lean ForHumans/TopLevelTheoremsNeon.lean
 
 # The recipe is shared rather than copied per backend: every backend-bearing identifier is
 # derived from $(1), the backend's camel-case name, so a third copy of these six `sed` rules
@@ -59,7 +78,7 @@ define audit_copy
 	@sed -e 's/ExtractedRustSerial/ExtractedRust$(1)/g' \
 	     -e 's/RustKopisSerial/RustKopis$(1)/g' \
 	     -e 's/TopLevelSerial/TopLevel$(1)/g' \
-	     -e 's/^import Kopis\.Serial$$/import Kopis.$(1).Properties/' \
+	     -e 's/^import Proofs\.Serial$$/import Proofs.$(1).Properties/' \
 	     -e 's/Kopis\.Properties/Kopis.$(1).Properties/g' \
 	     -e 's/^namespace Kopis\.TopLevel$(1)$$/open Kopis.$(1)\nnamespace Kopis.TopLevel$(1)/' $< >> $@.tmp
 	@if cmp -s $@.tmp $@; then rm -f $@.tmp; else \
@@ -70,10 +89,10 @@ define audit_copy
 	fi
 endef
 
-TopLevelTheoremsAvx2.lean: TopLevelTheoremsSerial.lean Makefile
+ForHumans/TopLevelTheoremsAvx2.lean: ForHumans/TopLevelTheoremsSerial.lean Makefile
 	$(call audit_copy,Avx2)
 
-TopLevelTheoremsNeon.lean: TopLevelTheoremsSerial.lean Makefile
+ForHumans/TopLevelTheoremsNeon.lean: ForHumans/TopLevelTheoremsSerial.lean Makefile
 	$(call audit_copy,Neon)
 
 .PHONY: generated
@@ -83,7 +102,7 @@ generated: $(GENERATED_AUDIT) twins
 # The generated twin proof stack
 # ---------------------------------------------------------------------------
 #
-# `Kopis/Avx2/Properties/*.lean` is `Kopis/Properties/*.lean` with the extracted
+# `Proofs/Avx2/Properties/*.lean` is `Proofs/Properties/*.lean` with the extracted
 # constants and the stack's own namespace renamed, plus the anchored patches for
 # the runtime-dispatch points (scripts/gen_avx2_twins.py, and
 # scripts/gen_avx2_bridge.py for the four `cpu::available` sites in the NTT).
@@ -125,7 +144,7 @@ twins:
 prove-kopis: prove-kopis-serial prove-kopis-avx2 prove-kopis-neon
 
 # The portable backend: the extracted ExtractedRustSerial.lean plus every
-# Kopis/Properties/*.lean, then
+# Proofs/Properties/*.lean, then
 # TopLevelTheoremsSerial.lean, which restates the top-level results, and
 # AxiomCheck.lean, which re-checks their axiom footprint against the audited list.
 # A green build IS the machine-checked proof.  Note that AxiomCheck now holds both
@@ -133,11 +152,11 @@ prove-kopis: prove-kopis-serial prove-kopis-avx2 prove-kopis-neon
 # prerequisites; for the serial proofs alone, run
 # `lake build KopisSerial TopLevelTheoremsSerial`.
 .PHONY: prove-kopis-serial
-prove-kopis-serial: $(GENERATED_AUDIT) twins
+prove-kopis-serial: mathlib-cache $(GENERATED_AUDIT) twins
 	$(LAKE) build KopisSerial TopLevelTheoremsSerial AxiomCheck
 
 # The AVX2 backend.  This builds the second extraction (ExtractedRustAvx2.lean,
-# from an `--cfg kopis_backend="avx2"` build), Kopis/Avx2/Intrinsics.lean — which
+# from an `--cfg kopis_backend="avx2"` build), ForHumans/Axioms/Avx2Intrinsics.lean — which
 # *assumes* the semantics of the opaque SIMD wrappers — and the AVX2 proofs
 # themselves.
 #
@@ -147,18 +166,18 @@ prove-kopis-serial: $(GENERATED_AUDIT) twins
 # in, so go through `make`.  The generator's patches are anchored on exact serial
 # text and fail loudly when a serial proof moves under them.
 #
-# Two notes on the generated audit copy.  It inherits `import Kopis`, the *serial*
+# Two notes on the generated audit copy.  It inherits `import Proofs.Serial`, the *serial*
 # aggregator, which no backend-name substitution reaches, and it refers to this
 # stack's own namespace as `Properties.…`; the two sed rules above rewrite those
 # specially.  `AxiomCheck.lean` now carries a second `backends` row for
 # RustKopisAvx2, so the AVX2 audit list is enforced, not merely documented.
 .PHONY: prove-kopis-avx2
-prove-kopis-avx2: $(GENERATED_AUDIT) twins
+prove-kopis-avx2: mathlib-cache $(GENERATED_AUDIT) twins
 	$(LAKE) build KopisAvx2 TopLevelTheoremsAvx2 AxiomCheck
 
 # The NEON backend.  This builds the third extraction (ExtractedRustNeon.lean, from an
 # `--cfg kopis_backend="neon" -C target-feature=+sha3` build cross-compiled for
-# aarch64-unknown-linux-gnu) and Kopis/Neon/Intrinsics.lean, which *assumes* the semantics of the
+# aarch64-unknown-linux-gnu) and ForHumans/Axioms/NeonIntrinsics.lean, which *assumes* the semantics of the
 # opaque SIMD wrappers.
 #
 # The twin proof stack exists and every twin is discharged, so this target is no longer
@@ -168,7 +187,7 @@ prove-kopis-avx2: $(GENERATED_AUDIT) twins
 # axiom footprint against `neonAudited`.  The 46 intrinsic axioms are additionally checked
 # against silicon by `make test-neon-model`.
 .PHONY: prove-kopis-neon
-prove-kopis-neon: $(GENERATED_AUDIT) twins
+prove-kopis-neon: mathlib-cache $(GENERATED_AUDIT) twins
 	$(LAKE) build KopisNeon TopLevelTheoremsNeon AxiomCheck
 
 # ---------------------------------------------------------------------------
@@ -177,9 +196,9 @@ prove-kopis-neon: $(GENERATED_AUDIT) twins
 
 # Check the assumed AVX2 intrinsic semantics against real silicon.
 #
-# `Kopis/Avx2/Intrinsics.lean` is 50 axioms about what Intel instructions do; nothing in the
+# `ForHumans/Axioms/Avx2Intrinsics.lean` is 50 axioms about what Intel instructions do; nothing in the
 # proof checks them, and a wrong one makes every AVX2 theorem worthless without any error.
-# `Kopis/Avx2/Model.lean` gives each a computable model and *proves* the axiom pins the result
+# `Proofs/Avx2/Model.lean` gives each a computable model and *proves* the axiom pins the result
 # down to exactly that model, so testing the model tests the axiom.  This target replays
 # ../tests/intrinsics_vectors.jsonl — recorded by executing the real instructions, see
 # ../src/backend/avx2/intrinsics_vectors.rs — through the models.
@@ -188,11 +207,11 @@ prove-kopis-neon: $(GENERATED_AUDIT) twins
 #   KOPIS_REGEN_VECTORS=1 cargo test --lib intrinsics_vectors
 # and note that a plain `cargo test` there re-checks the committed file against that CPU.
 .PHONY: test-avx2-model
-test-avx2-model:
+test-avx2-model: mathlib-cache
 	$(LAKE) exe avx2Tests
 
-# The same for NEON, against `Kopis/Neon/Model.lean` and the 46 axioms of
-# `Kopis/Neon/Intrinsics.lean`.  ../tests/neon_intrinsics_vectors.jsonl is committed — 50 176
+# The same for NEON, against `Proofs/Neon/Model.lean` and the 46 axioms of
+# `ForHumans/Axioms/NeonIntrinsics.lean`.  ../tests/neon_intrinsics_vectors.jsonl is committed — 50 176
 # vectors recorded on an Apple M1 — so this replays anywhere.  To re-record it, on Apple silicon
 # (or another FEAT_SHA3 AArch64 machine):
 #
@@ -202,7 +221,7 @@ test-avx2-model:
 #
 # A plain `cargo test` on that host re-checks the committed file against that CPU.
 .PHONY: test-neon-model
-test-neon-model:
+test-neon-model: mathlib-cache
 	$(LAKE) exe neonTests
 
 # ---------------------------------------------------------------------------
@@ -215,11 +234,12 @@ help:
 	@echo "  make prove-kopis         every backend, regenerating what is generated first"
 	@echo "  make prove-kopis-serial  the portable backend: the proofs and their trust base"
 	@echo "  make prove-kopis-avx2    the AVX2 backend: proofs, intrinsic axioms, trust base"
-	@echo "  make prove-kopis-neon    the NEON backend: extraction and intrinsic axioms (no proofs yet)"
+	@echo "  make prove-kopis-neon    the NEON backend: proofs, intrinsic axioms, trust base"
 	@echo "  make generated           bring every generated file up to date"
-	@echo "  make twins               regenerate the AVX2 twin proof stack only"
+	@echo "  make twins               regenerate the AVX2/NEON twin proofs and axiom-model copies"
 	@echo "  make test-avx2-model     check the assumed AVX2 intrinsic semantics against silicon"
 	@echo "  make test-neon-model     the same for NEON (needs vectors recorded on AArch64)"
+	@echo "  make mathlib-cache       fetch prebuilt Mathlib (the targets above do this as needed)"
 	@echo ""
-	@echo "  Parallelism is capped at LEAN_NUM_THREADS=$(LEAN_NUM_THREADS) to fit RAM on small hosts."
-	@echo "  On a machine with more memory, raise it: make prove-kopis LEAN_NUM_THREADS=8"
+	@echo "  Lake uses one thread per core by default. Each needs ~1.75 GB of RAM, so on a small"
+	@echo "  host cap it: make prove-kopis LEAN_NUM_THREADS=2"

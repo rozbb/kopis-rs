@@ -6,6 +6,10 @@ version = "0.1.0"
 edition = "2024"
 keywords = ["cryptography", "crypto", "post-quantum", "encapsulation", "kem"]
 categories = ["cryptography", "no-std"]
+description = "Pure-Rust, no-std implementation of the Kopis post-quantum key encapsulation mechanism"
+repository = "https://github.com/rozbb/kopis-rs"
+rust-version = "1.87"
+exclude = ["/lean", "/tests"]
 
 [dependencies]
 turboshake = { version = "0.7", default-features = false, features = ["zeroize"] }

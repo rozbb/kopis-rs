@@ -7,7 +7,7 @@
 //!
 //! This module closes half of that gap. It runs every wrapper on this CPU over a fixed, seeded
 //! set of inputs and records the results in `tests/neon_intrinsics_vectors.jsonl`;
-//! `lean/SpecTests/Neon/Run.lean` replays the same inputs through the *computable* models in
+//! `lean/SpecTests/NeonIntrinsics.lean` replays the same inputs through the *computable* models in
 //! `lean/Kopis/Neon/Model.lean`, which `Model.lean` proves are exactly what the axioms assert.
 //! Model disagrees with silicon ⇒ an axiom is wrong ⇒ the runner fails. It is a test, not a
 //! proof: agreement on ~1000 inputs per operation is evidence, not a demonstration.

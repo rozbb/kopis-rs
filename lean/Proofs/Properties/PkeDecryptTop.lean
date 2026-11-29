@@ -1,0 +1,196 @@
+import Proofs.Properties.DecodeMsg
+import Proofs.Properties.DecryptGlue
+import Proofs.Properties.InnerProduct
+import Proofs.Properties.EncryptGlue
+import Proofs.Properties.MatrixArith
+import Proofs.Properties.RingArith
+import Proofs.Properties.SerializeTop
+import Proofs.Properties.ExpandSecretKey
+import Proofs.Properties.DeserializeVec
+import Proofs.Properties.DeserializeCm
+import Proofs.Properties.PkeHelpers
+open Aeneas Aeneas.Std Result RustKopisSerial
+open scoped Wychelean.Notations
+namespace Kopis.Properties
+set_option maxHeartbeats 10000000
+set_option maxRecDepth 8000
+
+/-- Prefix slice: `sliceToBytes` of the `take k` prefix equals `Wychelean.slice` at offset 0. -/
+theorem sliceToBytes_take_eq_slice (s t : Slice U8) (N k : ℕ) (hN : s.length = N)
+    (hk : k ≤ N) (hval : t.val = s.val.take k) (ht : t.length = k) :
+    sliceToBytes t k ht = Wychelean.slice (sliceToBytes s N hN) 0 k (by omega) := by
+  apply Vector.ext; intro i hi
+  rw [slice_getElem]
+  simp only [sliceToBytes, Vector.getElem_ofFn, Nat.zero_add, hval, List.getElem_take]
+
+/-- Suffix slice: `sliceToBytes` of the `drop k` suffix equals `Wychelean.slice` at offset `k`. -/
+theorem sliceToBytes_drop_eq_slice (s t : Slice U8) (N k len : ℕ) (hN : s.length = N)
+    (hkl : k + len = N) (hval : t.val = s.val.drop k) (ht : t.length = len) :
+    sliceToBytes t len ht = Wychelean.slice (sliceToBytes s N hN) k len (by omega) := by
+  apply Vector.ext; intro i hi
+  rw [slice_getElem]
+  simp only [sliceToBytes, Vector.getElem_ofFn, hval, List.getElem_drop]
+
+/-- `deserialize_vec` transports across a length cast when the two byte inputs
+have equal underlying lists. -/
+theorem deserialize_vec_toList_cast {ℓ ℓ' n : ℕ} (h : ℓ = ℓ')
+    (a : Bytes (32 * n * ℓ)) (b : Bytes (32 * n * ℓ')) (hab : a.toList = b.toList) :
+    h ▸ Kopis.Explicit.deserialize_vec (ℓ := ℓ) n a
+      = Kopis.Explicit.deserialize_vec (ℓ := ℓ') n b := by
+  cases h; exact congrArg (Kopis.Explicit.deserialize_vec n) (Vector.toList_inj.mp hab)
+
+/-- The coerced `deserialize` of a `cm` slice is invariant under swapping the bit-width
+`t p` for the definitionally-equal `Usize` value `↑T` (the `coerce` erases the type index,
+so the propositional equality `t p = ↑T` suffices). -/
+theorem deserialize_slice_coerce_cast {p : Kopis.Explicit.ParameterSet} (T : Usize)
+    (ht : Kopis.Explicit.t p = T.val) (C : Bytes (Kopis.Explicit.ctSize p)) (off m : ℕ)
+    (hA : off + 32 * T.val ≤ Kopis.Explicit.ctSize p)
+    (hB : off + 32 * Kopis.Explicit.t p ≤ Kopis.Explicit.ctSize p) :
+    (Kopis.Explicit.deserialize_elem (Kopis.Explicit.t p) (Wychelean.slice C off (32 * Kopis.Explicit.t p) hB)).coerce m
+      = (Kopis.Explicit.deserialize_elem T.val (Wychelean.slice C off (32 * T.val) hA)).coerce m := by
+  generalize hk : Kopis.Explicit.t p = k at ht hB ⊢
+  cases ht
+  rfl
+
+/-- **Rust `pke.decrypt` matches the spec `PkeDecrypt`.** -/
+theorem decrypt_spec {L : Usize} (T : Usize) (sk : pke.PkeSecretKey L)
+    (ciphertext : Slice U8) (p : Kopis.Explicit.ParameterSet) (sk_seed : Bytes 32) (sBound : ℤ)
+    (hℓ : Kopis.Explicit.ℓ p = L.val) (ht : Kopis.Explicit.t p = T.val)
+    (hT : 3 ≤ T.val ∧ T.val ≤ 6)
+    (hfit : L.val * 10 * 256 ≤ Usize.max)
+    (hfitex : fitsExactly L.val sBound)
+    -- the secret coefficient vector the stored NTT-domain secret key denotes
+    (S : Mat L 1#usize) (hskfwd : sk = nttFwdS S)
+    (hskbnd : SecretBounded S sBound) (hsb : sBound ≤ 3840)
+    (hlenct : ciphertext.length = Kopis.Explicit.ctSize p)
+    (hsk : toVector13 S = hℓ ▸ (Kopis.Explicit.ExpandSecretKey p sk_seed).1) :
+    pke.decrypt T sk ciphertext
+      ⦃ (r : Array U8 32#usize) => arrayToBytes r
+          = Kopis.Explicit.PkeDecrypt p sk_seed (sliceToBytes ciphertext (Kopis.Explicit.ctSize p) hlenct) ⦄ := by
+  unfold pke.decrypt
+  have hct : Kopis.Explicit.ctSize p = L.val * 320 + T.val * 32 := by
+    simp only [Kopis.Explicit.ctSize, hℓ, ht]; ring
+  have hlenmax : ciphertext.length ≤ Usize.max := by
+    simp [Slice.length]
+  simp only [pke.ciphertext_len]
+  let* ⟨n0, hn0⟩ ← Std.Usize.mul_spec (x := 256#usize) (y := L) (by scalar_tac)
+  let* ⟨n1, hn1⟩ ← Std.Usize.mul_spec (x := n0) (y := 10#usize) (by rw [hn0]; scalar_tac)
+  let* ⟨n2, hn2⟩ ← Std.Usize.div_spec
+  let* ⟨n3, hn3⟩ ← Std.Usize.mul_spec (x := 256#usize) (y := T) (by scalar_tac)
+  let* ⟨n4, hn4⟩ ← Std.Usize.div_spec
+  let* ⟨rv, hrv⟩ ← Std.Usize.add_spec (x := n2) (y := n4)
+    (by rw [hn2, hn1, hn0, hn4, hn3]; rw [hct] at hlenct; scalar_tac)
+  rw [show massert (ciphertext.len = rv) = ok () from by
+    have hlv : ciphertext.len = rv := by
+      apply Std.UScalar.eq_of_val_eq
+      rw [hct] at hlenct
+      rw [hrv, hn2, hn1, hn0, hn4, hn3]; show ciphertext.length = _; omega
+    simp only [massert, ite_eq_left hlv], bind_ok]
+  let* ⟨m0, hm0⟩ ← Std.Usize.mul_spec (x := 256#usize) (y := L) (by scalar_tac)
+  let* ⟨m1, hm1⟩ ← Std.Usize.mul_spec (x := m0) (y := 10#usize) (by rw [hm0]; scalar_tac)
+  let* ⟨m2, hm2⟩ ← Std.Usize.div_spec
+  have hm2v : m2.val = L.val * 320 := by rw [hm2, hm1, hm0]; omega
+  have hsple : m2.val ≤ ciphertext.length := by rw [hm2v, hlenct, hct]; omega
+  let* ⟨bprime_bytes, c_bytes, hbb_len, hcb_len, hbb_val, hcb_val⟩ ←
+    core.slice.Slice.split_at.spec ciphertext m2 hsple
+  -- deserialize b' and cm
+  have hlen_bb : bprime_bytes.length = L.val * (32 * 10) := by rw [hbb_len, hm2v]
+  let* ⟨bprime, hbprime, hbpbnd⟩ ← spec_and (matrix_deserialize_10_spec bprime_bytes hlen_bb hfit)
+    (deserialize_10_uniformBounded bprime_bytes hlen_bb hfit)
+  have hlen_cb : c_bytes.length = 32 * T.val := by rw [hcb_len, hlenct, hct, hm2v]; omega
+  let* ⟨cm, hcm⟩ ← ringElem_deserialize_gen_spec' c_bytes T T.val rfl
+    ⟨by omega, by omega⟩ (by omega) (by omega) hlen_cb
+  let* ⟨bprime_ntt, hbpntt⟩ ← from_uniform_matrix_spec bprime
+  -- v = <bprime, sk>, v1 = v[0][0]  (through the NTT bridge)
+  have hL4 : L.val ≤ 4 := by rw [← hℓ]; cases p <;> decide
+  have hmulT := ntt_mul_transpose_spec bprime S sBound hfitex hbpbnd hskbnd hL4 hsb
+  rw [← hbpntt, ← hskfwd] at hmulT
+  let* ⟨v, hv0⟩ ← hmulT
+  have hv : ∀ (j : ℕ), j < 1 → ∀ (k : ℕ), k < 1 →
+      toRingElem ((v.val[j]!).val[k]!) = ∑ ii ∈ Finset.range L.val,
+        toRingElem ((bprime.val[ii]!).val[j]!) * toRingElem ((S.val[ii]!).val[k]!) := by
+    intro j hj k hk; exact hv0 j hj k hk
+  let* ⟨v1, hv1_pos⟩ ← ringElem_from_matrix11_spec v
+  let* ⟨ v1_z, hv1_z ⟩ ← zeroizing_new_spec
+  -- i3 = 10 - T
+  let* ⟨i3, hi3, _⟩ ← Std.Usize.sub_spec (x := 10#usize) (y := T) (by scalar_tac)
+  have hi3v : i3.val = 10 - T.val := by scalar_tac
+  -- c1 = cm << (10 - T)
+  let* ⟨c1, hc1⟩ ← shift_left_spec cm i3 (by scalar_tac)
+  -- mprime = v1 - c1
+  let* ⟨ re1, hre1 ⟩ ← zeroizing_deref_spec
+  rw [hv1_z] at hre1; subst re1
+  let* ⟨mprime, hmprime⟩ ← sub_spec v1 c1
+  -- mprime2 = DecodeMsg mprime
+  let* ⟨mprime2, hdecode⟩ ← decode_msg_spec T mprime hT
+  let* ⟨ mprime_z, hmprime_z ⟩ ← zeroizing_new_spec
+  -- serialize mprime2 (1 bit) into a fresh 32-byte array
+  let* ⟨ re7, hre7 ⟩ ← zeroizing_deref_spec
+  rw [hmprime_z] at hre7; subst re7
+  let* ⟨s, to_slice_mut_back, hs_val, hto_back⟩ ← Array.to_slice_mut_spec
+  have hslen : s.val.length = 32 * 1 := by
+    rw [hs_val]; show (Array.repeat 32#usize 0#u8).val.length = 32 * 1
+    simp [Array.repeat]
+  let* ⟨s1, hs1len, hs1eq⟩ ← ring_serialize_spec mprime2 s 1#usize 1 rfl ⟨by norm_num, by norm_num⟩ hslen
+  -- === algebraic correspondence ===
+  -- v1 = v[0][0]
+  have hip : toRingElem v1 = ∑ ii ∈ Finset.range L.val,
+      toRingElem ((bprime.val[ii]!).val[0]!) * toRingElem ((S.val[ii]!).val[0]!) := by
+    rw [hv1_pos]; exact hv 0 (by norm_num) 0 (by norm_num)
+  have hvcoerce := innerProduct_coerce_bridge bprime S v1 hip
+  have hc1coerce : (toRingElem c1).coerce (2 ^ 10)
+      = ((toPolyN T.val cm).coerce (2 ^ 10)).shiftLeft (10 - T.val) := by
+    rw [hc1, hi3v]; exact shiftLeft_coerce_bridge cm T.val (by omega)
+  have hmcoerce : (toRingElem mprime).coerce (2 ^ 10)
+      = Kopis.Poly.sub
+          ((Kopis.PolyVector.transpose (toVecN 10 bprime) * ((toVector13 S).coerce (2 ^ 10))))
+          (((toPolyN T.val cm).coerce (2 ^ 10)).shiftLeft (10 - T.val)) := by
+    rw [hmprime, coerce_sub10, hvcoerce, hc1coerce]
+  -- spec-side slice/cast bridging
+  have hk_eq : m2.val = 32 * 10 * Kopis.Explicit.ℓ p := by rw [hm2v, hℓ]; ring
+  have hbb_val' : bprime_bytes.val = ciphertext.val.take (32 * 10 * Kopis.Explicit.ℓ p) := by
+    rw [hbb_val, hk_eq]
+  have hbb_len' : bprime_bytes.length = 32 * 10 * Kopis.Explicit.ℓ p := by rw [hbb_len, hk_eq]
+  have hcb_val' : c_bytes.val = ciphertext.val.drop (32 * 10 * Kopis.Explicit.ℓ p) := by
+    rw [hcb_val, hk_eq]
+  have hbprime_spec : hℓ ▸ Kopis.Explicit.deserialize_vec (ℓ := Kopis.Explicit.ℓ p) 10
+        (Wychelean.slice (sliceToBytes ciphertext (Kopis.Explicit.ctSize p) hlenct) 0
+          (32 * 10 * Kopis.Explicit.ℓ p) (by rw [hct, hℓ]; omega))
+      = toVecN 10 bprime := by
+    rw [hbprime]
+    apply deserialize_vec_toList_cast hℓ
+    rw [← sliceToBytes_take_eq_slice ciphertext bprime_bytes (Kopis.Explicit.ctSize p)
+          (32 * 10 * Kopis.Explicit.ℓ p) hlenct (by rw [hct, hℓ]; omega) hbb_val' hbb_len',
+        sliceToBytes_toList, Vector.toList_cast, sliceToBytes_toList]
+  have hcm_spec : toPolyN T.val cm = Kopis.Explicit.deserialize_elem T.val
+      (Wychelean.slice (sliceToBytes ciphertext (Kopis.Explicit.ctSize p) hlenct)
+        (32 * 10 * Kopis.Explicit.ℓ p) (32 * T.val) (by rw [hct, hℓ]; omega)) := by
+    rw [hcm, sliceToBytes_drop_eq_slice ciphertext c_bytes (Kopis.Explicit.ctSize p)
+        (32 * 10 * Kopis.Explicit.ℓ p) (32 * T.val) hlenct (by rw [hct, hℓ]; ring) hcb_val' hlen_cb]
+  have hvecs_coerce : (toVector13 S).coerce (2 ^ 10)
+      = hℓ ▸ ((Kopis.Explicit.ExpandSecretKey p sk_seed).1.coerce (2 ^ 10)) := by
+    rw [hsk, coerceVec_cast]
+  have hv_spec : (Kopis.PolyVector.transpose (toVecN 10 bprime) * ((toVector13 S).coerce (2 ^ 10)))
+      = (Kopis.PolyVector.transpose (Kopis.Explicit.deserialize_vec (ℓ := Kopis.Explicit.ℓ p) 10
+            (Wychelean.slice (sliceToBytes ciphertext (Kopis.Explicit.ctSize p) hlenct) 0
+              (32 * 10 * Kopis.Explicit.ℓ p) (by rw [hct, hℓ]; omega))) * (((Kopis.Explicit.ExpandSecretKey p sk_seed).1).coerce (2 ^ 10))) := by
+    rw [← hbprime_spec, hvecs_coerce, innerProduct_cast]
+  -- === assemble the output ===
+  rw [hto_back]
+  have hs1val32 : s1.val.length = 32 := by
+    have := hs1len; simp only [Slice.length] at this; omega
+  have houtval : (Array.from_slice (Array.repeat 32#usize 0#u8) s1).val = s1.val :=
+    Array.from_slice_val _ s1 (by show s1.val.length = 32; rw [hs1val32])
+  apply Vector.toList_inj.mp
+  rw [arrayToBytes_toList, houtval, ← sliceToBytes_toList hs1len, hs1eq, hdecode, hmcoerce, hv_spec,
+    hcm_spec]
+  -- reduce the spec side: destructure `ExpandSecretKey` to collapse the `match`, align `t p = ↑T`
+  unfold Kopis.Explicit.PkeDecrypt
+  generalize Kopis.Explicit.ExpandSecretKey p sk_seed = E
+  obtain ⟨vec_s, _, _, _⟩ := E
+  simp only [ht]
+  rw [deserialize_slice_coerce_cast T ht (sliceToBytes ciphertext (Kopis.Explicit.ctSize p) hlenct)
+    (32 * 10 * Kopis.Explicit.ℓ p) (2 ^ 10) (by rw [hct, hℓ]; omega) (by rw [hct, hℓ, ht]; omega)]
+  rfl
+
+end Kopis.Properties
